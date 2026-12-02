@@ -45,6 +45,15 @@ def _usage_log(monkeypatch, tmp_path):
     monkeypatch.setenv("M05_USAGE_LOG", str(tmp_path / "usage.jsonl"))
 
 
+@pytest.fixture(autouse=True)
+def _exposure_files(monkeypatch, tmp_path):
+    """Every administration is logged for exposure control (exposure.py,
+    2026-12-02), and the gate reads its parameters from disk — both in the
+    test's own folder, never the developer's."""
+    monkeypatch.setenv("M05_EXPOSURE_LOG", str(tmp_path / "exposure.jsonl"))
+    monkeypatch.setenv("M05_EXPOSURE_PARAMS", str(tmp_path / "exposure_params.json"))
+
+
 def make_question(
     *,
     concept: str = "concept:hashing",

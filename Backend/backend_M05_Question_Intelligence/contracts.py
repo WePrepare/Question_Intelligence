@@ -534,6 +534,13 @@ class SelectionResult(BaseModel):
     #: False for a drafted item a person has not approved yet (FR-5.6): the
     #: caller asks it, and does not score the answer.
     scored_use: bool = True
+    #: Exposure control (FR-5.12, 2026-12-02): whether this choice went through
+    #: the Sympson–Hetter gate (the ordinary path; a forced re-test, a relaxed
+    #: repeat and the playlist do not), and whether the gate refused every
+    #: candidate so the best was taken anyway (EC-5.10). Additive: callers that
+    #: do not read them are unaffected.
+    exposure_gated: bool = False
+    exposure_bypassed: bool = False
 
 
 class StopReason(StrEnum):

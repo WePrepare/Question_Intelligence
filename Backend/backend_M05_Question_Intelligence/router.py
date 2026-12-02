@@ -33,6 +33,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from . import bank as bank_module
+from . import exposure as exposure_module
 from . import ontology as ontology_module
 from . import review as review_module
 from . import selection as selection_module
@@ -591,7 +592,10 @@ def select(
         )
     try:
         result = selection_module.select(
-            loaded.questions, request, fallback_playlist=loaded.playlist
+            loaded.questions,
+            request,
+            fallback_playlist=loaded.playlist,
+            gate=exposure_module.Gate(exposure_module.load_parameters()),
         )
     except selection_module.NoItemAvailable as exc:
         # 409, not 500. The bank being thin for this round type is a known
@@ -604,7 +608,25 @@ def select(
     served = loaded.get(result.question_id)
     if served is not None and review_module.in_queue(served):
         usage_module.record(str(result.question_id), result.round_type)
+    # Every administration counts toward exposure (FR-5.12), the gated ones
+    # toward the bypass rate as well (FR-5.28). The interview, never the student.
+    exposure_module.record(
+        result.question_id,
+        served.primary_concept if served is not None else "",
+        request.session_id,
+        gated=result.exposure_gated,
+        bypassed=result.exposure_bypassed,
+    )
     return result
+
+
+@router.get("/exposure")
+def exposure_report(principal: Principal | None = Depends(guard)) -> dict:
+    """`exposure_bypass_rate` per concept over the last week (FR-5.28, AC-5.17),
+    items over the 25% cap (AC-5.6), and alerts in words when exposure control
+    has stopped binding. Staff only: it is about the bank, not a student."""
+    _reviewer(principal)
+    return exposure_module.report()
 
 
 # ── the session's provisional θ (§6.10) ──────────────────────────────────

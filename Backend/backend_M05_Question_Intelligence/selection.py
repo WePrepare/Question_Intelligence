@@ -40,6 +40,7 @@ from .contracts import (
     SelectionResult,
     StopReason,
 )
+from .exposure import Gate
 from .models_irt import build, cold_start
 
 #: §6.6 step 2. The first item of a round opens below ability — a gentle start
@@ -316,8 +317,15 @@ def select(
     *,
     last_concepts: set[str] | None = None,
     fallback_playlist: list[Question] | None = None,
+    gate: Gate | None = None,
 ) -> SelectionResult:
-    """Choose the next item. §6.6, falling through §6.8 when the pool empties."""
+    """Choose the next item. §6.6, falling through §6.8 when the pool empties.
+
+    `gate` is cohort exposure control (FR-5.12): on the ordinary path the
+    ranking is offered to it in order and it accepts or refuses each item by
+    its Sympson–Hetter parameter. None — the default — takes the ranking's
+    first choice, as every caller did before 2026-12-02.
+    """
 
     # Step 0 — forced items, BEFORE any filter can eliminate them. M04 owns the
     # re-test queue; M13 promised a disputing student a fresh look. Running the
@@ -354,7 +362,12 @@ def select(
     pool = approved or pool
     if pool:
         ranked = rank(pool, req, last_concepts=last_concepts, asked=asked)
-        return _result(ranked[0], req, alternatives=[c.question for c in ranked[1:3]])
+        if gate is None:
+            return _result(ranked[0], req, alternatives=[c.question for c in ranked[1:3]])
+        chosen, bypassed = gate.choose(ranked, lambda c: c.question.id)
+        others = [c.question for c in ranked if c is not chosen][:2]
+        result = _result(chosen, req, alternatives=others)
+        return result.model_copy(update={"exposure_gated": True, "exposure_bypassed": bypassed})
 
     # §6.8 step 1 — relax freshness, and SAY SO. A silent repeat is the failure
     # §2.4 names; an announced one is a re-test the student can reason about.
