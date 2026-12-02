@@ -46,3 +46,9 @@ Thumbs.db
 
 # Which drafts students are served (usage.py): runtime data, not the bank.
 Backend/data/usage_log.jsonl
+
+# Exposure control (exposure.py): every administration, and the nightly job's
+# parameters. Runtime data, not the bank.
+Backend/data/exposure_log.jsonl
+Backend/data/exposure_params.json
+Backend/data/exposure_params.tmp
