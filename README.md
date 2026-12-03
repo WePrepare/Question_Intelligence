@@ -6,7 +6,7 @@
 > Spec: [plan_in_depth/M05_Question_Intelligence.md](plan_in_depth/M05_Question_Intelligence.md) (Revision 2) · Review that produced it: [M05_REVIEW.md](plan_in_depth/M05_REVIEW.md) · Ports: API `8105` ([PORTS.txt](PORTS.txt))
 
 ```bash
-git clone https://github.com/MNEMOS-PREP/Question_Intelligence
+git clone https://github.com/WePrepare/Question_Intelligence
 cd Question_Intelligence/Backend
 python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"
 .venv/Scripts/python -m pytest          # 75 passed, no network, no API key
