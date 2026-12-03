@@ -2,7 +2,7 @@
   "module": "M05",
   "name": "Question Intelligence",
   "spec": "plan_in_depth/M05_Question_Intelligence.md",
-  "repo": "https://github.com/MNEMOS-PREP/Question_Intelligence",
+  "repo": "https://github.com/WePrepare/Question_Intelligence",
   "owner": "E3",
   "phase": "1-2",
   "ports": {
@@ -10,7 +10,7 @@
     "frontend": 5205
   },
   "core": {
-    "repo": "https://github.com/MNEMOS-PREP/Platform_Core",
+    "repo": "https://github.com/WePrepare/Platform_Core",
     "version": "v0.6.0"
   },
 
@@ -25,7 +25,7 @@
     {
       "module": "M04",
       "name": "Skill Graph & MNEMOS Memory",
-      "repo": "https://github.com/MNEMOS-PREP/Memory",
+      "repo": "https://github.com/WePrepare/Memory",
       "reason": "the concept ontology every item is tagged against, and the posterior that seeds a session's provisional theta",
       "on_missing": "Concepts come from the committed 120-concept ontology snapshot instead, stamped with its ontology_version. Items are authored, selected and calibrated normally; theta starts cold rather than seeded, which is the correct behaviour for an unseen candidate anyway.",
       "base_url": "http://127.0.0.1:8104",
@@ -35,7 +35,7 @@
     {
       "module": "M13",
       "name": "Evaluation Engine",
-      "repo": "https://github.com/MNEMOS-PREP/Evaluation_Engine",
+      "repo": "https://github.com/WePrepare/Evaluation_Engine",
       "reason": "scores the answers that give an item its Elo, and eventually its IRT parameters",
       "on_missing": "Items are served and never scored, so no responses accrue: Elo stays at its prior and the bank cannot calibrate. Selection still works - that is what the cold-start path in 6.5 is for.",
       "base_url": "http://127.0.0.1:8113",
