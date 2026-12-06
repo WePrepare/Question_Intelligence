@@ -46,6 +46,15 @@ def _usage_log(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _review_log(monkeypatch, tmp_path):
+    """Review decisions go to the test's own log (review.py). The shipped log
+    (data/review_log.jsonl) approves the whole bank since 2026-12-06; read by
+    every test, no draft would be a draft. test_shipped_review_log.py reads it
+    on purpose."""
+    monkeypatch.setenv("M05_REVIEW_LOG", str(tmp_path / "review.jsonl"))
+
+
+@pytest.fixture(autouse=True)
 def _exposure_files(monkeypatch, tmp_path):
     """Every administration is logged for exposure control (exposure.py,
     2026-12-02), and the gate reads its parameters from disk — both in the
