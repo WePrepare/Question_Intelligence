@@ -270,8 +270,24 @@ def bank_health() -> dict:
             f"{ontology_module.MIN_ITEMS_PER_CONCEPT} items, so M04's granularity check can pass. "
             f"{awaiting} drafted items still wait for a reviewer before they count toward a score."
         )
+    # Per round type, so M06's plan-time probe can ask about one track and a
+    # total cannot hide a thin corner of the bank.
+    by_round_type: dict[str, dict] = {}
+    for question in loaded.questions:
+        if question.status.value != "active":
+            continue
+        for round_type in question.round_types:
+            entry = by_round_type.setdefault(
+                round_type, {"approved": 0, "drafts": 0, "concepts": set()}
+            )
+            entry["approved" if question.scored_use_approved else "drafts"] += 1
+            entry["concepts"].add(question.primary_concept)
     return {
         "active": len(loaded.questions),
+        "by_round_type": {
+            rt: {"approved": e["approved"], "drafts": e["drafts"], "concepts": len(e["concepts"])}
+            for rt, e in sorted(by_round_type.items())
+        },
         "awaiting_review": awaiting,
         "review_decisions_logged": len(review_module.store().history()),
         "playlist": len(loaded.playlist),
