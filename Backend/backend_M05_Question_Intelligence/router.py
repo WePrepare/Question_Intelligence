@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 
 from . import bank as bank_module
 from . import exposure as exposure_module
+from . import m04_client
 from . import ontology as ontology_module
 from . import review as review_module
 from . import selection as selection_module
@@ -389,13 +390,12 @@ def flag_question(
     request: FlagRequest,
     principal: Principal | None = Depends(guard),
 ) -> dict:
-    """FR-5.19 / EC-5.9 — the cheapest quality signal this module has.
+    """FR-5.19 / EC-5.9 / FR-5.24 — the cheapest quality signal this module has.
 
-    The half that is NOT built yet is the important half: M04's spec names
-    EC-5.9 as a retraction source, so flagging must also retract every
-    observation derived from the item. That needs M13's turn history and lands
-    with the M04 client — the response says so rather than implying the student
-    has been fully served.
+    The item leaves selection at once. Then M04 is asked to retract every
+    observation made from it, for every student (`m04_client`); if M04 cannot
+    be reached the request is queued and the response says so, because a flag
+    must not fail on someone else's restart.
     """
     # A flag excludes the item for everybody, so somebody has to be asking —
     # and when the body says on whose behalf, it has to be them.
@@ -408,16 +408,26 @@ def flag_question(
         raise HTTPException(status_code=404, detail="no such question")
     question.quality.flagged_broken += 1
     log.warning("item %s flagged: %s %s", question_id, request.reason, request.note)
+    retraction = m04_client.retract(question_id, reason=f"question_flagged:{request.reason}")
+    if retraction.sent:
+        note = (
+            f"The item is excluded from future selection, and M04 retracted "
+            f"{retraction.retracted} observation(s) made from it."
+        )
+    else:
+        note = (
+            "The item is excluded from future selection. M04 could not be reached, so the "
+            "retraction is queued and will be sent by `jobs/retry_retractions`; until it is, "
+            "the item's earlier answers may still be moving mastery."
+        )
     return {
         "question_id": str(question_id),
         "flagged_broken": question.quality.flagged_broken,
         "excluded_from_selection": True,
-        "retraction_sent": False,
-        "note": (
-            "The item is excluded from future selection. Retracting observations "
-            "already sent to M04 (EC-5.9) is not wired yet, so a flagged item may "
-            "still be moving mastery until it is."
-        ),
+        "retraction_sent": retraction.sent,
+        "retraction_pending": retraction.pending,
+        "observations_retracted": retraction.retracted,
+        "note": note,
         "student_message": (
             "Thanks — I've pulled that question, and you won't see it again."
         ),

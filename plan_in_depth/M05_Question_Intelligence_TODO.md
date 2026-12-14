@@ -1,7 +1,7 @@
 # M05 — TODO · Question Intelligence
 
 
-> **Completion: 93%** — 24 of 28 functional requirements met, 4 partially (2026-12-02, per-requirement table below — the first time this file has one). Built that day: cohort exposure control (FR-5.12, Sympson–Hetter in the live selector) and its bypass-rate report (FR-5.28, `GET /v1/exposure`), plus tests for content balancing (FR-5.10) and the 300 ms selection budget (FR-5.16; measured p95 2.6 ms over 1,133 items). Partial: IRT calibration from responses (FR-5.8), nightly re-calibration and drift (FR-5.17) and item quality stats (FR-5.18) all wait on persisted outcomes, which M05 still keeps in memory; retraction through M04 (FR-5.24) waits on an M04 route that retracts by question.
+> **Completion: 95%** — 25 of 28 functional requirements met, 3 partially (FR-5.24 met 2026-12-15: a flag now retracts every observation made from the item through M04's `POST /v1/questions/{id}/retract`, queued and retried if M04 is down; before that, 24 of 28 and 4 partly, 93%; 2026-12-02, per-requirement table below — the first time this file has one). Built that day: cohort exposure control (FR-5.12, Sympson–Hetter in the live selector) and its bypass-rate report (FR-5.28, `GET /v1/exposure`), plus tests for content balancing (FR-5.10) and the 300 ms selection budget (FR-5.16; measured p95 2.6 ms over 1,133 items). Partial: IRT calibration from responses (FR-5.8), nightly re-calibration and drift (FR-5.17) and item quality stats (FR-5.18) all wait on persisted outcomes, which M05 still keeps in memory.
 >
 > _Method: `(met + ½ × partial) ÷ total`, audited against shipped code, 2026-08-28; re-checked 2026-10-04: unchanged; re-checked 2026-10-17: FR-5.6 built (84% → 88%). Re-audited 2026-12-02 requirement by requirement against code and tests (88% → 93%). One measure applied the same way to all nineteen modules so they compare; it counts requirements, not screens or gates._
 
@@ -50,10 +50,12 @@ Both are covered by `tests/test_session_seam.py`, and both mutations fail it.
   any student holding its id, though `select` never served it to them — it is
   now its own student's only. `tests/test_answer_key.py`; three mutations fail it.
   M06 and M13 send the secret.
-- ⬜ **EC-5.9's retraction is still not wired.** M06's ⚑ tells the student a
-  flagged question "won't be picked for anyone again", which is true, and
-  deliberately does not say the observations it produced were undone, because
-  they are not.
+- ✅ **EC-5.9's retraction is wired** (2026-12-15, FR-5.24). `m04_client.retract` calls M04's
+  `POST /v1/questions/{id}/retract`, which retracts every student's observations from the item and
+  recomputes each affected belief. M04 down: the request is queued (`data/pending_retractions.jsonl`)
+  and `jobs/retry_retractions.py` sends it; the flag response says `retraction_pending`. Schedule
+  that job. Observations written before M04's `question_id` column need its `jobs/backfill_questions`.
+
 - ✅ (standing, M06 review Part 5) `difficulty_offset` on `SelectionRequest` — built
   2026-10-22 (`offset_for`, `tests/test_selection.py`); this line had not been updated.
 - ✅ (standing) Per-round-type counts on `/bank/health` — built 2026-12-14
@@ -220,7 +222,7 @@ About fifteen lines. No dependency.
 | 5.21 select from `ProvisionalOutcome` | ✅ | `test_a_verdict_moves_what_the_next_selection_is_given` |
 | 5.22 grounded items stay with their subject | ✅ | `visible_to`; the AC-5.11 gates |
 | 5.23 forced items, disclosed | ✅ | `test_a_forced_retest_outranks_freshness` |
-| 5.24 retract via M04 on a flag | 🟡 | the item is excluded at once; the retraction is not sent — M04 has `store.retract` by observation id but no route to retract by question |
+| 5.24 retract via M04 on a flag | ✅ | `m04_client.py` → M04 `POST /v1/questions/{id}/retract`; queued and retried when M04 is down; `tests/test_m04_retraction.py` |
 | 5.25 coverage debt outranks SE | ✅ | `test_a_round_does_not_stop_measured_with_required_coverage_open` |
 | 5.26 ≤ 1 primary + 2 secondary | ✅ | `test_an_item_cannot_declare_more_than_three_concepts` |
 | 5.27 standalone on a snapshot | ✅ | `test_the_module_runs_without_m04` |
@@ -237,11 +239,7 @@ About fifteen lines. No dependency.
    limits nothing — `GET /v1/exposure` says so in its alerts.
 2b. **Persist administrations and outcomes** (THINGS_TO_ADD I1) — unblocks FR-5.8, 5.17
    and 5.18. The exposure log is the first persisted administration record.
-2c. **FR-5.24:** an M04 route that retracts every observation made from one question,
-   and M05's flag calling it. Blocked on a schema decision (2026-12-14): an M04 observation
-   does not record which question it came from (`item` holds only a, b, c), and M05 has no
-   M04 client. Decide where the question id lives (an observation column, or M13's turn
-   history) before building either end.
+2c. ✅ ~~FR-5.24~~ — built 2026-12-15. **Schedule `jobs/retry_retractions.py`.**
 3. **Review the drafted items in the queue** — the team's work, not code's;
    each approval moves one item into scored use. About ten per track first:
    today only DSA has any (2026-10-22).
