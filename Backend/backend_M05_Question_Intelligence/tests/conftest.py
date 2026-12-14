@@ -39,6 +39,19 @@ def _service_secret(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _m04_unreachable(monkeypatch, tmp_path):
+    """No test calls the real M04 or writes the developer's pending queue.
+    M04 is down by default; tests of the wiring replace `_post` themselves."""
+    from backend_M05_Question_Intelligence import m04_client
+
+    def down(url, body):
+        raise ConnectionError("M04 is not running in tests")
+
+    monkeypatch.setattr(m04_client, "_post", down)
+    monkeypatch.setenv("M05_PENDING_RETRACTIONS", str(tmp_path / "pending.jsonl"))
+
+
+@pytest.fixture(autouse=True)
 def _usage_log(monkeypatch, tmp_path):
     """Every draft served is counted (usage.py, 2026-11-22) — into the test's
     own folder, never the developer's log."""

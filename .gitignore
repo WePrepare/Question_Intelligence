@@ -52,3 +52,5 @@ Backend/data/usage_log.jsonl
 Backend/data/exposure_log.jsonl
 Backend/data/exposure_params.json
 Backend/data/exposure_params.tmp
+
+Backend/data/pending_retractions.jsonl

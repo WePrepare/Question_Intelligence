@@ -281,9 +281,9 @@ def test_divergence_from_m04_is_reported_not_hidden(client):
 # ── flagging (FR-5.19 / EC-5.9) ──────────────────────────────────────────
 
 
-def test_flagging_excludes_the_item_and_is_honest_about_what_it_cannot_do(client):
-    """M04 names EC-5.9 as a retraction source. That half is not wired, and the
-    response says so rather than implying the student has been fully served."""
+def test_flagging_excludes_the_item_and_queues_the_retraction_when_m04_is_down(client):
+    """A flag must not fail on M04's restart, and must not claim a retraction
+    that was not sent (FR-5.24)."""
     question = bank_module.load().questions[-1]
     body = client.post(
         f"/v1/questions/{question.id}/flag", json={"reason": "ambiguous", "note": ""}
@@ -291,4 +291,5 @@ def test_flagging_excludes_the_item_and_is_honest_about_what_it_cannot_do(client
 
     assert body["excluded_from_selection"] is True
     assert body["retraction_sent"] is False
-    assert "still be moving mastery" in body["note"]
+    assert body["retraction_pending"] is True
+    assert "queued" in body["note"]
