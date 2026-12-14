@@ -54,11 +54,10 @@ Both are covered by `tests/test_session_seam.py`, and both mutations fail it.
   flagged question "won't be picked for anyone again", which is true, and
   deliberately does not say the observations it produced were undone, because
   they are not.
-- ⬜ (standing, M06 review Part 5) `difficulty_offset` on `SelectionRequest`,
-  so a mode can lean a session harder or easier without M06 second-guessing
-  the CAT.
-- ⬜ (standing) Per-round-type counts on `/bank/health`. M06's plan-time probe
-  asks per round type, and a total hides a thin corner of the bank.
+- ✅ (standing, M06 review Part 5) `difficulty_offset` on `SelectionRequest` — built
+  2026-10-22 (`offset_for`, `tests/test_selection.py`); this line had not been updated.
+- ✅ (standing) Per-round-type counts on `/bank/health` — built 2026-12-14
+  (`by_round_type`: approved, drafts, concepts for each track), tested against `/bank/tracks`.
 
 ### 2026-10-07/08 — tracks, drafted questions, and not the same question again
 
@@ -239,7 +238,10 @@ About fifteen lines. No dependency.
 2b. **Persist administrations and outcomes** (THINGS_TO_ADD I1) — unblocks FR-5.8, 5.17
    and 5.18. The exposure log is the first persisted administration record.
 2c. **FR-5.24:** an M04 route that retracts every observation made from one question,
-   and M05's flag calling it.
+   and M05's flag calling it. Blocked on a schema decision (2026-12-14): an M04 observation
+   does not record which question it came from (`item` holds only a, b, c), and M05 has no
+   M04 client. Decide where the question id lives (an observation column, or M13's turn
+   history) before building either end.
 3. **Review the drafted items in the queue** — the team's work, not code's;
    each approval moves one item into scored use. About ten per track first:
    today only DSA has any (2026-10-22).

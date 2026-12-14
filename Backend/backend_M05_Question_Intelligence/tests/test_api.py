@@ -87,6 +87,19 @@ def test_the_snapshot_is_m04s_ontology_as_it_is_now():
 # ── the bank ─────────────────────────────────────────────────────────────
 
 
+def test_bank_health_counts_each_round_type(client):
+    """M06's plan-time probe asks per track; a total hides a thin corner."""
+    body = client.get("/v1/bank/health").json()
+    tracks = {t["round_type"]: t for t in client.get("/v1/bank/tracks").json()["tracks"]}
+    assert body["by_round_type"], "no round types counted"
+    assert set(body["by_round_type"]) == set(tracks)
+    for round_type, counts in body["by_round_type"].items():
+        want = tracks[round_type]
+        assert counts == {
+            "approved": want["approved"], "drafts": want["drafts"], "concepts": want["concepts"]
+        }
+
+
 def test_bank_health_reports_what_to_author_next(client):
     """§8.2. Without the thin list you write more array questions, because
     array questions are easy to write."""
