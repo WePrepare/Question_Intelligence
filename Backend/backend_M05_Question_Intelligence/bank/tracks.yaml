@@ -14,6 +14,11 @@
 #  a would-be SDE was asked embedded firmware and product cases. A track
 #  without it is still offered to pick, and asked for a goal that needs it.
 #  No `items:` key, so the bank loader reads nothing from it.
+#  `aliases` (2026-12-20): what a job posting calls the subject when no
+#  word of the title says it ("Database management systems", "networking").
+#  M02 grounds a posting's "Operating systems" in a track's topics and
+#  derives the rest from the title and the id ("os", "dbms", "DSA"),
+#  so list only what those cannot give.
 # =============================================================================
 
 groups: [Core CS, Software engineering, Data, AI and ML, Infrastructure and security, Business and aptitude, HR]
@@ -22,6 +27,7 @@ tracks:
   dsa_verbal:
     mixed: true
     title: Data structures and algorithms
+    aliases: [algorithms and data structures]
     group: Core CS
     blurb: Arrays to graphs, out loud — why it works, what it costs, when it breaks.
   os_verbal:
@@ -32,16 +38,19 @@ tracks:
   dbms_verbal:
     mixed: true
     title: Databases (DBMS and SQL)
+    aliases: [database management systems, database systems]
     group: Core CS
     blurb: Keys and normal forms, indexes, transactions, joins and query plans.
   cn_verbal:
     mixed: true
     title: Computer networks
+    aliases: [computer networking, networking, networks]
     group: Core CS
     blurb: The layers, TCP and UDP, DNS, HTTP, routing and congestion.
   oop_verbal:
     mixed: true
     title: OOP and language fundamentals
+    aliases: [object-oriented programming, object oriented programming]
     group: Core CS
     blurb: Classes and interfaces, polymorphism, memory and exceptions, design patterns.
   systems_verbal:

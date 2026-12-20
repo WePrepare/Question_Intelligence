@@ -87,6 +87,13 @@ def test_the_snapshot_is_m04s_ontology_as_it_is_now():
 # ── the bank ─────────────────────────────────────────────────────────────
 
 
+def test_a_track_says_what_a_posting_calls_it(client):
+    """M02 reads a posting's "Database management systems" as this track (2026-12-20)."""
+    tracks = {t["round_type"]: t for t in client.get("/v1/bank/tracks").json()["tracks"]}
+    assert "database management systems" in tracks["dbms_verbal"]["aliases"]
+    assert all(isinstance(t["aliases"], list) for t in tracks.values())
+
+
 def test_bank_health_counts_each_round_type(client):
     """M06's plan-time probe asks per track; a total hides a thin corner."""
     body = client.get("/v1/bank/health").json()
