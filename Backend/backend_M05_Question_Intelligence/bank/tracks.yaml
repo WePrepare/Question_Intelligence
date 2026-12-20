@@ -111,7 +111,10 @@ tracks:
     group: Data
     blurb: Statistics, experiments, SQL for analysis, spreadsheets and dashboards.
   ai_apps_verbal:
-    title: Applied AI and LLMs
+    # Was "Applied AI and LLMs": a student who picked it was asked two vision
+    # questions and read that as mis-tagged (e2e 2026-12-20, finding 15). The
+    # track has always covered vision and NLP (the blurb says so); now its name does.
+    title: "Applied AI: LLMs, NLP and vision"
     group: AI and ML
     blurb: RAG, prompting, agents, fine-tuning and evaluation, vision and NLP, and models in production.
   devops_verbal:

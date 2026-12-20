@@ -300,3 +300,10 @@ def test_flagging_excludes_the_item_and_queues_the_retraction_when_m04_is_down(c
     assert body["retraction_sent"] is False
     assert body["retraction_pending"] is True
     assert "queued" in body["note"]
+
+
+def test_the_applied_ai_track_names_everything_it_asks_about(client):
+    """It asks vision questions too; its title says so (e2e 2026-12-20, finding 15)."""
+    tracks = {t["round_type"]: t for t in client.get("/v1/bank/tracks").json()["tracks"]}
+    title = tracks["ai_apps_verbal"]["title"]
+    assert "LLMs" in title and "vision" in title
