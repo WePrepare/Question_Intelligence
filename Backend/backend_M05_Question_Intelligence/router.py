@@ -365,6 +365,9 @@ def bank_tracks() -> dict:
                 or " ".join(w.upper() if len(w) <= 3 else w.capitalize() for w in words),
                 "group": group,
                 "blurb": info.get("blurb") or "",
+                # What a job posting calls it when the title does not say it (M02
+                # grounds a posting's subject in this track's concepts, 2026-12-20).
+                "aliases": [str(a) for a in info.get("aliases") or []],
                 # Which kind of interviewer runs it (M06 `panel.py`).
                 "kind": info.get("kind") or "technical",
                 # Asked in a mixed interview when nothing says otherwise
