@@ -250,6 +250,8 @@ def _snapshot(question: Question) -> dict[str, Any]:
         "time_budget_s": question.time_budget_s,
         "status": question.status,
         "scored_use_approved": question.scored_use_approved,
+        "theta_eligible": question.theta_eligible,
+        "flagged_broken": question.quality.flagged_broken,
     }
 
 
@@ -261,6 +263,8 @@ def _restore(question: Question, snap: dict[str, Any]) -> None:
     question.time_budget_s = snap["time_budget_s"]
     question.status = snap["status"]
     question.scored_use_approved = snap["scored_use_approved"]
+    question.theta_eligible = snap["theta_eligible"]
+    question.quality.flagged_broken = snap["flagged_broken"]
 
 
 def _apply(question: Question, action: str, changes: dict[str, Any]) -> None:
@@ -311,12 +315,22 @@ def _apply(question: Question, action: str, changes: dict[str, Any]) -> None:
                 raise ReviewError("cannot approve an item without a reference and 2 key points")
             question.status = ItemStatus.active
             question.scored_use_approved = True
+            # "Counts for scoring" has two halves: the answer is marked, and the
+            # mark moves the student's level in M04 (`theta_eligible`, which
+            # decides whether M13 is sent the item's parameters). Only the first
+            # was set, so 1,121 approved questions never moved a level
+            # (found 2026-12-25). Grounded items never get here (`decide`).
+            question.theta_eligible = question.provenance is not Provenance.grounded
+            # A person has looked at whatever a student reported (flags.py).
+            question.quality.flagged_broken = 0
         elif action == "reject":
             question.status = ItemStatus.retired
             question.scored_use_approved = False
+            question.theta_eligible = False
         elif action == "edit":
             question.status = ItemStatus.in_review
             question.scored_use_approved = False
+            question.theta_eligible = False
         else:
             raise ReviewError(f"unknown action {action!r}")
     except Exception:
@@ -325,8 +339,10 @@ def _apply(question: Question, action: str, changes: dict[str, Any]) -> None:
 
 
 def in_queue(question: Question) -> bool:
+    """Waiting for a person: a draft nobody approved, or a question a student
+    reported as broken, which is out of every interview until one decides."""
     return (
-        not question.scored_use_approved
+        (not question.scored_use_approved or question.quality.flagged_broken > 0)
         and question.status not in (ItemStatus.retired, ItemStatus.broken)
         and question.provenance is not Provenance.grounded
     )

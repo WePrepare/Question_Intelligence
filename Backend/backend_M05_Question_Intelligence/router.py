@@ -34,6 +34,7 @@ from pydantic import BaseModel, Field
 
 from . import bank as bank_module
 from . import exposure as exposure_module
+from . import flags as flags_module
 from . import m04_client
 from . import ontology as ontology_module
 from . import review as review_module
@@ -410,6 +411,8 @@ def flag_question(
     if question is None:
         raise HTTPException(status_code=404, detail="no such question")
     question.quality.flagged_broken += 1
+    # On disk too, or the next restart hands the question straight back.
+    flags_module.record(question_id, request.reason)
     log.warning("item %s flagged: %s %s", question_id, request.reason, request.note)
     retraction = m04_client.retract(question_id, reason=f"question_flagged:{request.reason}")
     if retraction.sent:
@@ -420,7 +423,8 @@ def flag_question(
     else:
         note = (
             "The item is excluded from future selection. M04 could not be reached, so the "
-            "retraction is queued and will be sent by `jobs/retry_retractions`; until it is, "
+            "retraction is queued and is sent with the next one that gets through, or at the "
+            "next start; until it is, "
             "the item's earlier answers may still be moving mastery."
         )
     return {
@@ -467,6 +471,12 @@ def _review_item(question: Question, everything: list[Question]) -> dict:
         "concepts": [c.concept_id for c in question.concepts],
         "provenance": question.provenance.value,
         "status": question.status.value,
+        # Why students reported it, oldest first; empty for an ordinary draft.
+        "flags": (
+            [{"reason": f["reason"], "at": f["at"]} for f in flags_module.history(str(question.id))]
+            if question.quality.flagged_broken
+            else []
+        ),
         "checks": [c.as_dict() for c in review_module.automatic_checks(question, everything)],
         # Said in the payload so the UI cannot imply otherwise.
         "machine_verified_reference": False,
@@ -496,6 +506,8 @@ def review_queue(
     loaded = bank_module.load()
     everything = list(loaded.questions)
     pending = [q for q in everything if review_module.in_queue(q)]
+    # The playlist is not reviewed item by item, but one a student reported is.
+    pending += [q for q in loaded.playlist if q.quality.flagged_broken]
     if track:
         pending = [q for q in pending if review_module.track_of(q) == track]
     asked = usage_module.counts()
@@ -632,6 +644,8 @@ def select(
         # round and tells the student honestly, which it cannot do if this
         # looks like a crash.
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if request.preview:
+        return result
     # A draft served is a draft a student met (usage.py, 2026-11-22): the
     # review queue puts the ones met most first.
     served = loaded.get(result.question_id)

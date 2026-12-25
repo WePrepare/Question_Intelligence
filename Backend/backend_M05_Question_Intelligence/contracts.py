@@ -495,6 +495,11 @@ class SelectionRequest(BaseModel):
     #: on hashing and then whatever DSA ranked highest, because the debt's
     #: ×1.8 lost to the recency and repeat penalties on a second hashing item.
     only_concepts: list[str] = Field(default_factory=list, max_length=8)
+    #: 2026-12-25: only looking. M06 asks ahead so the next line's voice can be
+    #: made, and asks at planning time whether a track holds anything at all.
+    #: The choice is the same; nobody has met the question, so it is counted
+    #: neither as served (usage.py) nor toward exposure (FR-5.12).
+    preview: bool = False
 
     def on_concepts(self, question: Question) -> bool:
         """Whether an item may be asked under `only_concepts` — any concept it

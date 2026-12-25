@@ -263,11 +263,16 @@ def load(*, refresh: bool = False) -> Bank:
 
     # Human decisions are replayed over the freshly parsed YAML, so a boot
     # never quietly un-approves (or un-rejects) what a reviewer decided.
-    from . import review
+    from . import flags, review
 
-    replayed = review.store().replay(questions)
+    replayed = review.store().replay([*questions, *playlist])
     if replayed:
         log.info("bank: replayed %d review decisions", replayed)
+    # Then the flags no reviewer has answered since, so what a student reported
+    # stays out of every interview across a restart (flags.py).
+    flagged = flags.replay([*questions, *playlist], review.store().history())
+    if flagged:
+        log.info("bank: %d flags still waiting for a reviewer", flagged)
 
     _cached = Bank(questions=questions, playlist=playlist, by_label=labels)
     return _cached

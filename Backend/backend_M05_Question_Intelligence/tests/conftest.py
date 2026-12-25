@@ -167,3 +167,17 @@ def req_fixture() -> SelectionRequest:
         theta_seeded_from="cold",
         time_remaining_s=1800,
     )
+
+
+@pytest.fixture(autouse=True)
+def _flag_log(monkeypatch, tmp_path):
+    """A flag is written to disk and replayed at load (flags.py, 2026-12-25):
+    into the test's own folder, never the developer's log. The flags a test
+    raised are cleared from the bank every test shares."""
+    from backend_M05_Question_Intelligence import bank as bank_module
+
+    monkeypatch.setenv("M05_FLAG_LOG", str(tmp_path / "flags.jsonl"))
+    yield
+    if bank_module._cached is not None:
+        for question in (*bank_module._cached.questions, *bank_module._cached.playlist):
+            question.quality.flagged_broken = 0
