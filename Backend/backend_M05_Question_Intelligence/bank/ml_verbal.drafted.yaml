@@ -14,32 +14,32 @@ items:
     concepts:
     - id: concept:ml_problem_framing
       weight: 0.7
-    reference_answer: I would treat this as a supervised regression problem because the goal is to predict
-      a numeric value – the house price – from known features. That means we need a labelled dataset where
-      each row includes the price. I would choose a regression-oriented model such as linear regression
-      or a tree-based regressor, and use a loss like mean squared error. Since we care about how well
-      the model will work on unseen houses, I would set aside a validation set or use k-fold cross-validation
-      to estimate performance. Finally, I’d plan for feature engineering – encoding categorical variables
-      like neighbourhood, scaling area, and possibly creating interaction terms – before training the
-      model.
+    reference_answer: 'I would treat this as a supervised regression problem, because the goal is to predict
+      a number, the price, from known features, and we have past sales with their prices to learn from.
+      I would start with a simple baseline such as linear regression, then try a tree-based model, trained
+      with a regression loss such as squared or absolute error. Because the business wants future prices,
+      I would not test on a random split: I would train on earlier sales and test on the most recent ones,
+      so the score reflects predicting forward in time. Features need work too: encoding the neighbourhood,
+      using the area, and leaving out anything only known after the sale. I would report the error in
+      rupees, so the business can judge whether it is good enough.'
     key_points:
     - id: kp_1
-      statement: Identifies the task as a supervised regression problem.
+      statement: Identifies the task as supervised regression, because the target is a number and past
+        prices are known.
       required: true
     - id: kp_2
-      statement: Mentions that the target variable is continuous (price) and that a loss function like
-        MSE will be used.
+      statement: Names a regression loss or metric such as mean squared error or mean absolute error.
       required: true
     - id: kp_3
-      statement: Notes that a train-test split or cross-validation is needed to evaluate generalisation.
+      statement: Tests on later sales than it trains on, because the goal is future prices.
       required: false
     - id: kp_4
-      statement: States that feature engineering (e.g., handling categorical location data) will be part
-        of the pipeline.
+      statement: Mentions preparing features, such as encoding the neighbourhood, and avoiding ones known
+        only after the sale.
       required: false
     hint_ladder:
     - Think about the nature of the target variable.
-    - What evaluation strategy ensures the model will work on new data?
+    - The business wants future prices. Which sales should you test on?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -59,28 +59,27 @@ items:
       weight: 0.7
     - id: concept:clustering
       weight: 0.15
-    reference_answer: Since the data have no labels, the problem is an unsupervised learning task – we’re
-      looking for natural groupings of customers, i.e., clustering. The objective is to represent each
-      transaction by features (frequency, monetary value, product categories) and then apply a similarity
-      measure and a clustering algorithm such as K-means or DBSCAN. Because there’s no ground-truth label,
-      we evaluate the result with internal metrics like silhouette score or by checking whether the discovered
-      segments align with business insights (e.g., high-value vs occasional shoppers). The framing also
-      tells us we must preprocess the data (normalisation, handling sparsity) before clustering.
+    reference_answer: 'With no labels, this is unsupervised learning, and grouping customers is clustering.
+      The first decision is the unit: we have transactions, but we want segments of customers, so I would
+      sum up each customer''s transactions into features such as how often they buy, how much they spend,
+      how recently, and in which categories. Then I would scale the features, because clustering depends
+      on distances, and run something like K-means or a density-based method. There are no right answers
+      to score against, so I would use internal measures such as the silhouette score, check that the
+      segments stay stable when I resample the data, and above all ask whether the business can act on
+      them, for example a different offer for lapsed big spenders.'
     key_points:
     - id: kp_1
       statement: Classifies the task as unsupervised learning, specifically clustering.
       required: true
     - id: kp_2
-      statement: Explains that there is no target variable, so the goal is to find structure in the feature
-        space.
+      statement: Explains there is no target variable, so the goal is to find structure.
       required: true
     - id: kp_3
-      statement: Mentions the need to choose a similarity metric and a clustering algorithm (e.g., K-means,
-        hierarchical).
+      statement: Turns transactions into one row of features per customer before clustering.
       required: false
     - id: kp_4
-      statement: Highlights evaluation challenges, such as using silhouette score or business validation
-        rather than traditional accuracy.
+      statement: Evaluates with silhouette, stability or business usefulness, because there is no accuracy
+        to compute.
       required: false
     hint_ladder:
     - What’s missing that would make this a supervised problem?
@@ -101,10 +100,12 @@ items:
     concepts:
     - id: concept:probability_for_ml
       weight: 0.7
-    reference_answer: Using Bayes theorem, the posterior probability P(Disease|Positive) = (0.99 × 0.01)
-      / [(0.99 × 0.01) + (0.05 × 0.99)] ≈ 0.0099 / 0.0594 ≈ 0.166, or about 16.6%. So even with a test
-      that is 99% sensitive and 95% specific, a positive result only implies roughly a 17% chance of actually
-      having the disease because the disease is rare.
+    reference_answer: By Bayes' theorem, I divide the true positives by all the positives. True positives
+      are 0.99 times 0.01, which is 0.0099. False positives are 0.05 times 0.99, which is 0.0495. So the
+      answer is 0.0099 divided by 0.0594, about 0.167, or roughly 17 percent. In a group of 10,000 people,
+      100 are ill and 99 of them test positive, but 495 healthy people test positive too, so only 99 of
+      the 594 positives are real. The test is good, but the disease is rare, so false alarms from the
+      many healthy people outnumber the real cases.
     key_points:
     - id: kp_1
       statement: Computes the posterior probability as (sensitivity × prevalence) / [(sensitivity × prevalence)
@@ -164,8 +165,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   linear_algebra_for_ml__q1:
-    stem: If you have two feature vectors **a** and **b**, why does their dot product tell you about the
-      similarity of the corresponding data points?
+    stem: If you have two feature vectors, a and b, why does their dot product tell you about how similar
+      the two data points are?
     modality: verbal
     round_types:
     - ml_verbal
@@ -183,16 +184,16 @@ items:
       a clean similarity score between -1 and 1.
     key_points:
     - id: kp_1
-      statement: Explains that the dot product equals the product of magnitudes times the cosine of the
-        angle between the vectors.
+      statement: Explains that the dot product equals the product of the two lengths times the cosine
+        of the angle between them.
       required: true
     - id: kp_2
-      statement: States that a larger positive dot product means a smaller angle, i.e., higher similarity,
-        while a zero or negative value indicates orthogonal or opposite directions.
+      statement: States that for vectors of the same length a larger dot product means a smaller angle,
+        so more similar directions; zero means orthogonal and negative means opposite.
       required: true
     - id: kp_3
-      statement: Mentions that scaling either vector scales the dot product proportionally, so normalization
-        is often applied before using it as a similarity measure.
+      statement: Mentions that length also changes the dot product, so vectors are often normalised first,
+        which gives cosine similarity.
       required: false
     hint_ladder:
     - Think about the geometric interpretation of the dot product.
@@ -203,8 +204,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   linear_algebra_for_ml__q2:
-    stem: During training a linear regression model, you notice the weight matrix is singular. What does
-      that imply about the data, and how would you fix it?
+    stem: You solve a linear regression with the normal equations and the solver says the matrix X transpose
+      X is singular. What does that imply about the data, and how would you fix it?
     modality: verbal
     round_types:
     - ml_verbal
@@ -217,32 +218,32 @@ items:
       weight: 0.15
     - id: concept:dimensionality_reduction
       weight: 0.15
-    reference_answer: A singular weight matrix arises because the normal-equation matrix XᵀX is not full
-      rank – some columns of the design matrix are linear combinations of others. Consequently the least-squares
-      solution is not unique and the inverse required for OLS does not exist, causing numerical instability.
-      To resolve this you can drop or combine the collinear features, or introduce regularisation such
-      as ridge regression, which adds λI to XᵀX and makes it invertible. Another approach is to apply
-      dimensionality reduction (e.g., PCA) to obtain a set of independent components before fitting the
-      model.
+    reference_answer: 'A singular X transpose X means the columns of the data matrix are linearly dependent:
+      at least one feature is an exact combination of others. Common causes are a duplicated column, a
+      constant column beside the intercept, a full set of one-hot columns beside the intercept, or more
+      features than rows. Then there is no unique solution, because infinitely many weight vectors fit
+      the data equally well, so the inverse in the formula does not exist. I would find and drop the redundant
+      columns, or drop one dummy per category. Otherwise I would use ridge regression, which adds lambda
+      times the identity and makes the matrix invertible, or solve with a pseudo-inverse. PCA also works
+      if I keep only components with non-zero variance.'
     key_points:
     - id: kp_1
-      statement: States that a singular weight matrix means the design matrix X'X is not full rank, i.e.,
-        columns are linearly dependent.
+      statement: States that a singular X transpose X means some columns are linear combinations of others.
       required: true
     - id: kp_2
-      statement: Describes that this leads to infinite solutions for the normal equations, making ordinary
-        least squares unstable.
+      statement: Explains that there are then infinitely many least-squares solutions, so the weights
+        are not unique.
       required: true
     - id: kp_3
-      statement: Proposes remedies such as removing redundant features, applying regularisation (e.g.,
-        ridge regression), or using dimensionality reduction like PCA.
+      statement: Proposes a remedy such as removing redundant features, ridge regression or a pseudo-inverse.
       required: true
     - id: kp_4
-      statement: Optionally mentions checking for duplicate or constant columns as a quick fix.
+      statement: Mentions a typical cause, such as duplicate or constant columns, or one-hot columns beside
+        an intercept.
       required: false
     hint_ladder:
-    - Recall the condition for a matrix to be invertible.
-    - Think about the relationship between columns of the design matrix.
+    - When does a square matrix have no inverse?
+    - Think about the relationship between columns of the data matrix.
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -261,26 +262,26 @@ items:
       weight: 0.7
     - id: concept:logistic_regression
       weight: 0.15
-    reference_answer: Cross-entropy loss measures the negative log-likelihood of the true class, so it
-      heavily penalises predictions that are both confident and wrong, which aligns with the goal of a
-      probabilistic classifier. Its gradient with respect to the logit is simply (p − y), where p is the
-      predicted probability and y the label, giving a steady signal even when predictions are far from
-      the target. In contrast, mean-squared error treats the output as a regression target; when combined
-      with a sigmoid it multiplies the error by the sigmoid derivative, which can become very small near
-      the extremes, slowing learning. Hence cross-entropy leads to faster, more stable convergence for
-      binary logistic models.
+    reference_answer: Cross-entropy is the negative log-likelihood of the true class, so it is what you
+      get by fitting a probability model directly, and it punishes a confident wrong prediction very heavily.
+      With a sigmoid output, its gradient with respect to the logit is simply p minus y, so the worse
+      the mistake, the stronger the push to correct it. With mean squared error the gradient is p minus
+      y times the sigmoid's derivative, p times one minus p. When the model is confidently wrong that
+      derivative is almost zero, so it learns slowest exactly when it is most wrong. For logistic regression,
+      cross-entropy is also convex in the weights, so gradient descent can reach the global minimum, while
+      squared error on a sigmoid is not.
     key_points:
     - id: kp_1
-      statement: Cross-entropy penalises confident wrong predictions much more than MSE, encouraging probability-calibrated
-        outputs.
+      statement: Says cross-entropy penalises confident wrong predictions much more heavily than squared
+        error.
       required: true
     - id: kp_2
-      statement: Its derivative with respect to the logits is proportional to (prediction – label), leading
-        to smoother, non-vanishing gradients.
+      statement: Says its gradient with respect to the logit is the prediction minus the label, so it
+        stays large when the prediction is badly wrong.
       required: true
     - id: kp_3
-      statement: MSE can cause vanishing gradients when using a sigmoid output because the derivative
-        includes the sigmoid derivative squared.
+      statement: Explains that squared error multiplies the gradient by the sigmoid's derivative, which
+        is close to zero when the output saturates.
       required: false
     hint_ladder:
     - Think about how each loss reacts to a prediction of 0.99 when the true label is 0.
@@ -306,26 +307,25 @@ items:
       weight: 0.15
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: When you minimise a pure loss like MSE or cross-entropy, the optimizer focuses solely
-      on reducing error on the training set, so it can increase model complexity to fit noise, which shows
-      up as a rising validation loss. If the loss is augmented with a regularisation component—say, L2
-      weight decay—the objective also penalises large weight magnitudes, effectively constraining capacity
-      and encouraging smoother solutions that generalise better. Moreover, using a loss that is highly
-      sensitive to outliers, such as MSE on noisy labels, can force the model to chase rare extreme errors,
-      further driving over-fitting. Adding regularisation or switching to a more robust loss helps keep
-      validation loss from diverging.
+    reference_answer: 'This is overfitting: the model keeps fitting the training set, including its noise.
+      The loss plays a part in three ways. First, a plain loss such as cross-entropy or squared error
+      only rewards fitting the training data, so nothing holds the weights back; adding an L2 or L1 penalty
+      does. Second, cross-entropy itself can make the validation loss jump, because it punishes confident
+      mistakes very heavily: as the model grows overconfident, a few wrong validation examples cost a
+      great deal, even while accuracy barely changes. Label smoothing or early stopping helps there. Third,
+      squared error on data with outliers or wrong labels makes the model chase those points, and a robust
+      loss such as Huber is safer. I would check validation accuracy beside the loss to see which it is.'
     key_points:
     - id: kp_1
-      statement: A loss without regularisation (e.g., plain MSE or cross-entropy) only measures fit to
-        the training data, giving the optimizer freedom to memorize noise.
+      statement: Says a loss without a penalty only measures fit to the training data, so nothing discourages
+        fitting its noise.
       required: true
     - id: kp_2
-      statement: Adding a regularisation term (L2 or L1) to the loss penalises large weights, limiting
-        model capacity and helping validation loss stay stable.
+      statement: Proposes adding a regularisation term such as L2 or L1 to the loss.
       required: true
     - id: kp_3
-      statement: Choosing a loss that is overly sensitive to outliers, such as MSE on noisy targets, can
-        push the model to fit rare extreme points, worsening generalisation.
+      statement: Notes that cross-entropy punishes overconfident mistakes heavily, or that squared error
+        chases outliers.
       required: false
     hint_ladder:
     - What term can you add to the loss to discourage large weights?
@@ -348,27 +348,27 @@ items:
       weight: 0.7
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: When the training loss keeps falling but validation loss stops improving and then
-      climbs, it signals that the model is starting to overfit. The optimizer is still finding directions
-      that reduce error on the training set, but those directions do not generalise. Often this pattern
-      appears when the learning rate is too large, causing the updates to bounce around the optimum and
-      make the model chase noise. To fix it, you can lower the learning rate, use learning-rate decay,
-      or add regularisation such as L2 or early stopping, which will keep the validation loss from rising.
+    reference_answer: 'It says gradient descent is doing its job: it is still lowering the loss it was
+      given, the training loss. The trouble is that after some point the improvements are specific to
+      the training examples, so the model is overfitting. That is not a sign of a bad learning rate. A
+      learning rate that is too high shows up as a training loss that jumps about or grows, and here the
+      training loss falls smoothly. So I would keep the weights from the epoch with the lowest validation
+      loss, which is early stopping, and then reduce overfitting with regularisation, more or augmented
+      data, or a smaller model. Lowering the learning rate alone mostly delays the same rise.'
     key_points:
     - id: kp_1
-      statement: 'The model is beginning to overfit: it continues to fit training data while generalisation
-        degrades.'
+      statement: 'Identifies overfitting: training keeps improving while generalisation gets worse.'
       required: true
     - id: kp_2
-      statement: A learning rate that is too high can cause the optimizer to overshoot minima, leading
-        to unstable validation loss.
-      required: false
-    - id: kp_3
-      statement: Reducing the learning rate or adding regularisation can help the validation loss improve.
+      statement: Proposes early stopping, regularisation, more data or a smaller model.
       required: true
+    - id: kp_3
+      statement: Says the optimiser is working, and that a learning rate that is too high would show as
+        an unstable training loss instead.
+      required: false
     hint_ladder:
-    - Think about what drives the gap between training and validation curves.
-    - Consider the role of step size and when you might need to adjust it.
+    - Which of the two losses is gradient descent actually minimising?
+    - What would the training curve look like if the learning rate were too high?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -386,28 +386,28 @@ items:
     concepts:
     - id: concept:gradient_descent
       weight: 0.7
-    reference_answer: If you shuffle only once, each mini-batch contains the same subset of examples every
-      epoch, so the gradient estimate becomes biased toward that ordering. The updates become highly correlated,
-      reducing the stochastic noise that helps the optimizer escape shallow minima and plateaus. Consequently,
-      convergence can be slower and may settle in a sub-optimal region. Regularly reshuffling each epoch
-      restores the randomness, giving a more unbiased gradient estimate and typically faster, more robust
-      convergence.
+    reference_answer: With a single shuffle, every epoch uses the same mini-batches in the same order.
+      One pass still covers all the data, so training usually works, but the same examples are always
+      averaged together and the updates follow the same pattern each time, so errors from an unlucky order
+      repeat instead of cancelling out. Reshuffling gives new batches every epoch, so those errors average
+      out, and it often converges a little faster and more reliably. The effect is usually small if the
+      one shuffle was good. It is serious when there was no real shuffle, for example data sorted by class,
+      because then each batch contains one class and the model swings from one to the next.
     key_points:
     - id: kp_1
-      statement: Repeated batch ordering reduces gradient noise, making updates more correlated and potentially
-        causing the optimizer to get stuck in poor local minima.
+      statement: Says the same batches repeat in the same order, so the errors of the gradient estimates
+        repeat instead of averaging out.
       required: true
     - id: kp_2
-      statement: Lack of reshuffling can lead to slower convergence because the algorithm sees the same
-        data pattern each epoch.
-      required: false
-    - id: kp_3
-      statement: Proper reshuffling each epoch restores the stochastic property, improving exploration
-        of the loss surface.
+      statement: Says reshuffling each epoch gives fresh batches and usually steadier or faster convergence.
       required: true
+    - id: kp_3
+      statement: Notes the effect is often small after one good shuffle, but serious if the data is sorted,
+        for example by class.
+      required: false
     hint_ladder:
-    - Recall why stochasticity is introduced in SGD.
-    - Think about the gradient estimate bias when batches repeat.
+    - Which examples are averaged together in each batch, epoch after epoch?
+    - What would happen if the data were sorted by class?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -426,29 +426,31 @@ items:
       weight: 0.7
     - id: concept:data_leakage
       weight: 0.15
-    reference_answer: If validation accuracy is higher than test accuracy, it often means validation data
-      has been contaminated. A common leak is fitting scalers, encoders, or feature selection on the full
-      dataset before splitting, so the model indirectly sees information from the validation set. To fix
-      it, you should split the data first, then fit any preprocessing only on the training portion and
-      apply the same transformation to validation and test sets. Also ensure that no target-related features
-      are included. By keeping the test set completely untouched until final evaluation, the discrepancy
-      should disappear.
+    reference_answer: 'The most common cause is that I made many choices using the validation set. Picking
+      the best of many models or settings by validation score picks some luck too, so that score is optimistic,
+      and the test set shows the real level. The second cause is leakage between training and validation,
+      such as duplicate rows, several rows from the same person on both sides, or scaling and feature
+      selection fitted before the split. The third is that the test set is different: later in time, from
+      another source, or so small that its score is noisy. I would check the split and preprocessing for
+      leaks, compare the two sets, and use cross-validation or nested cross-validation for tuning. I would
+      not go back and tune on the test set to close the gap.'
     key_points:
     - id: kp_1
-      statement: Identifies that data leakage (e.g., using target information or scaling parameters from
-        the whole dataset) can inflate validation performance.
+      statement: Explains that choosing models or settings by validation score makes that score optimistic.
       required: true
     - id: kp_2
-      statement: Recommends re-splitting the data so that preprocessing is fit only on the training set
-        and applied to validation and test separately.
+      statement: Mentions leakage between training and validation, such as duplicates or preprocessing
+        fitted before splitting.
       required: true
     - id: kp_3
-      statement: Mentions that using a proper hold-out test set that is never touched during model development
-        prevents the gap.
+      statement: Mentions that the test set may come from a different distribution or be too small.
+      required: false
+    - id: kp_4
+      statement: Keeps the test set out of tuning and suggests cross-validation or a cleaner split.
       required: false
     hint_ladder:
-    - Think about what information might unintentionally flow from training to validation.
-    - Consider how you split the data and any preprocessing steps.
+    - How many decisions did you make by looking at the validation score?
+    - Could the test set differ from the validation set in some way?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -687,12 +689,13 @@ items:
       weight: 0.15
     - id: concept:linear_regression
       weight: 0.15
-    reference_answer: 'Adding an L2 term means we minimise the loss plus λ times the sum of squared weights.
-      The penalty shrinks all coefficients toward zero, preventing any single feature from dominating
-      and thus reducing model variance. As λ grows, the model becomes smoother and less sensitive to training
-      noise, which raises bias but lowers over-fitting, so validation error improves. In effect, λ lets
-      us balance bias and variance: a small λ keeps the model flexible, a large λ forces it toward a simpler,
-      higher-bias solution.'
+    reference_answer: Adding an L2 term means we minimise the usual loss plus lambda times the sum of
+      squared weights. The penalty shrinks the coefficients toward zero, so the model reacts less to noise
+      in the training sample, which lowers its variance. The price is some bias, because the weights are
+      held back from their best fit on the training data, so the training error goes up a little. If the
+      model was overfitting, validation error improves up to a point and then gets worse again as lambda
+      grows and the model underfits, so I would pick lambda by cross-validation. The features should be
+      on the same scale first, or the penalty treats them unfairly.
     key_points:
     - id: kp_1
       statement: Explains that L2 adds a penalty proportional to the sum of squared weights, discouraging
@@ -702,10 +705,12 @@ items:
       statement: Describes how the penalty reduces variance (overfitting) at the cost of increasing bias.
       required: true
     - id: kp_3
-      statement: Mentions that the regularisation strength λ controls the bias-variance trade-off.
+      statement: Mentions that the strength, lambda, controls the trade-off and is chosen on validation
+        data.
       required: false
     - id: kp_4
-      statement: Notes that weight decay is equivalent to L2 regularisation in gradient-descent training.
+      statement: Mentions scaling the features first, or that L2 is the same as weight decay under plain
+        gradient descent.
       required: false
     hint_ladder:
     - Think about what happens to the weight vector when the penalty term is large.
@@ -779,27 +784,28 @@ items:
       weight: 0.15
     - id: concept:data_leakage
       weight: 0.15
-    reference_answer: With an imbalanced binary dataset, a random k-fold split can put most minority samples
-      in a few folds, leaving other folds with almost no positives. That makes the measured accuracy swing
-      wildly and hides poor recall. The remedy is to use stratified k-fold, which forces each fold to
-      keep the original class proportion, so every validation set contains a representative minority sample.
-      Also, any preprocessing that uses the whole data—like scaling or feature selection—must be performed
-      inside the training part of each fold to avoid data leakage. Finally, report metrics such as precision,
-      recall, F1-score or AUROC, which reflect performance on the minority class better than plain accuracy.
+    reference_answer: With a random k-fold split on a small, imbalanced dataset, some folds may hold very
+      few positives, or none, so the scores swing from fold to fold. Accuracy also hides the problem,
+      because always predicting the majority class already looks good. I would use stratified k-fold,
+      which keeps the class proportions the same in every fold, and repeat it with different shuffles
+      to steady the average. Scaling, feature selection and any oversampling must be fitted inside the
+      training part of each fold, never before splitting, or information leaks into validation. And I
+      would report precision, recall, F1 or the area under the precision-recall curve for the minority
+      class, with the spread across folds.
     key_points:
     - id: kp_1
-      statement: Mentions that each fold may contain very few minority-class examples, causing high variance
-        in metrics.
+      statement: Mentions that some folds may contain very few minority examples, so the scores vary a
+        lot.
       required: true
     - id: kp_2
-      statement: Describes using stratified k-fold to preserve class distribution in every split.
+      statement: Describes using stratified k-fold to keep the class proportions in every fold.
       required: true
     - id: kp_3
-      statement: Notes that leaking information through preprocessing done before splitting can further
-        bias results.
+      statement: Notes that preprocessing or oversampling before splitting leaks information into validation.
       required: false
     - id: kp_4
-      statement: Suggests evaluating with metrics suited to imbalance (e.g., F1, AUROC) rather than accuracy.
+      statement: Suggests metrics suited to imbalance, such as F1 or the area under the precision-recall
+        curve, rather than accuracy.
       required: false
     hint_ladder:
     - Think about what each fold’s class distribution looks like.
@@ -810,9 +816,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   cross_validation__item_2:
-    stem: During model development you notice training error decreasing while validation error stays flat
-      after a few epochs. From a bias-variance viewpoint, what does this indicate about your current cross-validation
-      setup, and what change would you make?
+    stem: During cross-validation the training error keeps decreasing while the validation error stays
+      flat after a few epochs. What does this indicate about bias and variance, and would moving from
+      5 folds to 10 folds fix it?
     modality: verbal
     round_types:
     - ml_verbal
@@ -826,33 +832,30 @@ items:
       weight: 0.15
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: When the training loss keeps dropping but the validation loss plateaus, the model
-      is fitting the training folds too closely – a classic high-variance situation. It often means the
-      validation folds are too few or not representative enough, so the estimate is noisy and the model
-      appears to over-fit. To get a better picture, you can increase the number of folds, say from 5-fold
-      to 10-fold, which gives each validation set more data and reduces variance in the estimate. Alternatively,
-      you could set aside a larger hold-out validation set. Of course, you could also address the variance
-      directly by adding regularisation or simplifying the model, but the immediate cross-validation fix
-      is to use more folds for a more reliable estimate.
+    reference_answer: 'The gap between training and validation error is widening, so variance is growing:
+      the extra epochs are fitting details of the training folds that do not help on new data. More folds
+      will not fix that. Cross-validation measures a model; it does not improve it. Going from 5 to 10
+      folds trains each model on 90 percent of the data instead of 80, which can help slightly, but each
+      validation fold gets smaller, so each fold''s score is noisier, and it costs twice the training.
+      The real changes are to the model: stop when validation error stops improving, add regularisation,
+      simplify the model or get more data. If the estimate itself is noisy, repeated stratified k-fold
+      steadies it.'
     key_points:
     - id: kp_1
-      statement: Identifies that low training error and unchanged validation error suggests high variance
-        (overfitting) on the training folds.
+      statement: Identifies the growing gap as variance, the start of overfitting.
       required: true
     - id: kp_2
-      statement: Explains that the validation folds may be too small or not representative, causing optimistic
-        training performance.
-      required: false
+      statement: Says more folds only change how the model is measured, not how well it generalises.
+      required: true
     - id: kp_3
-      statement: Recommends increasing the number of folds (e.g., from 5-fold to 10-fold) or using a hold-out
-        validation set to get a more stable estimate.
+      statement: Proposes early stopping, regularisation, a simpler model or more data.
       required: true
     - id: kp_4
-      statement: Mentions regularisation or simplifying the model as alternative ways to reduce variance.
+      statement: Knows that more folds mean more training data per fold but smaller validation folds.
       required: false
     hint_ladder:
-    - What does a gap between training and validation error usually signal?
-    - How does the size of each validation fold affect variance of the estimate?
+    - Does cross-validation change the model, or measure it?
+    - With 10 folds instead of 5, how large is each validation fold?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -874,26 +877,24 @@ items:
       weight: 0.15
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: 'When you one-hot encode a categorical variable with dozens or hundreds of distinct
-      values, each level becomes its own binary column. This inflates the feature space dramatically,
-      making the model highly flexible and prone to fit noise in the training data, which shows up as
-      a low training error but a high test error – classic overfitting. To address it, you can reduce
-      the dimensionality: group rare categories into an "Other" bucket, use target/mean encoding, or apply
-      a technique like PCA on the sparse matrix. Adding regularisation such as L1 (which also performs
-      feature selection) or L2 helps constrain the coefficients. Finally, make sure the encoder is fitted
-      only on the training split so that no information leaks into the test set.'
+    reference_answer: 'One-hot encoding turns each of the many levels into its own column, so the model
+      gains hundreds of weights, many of them learned from only a handful of rows. It can fit the noise
+      in those rows, which gives low training error and high test error. I would group rare levels into
+      an "other" category, or use target encoding, computed out of fold and smoothed, because it uses
+      the label and can leak it. Regularisation helps as well: ridge shrinks the weights of rare levels,
+      and lasso can drop them. I would also fit the encoder on the training data only and have a rule
+      for levels that first appear in the test set.'
     key_points:
     - id: kp_1
-      statement: One-hot encoding many levels creates a high-dimensional sparse feature space, increasing
-        variance and causing overfitting.
+      statement: Explains that many one-hot columns add many weights learned from few rows, which causes
+        overfitting.
       required: true
     - id: kp_2
-      statement: Possible remedies include dropping rare categories, using target/mean encoding, applying
-        dimensionality reduction (e.g., PCA), or adding regularisation (L1/L2).
+      statement: Names a remedy such as grouping rare categories, target encoding or L1 or L2 regularisation.
       required: true
     - id: kp_3
-      statement: Ensuring the encoding is fitted only on training data avoids data leakage into the test
-        set.
+      statement: Mentions fitting the encoder on training data only, computing target encoding out of
+        fold, or handling unseen levels.
       required: false
     hint_ladder:
     - Think about the effect of high-dimensional sparse vectors on model variance.
@@ -904,9 +905,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   feature_engineering__q2:
-    stem: During a Kaggle competition you built a gradient-boosted tree model and observed that scaling
-      numeric features (standardisation) improved its performance. Why does scaling affect tree-based
-      models, and is it always advisable?
+    stem: During a Kaggle competition you standardised the numeric features of a gradient-boosted tree
+      model and the score improved slightly. Should scaling matter for a tree-based model, and how would
+      you explain the improvement?
     modality: verbal
     round_types:
     - ml_verbal
@@ -919,31 +920,29 @@ items:
       weight: 0.15
     - id: concept:gradient_descent
       weight: 0.15
-    reference_answer: Pure decision-tree splits look only at orderings of values, so multiplying a numeric
-      feature by a constant does not affect where the optimal split lies – the algorithm is scale-invariant.
-      However, many modern gradient-boosted frameworks (like XGBoost or LightGBM) add regularisation terms
-      on leaf weights that are optimised with gradient descent; these terms depend on the scale of the
-      feature values. When features have vastly different ranges, the gradient steps can be dominated
-      by large-scale features, hurting convergence. In such cases standardising numeric columns can lead
-      to smoother training and slightly better performance. That said, scaling is not a blanket requirement
-      for tree-based models; it only matters for implementations that blend tree learning with gradient-based
-      optimisation or when you combine trees with linear models.
+    reference_answer: 'It should not matter. A tree splits on whether a value is above or below a threshold,
+      so only the order of the values counts, and standardising keeps the order. That stays true for gradient
+      boosting: XGBoost and LightGBM compute leaf weights from the gradients of the loss, not from the
+      size of the feature values. So I would suspect something else: normal variation between runs or
+      folds, a slightly different binning of the values, or another change made at the same time. I would
+      rerun with several seeds and compare the difference with the spread. Scaling does matter for a linear
+      booster, or when trees are combined with models such as k-NN, SVMs, linear models or neural networks.'
     key_points:
     - id: kp_1
-      statement: Tree algorithms are invariant to monotonic transformations, so pure scaling should not
-        change split decisions.
+      statement: Explains that tree splits depend only on the order of values, so scaling should not change
+        them.
       required: true
     - id: kp_2
-      statement: Scaling can help when the implementation uses gradient-based leaf-weight optimisation
-        or regularisation that depends on feature magnitudes.
+      statement: Says the small gain is probably noise or another change, and checks it with several seeds
+        or folds.
       required: true
     - id: kp_3
-      statement: Therefore scaling is not universally required; it is only beneficial for certain implementations
-        or when features are combined with linear components.
+      statement: Names where scaling does matter, such as linear models, k-NN, SVMs, neural networks or
+        a linear booster.
       required: false
     hint_ladder:
-    - Recall how tree splits are chosen.
-    - Think about interaction with regularisation or early-stopping.
+    - How does a tree decide where to split?
+    - How would you tell a real improvement from luck?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1007,29 +1006,29 @@ items:
       weight: 0.7
     - id: concept:classification_metrics
       weight: 0.15
-    reference_answer: When label leakage occurs, the model receives features that are directly derived
-      from or highly correlated with the target, so it can almost perfectly rank positive versus negative
-      instances. This pushes the AUC to near 1, making the metric look excellent even though the model
-      hasn't learned any genuine patterns. Consequently, the reported performance is misleading; once
-      the model is deployed on clean, non-leaked data, its predictive power drops dramatically, potentially
-      causing wrong forecasts or decisions. The practical impact is wasted engineering effort, possible
-      financial loss, and damage to stakeholder confidence. Detecting and removing leakage is essential
-      to obtain a realistic evaluation.
+    reference_answer: Label leakage means a feature carries information that comes from the outcome itself,
+      or is only recorded after it, so the model can almost read the answer off that column. It then ranks
+      nearly every positive above every negative, and the AUC goes close to 1, on the hold-out set too,
+      because the hold-out rows contain the same leaked column. The score says nothing about real predictive
+      power. In production that information does not exist yet at prediction time, so performance collapses.
+      The costs are wrong decisions, wasted work and lost trust. I would look for it by checking when
+      each feature is recorded, looking at any feature with suspiciously high importance, and treating
+      a near-perfect score as a warning.
     key_points:
     - id: kp_1
-      statement: Leakage gives the model access to information that correlates perfectly with the label,
-        so it can separate classes almost flawlessly, driving AUC close to 1.
+      statement: Says the leaked feature gives away the label, so the model can rank the classes almost
+        perfectly and AUC goes close to 1.
       required: true
     - id: kp_2
-      statement: The inflated metric hides the model's true ability to generalise to unseen, clean data.
+      statement: Explains that the hold-out set has the same leak, so its score hides the true ability.
       required: true
     - id: kp_3
-      statement: In production the model will perform far worse, leading to poor business decisions or
-        loss of trust.
+      statement: Says performance collapses in production, where that information is not available at
+        prediction time.
       required: true
     - id: kp_4
-      statement: Detecting leakage early saves time and resources by prompting a redesign of the feature
-        pipeline.
+      statement: Mentions how to find it, such as checking when each feature is recorded or distrusting
+        near-perfect scores.
       required: false
     hint_ladder:
     - Recall what AUC measures and what the model actually sees.
@@ -1053,32 +1052,31 @@ items:
       weight: 0.7
     - id: concept:class_imbalance
       weight: 0.15
-    reference_answer: A 95% accuracy with a low F1 usually signals a class-imbalance problem. If, say,
-      90% of samples belong to the negative class, a model that predicts everything negative will still
-      be 90% accurate, but precision and recall for the positive class will be near zero, dragging the
-      F1 down to around 0.45. I would first look at the confusion matrix to see how many true positives
-      we actually have and compare it with the class distribution. If imbalance is confirmed, I’d try
-      techniques like oversampling the minority class, using class-weighted loss, or switching to a metric
-      such as ROC-AUC that is less affected by skewed classes. This would give a clearer picture of the
-      model’s real performance.
+    reference_answer: This usually means the classes are imbalanced, and the model does poorly on the
+      rare one. Say 50 of 1,000 cases are positive, and the model finds 20 of them with 20 false alarms.
+      It makes 50 mistakes, so accuracy is 95 percent, but precision is 50 percent, recall is 40 percent
+      and F1 is about 0.44. The many easy negatives hide the failure. I would look at the confusion matrix
+      and the class counts first, then at precision and recall separately, to see whether it misses positives
+      or raises false alarms. Then I would try a different decision threshold, class weights or resampling
+      of the training data, and follow the precision-recall curve, because accuracy says little here.
     key_points:
     - id: kp_1
-      statement: Identifies that the data is highly imbalanced, with the majority class dominating accuracy.
+      statement: Identifies class imbalance, with the majority class dominating accuracy.
       required: true
     - id: kp_2
-      statement: Explains that precision and recall (hence F1) are sensitive to minority-class performance,
-        unlike accuracy.
+      statement: Explains that F1 depends on precision and recall for the positive class, which accuracy
+        hides.
       required: true
     - id: kp_3
-      statement: Suggests checking the confusion matrix and class distribution to confirm imbalance.
+      statement: Suggests checking the confusion matrix and class counts, and precision and recall separately.
       required: false
     - id: kp_4
-      statement: Recommends using resampling, class weighting, or alternative metrics (e.g., ROC-AUC)
-        to get a more realistic assessment.
+      statement: Recommends moving the threshold, class weights or resampling, or judging by the precision-recall
+        curve.
       required: false
     hint_ladder:
-    - What does the confusion matrix reveal about true/false positives?
-    - Think about how class distribution influences each metric.
+    - What does the confusion matrix reveal about true and false positives?
+    - How accurate is a model that always predicts the common class?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1098,31 +1096,27 @@ items:
       weight: 0.7
     - id: concept:class_imbalance
       weight: 0.15
-    reference_answer: Changing the decision threshold slides the operating point along the ROC curve.
-      If we lower the threshold we label more instances as positive, which raises recall because we catch
-      more true disease cases, but precision drops because we also generate more false positives. Raising
-      the threshold does the opposite – higher precision, lower recall. The ROC-AUC, however, is computed
-      by integrating over all possible thresholds, so moving the threshold does not alter the AUC itself;
-      it only changes where we are on the curve. In a medical setting the priority is often high recall
-      to avoid missing patients, even if it means more unnecessary follow-ups, so I would pick a threshold
-      that gives an acceptable balance, perhaps by maximizing F1 or by assigning explicit costs to false
-      negatives versus false positives.
+    reference_answer: 'Changing the threshold moves you along the ROC curve. If I lower it, more people
+      are labelled positive: recall rises, because I catch more true cases, but precision usually drops,
+      because I also flag more healthy people. Raising it does the opposite. The ROC-AUC does not change,
+      because it already summarises every threshold; it depends only on how well the scores rank ill patients
+      above healthy ones. In a screening test, missing an ill patient is usually worse than an extra follow-up,
+      so I would favour high recall. I would choose the threshold on validation data, either from a required
+      recall or from the costs of a missed case and a false alarm, and then check it once on the test
+      set.'
     key_points:
     - id: kp_1
-      statement: Describes that lowering the threshold increases recall (more positives detected) but
-        reduces precision (more false positives).
+      statement: Says lowering the threshold raises recall and usually lowers precision.
       required: true
     - id: kp_2
-      statement: Notes that ROC-AUC is threshold-independent; moving the threshold moves you along the
-        ROC curve but does not change the AUC value.
+      statement: Says ROC-AUC does not depend on the threshold; moving it only moves you along the curve.
       required: true
     - id: kp_3
-      statement: 'Explains the practical trade-off: in medicine you may prefer higher recall to catch
-        disease cases, accepting lower precision and more follow-up tests.'
+      statement: 'Explains the medical trade-off: a missed case usually costs more than an extra follow-up.'
       required: false
     - id: kp_4
-      statement: Mentions that the optimal threshold can be chosen by maximizing a metric like F1 or using
-        a cost-sensitive analysis.
+      statement: Chooses the threshold on validation data from a target recall, costs or a metric such
+        as F1.
       required: false
     hint_ladder:
     - What happens to true-positive and false-positive rates when you move the threshold?
@@ -1147,25 +1141,27 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: 'A higher validation RMSE compared to training RMSE usually signals that the model
-      is overfitting – it has learned patterns specific to the training data that don’t generalise. I
-      would first look at model complexity: many features, high-degree polynomial terms, or no regularisation
-      can inflate variance. Adding L2 regularisation or reducing the feature set can help. I’d also run
-      k-fold cross-validation to see if the error gap is consistent across folds, confirming it isn’t
-      a fluke. Finally, I’d verify that preprocessing (scaling, encoding) is applied identically to training
-      and validation data to rule out data leakage.'
+    reference_answer: 'A validation RMSE well above the training RMSE usually means overfitting: the model
+      has learned details of the training data that do not carry over. I would check the model''s complexity
+      first: many features for the number of rows, high-degree polynomial terms, or no regularisation.
+      Reducing features or adding a ridge penalty should close the gap. I would run k-fold cross-validation
+      to see whether the gap appears in every fold or was an unlucky split. I would also look at the largest
+      validation errors, because RMSE squares them, so a few outliers can cause the whole gap. Finally
+      I would check that the validation data gets the same preprocessing and comes from the same kind
+      of data. Leakage is not the suspect here; it would make validation look too good.'
     key_points:
     - id: kp_1
-      statement: Identifies that a large gap between training and validation error indicates overfitting.
+      statement: Identifies overfitting as the usual reason for the gap.
       required: true
     - id: kp_2
-      statement: Suggests checking model complexity, feature count, and regularisation strength.
+      statement: Suggests checking model complexity, the number of features and regularisation.
       required: true
     - id: kp_3
-      statement: Recommends using cross-validation or a hold-out set to verify the gap persists.
+      statement: Recommends cross-validation to see whether the gap persists.
       required: false
     - id: kp_4
-      statement: Mentions possible data leakage or mismatched preprocessing as alternative causes.
+      statement: Mentions other causes, such as outliers, different preprocessing or validation data from
+        a different distribution.
       required: false
     hint_ladder:
     - Think about what the error gap tells you about bias vs variance.
@@ -1231,28 +1227,29 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: 'First, I would avoid using plain accuracy because the 0.3% fraud class would be
-      swamped by the majority. I’d start with a data-level fix: either undersample the legitimate transactions
-      to get a more balanced ratio, oversample the fraud cases, or apply SMOTE to synthesize new fraud
-      examples. I’d keep the test set untouched and use stratified k-fold cross-validation on the resampled
-      training folds to prevent leakage. In parallel, I’d consider algorithmic fixes like setting a higher
-      class weight for fraud in the loss function. Finally, I’d evaluate using recall, precision, F1-score,
-      or the precision-recall AUC to ensure the model truly captures the minority class.'
+    reference_answer: 'Before anything else I would split the data, stratified so every part keeps the
+      real 0.3 percent, and by time if the model will score future transactions. The validation and test
+      sets stay at that real rate. Then, on the training data only, I have two choices: class weights,
+      so a missed fraud costs more in the loss, or resampling, by undersampling genuine transactions,
+      or oversampling fraud, for example with SMOTE. With cross-validation, resampling goes inside each
+      training fold, or copies of the same fraud leak into validation. I would judge the model by recall,
+      precision and the area under the precision-recall curve, never accuracy, because predicting "no
+      fraud" every time is already 99.7 percent accurate. Weights and resampling distort the probabilities,
+      so I would recalibrate or retune the threshold.'
     key_points:
     - id: kp_1
-      statement: Mentions resampling methods such as random undersampling of the majority class, oversampling
-        the minority class, or using SMOTE.
+      statement: Mentions resampling, such as undersampling the majority, oversampling the minority or
+        SMOTE, or class weights in the loss.
       required: true
     - id: kp_2
-      statement: Discusses adjusting evaluation metrics to focus on minority-class performance (e.g.,
-        precision, recall, F1, PR-AUC) rather than overall accuracy.
+      statement: Judges by precision, recall, F1 or the area under the precision-recall curve, not accuracy.
       required: true
     - id: kp_3
-      statement: Notes the need to keep a proper validation split or use stratified cross-validation to
-        avoid data leakage after resampling.
+      statement: Resamples only the training part of each fold, so validation and test keep the real fraud
+        rate.
       required: false
     - id: kp_4
-      statement: Suggests algorithm-level options like class-weighting or cost-sensitive learning.
+      statement: Mentions class weights and resampling as alternatives, or retuning the threshold afterwards.
       required: false
     hint_ladder:
     - Think about both data-level and algorithm-level techniques.
@@ -1279,36 +1276,34 @@ items:
       weight: 0.15
     - id: concept:train_test_split
       weight: 0.15
-    reference_answer: A sudden rise in false negatives usually signals a distribution shift – perhaps
-      the new batch has far fewer fraud cases or the features that distinguished them have changed. It
-      could also mean the preprocessing pipeline was altered, for example the SMOTE step was skipped or
-      the class-weight parameter was reset, leading to a model that’s now biased toward the majority.
-      To debug, I’d first pull the latest data statistics and compare minority-class prevalence and feature
-      means to the training set. Then I’d run the current model on a fresh, stratified validation set
-      to see if the drop is reproducible. I’d also check the pipeline logs to ensure resampling and scaling
-      are still applied. If the issue is a drift, I’d retrain with recent balanced data or adjust thresholds,
-      and set up ongoing class-wise metric monitoring.
+    reference_answer: The false-negative rate is the share of real minority cases the model misses, so
+      having fewer of them does not raise it by itself. Something about those cases, or how they are scored,
+      has changed. Either the cases look different now, for example fraudsters changed their methods;
+      or the update changed the pipeline, such as a missing feature, a different scale or a new category;
+      or the model was retrained on data with fewer positives, without the class weights, or with an old
+      threshold. To debug, I would run the previous model on the new data and the new model on the old
+      data, which separates a data change from a model change. Then I would compare feature distributions
+      for the minority class, read some missed cases, and fix the pipeline, retrain on recent labelled
+      cases or reset the threshold.
     key_points:
     - id: kp_1
-      statement: Identifies a shift in the underlying class distribution (e.g., fewer minority examples)
-        as a possible cause.
+      statement: Considers that minority cases themselves have changed, so the model no longer recognises
+        them.
       required: true
     - id: kp_2
-      statement: Considers that the recent update may have introduced data leakage or altered the preprocessing
-        pipeline, affecting the minority class representation.
+      statement: Considers that the update changed the pipeline, the training data or the threshold.
       required: true
     - id: kp_3
-      statement: 'Proposes concrete debugging steps: compare recent batch statistics with training data,
-        re-evaluate on a held-out validation set, and check if the sampling/SMOTE step is still applied
-        correctly.'
+      statement: Proposes concrete checks, such as comparing old and new model on old and new data, or
+        feature distributions of the minority class.
       required: false
     - id: kp_4
-      statement: Suggests monitoring class-wise metrics over time and possibly retraining with more recent
-        balanced data.
+      statement: Suggests retraining on recent labelled cases, resetting the threshold and monitoring
+        recall per class.
       required: false
     hint_ladder:
-    - Think about changes in data distribution and how the training pipeline might be handling them.
-    - Ask what you would inspect in logs or monitoring metrics.
+    - The false-negative rate is a share of the real positives. Does having fewer positives change it?
+    - How would you separate a change in the data from a change in the model?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1330,45 +1325,42 @@ items:
       weight: 0.15
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: 'First, I’d list the most influential hyperparameters for a random forest: number
-      of trees (n_estimators), maximum depth, min_samples_split, min_samples_leaf, and max_features. I’d
-      set up a nested cross-validation where the outer loop holds out a validation fold and the inner
-      loop runs a grid or random search over a coarse range for each parameter. For example, start with
-      n_estimators = [100,300,500], max_depth = [None,10,20,30], and max_features = [''sqrt'',''log2'',0.8].
-      After locating a promising region, I’d narrow the ranges and perhaps switch to a random or Bayesian
-      search to reduce compute. Throughout I’d compare training and validation scores to watch for over-fitting;
-      if the gap widens I’d tighten max_depth or increase min_samples_leaf. The final model would be the
-      configuration that yields the highest validation accuracy while keeping the train-validation gap
-      small.'
+    reference_answer: 'First I would pick what matters in a random forest. The number of trees is not
+      really tuned: more trees do not cause overfitting, they only cost time, so I would set it high enough
+      for the score to settle. The ones to tune are max_features, which controls how different the trees
+      are, and max_depth or min_samples_leaf, which control how far each tree grows. I would run a random
+      search over sensible ranges with cross-validation, or with the out-of-bag score, which comes free
+      with bagging, then search more finely around the best region. I would choose by validation score,
+      not by the gap to the training score, because deep forests fit the training data almost perfectly
+      by design. If the score still does not move, tuning is not the limit, and better features or more
+      data are.'
     key_points:
     - id: kp_1
-      statement: Identifies key hyperparameters such as number of trees, max depth, min samples split/leaf,
-        and max features.
+      statement: Identifies the key hyperparameters, such as max_features, max_depth and min_samples_leaf.
       required: true
     - id: kp_2
-      statement: Explains using nested cross-validation or a held-out validation set to evaluate each
-        configuration.
+      statement: Evaluates each setting with cross-validation or the out-of-bag score, not the test set.
       required: true
     - id: kp_3
-      statement: Describes a search strategy – e.g., coarse grid then random/fine grid, or Bayesian optimisation
-        – to balance coverage and compute.
+      statement: Describes a search strategy, such as random search and then a finer search, or Bayesian
+        optimisation.
       required: false
     - id: kp_4
-      statement: Mentions monitoring for over-fitting (train vs validation gap) and possibly adjusting
-        regularisation-like parameters.
+      statement: Knows that adding trees does not overfit, or that a lasting plateau points to the features
+        or the data.
       required: false
     hint_ladder:
-    - Think about which hyperparameters control model complexity and how you would explore them efficiently.
-    - Recall how you can estimate generalisation while searching.
+    - Which settings change how different the trees are from each other?
+    - What if no setting moves the score?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   hyperparameter_tuning__q2:
-    stem: During a Kaggle competition you notice your model’s AUC improves when you increase the learning
-      rate but then sharply drops; what does this indicate about your hyperparameter tuning, and how would
-      you address it?
+    stem: While tuning a neural network you notice that validation AUC improves as you raise the learning
+      rate, and then drops sharply beyond a certain value. What does this tell you, and how would you
+      use it?
     modality: verbal
     round_types:
     - ml_verbal
@@ -1382,34 +1374,31 @@ items:
       weight: 0.15
     - id: concept:regularisation
       weight: 0.15
-    reference_answer: A rising AUC followed by a sudden drop signals that the learning rate is too aggressive
-      – the optimizer is jumping over the loss surface’s minima and causing divergence or noisy updates,
-      which hurts generalisation. I would first reduce the learning rate to a safer range (e.g., 0.01–0.001)
-      and re-run a short validation using cross-validation. Adding a schedule – such as step decay or
-      cosine annealing – or switching to an adaptive method like Adam can give the model a chance to converge
-      smoothly. If the model still over-fits after the learning rate is stable, I’d introduce or increase
-      regularisation (weight decay or dropout) and re-tune both together, always checking validation AUC
-      to confirm the improvement.
+    reference_answer: 'It is the normal shape for a learning rate. Too small, and the model has not finished
+      learning in the epochs I allow, so raising it helps. Past a certain value the steps overshoot: training
+      becomes unstable or diverges, and the score collapses. So the best value is just below the drop.
+      I would search on a log scale around it, because what matters is the ratio between values, and look
+      at the training loss to confirm that the drop really is instability. A warm-up followed by a decay,
+      such as cosine, often lets me start at a higher rate safely. I would tune it together with batch
+      size and weight decay, because they interact, and repeat the best settings with a few seeds before
+      trusting a small difference.'
     key_points:
     - id: kp_1
-      statement: Recognises that a too-high learning rate causes the optimizer to overshoot minima, leading
-        to unstable training and degraded performance.
+      statement: Explains that a learning rate that is too high makes the steps overshoot, so training
+        becomes unstable.
       required: true
     - id: kp_2
-      statement: Suggests lowering the learning rate and possibly using a learning-rate schedule or adaptive
-        optimizer.
+      statement: Picks a value a little below the drop, or adds a schedule or warm-up.
       required: true
     - id: kp_3
-      statement: Mentions coupling learning-rate tuning with regularisation (e.g., weight decay) to prevent
-        over-fitting after rapid convergence.
+      statement: Explains that a rate that is too low has not finished learning in the epochs available.
       required: false
     - id: kp_4
-      statement: Proposes evaluating the effect with cross-validation to ensure the observed drop isn’t
-        data-leakage.
+      statement: Searches on a log scale, or tunes it together with batch size or weight decay.
       required: false
     hint_ladder:
-    - Consider what a high learning rate does to the optimisation landscape.
-    - Think about balancing speed of convergence with stability.
+    - Why would a very small learning rate score badly after a fixed number of epochs?
+    - What would the training loss look like beyond the drop?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1429,23 +1418,24 @@ items:
       weight: 0.7
     - id: concept:regression_metrics
       weight: 0.15
-    reference_answer: When the residuals spread out as the predictor grows, it signals heteroscedasticity
-      – the error variance is not constant, violating a key OLS assumption. This means our confidence
-      intervals and p-values may be unreliable. A quick fix is to transform the target, for example take
-      log(y), which often stabilises variance, or alternatively fit a weighted least-squares model that
-      gives less weight to points with larger residuals. Either approach helps restore the homoscedasticity
-      assumption and improves the model’s reliability.
+    reference_answer: Residuals that fan out mean the spread of the errors grows with the feature, which
+      is called heteroscedasticity. Ordinary least squares assumes the error variance is constant. The
+      fitted line is still unbiased, but the standard errors are wrong, so confidence intervals and p-values
+      cannot be trusted, and the fit is not the most efficient one. If the target is positive and the
+      errors grow in proportion to it, taking the logarithm of the target often evens out the spread.
+      Alternatively, weighted least squares gives less weight to observations whose errors have a larger
+      variance. If I only need reliable intervals, robust standard errors fix those without changing the
+      line.
     key_points:
     - id: kp_1
-      statement: Identifies heteroscedasticity – variance of errors increasing with the predictor.
+      statement: 'Identifies heteroscedasticity: the error variance grows with the feature.'
       required: true
     - id: kp_2
-      statement: Explains that OLS assumes constant variance (homoscedasticity) and that violation can
-        bias standard errors.
+      statement: Explains that least squares assumes constant variance, so standard errors and p-values
+        become unreliable.
       required: true
     - id: kp_3
-      statement: Suggests a simple remedy such as applying a log transformation to the target or using
-        weighted least squares.
+      statement: Suggests a log transform of the target, weighted least squares or robust standard errors.
       required: true
     hint_ladder:
     - Look at the shape of the residual plot.
@@ -1456,9 +1446,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   linear_regression__item_2:
-    stem: During a Kaggle competition you split the data, train a linear regression on the training set,
-      and achieve an R² of 0.92. On the hidden test set the score drops to 0.68. What are the likely reasons
-      for this gap, and how would you diagnose the problem?
+    stem: During a Kaggle competition you train a linear regression and score an R-squared of 0.92 on
+      your own data. On the hidden test set the score drops to 0.68. What are the likely reasons for this
+      gap, and how would you diagnose the problem?
     modality: verbal
     round_types:
     - ml_verbal
@@ -1471,29 +1461,30 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: A large drop from 0.92 on the internal split to 0.68 on the hidden test usually
-      points to leakage or an unrepresentative split. If you, for example, computed scaling parameters
-      or engineered features using the whole dataset, the model has seen information it shouldn’t have.
-      Also, a single random split can be lucky; the training set may not capture the true variability.
-      To diagnose, I would first verify that all preprocessing (imputation, scaling) is fitted only on
-      the training folds, then run k-fold cross-validation to see a more realistic performance distribution.
-      Comparing feature statistics between train and hidden test can also reveal distribution shift.
+    reference_answer: 'First I would ask what the 0.92 was measured on. If it is the training data, the
+      likely answer is overfitting: too many features, or polynomial and interaction terms, for the number
+      of rows. If it is my own held-out split, I would suspect leakage, such as features built from the
+      whole dataset or a column that gives away the target, or a lucky or unrepresentative split. The
+      third possibility is that the hidden test set is different, for example from a later period. To
+      diagnose it I would run k-fold cross-validation with all preprocessing inside the folds. If that
+      gives about 0.68, my first number was wrong. If it still gives 0.92, I would compare feature distributions
+      between my data and the test set. Then ridge regression or fewer features if it was overfitting.'
     key_points:
     - id: kp_1
-      statement: Mentions possible data leakage where information from the test set unintentionally influenced
-        training.
+      statement: Asks whether the 0.92 came from training data, and names overfitting as a likely reason.
       required: true
     - id: kp_2
-      statement: Notes that the single train-test split may not represent the data distribution, suggesting
-        cross-validation to get a stable estimate.
+      statement: Mentions leakage or an unrepresentative split.
       required: true
     - id: kp_3
-      statement: 'Proposes concrete diagnostics: check feature distributions, re-run with k-fold CV, verify
-        preprocessing steps are fit only on training data.'
+      statement: Proposes k-fold cross-validation with preprocessing fitted inside the training folds.
       required: true
+    - id: kp_4
+      statement: Compares feature distributions between its own data and the hidden test set.
+      required: false
     hint_ladder:
+    - What data was the 0.92 measured on?
     - Ask yourself whether any step used the full data before splitting.
-    - Consider whether one split is enough to estimate generalisation.
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1516,31 +1507,34 @@ items:
       weight: 0.15
     - id: concept:classification_metrics
       weight: 0.15
-    reference_answer: The gap usually means the data are heavily imbalanced – the model predicts the majority
-      class most of the time, so it gets high accuracy but fails to separate the minority class, giving
-      a low AUC. Accuracy alone hides this. To fix it, I would first examine the class distribution, then
-      try techniques like oversampling the minority class, undersampling the majority, or adding class
-      weights in the loss function. I’d also switch to more informative metrics such as balanced accuracy,
-      F1-score, or precision-recall AUC, and possibly tune the decision threshold to improve recall for
-      the minority class.
+    reference_answer: 'There are two separate problems here. The 95 percent accuracy is probably just
+      imbalance: if about 5 percent of customers default, predicting "no default" for everyone is already
+      95 percent accurate. The ROC-AUC of 0.62 is about ranking: pick one defaulter and one non-defaulter
+      at random, and the model scores the defaulter higher only 62 percent of the time, where guessing
+      gives 50. Imbalance does not cause that, because ROC-AUC does not depend on the class balance. It
+      means the features separate the classes weakly, or a linear model misses the pattern. So I would
+      work on the signal: better features such as payment history, interactions, a non-linear model such
+      as gradient boosting, and a check for wrong labels or broken columns. Class weights or a new threshold
+      change which mistakes I make, but they hardly move the AUC.'
     key_points:
     - id: kp_1
-      statement: Identifies that high accuracy with low AUC often signals severe class imbalance.
+      statement: Explains that the high accuracy comes from the majority class, so it says little about
+        defaulters.
       required: true
     - id: kp_2
-      statement: Explains that accuracy is misleading when the majority class dominates, while AUC reflects
-        ranking ability across thresholds.
+      statement: Explains that ROC-AUC measures how well the model ranks defaulters above others, so 0.62
+        means weak separation.
       required: true
     - id: kp_3
-      statement: Suggests remedial actions such as resampling, using class-weighting, or switching to
-        metrics like F1-score or balanced accuracy.
+      statement: Proposes improving the signal, with better features, interactions or a non-linear model.
       required: true
     - id: kp_4
-      statement: Mentions evaluating the model with precision-recall curves or adjusting decision threshold.
+      statement: Knows that imbalance does not lower ROC-AUC, and that class weights or thresholds barely
+        change it.
       required: false
     hint_ladder:
-    - Think about what each metric measures and how class distribution affects them.
-    - What can you change in training to make the model care about the minority class?
+    - What accuracy would you get by predicting that nobody defaults?
+    - What does an AUC of 0.5 mean, and what would change it?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1655,35 +1649,32 @@ items:
       weight: 0.15
     - id: concept:bias_variance_tradeoff
       weight: 0.15
-    reference_answer: The most likely cause is that the new rare class has shifted the class distribution,
-      so the tree’s impurity criterion (Gini or entropy) now treats splits that favour the majority class
-      as optimal. This leads to poor recall on the minority and an overall accuracy drop. First, I would
-      examine the recent data’s class frequencies and plot a confusion matrix to see which class is mis-predicted.
-      If the minority class is indeed suffering, I could rebalance the training set – either by oversampling
-      the rare class, undersampling the majority, or assigning class weights in the impurity calculation.
-      Another option is to switch to a metric-driven split like information gain with class-weighted entropy.
-      After adjusting, I would retrain and validate the model, monitoring both overall accuracy and per-class
-      recall to ensure the fix works.
+    reference_answer: 'A deployed tree does not change, so the data must have. Its leaves can only return
+      classes it saw in training, so every example of a new class is wrong by definition. But the new
+      class is rare, so it can only cost about its own share of the accuracy. If the drop is larger than
+      that, something else has moved as well: the features have drifted or the pipeline has changed. I
+      would look at the confusion matrix over time, count the new class, compare feature distributions
+      with the training data, and check recent deployments. To fix it, I would collect labelled examples
+      of the new class and retrain, with class weights or oversampling because it is rare. Until then,
+      I would route unfamiliar cases to a person or a fallback, and add per-class monitoring.'
     key_points:
     - id: kp_1
-      statement: Identifies that the new minority class causes class imbalance, making impurity measures
-        favor the majority class.
+      statement: Explains that the trained tree cannot predict a class it never saw, so those cases are
+        always wrong.
       required: true
     - id: kp_2
-      statement: Suggests checking the class distribution and confusion matrix to confirm degradation
-        on the new class.
+      statement: Checks the confusion matrix, class counts and feature distributions over time.
       required: true
     - id: kp_3
-      statement: Proposes remedies such as re-weighting classes, using a different impurity metric, or
-        applying stratified sampling.
+      statement: Notices that a rare class alone explains only a small drop, so it looks for drift or
+        a pipeline change too.
       required: false
     - id: kp_4
-      statement: Mentions retraining with updated data and possibly limiting tree depth to avoid over-fitting
-        the rare class.
+      statement: Proposes labelling the new class and retraining with class weights or oversampling.
       required: false
     hint_ladder:
-    - Look at what changed in the data distribution.
-    - What tree-specific metric could be biased toward the majority class?
+    - Can a trained tree output a class that was not in its training data?
+    - If the new class is 2 percent of traffic, how much accuracy can it cost?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1703,37 +1694,38 @@ items:
       weight: 0.7
     - id: concept:bias_variance_tradeoff
       weight: 0.15
-    reference_answer: Bagging does not substantially change the bias of a decision-tree base learner because
-      each tree is still built on the same algorithm and depth, so the systematic error stays about the
-      same. However, by training each tree on a different bootstrap sample and then averaging (or majority
-      voting), the random fluctuations caused by the particular training set are averaged out. This reduces
-      variance dramatically – the ensemble’s prediction variance drops roughly by a factor of 1 / N where
-      N is the number of trees, assuming the trees are not perfectly correlated. Hence, bagging mainly
-      combats over-fitting on noisy, small data by stabilising the model while leaving bias largely untouched.
+    reference_answer: 'Bagging mainly reduces variance and leaves bias about the same. A deep tree has
+      low bias but high variance: retrain it on a slightly different sample and it changes a lot. Bagging
+      trains each tree on its own bootstrap sample and averages them, or takes a vote, so the errors that
+      come from one particular sample partly cancel. If the trees were independent, averaging 100 of them
+      would divide the variance by 100. They are not, because the bootstrap samples overlap, so the variance
+      falls only to about the level set by the correlation between trees, and more trees after that add
+      nothing. That is why random forests also sample the features at each split: it makes the trees less
+      alike. Bias stays, because every tree is grown the same way.'
     key_points:
     - id: kp_1
-      statement: Bagging leaves bias roughly unchanged because each base learner is still a high-bias
-        decision tree.
+      statement: Says bagging leaves bias roughly unchanged, because each tree is still grown the same
+        way; deep trees have low bias.
       required: true
     - id: kp_2
-      statement: Bagging reduces variance by averaging predictions over many decorrelated trees.
+      statement: Says bagging reduces variance by averaging trees trained on different bootstrap samples.
       required: true
     - id: kp_3
-      statement: The variance reduction comes from the law of large numbers and the fact that each tree
-        sees a different bootstrap sample.
+      statement: Knows the reduction is limited by how correlated the trees are, so it is not simply one
+        over the number of trees.
       required: false
     hint_ladder:
     - Think about what changes when you average many noisy estimates.
-    - Recall the bias-variance decomposition for an ensemble.
+    - Are two trees grown on overlapping samples independent?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   ensemble_methods__q2:
-    stem: During production you notice that a gradient-boosted model’s AUC has dropped after a recent
-      data-drift event, while a random-forest model remains stable. Explain why boosting is more sensitive
-      to such drift and what you could do to mitigate it.
+    stem: In production a gradient-boosted model's AUC has dropped after the data drifted, while a random
+      forest trained on the same data has stayed stable. What could explain the difference, and what would
+      you do?
     modality: verbal
     round_types:
     - ml_verbal
@@ -1747,35 +1739,33 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: Boosting methods such as XGBoost fit each new tree on the residuals of the previous
-      ensemble, essentially learning the exact error pattern of the training data. When the data distribution
-      changes, those residuals become stale – the later trees are now correcting mistakes that no longer
-      exist, and the model over-fits to an outdated pattern, so metrics like AUC fall. Random forests,
-      by contrast, grow trees independently on bootstrap samples, so each tree captures a broader view
-      of the data and is less dependent on a specific error distribution, making them more drift-tolerant.
-      To mitigate the issue you can schedule regular retraining on recent data, employ a sliding-window
-      or online boosting variant, add drift detection to switch models, and validate with cross-validation
-      that respects temporal ordering.
+    reference_answer: There is no rule that boosting always suffers more, so I would look for the reason
+      in this case. A likely one is how they learn. Boosting adds trees one after another, each correcting
+      what is left, so it can come to rely on a few strong features and on fine detail in the training
+      data. If those are the features that drifted, it falls quickly. A forest grows its trees independently
+      on random subsets of features and averages them, so the damage from one drifted feature is spread
+      out. I would check which features drifted and how important each is in the two models. Then I would
+      retrain on recent data, use a simpler boosted model with shallower trees, fewer rounds or more regularisation,
+      drop unstable features, validate on later data than I train on, and monitor for drift. Meanwhile,
+      I would serve the forest.
     key_points:
     - id: kp_1
-      statement: Boosting builds trees sequentially, each correcting errors of the previous model, so
-        it tightly fits the training distribution.
+      statement: Explains that boosting fits trees in sequence on what is left, so it can lean on fine
+        detail or a few features that later change.
       required: true
     - id: kp_2
-      statement: When the underlying data distribution shifts, the residuals the later trees were trained
-        on no longer represent the current errors, causing performance degradation.
+      statement: Checks which features drifted and how much each model relies on them.
       required: true
     - id: kp_3
-      statement: Random forests train trees independently, so they are less tied to the exact error pattern
-        and are more robust to drift.
+      statement: Explains that a forest averages independent trees on random feature subsets, which spreads
+        the damage.
       required: false
     - id: kp_4
-      statement: Mitigation strategies include periodic retraining, using online/partial-fit boosting,
-        or incorporating drift detection and model-selection pipelines.
+      statement: Proposes retraining on recent data, validating on later data, and monitoring for drift.
       required: true
     hint_ladder:
-    - Recall how residuals are used in gradient boosting.
-    - Consider what part of the model is tied to the training distribution.
+    - Which features does each model rely on most?
+    - How would you validate a model that must survive changing data?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1798,31 +1788,30 @@ items:
       weight: 0.15
     - id: concept:classification_metrics
       weight: 0.15
-    reference_answer: With a 5 % minority class, a 98 % accuracy usually means the SVM is just labeling
-      everything as the majority class, so it never learns the decision boundary for the rare class. Accuracy
-      alone is therefore misleading. To see the real performance we should look at precision, recall or
-      F1 for the minority class, or the ROC-AUC. To improve it we can give the SVM a higher penalty for
-      misclassifying minority samples (the class_weight parameter), or resample the data – either oversample
-      the minority with SMOTE or undersample the majority. Using stratified cross-validation ensures those
-      metrics are reliable across folds.
+    reference_answer: I would compare 98 percent with the baseline. If 5 percent of the samples are the
+      minority class, always predicting the majority already gives 95 percent, so the model is only 3
+      points better than doing nothing. It makes mistakes on 2 percent of the samples. If those are mostly
+      missed minority cases, it misses up to 2 out of every 5 of them, which accuracy hides. So I would
+      look at the confusion matrix and at precision, recall and F1 for the minority class. If recall is
+      poor, I would raise the penalty for minority mistakes with class weights, oversample the minority
+      or undersample the majority in the training data only, or move the decision threshold on the SVM's
+      score. Stratified cross-validation keeps the minority share the same in every fold.
     key_points:
     - id: kp_1
-      statement: Recognises that high accuracy is misleading due to class imbalance and the model is likely
-        predicting the majority class for almost all instances.
+      statement: Compares the 98 percent with the 95 percent that always predicting the majority class
+        would give.
       required: true
     - id: kp_2
-      statement: Mentions appropriate metrics such as precision, recall, F1-score or AUC-ROC to evaluate
-        the minority class performance.
+      statement: Uses precision, recall, F1 or the confusion matrix for the minority class.
       required: true
     - id: kp_3
-      statement: 'Suggests remedial actions: re-sampling (SMOTE or undersampling), class-weight adjustment
-        in the SVM loss, or using a different decision threshold.'
+      statement: Suggests class weights, resampling the training data or moving the decision threshold.
       required: true
     - id: kp_4
-      statement: Optionally notes that cross-validation with stratified folds helps avoid optimistic estimates.
+      statement: Notes that stratified folds keep the minority share the same in each fold.
       required: false
     hint_ladder:
-    - Think about what accuracy measures when one class dominates.
+    - What accuracy does a model get by always predicting the majority class here?
     - What loss parameter in an SVM can counteract imbalance?
     provenance: generated
     scored_use_approved: false
@@ -1830,9 +1819,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   support_vector_machines__q2:
-    stem: During a production deployment you notice the SVM’s decision boundary has shifted after a recent
-      data-drift event; predictions are suddenly less accurate. What steps would you take to diagnose
-      and fix the issue?
+    stem: An SVM you deployed becomes much less accurate after the incoming data drifts. Has its decision
+      boundary moved, and what steps would you take to diagnose and fix the problem?
     modality: verbal
     round_types:
     - ml_verbal
@@ -1846,34 +1834,31 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: The sudden drop in performance is a classic sign of data drift – the feature statistics
-      the SVM was trained on have changed. I would first compare histograms or KS-tests of each feature
-      between the original training set and the live data to confirm the shift. I would also verify that
-      the same preprocessing steps (scaling, encoding) are applied and that no leakage (e.g., using future
-      information) has crept in. Once confirmed, I would retrain the SVM on a recent, representative sample,
-      perhaps using a rolling-window approach, and evaluate it with stratified cross-validation that mirrors
-      the new distribution. Finally, I’d put monitoring in place to trigger alerts when performance metrics
-      fall below a threshold, so the model can be refreshed automatically.
+    reference_answer: 'No. The boundary is fixed once the SVM is trained; it is the data that has moved
+      to the other side of it. I would first rule out a pipeline fault, because SVMs are very sensitive
+      to scale: if the live scaler, units or encoding differ from training, every distance changes. Then
+      I would compare each feature''s live distribution with the training data, using histograms or a
+      KS test, and use recent labelled cases to see where the errors are. If the inputs have really shifted,
+      or the relationship between inputs and label has changed, I would retrain on recent, representative
+      data and refit the scaler with it. I would test on data later than the training data, because a
+      random split would hide the drift. Finally, I would monitor the inputs and the accuracy, so the
+      next shift raises an alert.'
     key_points:
     - id: kp_1
-      statement: Identifies data drift as the likely cause and describes checking feature distributions
-        between training and current data.
+      statement: Says the trained boundary does not move; the data has shifted.
       required: true
     - id: kp_2
-      statement: Mentions monitoring for data leakage or changes in preprocessing pipelines that could
-        corrupt the feature space.
+      statement: Compares feature distributions between training and live data.
       required: true
     - id: kp_3
-      statement: 'Proposes a remediation plan: retrain the SVM on recent data, possibly with incremental
-        learning or a rolling window, and validate with a hold-out or cross-validation set that reflects
-        the new distribution.'
+      statement: Checks that preprocessing, especially scaling, is identical, because SVMs depend on distances.
       required: true
     - id: kp_4
-      statement: Suggests setting up automated alerts on key performance metrics and periodic model re-evaluation.
+      statement: Proposes retraining on recent data, testing on later data, and monitoring.
       required: false
     hint_ladder:
-    - What statistical checks can reveal that the input distribution changed?
-    - How can you keep the model up-to-date without manual intervention?
+    - Does a trained SVM change while it is serving?
+    - What does an SVM's kernel or margin depend on that preprocessing could break?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1893,28 +1878,29 @@ items:
       weight: 0.7
     - id: concept:dimensionality_reduction
       weight: 0.15
-    reference_answer: k-NN relies on Euclidean (or similar) distance, so in high-dimensional space the
-      distance between any two points becomes almost the same – the curse of dimensionality. Irrelevant
-      features add noise to those distances, making neighbours less meaningful. When you increase k, you
-      average over more noisy neighbours, so accuracy drops. To fix it, you can first drop useless columns
-      or apply dimensionality reduction like PCA or LDA, keeping the components that explain most variance.
-      Normalising features is also essential so that a high-range irrelevant feature doesn’t dominate
-      the distance metric.
+    reference_answer: 'k-NN trusts distance completely, and every feature adds to the distance. With many
+      irrelevant features most of the distance is noise, so the nearest points are no longer the most
+      similar ones, and in high dimensions all points end up almost equally far away. Raising k then reaches
+      out to more points that are not really similar, often from other classes, so the vote drifts towards
+      the majority class and accuracy falls. The best fix is feature selection: remove features that do
+      not help, or weight them by usefulness. I would scale the features so that none dominates because
+      of its units. PCA can help, but it keeps directions with high variance, not ones that predict the
+      label, so a supervised method such as LDA or a learned distance is safer. Then I would choose k
+      by cross-validation.'
     key_points:
     - id: kp_1
-      statement: Explains that distance calculations become dominated by noise in high-dimensional space,
-        causing the curse of dimensionality.
+      statement: Explains that irrelevant features add noise to the distance, so the nearest points are
+        no longer similar.
       required: true
     - id: kp_2
-      statement: Describes that increasing k smooths predictions, further amplifying the effect of irrelevant
-        features.
+      statement: Explains that a larger k then brings in points from other classes.
       required: false
     - id: kp_3
-      statement: Suggests dimensionality reduction (e.g., PCA) or feature selection to retain only informative
-        attributes.
+      statement: Suggests feature selection, or reducing dimensions, before k-NN.
       required: true
     - id: kp_4
-      statement: Mentions scaling/normalising features before distance computation.
+      statement: Mentions scaling the features, or that PCA keeps variance rather than usefulness for
+        the label.
       required: false
     hint_ladder:
     - Think about how distance behaves when you add many random dimensions.
@@ -1939,12 +1925,14 @@ items:
       weight: 0.15
     - id: concept:bias_variance_tradeoff
       weight: 0.15
-    reference_answer: k-NN suffers from a classic bias-variance trade-off. With k=1 the model memorises
-      the training set – zero bias but huge variance, so it overfits. With a large k like 7 the model
-      smooths too much – high bias, low variance, leading to under-fitting. The usual way to pick k is
-      to run a grid search over a range (e.g., 1 to 20) and evaluate each using k-fold cross-validation,
-      selecting the k that gives the lowest average validation error or highest accuracy. This balances
-      bias and variance, and using an odd k helps avoid tie votes in binary problems.
+    reference_answer: 'I am balancing bias against variance. With k equal to 1, the model copies its nearest
+      training point, so it has zero training error, low bias and high variance: one noisy point changes
+      the prediction. With a larger k it averages over more neighbours, so variance falls, but it starts
+      to blur real boundaries, so bias rises, and here 7 already looks too smooth. I would try a range
+      of values, including those between 1 and 7, with k-fold cross-validation, and pick the k with the
+      best average validation score. If several are about equal, I would take the larger one, because
+      it is more stable. The features must be scaled first. For two classes, an odd k avoids ties, and
+      weighting neighbours by distance is another way to soften the choice.'
     key_points:
     - id: kp_1
       statement: 'Identifies the bias-variance trade-off: small k gives low bias high variance, large
@@ -1985,29 +1973,27 @@ items:
       weight: 0.15
     - id: concept:classification_metrics
       weight: 0.15
-    reference_answer: In Naive Bayes the posterior is proportional to the class prior times the likelihood.
-      When classes are imbalanced the prior for the minority class is tiny, so even if the document’s
-      words fit that class well, the posterior often stays lower than the majority class. Consequently
-      the model tends to predict the majority label and accuracy looks fine while recall for the minority
-      suffers. To mitigate this you can set the priors manually, for example using a uniform prior or
-      the inverse of class frequencies, which raises the minority posterior. Additionally you should evaluate
-      with precision, recall or F1 rather than raw accuracy, and you may also apply oversampling/undersampling
-      or class-weighting before training.
+    reference_answer: Imbalance hurts in two ways. First, Naive Bayes multiplies the likelihood by the
+      class prior, and the rare class has a small prior, so close calls go to the majority. That matters
+      most for short documents, because in long ones the word likelihoods outweigh the prior. Second,
+      the rare class has little text, so its word probabilities are estimated poorly, and smoothing pushes
+      them towards uniform. The result is good accuracy but low recall on the rare class. To fix it I
+      would set equal priors or move the decision threshold, collect or oversample rare examples, or use
+      Complement Naive Bayes, which estimates each class from the documents of all the other classes and
+      was designed for imbalanced text. I would judge by precision, recall and F1 for the rare class.
     key_points:
     - id: kp_1
-      statement: Explains that Naive Bayes predicts the class with highest posterior probability, so minority
-        classes get lower priors and are often mis-classified.
+      statement: Explains that the class prior favours the majority class, so rare classes are often missed.
       required: true
     - id: kp_2
-      statement: Mentions adjusting class priors (e.g., using balanced class prior or prior smoothing)
-        to compensate for imbalance.
+      statement: Mentions a remedy such as equal priors, moving the threshold, resampling or Complement
+        Naive Bayes.
       required: true
     - id: kp_3
-      statement: Suggests evaluation with metrics such as precision, recall or F1 rather than accuracy
-        to detect the problem.
+      statement: Suggests precision, recall or F1 rather than accuracy.
       required: false
     - id: kp_4
-      statement: Notes that oversampling/undersampling or using a different loss weighting can also help.
+      statement: Notes that word probabilities for the rare class are estimated from little text.
       required: false
     hint_ladder:
     - Think about what part of the Bayes formula reflects how common a class is.
@@ -2018,9 +2004,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   naive_bayes__q2:
-    stem: During a production run you notice the Naive Bayes spam filter suddenly starts labeling many
-      legitimate emails as spam. What kind of data-leakage issue could cause this, and how would you debug
-      it?
+    stem: A Naive Bayes spam filter that worked well suddenly starts labelling many legitimate emails
+      as spam. What could cause this, and how would you debug it?
     modality: verbal
     round_types:
     - ml_verbal
@@ -2034,36 +2019,32 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: A common leakage in a Naive Bayes spam filter is that the training set contains
-      features that are only available after an email is classified, such as a ‘spam-score’ column or
-      timestamps that differ between train and live data. When the model is deployed, those features are
-      missing or have different distributions, so the posterior probabilities become unreliable and many
-      ham messages get high spam posteriors. To debug, I would first compare the feature matrix used in
-      training with the one generated in production, looking for columns that are always zero or have
-      shifted means. I’d also run the model on a recent hold-out set that follows the exact production
-      pipeline; if performance drops, the culprit is likely a leaking feature. The fix is to remove that
-      feature or recompute priors on live data, and then re-validate with proper cross-validation that
-      respects the temporal split.
+    reference_answer: 'It worked before, so something changed. There are three suspects. The pipeline:
+      a new tokeniser or vocabulary file no longer matches the trained word probabilities. The model:
+      a retrain on bad labels, for example users marking newsletters as spam, or on data with far more
+      spam, which raises the spam prior. Or the mail itself: genuine emails have started to use words
+      that used to signal spam, such as a sale or a new product. Naive Bayes is easy to debug, because
+      each word adds its own evidence. I would take some wrongly flagged emails, list the words that pushed
+      them towards spam, and compare with the previous version. I would check when the errors began against
+      recent releases, roll back if they match, and otherwise relabel recent mail, retrain, and set the
+      threshold so that few real emails are lost.'
     key_points:
     - id: kp_1
-      statement: Identifies that training data may have included future information, such as email headers
-        that change after deployment, leading to leakage.
+      statement: 'Looks for what changed: the preprocessing, a retrained model or the mail itself.'
       required: true
     - id: kp_2
-      statement: Describes checking the feature extraction pipeline for features that are only present
-        in training (e.g., label-encoded target words).
+      statement: Checks which words push the wrongly flagged emails towards spam.
       required: true
     - id: kp_3
-      statement: Recommends reproducing the issue on a hold-out set that mimics production and verifying
-        that the same preprocessing steps are applied.
+      statement: Compares with the previous version, or matches the start of the errors with recent releases.
       required: false
     - id: kp_4
-      statement: Suggests fixing the pipeline by removing the leaking feature or recomputing priors on
-        live data.
+      statement: Suggests rolling back or fixing the pipeline, retraining on recent correct labels, or
+        moving the threshold.
       required: false
     hint_ladder:
-    - What could be different about the data you see at training time versus at inference time?
-    - How would you verify the preprocessing steps are identical?
+    - It worked last week. What could be different today?
+    - How can you see which words made the filter decide?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2086,32 +2067,30 @@ items:
       weight: 0.15
     - id: concept:dimensionality_reduction
       weight: 0.15
-    reference_answer: If one cluster swallows most points, the most common cause is that the feature space
-      isn’t properly scaled or that some dimensions dominate the Euclidean distance, so K-means keeps
-      pulling points into that region. I would first standardise or normalise all numeric features, and
-      possibly drop or transform outlier-heavy attributes. Running PCA to keep the principal components
-      that capture most variance can also help the algorithm see the true structure. After preprocessing,
-      I’d re-run K-means and check silhouette scores; if the imbalance persists, I might switch to a density-based
-      method like DBSCAN, which can separate dense groups from sparse noise without assuming equal-sized
-      clusters.
+    reference_answer: 'It may not be a fault. If most customers really behave alike, one large cluster
+      is the right answer, because K-means does not promise equal sizes. But I would check the usual causes.
+      Unscaled features let one, such as total spend, decide every distance. Skewed features and outliers
+      are common in transactions: a few huge spenders pull centroids to themselves, and everyone else
+      falls into one group. And K may be wrong. So I would take logs of skewed amounts, standardise, look
+      at the outliers separately, and run several values of K with several starts, comparing silhouette
+      scores and how stable the clusters are. If the large cluster is still useful to split, I would cluster
+      inside it. Otherwise, I would profile it and ask whether the business sees one group there.'
     key_points:
     - id: kp_1
-      statement: Identifies that poor feature scaling or irrelevant features can cause one cluster to
-        dominate.
+      statement: Identifies unscaled or skewed features, or outliers, as a reason one cluster dominates.
       required: true
     - id: kp_2
-      statement: Suggests scaling (e.g., StandardScaler) or applying dimensionality reduction (PCA) before
-        clustering.
+      statement: Suggests scaling, a log transform or handling outliers before clustering again.
       required: true
     - id: kp_3
-      statement: Mentions alternative algorithms (e.g., DBSCAN) that are less sensitive to cluster size.
+      statement: Says an uneven cluster may be real, because K-means does not force equal sizes.
       required: false
     - id: kp_4
-      statement: Discusses evaluating cluster quality with silhouette score or within-cluster sum of squares.
+      statement: Checks other values of K, with silhouette scores or stability.
       required: false
     hint_ladder:
     - Think about how K-means measures distance between points.
-    - What preprocessing steps change the geometry of the data?
+    - Must clusters be the same size?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2133,33 +2112,32 @@ items:
       weight: 0.15
     - id: concept:cross_validation
       weight: 0.15
-    reference_answer: My first move would be to confirm that the same linkage (e.g., average) and distance
-      metric (e.g., Euclidean) used during model building are still configured in production; a silent
-      switch to single linkage can explode the dendrogram into many tiny clusters. Next, I’d audit the
-      preprocessing steps – scaling, encoding, missing-value handling – to ensure the live pipeline mirrors
-      the training pipeline; a missing scaler can change the geometry dramatically. I’d also examine the
-      incoming batch for distribution shift or a surge of outliers that compress distances, perhaps by
-      plotting pairwise distance histograms. Finally, I’d review recent commits for accidental feature
-      additions or data-leakage bugs that could alter the distance matrix, rolling back any suspect change
-      and re-testing on a held-out validation set.
+    reference_answer: 'Many tiny clusters mean that points look further apart than before, compared with
+      the distance at which the tree is cut. So I would check that first: is the cut distance the same,
+      and are the features on the same scale? A missing scaler, or an amount now in paise instead of rupees,
+      makes every distance larger, and a fixed cut then splits everything. Next I would check the settings:
+      a change of linkage or distance metric changes the heights at which clusters merge, for example
+      complete linkage merges at larger distances than single linkage. Then the data: new outliers, a
+      new kind of customer, or missing values filled differently. I would replay last week''s data through
+      today''s service. If it also breaks, the code or settings changed. If not, the data did, and the
+      cut should be chosen again.'
     key_points:
     - id: kp_1
-      statement: Checks whether the linkage method or distance metric was unintentionally changed.
+      statement: Checks whether the linkage, the distance metric or the cut distance was changed.
       required: true
     - id: kp_2
-      statement: Verifies that the preprocessing pipeline (e.g., scaling, encoding) applied to training
-        data is identical for incoming data.
+      statement: Verifies that scaling, units and encoding match those used before, because larger distances
+        give more clusters at the same cut.
       required: true
     - id: kp_3
-      statement: Looks for data drift or outliers in the new batch that could shrink inter-point distances.
+      statement: Looks for drift or outliers in the new batch.
       required: false
     - id: kp_4
-      statement: Considers whether a recent code change introduced data leakage or altered the feature
-        set.
+      statement: Separates a code change from a data change, for example by replaying old data.
       required: false
     hint_ladder:
-    - What parts of the clustering pipeline are easy to forget when moving to production?
-    - How can a change in data distribution affect hierarchical linkage?
+    - What decides how many clusters a hierarchical tree is cut into?
+    - If every distance doubled, what would the same cut give you?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2182,13 +2160,15 @@ items:
       weight: 0.15
     - id: concept:overfitting
       weight: 0.15
-    reference_answer: I would first standardise the features because PCA is sensitive to scale. Then I
-      would compute the covariance matrix and extract eigenvectors, selecting the top components that
-      explain, say, 95% of variance. Projecting the data onto these components reduces dimensionality
-      dramatically, cutting training time. However, I must verify that the discarded variance does not
-      contain discriminative information – I would compare validation accuracy before and after PCA. If
-      accuracy drops, I might retain more components or use a supervised technique like LDA. Also, I would
-      ensure the PCA transformation is fitted only on the training split to avoid data leakage.
+    reference_answer: 'I would standardise the features first, because PCA follows variance and a feature
+      in large units would dominate. Then I would keep the top components that explain, say, 95 percent
+      of the variance, and train on those instead of the 10,000 features. With that many columns I would
+      use a randomised solver that finds only the top components, since the full decomposition is itself
+      slow. The thing to watch is that PCA never sees the labels: a direction with little variance can
+      still be the one that separates the classes. So I would compare validation accuracy and training
+      time before and after, and keep more components, or use feature selection or a supervised method,
+      if accuracy drops. PCA must be fitted on the training data only and then applied to validation and
+      test, and the components are harder to explain.'
     key_points:
     - id: kp_1
       statement: Mentions standardising features before applying PCA.

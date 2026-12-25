@@ -17,28 +17,27 @@ items:
       weight: 0.7
     - id: concept:backpropagation
       weight: 0.15
-    reference_answer: If you stack several linear layers without any non-linearity, the whole network
-      is still just a single linear map because matrix multiplication is associative; you can multiply
-      all weight matrices together into one. That means the model can only represent linear relationships,
-      no matter how deep it is. By inserting a non-linear activation—ReLU, sigmoid, tanh—after each linear
-      transform, the composition becomes a piecewise-non-linear function, dramatically expanding the hypothesis
-      space. This allows the network to learn complex patterns such as decision boundaries that are curved.
-      Moreover, activations introduce gradient variation that prevents all neurons from receiving identical
-      updates, which is essential for effective back-propagation.
+    reference_answer: Without a non-linearity, stacking linear layers gains nothing. Multiplying by one
+      weight matrix and then another is the same as multiplying by their product, so the whole stack collapses
+      into one linear layer, however deep it is, and it can only draw straight-line boundaries. A non-linear
+      activation such as ReLU, sigmoid or tanh between the layers stops that collapse. With ReLU, for
+      example, the network becomes a piecewise-linear function with many bends, so it can follow curved
+      boundaries, and each layer can build new features from the features below it. With enough units,
+      even one hidden layer with a non-linear activation can approximate any continuous function on a
+      bounded region, which a purely linear stack never can.
     key_points:
     - id: kp_1
-      statement: A stack of only linear layers collapses to a single linear transformation, limiting expressiveness.
+      statement: Says a stack of only linear layers collapses into a single linear transformation.
       required: true
     - id: kp_2
-      statement: Non-linear activations enable the network to approximate complex, non-linear functions.
+      statement: Says non-linear activations let the network represent complex, non-linear functions.
       required: true
     - id: kp_3
-      statement: Activations also break symmetry during weight updates, helping back-propagation to learn
-        useful features.
+      statement: Mentions an example such as ReLU, or that layers can then build features on top of features.
       required: false
     hint_ladder:
+    - What do you get when you multiply two weight matrices together?
     - Think about the function space the network can represent.
-    - Consider what happens to gradients when only linear operations are used.
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -148,30 +147,29 @@ items:
       weight: 0.7
     - id: concept:neural_network_basics
       weight: 0.15
-    reference_answer: Backpropagation treats the computational graph as a directed acyclic graph and applies
-      the chain rule in a reverse topological order. When it reaches a node, it has already computed the
-      gradient of the loss with respect to that node’s output, so it can multiply by the local derivative
-      and store the result. Because each node’s gradient is saved, any upstream node that depends on it
-      can reuse the same value instead of recomputing it. This dynamic-programming approach makes the
-      overall cost proportional to the number of edges. If you naïvely recomputed the gradient for every
-      parent separately, you would revisit the same sub-graph many times, causing exponential time growth
-      and unnecessary memory overhead, which is why backpropagation’s single-pass reuse is essential.
+    reference_answer: Backpropagation visits the graph once, in reverse order. When it reaches a node,
+      the gradient of the loss with respect to that node's output is already complete, summed over every
+      path that leaves it. It multiplies that by the local derivatives and passes the result to the node's
+      inputs, so nothing is computed twice. That is dynamic programming, and the cost is proportional
+      to the number of edges, about the same as a forward pass. If I worked out each gradient separately
+      by following every path to the loss, shared parts would be recomputed again and again, and the number
+      of paths can grow exponentially with depth. The price backpropagation pays is memory, because the
+      activations from the forward pass must be kept. Gradient checkpointing trades some of that memory
+      back for extra computation.
     key_points:
     - id: kp_1
-      statement: 'Backpropagation uses dynamic programming: each node stores its local gradient and reuses
-        it for all upstream dependencies, ensuring each partial derivative is computed once.'
+      statement: Says each node's gradient is computed once, stored and reused by everything before it,
+        which is dynamic programming.
       required: true
     - id: kp_2
-      statement: Re-computing gradients per node would lead to exponential time complexity because the
-        same sub-graph would be visited many times.
+      statement: Says recomputing each gradient separately repeats shared work, which can grow exponentially
+        with depth.
       required: true
     - id: kp_3
-      statement: The reuse of intermediate gradients is what makes the algorithm linear in the number
-        of edges of the graph.
+      statement: Says the cost is proportional to the number of edges, similar to a forward pass.
       required: false
     - id: kp_4
-      statement: Without this reuse, memory usage would also explode due to repeated storage of intermediate
-        results.
+      statement: Mentions the price is memory, because activations from the forward pass are kept.
       required: false
     hint_ladder:
     - Recall the concept of dynamic programming in graph algorithms.
@@ -197,30 +195,28 @@ items:
       weight: 0.15
     - id: concept:training_deep_networks
       weight: 0.15
-    reference_answer: Adam combines momentum and RMS-prop ideas. It keeps an exponential moving average
-      of the gradients (first moment) and of the squared gradients (second moment). By dividing the momentum-corrected
-      gradient by the square-root of the corrected second moment, each weight gets its own adaptive step
-      size. Early in training the bias-correction terms make these estimates reliable, so parameters with
-      tiny gradients receive larger updates, while those with large gradients are dampened. This adaptive
-      scaling lets Adam escape flat regions where plain SGD, with a single global learning rate, would
-      stall, thus accelerating convergence on the CNN.
+    reference_answer: 'Adam keeps two running averages for each weight: the mean of its recent gradients,
+      which works like momentum, and the mean of their squares. It divides the first by the square root
+      of the second, so each weight gets its own step size. On a flat stretch, where gradients are small
+      but point the same way, plain SGD takes tiny steps and seems stuck, while Adam rescales them to
+      a useful size and the momentum builds up speed. A bias correction keeps the first steps sensible,
+      because both averages start at zero. I would not conclude that Adam is always better, though. The
+      plateau may simply mean the SGD learning rate was wrong, and for CNNs, SGD with momentum and a good
+      schedule often generalises as well or better.'
     key_points:
     - id: kp_1
-      statement: Adam adapts individual learning rates per parameter using first-moment (mean) and second-moment
-        (uncentered variance) estimates.
+      statement: Says Adam gives each weight its own step size using running averages of the gradient
+        and of its square.
       required: true
     - id: kp_2
-      statement: The momentum-like term helps smooth noisy gradients, allowing the optimizer to move through
-        shallow regions where SGD may get stuck.
+      statement: Says the momentum part smooths noisy gradients and builds speed in a steady direction.
       required: true
     - id: kp_3
-      statement: Bias-correction terms prevent the moments from being biased toward zero in early steps,
-        giving a more accurate step size early on.
+      statement: Mentions bias correction for the first steps.
       required: false
     - id: kp_4
-      statement: Adam’s effective learning rate can be larger for parameters with small gradients, preventing
-        the plateau caused by uniformly small updates in SGD.
-      required: true
+      statement: Notes that SGD with momentum and a tuned learning rate can match or beat Adam on CNNs.
+      required: false
     hint_ladder:
     - Think about how Adam modifies the learning rate per parameter.
     - Recall the role of momentum and the variance estimate.
@@ -230,9 +226,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   optimisers__q2:
-    stem: In a production LLM service you observe sudden spikes in validation loss after a recent deployment,
-      even though training loss remains low. What optimizer-related issues could cause this, and how would
-      you debug them?
+    stem: You resume fine-tuning a language model from a checkpoint, and the validation loss suddenly
+      jumps, although the training loss stays low. What optimiser-related mistakes could cause this, and
+      how would you debug them?
     modality: verbal
     round_types:
     - dl_verbal
@@ -246,35 +242,33 @@ items:
       weight: 0.15
     - id: concept:ml_deployment_and_monitoring
       weight: 0.15
-    reference_answer: Two common optimizer-related culprits are a bad learning-rate schedule and stale
-      optimizer state. If the warm-up or decay schedule was changed or omitted during the last deployment,
-      the model may take too large steps on new data, causing the validation loss to jump while training
-      loss stays low because the model still fits the recent minibatches. Likewise, Adam stores momentum
-      and variance buffers; re-using a checkpoint without resetting these buffers can give incorrect adaptive
-      steps, especially after a domain shift. To debug, I would first verify the learning-rate schedule
-      used at inference time, then reload the checkpoint with fresh optimizer state or explicitly zero-out
-      the moments, and finally plot gradient norms and effective learning rates on a validation batch
-      to confirm the fix.
+    reference_answer: 'The usual mistake is restoring only the weights. Adam''s running averages and the
+      learning-rate schedule are part of the training state. If they are not restored, Adam starts from
+      zero and the schedule may restart at its peak rate, so the first updates are too large and undo
+      what the model had learned. The model then quickly fits the batches in front of it, which keeps
+      the training loss low while validation gets worse. The opposite also happens: old averages kept
+      when switching to a new dataset give badly sized steps at first. To debug, I would measure validation
+      loss before the first update. If it is already high, the optimiser is not to blame, and I would
+      check the data and the checkpoint. If not, I would log the learning rate and gradient norm per step,
+      restore the full state or add a short warm-up, and clip gradients.'
     key_points:
     - id: kp_1
-      statement: A mismatched learning-rate schedule (e.g., forgetting to reset or using a too-high warm-up)
-        can cause over-fitting to recent mini-batches, inflating validation loss.
+      statement: Mentions that the optimiser's state was lost or is stale, so the first steps have the
+        wrong size.
       required: true
     - id: kp_2
-      statement: Stateful optimizers like Adam retain moment estimates; if the optimizer state is inadvertently
-        reused across fine-tuning runs, stale moments can lead to inappropriate step sizes.
+      statement: Mentions a learning-rate schedule that restarted or resumed at the wrong step.
       required: true
     - id: kp_3
-      statement: Checking the optimizer checkpoint for correct hyper-parameters and re-initialising moments
-        if needed is a primary debugging step.
+      statement: Measures validation loss before any update, to separate an optimiser problem from a data
+        or checkpoint problem.
       required: false
     - id: kp_4
-      statement: Monitoring gradient norms and learning-rate values during inference can reveal if the
-        optimizer is still being applied inadvertently.
+      statement: Logs the learning rate and gradient norms, and uses a warm-up or gradient clipping.
       required: false
     hint_ladder:
-    - Consider what parts of Adam persist beyond a single epoch.
-    - Think about how learning-rate schedules are handled during fine-tuning vs. inference.
+    - What besides the weights has to be saved to resume training?
+    - What would validation loss be before the first new update?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -296,31 +290,31 @@ items:
       weight: 0.15
     - id: concept:regularisation
       weight: 0.15
-    reference_answer: 'When validation loss climbs while training loss still falls, the model is overfitting
-      the training set. The first step is to stop training early—track validation loss and halt when it
-      stops improving. Next, increase regularisation: add dropout layers to randomly deactivate neurons,
-      or apply L2 weight decay to penalise large weights. Reducing model capacity, such as fewer filters
-      or layers, also helps. Finally, check training dynamics: batch normalization can keep activations
-      in a stable range and prevent hidden exploding or vanishing gradients, and proper weight initialization
-      ensures gradients start in a useful scale. Together these steps curb overfitting and stabilise learning.'
+    reference_answer: 'Validation loss rising while training loss still falls means the network has started
+      to overfit. I would confirm it by plotting both losses and the validation accuracy, because the
+      loss can rise from overconfidence while accuracy holds. The first step is early stopping: keep the
+      weights from the best validation epoch. Then I would make overfitting harder. For images the strongest
+      tool is data augmentation, such as flips, crops and colour changes, together with more data if I
+      can get it. Weight decay and dropout help, and so does starting from a pretrained network, or using
+      a smaller one. I would also check that the validation images are prepared the same way as the training
+      ones, and that the model is in evaluation mode, because dropout or batch normalisation in the wrong
+      mode gives misleading validation numbers.'
     key_points:
     - id: kp_1
-      statement: Identifies overfitting as the primary cause of rising validation loss while training
-        loss continues to drop.
+      statement: Identifies overfitting as the cause.
       required: true
     - id: kp_2
-      statement: Mentions early stopping to halt training when validation loss stops improving.
+      statement: Mentions early stopping at the best validation loss.
       required: true
     - id: kp_3
-      statement: Suggests adding regularisation such as dropout or weight decay to reduce model capacity.
+      statement: Suggests data augmentation, more data or a pretrained model.
       required: false
     - id: kp_4
-      statement: Recommends monitoring gradient norms or using batch normalization to stabilise training
-        and avoid hidden exploding/vanishing gradients.
+      statement: Suggests weight decay, dropout or a smaller network.
       required: false
     hint_ladder:
-    - Think about what the gap between training and validation indicates.
-    - Consider both model capacity and training dynamics.
+    - What does the gap between training and validation indicate?
+    - What can you do to a small set of images to make it harder to memorise?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -343,31 +337,29 @@ items:
       weight: 0.15
     - id: concept:optimisers
       weight: 0.15
-    reference_answer: 'The phenomenon arises because each layer’s gradient is the product of the next
-      layer’s gradient and the local derivative. If the weights are small or activations saturate, those
-      derivatives are < 1, so multiplying many of them drives the gradient toward zero in the first layers
-      – the vanishing gradient problem. Conversely, large weights produce derivatives > 1, causing exploding
-      gradients in deeper layers. Proper weight initialization fixes the scale: Xavier (Glorot) initialization
-      for sigmoid/tanh activations and He initialization for ReLU keep the variance of activations and
-      gradients roughly constant across layers. Adding batch normalization also normalises activations,
-      preventing saturation, and residual connections give shortcuts for gradients, both helping gradient
-      flow.'
+    reference_answer: 'In backpropagation the gradient reaching a layer is a product of the derivatives
+      of every layer after it. The early layers are furthest from the loss, so their product has the most
+      factors. If each factor is below one, because the weights are small or the sigmoids are saturated,
+      the product shrinks towards zero: these are vanishing gradients, and the first layers barely learn
+      while the last ones do. If the factors are above one, the same product explodes, again worst in
+      the early layers. Good initialisation keeps the factors near one: Xavier for tanh or sigmoid, He
+      for ReLU. ReLU avoids saturation for positive inputs, normalisation layers keep activations in a
+      steady range, and residual connections give the gradient a direct path back.'
     key_points:
     - id: kp_1
-      statement: Explains that repeated multiplication of derivatives less than one causes vanishing gradients
-        in early layers.
+      statement: Explains that the early layers' gradients are a product of many derivatives, so factors
+        below one make them vanish.
       required: true
     - id: kp_2
-      statement: Describes how large weight magnitudes can lead to exploding gradients in deeper layers.
+      statement: Recommends He or Xavier initialisation, matched to the activation.
       required: true
     - id: kp_3
-      statement: Recommends using He or Xavier initialization to keep activation variances balanced across
-        layers.
-      required: true
-    - id: kp_4
-      statement: Mentions batch normalization or residual connections as architectural ways to preserve
-        gradient flow.
+      statement: Knows that factors above one make the same product explode.
       required: false
+    - id: kp_4
+      statement: Mentions ReLU, batch or layer normalisation, or residual connections to keep gradients
+        flowing.
+      required: true
     hint_ladder:
     - Recall how repeated multiplication of small derivatives affects earlier layers.
     - Think about the role of weight scale at the start of training.
@@ -377,9 +369,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   convolutional_networks__q1:
-    stem: In a CNN you notice that after adding a second convolutional layer, the training loss stops
-      decreasing while validation loss keeps improving; what could be happening and how would you verify
-      it?
+    stem: You add a second convolutional layer to a CNN. The training loss now levels off while the validation
+      loss keeps improving and sits below it. What could be happening, and how would you verify it?
     modality: verbal
     round_types:
     - dl_verbal
@@ -393,30 +384,32 @@ items:
       weight: 0.15
     - id: concept:training_deep_networks
       weight: 0.15
-    reference_answer: When the second convolutional layer is added, the model starts learning higher-level
-      representations. If the training loss plateaus while validation loss still drops, it often means
-      the new layer is learning useful features but the earlier layers are no longer being updated effectively
-      – either because gradients are diminishing or the learning rate is too low for deeper weights. To
-      confirm, I would plot the gradient norms of each layer, visualise the activation maps of the first
-      and second conv layers on a few samples, and check if the earlier layers’ weights are changing.
-      If gradients are tiny, I might add batch-norm or residual links, or warm-up the learning rate. If
-      the layers are simply redundant, I could prune or reduce depth.
+    reference_answer: 'Validation below training looks strange, but it often comes from how the two are
+      measured. Dropout and data augmentation make the task harder during training and are switched off
+      for validation. The reported training loss is also an average over the whole epoch, while validation
+      is measured at the end, with better weights. So I would first compute the training loss again in
+      evaluation mode, without augmentation. If it is now below validation, nothing is wrong. If it is
+      still higher, I would check the split: the validation set may be easier, or contain copies of training
+      images. If the training loss is truly stuck, the model is underfitting or not optimising well, so
+      I would lower the regularisation, try other learning rates, and check that gradients reach the first
+      layer.'
     key_points:
     - id: kp_1
-      statement: The network may be over-parameterised, causing the earlier layers to learn redundant
-        features while deeper layers capture more abstract patterns.
+      statement: Explains that dropout and augmentation are active only in training, so training loss
+        can be higher than validation loss.
       required: true
     - id: kp_2
-      statement: Training loss stagnation can stem from vanishing gradients or learning-rate issues in
-        deeper layers.
+      statement: Verifies by measuring training loss again in evaluation mode without augmentation.
       required: true
     - id: kp_3
-      statement: Verification steps include visualising feature maps of each layer, checking gradient
-        magnitudes, and possibly reducing depth or adding residual connections.
-      required: true
+      statement: Checks whether the validation set is easier or contains copies of training images.
+      required: false
+    - id: kp_4
+      statement: Checks the learning rate, regularisation or gradient norms if training is truly stuck.
+      required: false
     hint_ladder:
-    - Think about what each layer learns and how gradients flow.
-    - Consider visualising activations or checking weight updates.
+    - What is switched on during training and off during validation?
+    - How would you measure both losses in the same way?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -438,31 +431,28 @@ items:
       weight: 0.15
     - id: concept:transfer_learning
       weight: 0.15
-    reference_answer: Replacing the dense head with global average pooling cuts the parameter count from
-      millions to a few thousand, which reduces over-fitting and speeds up training, especially on limited
-      data. It also makes the model more lightweight for deployment. However, GAP collapses each feature
-      map to a single number, so any spatial cues that the fully-connected layer could exploit are lost
-      – this can hurt tasks like object detection or fine-grained classification. In practice, when fine-tuning
-      a pretrained ImageNet model for classification on a modest dataset, GAP is often beneficial because
-      the convolutional backbone already encodes strong semantic maps and the reduced head simplifies
-      optimisation. If you need precise localisation, you’d keep a small dense head or add attention mechanisms
-      instead.
+    reference_answer: Global average pooling takes the mean of each feature map, so a 7 by 7 by 512 output
+      becomes 512 numbers, followed by one small linear layer. A fully connected head on the flattened
+      output, as in VGG, can hold tens of millions of weights, so this removes most of the parameters,
+      which reduces overfitting and model size. It also accepts images of different sizes, and lets you
+      draw class activation maps, which show where the evidence was. The cost is that the average throws
+      away where in the image a feature appeared, and the head can no longer combine features by position.
+      That is fine when the question is what is in the picture, which is why most modern classifiers use
+      it. It is a poor fit when the layout itself matters, and for detection or segmentation you keep
+      the spatial map and use convolutional heads.
     key_points:
     - id: kp_1
-      statement: Global average pooling drastically reduces the number of parameters, lowering over-fitting
-        risk and memory footprint.
+      statement: Says it removes most of the head's parameters, which lowers overfitting and model size.
       required: true
     - id: kp_2
-      statement: It discards spatial location details, which can hurt performance on tasks needing fine-grained
-        localization.
+      statement: Says it discards where in the image a feature appeared.
       required: true
     - id: kp_3
-      statement: Using GAP aligns well with transfer-learning from models trained on ImageNet, as the
-        preceding convolutional features are already spatially aggregated.
+      statement: Says it suits image classification, especially with limited data or a pretrained backbone.
       required: false
     - id: kp_4
-      statement: Training may become faster and more stable because fewer weights need to be optimised,
-        but the model may lose capacity to learn complex decision boundaries.
+      statement: Mentions other effects, such as accepting different image sizes, or keeping spatial maps
+        for detection.
       required: false
     hint_ladder:
     - Compare parameter count and spatial information retention.
@@ -488,31 +478,32 @@ items:
       weight: 0.15
     - id: concept:optimisers
       weight: 0.15
-    reference_answer: When an RNN begins to repeat the same token over and over, the most common culprit
-      is that gradients are either vanishing or exploding, so the network can’t learn long-range dependencies.
-      I would first look at the gradient norms during training – if they are near zero or blowing up,
-      that confirms the problem. Applying gradient clipping helps with exploding gradients, but for vanishing
-      gradients the architecture needs more memory, so I’d switch to LSTM or GRU cells, maybe add residual
-      connections, and ensure proper initialization. After the change I’d re-track hidden-state statistics
-      and the loss curve to see the repetitions disappear.
+    reference_answer: 'I would look at how the text is generated before blaming the training. If the decoder
+      always picks the most likely token, it easily falls into a loop: the same token and a similar hidden
+      state lead to the same next token, for ever. So the first test is to sample with a moderate temperature
+      or top-p instead of greedy decoding, and see if the loop goes away. Next I would check for a bug,
+      such as the hidden state being reset at each step or the wrong token being fed back in. If both
+      are fine, the model itself is weak: it may be undertrained, or a plain RNN that forgets what it
+      wrote a few steps ago because gradients vanished in training. Then I would train longer, or move
+      to an LSTM, a GRU or a transformer. A repetition penalty hides the symptom, but does not cure a
+      weak model.'
     key_points:
     - id: kp_1
-      statement: Identifies vanishing or exploding gradients as a root cause of loss of information over
-        long sequences.
+      statement: Suspects greedy decoding, and tests sampling with temperature, top-k or top-p.
       required: true
     - id: kp_2
-      statement: Mentions checking gradient norms or using gradient clipping to confirm the issue.
+      statement: Checks that the hidden state and the previous token are passed on correctly at each step.
       required: true
     - id: kp_3
-      statement: Proposes replacing plain RNN cells with LSTM/GRU or adding residual connections to mitigate
-        the problem.
-      required: true
+      statement: Mentions that a plain RNN has a short memory because of vanishing gradients, and suggests
+        an LSTM, GRU or transformer.
+      required: false
     - id: kp_4
-      statement: Suggests monitoring hidden-state activations or loss curves to verify the fix.
+      statement: Mentions an undertrained model, or a repetition penalty as a partial fix.
       required: false
     hint_ladder:
-    - Think about how information propagates through time steps.
-    - What diagnostics show the health of gradients?
+    - How is the next token chosen from the model's probabilities?
+    - If the same token and nearly the same state go in, what comes out?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -532,29 +523,27 @@ items:
       weight: 0.7
     - id: concept:ml_deployment_and_monitoring
       weight: 0.15
-    reference_answer: A bidirectional LSTM looks at the whole sequence, so it can correct mistakes that
-      a forward-only RNN would miss, typically improving the word-error rate by a few percent. However,
-      it doubles the hidden-state size, so you end up with roughly twice the parameters and compute, which
-      raises memory usage and power draw. More importantly, you can’t emit a transcription until the backward
-      pass has seen the end of the audio, so latency grows by the length of the utterance or the chosen
-      chunk size. In a real-time service you’d have to trade that accuracy gain for added delay, perhaps
-      by using streaming-friendly approximations, pruning, or quantisation to keep the resource budget
-      in check.
+    reference_answer: 'Accuracy should improve for two reasons: an LSTM keeps information over longer
+      spans than a vanilla RNN, and the backward direction lets each frame use the sound that comes after
+      it, which helps with unclear speech. The cost is computation. An LSTM has about four times the weights
+      of a vanilla RNN of the same size, because of its gates, and running two directions doubles that.
+      The larger problem is latency. The backward pass starts from the end, so nothing final can be written
+      until the speaker finishes, or until a chunk ends. That is fine for transcribing recordings, but
+      not for live captions. For streaming I would use a forward-only LSTM, or process short chunks with
+      a little look-ahead, and then use quantisation or pruning to fit the budget.'
     key_points:
     - id: kp_1
-      statement: Explains that bidirectional LSTMs see future context, usually boosting word-error rate.
+      statement: Explains that a bidirectional model also uses later audio, which usually lowers the word
+        error rate.
       required: true
     - id: kp_2
-      statement: Notes that processing both directions doubles the number of parameters and compute, increasing
-        memory and CPU/GPU load.
+      statement: Explains that it must wait for the end of the audio or chunk, which adds latency.
       required: true
     - id: kp_3
-      statement: 'Describes the latency impact: you must wait for the entire utterance before the backward
-        pass can finish, which adds end-to-end delay.'
+      statement: Says memory and compute rise, because of the LSTM's gates and the second direction.
       required: true
     - id: kp_4
-      statement: Mentions possible mitigations such as chunked streaming or model pruning to keep latency
-        acceptable.
+      statement: Mentions a remedy for live use, such as chunks with look-ahead or a forward-only model.
       required: false
     hint_ladder:
     - Consider what information the backward direction needs.
@@ -577,25 +566,28 @@ items:
       weight: 0.7
     - id: concept:training_deep_networks
       weight: 0.15
-    reference_answer: If "great" and "terrible" end up close, it usually means the model hasn't seen enough
-      contrasting contexts or the loss isn’t penalising that similarity. An imbalanced corpus where positive
-      and negative examples share many surrounding words can push the vectors together. To fix it, you
-      could augment the data with more balanced sentiment examples, switch to a pretrained embedding that
-      already captures polarity, or add a regulariser like a contrastive or triplet loss that explicitly
-      pushes opposite-sentiment words apart. Also double-check that the labels are correct and that the
-      loss function is appropriate for classification.
+    reference_answer: 'Word embeddings are learned from context, and "great" and "terrible" appear in
+      the same contexts: the film was great, the film was terrible. So a general embedding such as word2vec
+      places them close together, because they are the same kind of word, even though they mean the opposite.
+      If this is a sentiment model, the training should pull them apart, so if they are still close, the
+      embedding layer is probably frozen, barely updated, or has seen too few labelled examples. I would
+      first check whether it matters, because later layers can still separate them. Then I would unfreeze
+      the embeddings and fine-tune them on the sentiment labels, add more labelled data, or use a contrastive
+      loss. A contextual model such as BERT, fine-tuned on sentiment, usually solves it.'
     key_points:
     - id: kp_1
-      statement: Explains that embeddings are learned from co-occurrence statistics and may collapse opposite
-        sentiment words if the training data is imbalanced or noisy.
+      statement: Explains that embeddings come from context, and opposite words often appear in the same
+        contexts.
       required: true
     - id: kp_2
-      statement: Mentions possible remedies such as increasing data diversity, using pretrained sentiment-aware
-        embeddings, or adding a contrastive loss/regularisation.
+      statement: Proposes fine-tuning the embeddings on sentiment labels, or a contrastive loss.
       required: true
     - id: kp_3
-      statement: Notes that checking the loss function and label quality can reveal why the model is not
-        separating polarity.
+      statement: Checks whether the embedding layer is frozen or hardly trained.
+      required: false
+    - id: kp_4
+      statement: Mentions contextual models such as BERT, or checking whether the closeness hurts the
+        predictions at all.
       required: false
     hint_ladder:
     - Think about how the training data distribution influences vector positions.
@@ -619,23 +611,27 @@ items:
       weight: 0.7
     - id: concept:ml_deployment_and_monitoring
       weight: 0.15
-    reference_answer: The zero vector means the system is looking up an ID that never got a learned embedding
-      – the user was absent from the training set, so the embedding table returns its default entry, usually
-      all zeros. To resolve this you can allocate a new row for the user and initialise it (randomly or
-      with the mean of existing user vectors), or apply a cold-start method that derives a vector from
-      the user’s profile or similar users. In production you should also add a guard that detects unseen
-      IDs and triggers the fallback logic rather than silently returning zeros.
+    reference_answer: 'The user was not in the training data, so the table has no learned vector and the
+      service falls back to a default row, here all zeros. The dot product of a zero vector with every
+      item is zero, so every item gets the same score and there is nothing to rank. This is the cold-start
+      problem. The simple fix is a proper fallback: for an unknown ID, serve popular or trending items,
+      or use the average user vector, instead of zeros. A better one is to build a vector from what is
+      known, such as the answers at sign-up, location, or the first few items they view. A random vector
+      is no answer, because its recommendations are random too. Then add the user to the table at the
+      next training run, and log how often the fallback is used.'
     key_points:
     - id: kp_1
-      statement: Identifies that the new user ID was not present in the embedding matrix at training time,
-        so the lookup returns the default (often zero) vector.
+      statement: Says the user's ID has no learned embedding, so the lookup returns a default vector.
       required: true
     - id: kp_2
-      statement: Suggests solutions such as initializing a fresh embedding for the new ID, using a cold-start
-        strategy (e.g., averaging similar users or metadata), or retraining/updating the embedding table.
+      statement: Suggests a fallback such as popular items or the average user vector, or a vector built
+        from profile or first interactions.
       required: true
     - id: kp_3
-      statement: Mentions the need to handle unseen IDs in production pipelines to avoid silent failures.
+      statement: Explains that a zero vector gives every item the same score.
+      required: false
+    - id: kp_4
+      statement: Mentions retraining or updating the table, and monitoring unseen IDs.
       required: false
     hint_ladder:
     - What does an embedding layer do when it receives an index it never saw?
@@ -661,30 +657,32 @@ items:
       weight: 0.15
     - id: concept:sequence_models
       weight: 0.15
-    reference_answer: Multi-head attention splits the model dimension into several smaller heads, each
-      with its own linear projections for queries, keys and values. Because each head operates in a different
-      learned sub-space, it can attend to distinct patterns—one head might capture short-range syntactic
-      dependencies, another long-range semantic links. The outputs of all heads are concatenated and linearly
-      transformed back to the original dimension, so the model retains the full representational capacity
-      while benefiting from multiple perspectives. A single head would need a much larger dimension to
-      encode the same variety, which is less efficient and gives weaker gradient flow for learning diverse
-      features.
+    reference_answer: 'One attention head gives each token a single set of weights over the other tokens.
+      Those weights must add up to one, so if a word needs its subject, its adjective and the end of the
+      sentence, one head has to blend them into one average. With several heads, each has its own query,
+      key and value projections, so each can look for something different at the same time. Their outputs
+      are joined and mixed by a final linear layer. It does not cost much more, because each head works
+      in a smaller dimension: with a model size of 512 and 8 heads, each head uses 64, so the total computation
+      is similar to one full-size head. In practice heads do specialise to some extent, but many overlap,
+      and some can be removed after training with little loss.'
     key_points:
     - id: kp_1
-      statement: Each head projects the same input into a different sub-space, allowing the model to capture
-        multiple types of relationships (e.g., syntactic, semantic) in parallel.
+      statement: Says each head has its own projections, so different heads can attend to different relations
+        at once.
       required: true
     - id: kp_2
-      statement: The concatenated outputs preserve the original dimensionality while aggregating diverse
-        information, which a single head cannot achieve without increasing dimension.
+      statement: Says the heads' outputs are concatenated and mixed by a linear layer.
       required: true
     - id: kp_3
-      statement: Multi-head attention also provides a richer gradient signal during back-propagation,
-        helping earlier layers learn more robust embeddings.
+      statement: Explains that a single head gives one set of weights per token, which averages different
+        needs together.
+      required: false
+    - id: kp_4
+      statement: Says the cost is similar to one full-size head, because each head has a smaller dimension.
       required: false
     hint_ladder:
-    - Think about the dimensionality of queries/keys/values and the diversity of sub-spaces.
-    - Consider what each head can focus on simultaneously.
+    - How many sets of attention weights does one head give each token?
+    - What happens to the size of each head as you add heads?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -751,30 +749,28 @@ items:
       weight: 0.15
     - id: concept:backpropagation
       weight: 0.15
-    reference_answer: I would start with a model like ResNet-50 that’s been trained on ImageNet. First
-      I replace its final fully-connected layer with a new head sized for the number of disease classes.
-      Then I freeze the early convolutional blocks—those capture generic edges and textures—and only fine-tune
-      the later blocks and the new head. I use a small learning rate (e.g., 1e-4) for the frozen-to-unfrozen
-      transition and a slightly higher rate for the new head, often with a learning-rate scheduler. Because
-      the dataset is tiny, I add aggressive augmentation (rotation, scaling, contrast) and monitor validation
-      loss to stop early. This approach leverages the rich low-level features from the large source domain
-      while adapting higher-level representations to the medical images.
+    reference_answer: 'I would start from a network pretrained on a large dataset, ideally of medical
+      images, otherwise ImageNet, whose early layers still give useful edges and textures. I replace the
+      final layer with one for my classes and first train only that, with the rest frozen. Then I unfreeze
+      the later blocks and fine-tune them with a learning rate about ten times smaller than the head''s,
+      so the pretrained weights are not destroyed. The key decisions are how many layers to unfreeze,
+      the learning rates, and the augmentation, which must keep the diagnosis valid: small rotations or
+      brightness changes are fine, but some flips are not. I would split by patient, so the same person
+      is never in both training and test, use class weights because the disease is rare, stop early, and
+      judge by sensitivity and precision rather than accuracy.'
     key_points:
     - id: kp_1
-      statement: Chooses a model pretrained on a large, related domain (e.g., ImageNet) and replaces the
-        final classification head with one matching the medical task.
+      statement: Uses a model pretrained on a large dataset and replaces its final layer.
       required: true
     - id: kp_2
-      statement: Explains freezing early layers to retain generic feature extractors while fine-tuning
-        later layers to adapt to domain-specific patterns.
+      statement: Explains freezing the early layers and fine-tuning the later ones, depending on how much
+        data there is.
       required: true
     - id: kp_3
-      statement: Mentions using a lower learning rate for pretrained layers and a higher rate for the
-        new head to avoid destroying learned weights.
+      statement: Uses a smaller learning rate for pretrained layers than for the new head.
       required: true
     - id: kp_4
-      statement: Notes additional tricks such as data augmentation, regularisation, or early stopping
-        to compensate for limited data.
+      statement: Mentions label-safe augmentation, splitting by patient, class weights or early stopping.
       required: false
     hint_ladder:
     - Think about which layers to freeze and which to train.
@@ -891,29 +887,33 @@ items:
       weight: 0.15
     - id: concept:training_deep_networks
       weight: 0.15
-    reference_answer: One common cause is an inappropriate learning rate – a high LR can cause the optimizer
-      to jump over minima, while a very low LR stalls progress. I would experiment with a smaller LR,
-      add a warm-up phase, or switch to a cosine decay schedule. Second, the fine-tuning corpus might
-      be too tiny or homogeneous, giving the model insufficient signal; I’d enlarge the dataset, apply
-      augmentation, or increase batch size to improve gradient estimates. Third, aggressive regularisation
-      such as high weight decay or full-parameter fine-tuning can lead to catastrophic forgetting; switching
-      to low-rank adapters or reducing weight decay lets the model retain its general knowledge while
-      adapting to the new domain.
+    reference_answer: 'First, the learning rate. Too low and little changes; too high and the loss jumps
+      about without improving. I would try a few values with a short warm-up and watch the gradient norm.
+      Second, the data. A very common fault is formatting: the wrong prompt template, or the loss being
+      computed on the wrong tokens. Noisy or contradictory answers also set a floor. I would print a few
+      examples exactly as the model sees them, and check that the model can overfit ten of them. Third,
+      too little of the model can change: most layers are frozen, or the LoRA rank is very small. I would
+      raise the rank or unfreeze more. And it may not be a problem at all: a pretrained model starts with
+      a low loss, so an early plateau can mean it has learned what this data offers. I would judge by
+      results on the real task, not the loss alone.'
     key_points:
     - id: kp_1
-      statement: Learning rate is too high or too low; adjust schedule or try a smaller base LR with warm-up.
+      statement: Names a learning rate that is too high or too low, and tests other values or a warm-up.
       required: true
     - id: kp_2
-      statement: Dataset is too small or lacks diversity; augment data or increase batch size to provide
-        richer gradients.
+      statement: Names a data problem, such as wrong formatting, masked labels, noise or too little data,
+        and inspects examples.
       required: true
     - id: kp_3
-      statement: Catastrophic forgetting or over-regularisation; reduce weight decay or use a lower-rank
-        adapter instead of full fine-tuning.
-      required: true
+      statement: Names too little trainable capacity, such as frozen layers or a very small LoRA rank.
+      required: false
+    - id: kp_4
+      statement: Mentions checking that the model can overfit a few examples, or that an early plateau
+        can be normal for a pretrained model.
+      required: false
     hint_ladder:
-    - Consider optimizer hyper-parameters and regularisation first.
-    - What aspects of the data itself could limit learning?
+    - What would you see if you printed one training example exactly as the model receives it?
+    - Can the model overfit ten examples?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -931,34 +931,33 @@ items:
     concepts:
     - id: concept:ml_deployment_and_monitoring
       weight: 0.7
-    reference_answer: First, I would look at the monitoring dashboard to see if any alerts have fired—especially
-      data-drift or concept-drift metrics like population stability index or KL divergence. I’d pull a
-      sample of recent request payloads and compare feature distributions to the training set, using histograms
-      or statistical tests. If the features have shifted, that points to drift; if the model’s confidence
-      scores have changed without feature shift, I’d suspect concept drift or a model-version issue. I’d
-      also verify infrastructure health—CPU, memory, latency spikes, or container restarts. Depending
-      on the root cause, I might retrain the model on the newest data, enable incremental updates, roll
-      back to the previous stable version, and tighten alerts to catch future drifts earlier.
+    reference_answer: 'First I would check that the drop is real: are the new labels complete and correct,
+      and was the accuracy worked out the same way? Then I would look at what changed. If there was a
+      release, of the model, a feature or an upstream table, I would compare before and after, and roll
+      back if the times match. A broken feature is the most common cause of a sudden drop, so I would
+      look for missing values, defaults, or changed units. If the code is unchanged, I would compare live
+      features with the training data, for example with the population stability index. If the inputs
+      have shifted, it is data drift. If the inputs look the same but the outcomes are different, it is
+      concept drift. For drift I would retrain on recent data and test on the latest period. Finally,
+      I would add an alert for whatever would have caught this sooner.'
     key_points:
     - id: kp_1
-      statement: Checks real-time monitoring dashboards for data drift, feature distribution changes,
-        and prediction latency.
+      statement: Checks recent changes and the feature pipeline, such as missing values, defaults or changed
+        units.
       required: true
     - id: kp_2
-      statement: Compares recent input feature statistics with training set statistics using statistical
-        tests or visualizations.
+      statement: Compares live feature distributions with the training data.
       required: true
     - id: kp_3
-      statement: Identifies whether the drop is due to data drift, concept drift, or infrastructure issues
-        (e.g., increased latency, container restarts).
+      statement: Distinguishes data drift, where inputs change, from concept drift, where the outcome
+        changes for the same inputs.
       required: true
     - id: kp_4
-      statement: 'Proposes remediation: retrain with recent data, implement incremental learning, add
-        alerts, or roll back to a stable version.'
-      required: true
+      statement: Proposes rolling back, fixing the pipeline or retraining on recent data, and adding alerts.
+      required: false
     hint_ladder:
-    - Think about data that the model sees versus the data it was trained on.
-    - Consider both monitoring metrics and possible model-side actions.
+    - What was released or changed just before the drop?
+    - If the inputs look the same but the outcomes differ, what has changed?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -978,34 +977,32 @@ items:
       weight: 0.7
     - id: concept:large_language_models
       weight: 0.15
-    reference_answer: Batch inference runs on a schedule—say nightly—generating a static set of recommendations
-      that are stored in a cache. It’s cheap because you can use spot instances or GPUs in bulk, and monitoring
-      is straightforward since you only need to track job success and data freshness. However, the recommendations
-      can be stale and can’t react to a user’s immediate behavior. Real-time serving, on the other hand,
-      invokes the model for each request, delivering up-to-the-second personalization. This requires low-latency
-      APIs, autoscaling, and more sophisticated monitoring of latency, error rates, and model drift. It
-      also costs more due to always-on compute. I’d pick batch for use-cases like daily email newsletters
-      or pre-computed rankings where a few-hour lag is acceptable, and real-time for in-app suggestions,
-      search re-ranking, or any scenario where the user’s current context dramatically changes the optimal
-      result.
+    reference_answer: 'Batch inference runs on a schedule, say every night, works out recommendations
+      for every known user and stores them. Serving is then only a lookup, so it is fast, cheap and simple
+      to monitor, but the results are hours old, they cannot react to what the user just did, and a user
+      who signed up today has none. Real-time serving runs the model on each request, so it can use the
+      current session and handle new users from context, but it needs low latency at peak load, autoscaling,
+      fresh features and closer monitoring, and it costs more. I would use batch for a daily email or
+      a home page that changes slowly, and real-time for search ranking or suggestions during a session.
+      Many systems mix them: a batch job picks a few hundred candidates per user, and a small model re-ranks
+      them live.'
     key_points:
     - id: kp_1
-      statement: Describes batch inference as periodic, cost-effective, suitable for cold-start or offline
-        recommendation generation.
+      statement: Describes batch inference as computing recommendations on a schedule and storing them,
+        which is cheap and simple to serve.
       required: true
     - id: kp_2
-      statement: Describes real-time serving as low-latency, on-demand inference that can incorporate
-        the latest user context.
+      statement: Describes real-time serving as running the model for each request, using the user's latest
+        actions.
       required: true
     - id: kp_3
-      statement: 'Discusses trade-offs: batch has higher latency but lower compute cost and simpler monitoring;
-        real-time has higher infrastructure complexity, need for autoscaling, and tighter SLAs.'
+      statement: 'Discusses the trade-off: batch results can be stale, while real-time needs low latency,
+        scaling and closer monitoring, and costs more.'
       required: true
     - id: kp_4
-      statement: 'Provides a decision rule: choose batch when recommendations can be stale (e.g., nightly
-        email digests) and real-time when personalization must reflect immediate user actions (e.g., in-app
-        suggestions).'
-      required: true
+      statement: Gives a rule for choosing, such as batch for daily emails and real-time for in-session
+        suggestions, or a mix of both.
+      required: false
     hint_ladder:
     - Consider latency requirements, cost, and freshness of recommendations.
     - Think about how the serving architecture impacts scaling and monitoring.
