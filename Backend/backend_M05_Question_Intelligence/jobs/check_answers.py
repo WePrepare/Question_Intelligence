@@ -2,13 +2,16 @@
 
 A stored answer is what a student is marked against and what their notes show
 as "one strong answer". Approving an item in the review queue says it may be
-asked; it never said the answer was right, and 72 ML and deep-learning answers
-drafted by a model went out with 55 needing correction: "scaling helps boosted
-trees because of the leaf weights", "each base learner is a high-bias tree".
+asked; it never said the answer was right. 292 answers drafted by a model went
+out that way, and 182 had to change once somebody read them. Many were only loose,
+but others were wrong: "scaling helps boosted trees because of the leaf weights", a
+subnet twice the size it needs, a red-black deletion with at most two rotations.
 
 `bank/checked.json` keeps a fingerprint of each answer as it was when it was
-read. `tests/test_checked_answers.py` fails when an item in a checked track is
+read. `tests/test_checked_answers.py` fails when an item that has to be read is
 new or has changed since, so an edit is read again before it reaches a student.
+Two kinds have to be: every item in a checked track, whoever wrote it, and every
+item a model drafted (`drafted_by`), whatever its track.
 
     python -m backend_M05_Question_Intelligence.jobs.check_answers  # what still needs reading
     python -m backend_M05_Question_Intelligence.jobs.check_answers show LABEL
@@ -57,24 +60,39 @@ def write(record: dict) -> None:
     CHECKED.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
 
 
+def in_files() -> dict[str, dict]:
+    """Every item by the name it has in its file, as it is written there."""
+    out: dict[str, dict] = {}
+    for path in sorted(bank_module.BANK_DIR.glob("*.yaml")):
+        out |= (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("items") or {}
+    return out
+
+
 def labelled() -> dict[str, Question]:
     """Every item by the name it has in its file, as students are asked it."""
     bank = bank_module.load()
     by_id = {q.id: q for q in (*bank.questions, *bank.playlist)}
-    out = {}
-    for path in sorted(bank_module.BANK_DIR.glob("*.yaml")):
-        for label in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("items") or {}:
-            if (question := by_id.get(bank_module.item_id(label))) is not None:
-                out[label] = question
-    return out
+    return {
+        label: question
+        for label in in_files()
+        if (question := by_id.get(bank_module.item_id(label))) is not None
+    }
 
 
-def unread(by_label: dict[str, Question], record: dict) -> dict[str, str]:
-    """Items of the checked tracks nobody has read as they stand: label → why."""
+def drafted() -> set[str]:
+    """The items a model wrote: `jobs/draft_items.py` says which one on each."""
+    return {label for label, item in in_files().items() if item.get("drafted_by")}
+
+
+def unread(
+    by_label: dict[str, Question], record: dict, by_a_model: set[str] | None = None
+) -> dict[str, str]:
+    """Items that have to be read and were not, as they stand: label → why."""
     tracks, items = set(record["tracks"]), record["items"]
+    by_a_model = drafted() if by_a_model is None else by_a_model
     out = {}
     for label, question in by_label.items():
-        if question.rubric_round_type not in tracks:
+        if question.rubric_round_type not in tracks and label not in by_a_model:
             continue
         seen = items.get(label)
         if seen is None:

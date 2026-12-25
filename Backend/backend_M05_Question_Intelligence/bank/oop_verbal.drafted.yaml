@@ -95,28 +95,32 @@ items:
       weight: 0.7
     - id: concept:solid_principles
       weight: 0.15
-    reference_answer: Encapsulation lets a class keep its data private and expose only controlled methods.
-      When the internal representation changes—say we replace an int array with a List—we only adjust
-      the getters/setters or internal helpers, and callers remain unchanged. This reduces ripple effects
-      across the codebase, making maintenance easier. Moreover, by defining a clear public API, we prevent
-      other classes from directly manipulating state, which cuts down bugs caused by unintended side-effects.
-      Together these aspects support the Single Responsibility Principle, keeping data handling separate
-      from other concerns, thus boosting overall maintainability.
+    reference_answer: Encapsulation keeps a class's data private and lets other code use it only through
+      a small set of public methods. The first benefit is freedom to change. If an Order class stores
+      its lines in an array and I later need a map, I change that one class. As long as the public methods
+      keep their meaning, no caller notices, and in a large codebase that can be hundreds of places. The
+      second benefit is that rules have one home. If the only way to change the balance is withdraw(),
+      the check for a negative balance cannot be skipped, and when a balance is wrong I know where to
+      look. A common mistake is to make a field private and then generate a getter and a setter for it.
+      That hides very little, because callers still depend on the type and can still set any value. A
+      getter that returns the internal list is similar, because others can then change it. So I would
+      offer methods that say what the object does, and return copies or read-only views.
     key_points:
     - id: kp_1
-      statement: Encapsulation hides internal representation, allowing changes without affecting client
+      statement: Encapsulation hides the internal representation, so it can change without affecting client
         code.
       required: true
     - id: kp_2
-      statement: It enforces a clear contract via public methods, reducing accidental misuse of fields.
+      statement: Public methods are the only way in, so rules and checks are in one place and cannot be
+        bypassed.
       required: true
     - id: kp_3
-      statement: Encapsulation aligns with the Single Responsibility Principle by keeping data management
-        separate from business logic.
+      statement: Notes that a plain getter and setter for every field, or returning an internal list,
+        weakens it.
       required: false
     hint_ladder:
-    - Think about how private fields and public methods interact.
-    - Relate it to a software design principle that talks about responsibilities.
+    - What happens to callers when a private field changes its type?
+    - Where would you look if an object is in a wrong state?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -135,25 +139,36 @@ items:
       weight: 0.7
     - id: concept:classes_and_objects
       weight: 0.15
-    reference_answer: A common cause is that the getter is exposing an internal field that wasn’t properly
-      initialized or was later set to null by external code. Because encapsulation was broken—perhaps
-      the field was public earlier or the getter returned the raw reference—some other class could assign
-      null, leading to the NPE when the getter is called. The fix is to keep the field private, initialize
-      it in the constructor, and either return a defensive copy or ensure lazy initialization inside the
-      getter, so external code cannot corrupt the internal state.
+    reference_answer: 'A getter that only returns a field cannot throw this exception, even if the field
+      is null. It just returns null, and the caller fails later. So this getter does something with the
+      field: it calls a method on it, such as name.trim(), copies a list, or returns an int from an Integer
+      field, where Java''s automatic unboxing fails on null. The real question is why the field is null.
+      Usually the object was never fully built: a constructor that leaves the field out, a framework that
+      creates the object empty and fills it later, or a public field or an unchecked setter through which
+      somebody stored null. That is the encapsulation problem, because the class does not protect its
+      own rule that the field must be set. I would read the stack trace for the exact line, then make
+      the field private, and final if possible, require it in the constructor with Objects.requireNonNull,
+      and check it in the setter. If the value may really be missing, the getter should say so and return
+      an Optional.'
     key_points:
     - id: kp_1
-      statement: The getter may be returning a reference to a mutable internal object that was never initialized.
+      statement: Says the field is null and the getter uses it, for example by calling a method on it,
+        copying it or unboxing it.
       required: true
     - id: kp_2
-      statement: Direct external modification of the internal state could have set the field to null.
-      required: false
-    - id: kp_3
-      statement: A missing defensive copy or lazy initialization inside the getter can lead to NPEs.
+      statement: 'Explains how it became null: not set in the constructor, or set from outside through
+        a public field or an unchecked setter.'
       required: true
+    - id: kp_3
+      statement: Fixes it by keeping the field private and requiring a valid value in the constructor
+        or setter.
+      required: true
+    - id: kp_4
+      statement: Notes that a getter which only returns a null field does not throw by itself.
+      required: false
     hint_ladder:
-    - Consider what the getter is returning and how external code might affect it.
-    - Recall best practices for returning mutable objects.
+    - Does returning a null field throw an exception?
+    - Who could have left the field empty?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -600,30 +615,33 @@ items:
       weight: 0.15
     - id: concept:solid_principles
       weight: 0.15
-    reference_answer: 'The situation is a classic Observer pattern: the data model (subject) maintains
-      a list of UI components (observers) and notifies them on change. If the UI sometimes lags or shows
-      stale data, it usually means some observers aren’t receiving the update – perhaps they failed to
-      register, were removed incorrectly, or an exception in one observer stopped the notification loop.
-      In multithreaded environments, race conditions can also cause ordering issues. To debug, I’d first
-      log the registration/deregistration flow, then add try-catch around observer callbacks to ensure
-      one failing observer doesn’t break the chain, and finally verify that notifications are dispatched
-      on the UI thread or properly synchronized.'
+    reference_answer: 'This is the Observer pattern. The model is the subject. The components register
+      with it, and it notifies them whenever it changes. Stale data and lag point to different faults.
+      If one component is stale, it did not get the update or did not use it: it never registered, it
+      was removed too early, an earlier observer threw an exception and stopped the loop, or the model
+      was changed directly, without a notification. With several threads, updates can also arrive in the
+      wrong order, or outside the UI thread. If the whole screen lags, there are probably too many notifications,
+      or an observer does slow work on the UI thread. Old components that were never removed make it worse,
+      because they are still notified, and they leak memory. I would log every registration, removal and
+      notification with a time, and compare that with what the screen shows. Then I would isolate each
+      observer''s errors, deliver updates on the UI thread, move slow work off it, and combine many small
+      changes into one update.'
     key_points:
     - id: kp_1
-      statement: Identifies the Observer pattern as the mechanism linking subjects and observers.
+      statement: 'Identifies the Observer pattern: a subject notifies its registered observers.'
       required: true
     - id: kp_2
-      statement: Explains that stale or lagging UI can result from missed notifications, ordering problems,
-        or observers not deregistering.
+      statement: Explains stale data by a missed notification, a wrong order, or an exception in another
+        observer.
       required: true
     - id: kp_3
-      statement: 'Suggests debugging steps: verify registration, check for exceptions in observer callbacks,
-        and ensure thread-safety if notifications are asynchronous.'
+      statement: Explains the lag by too many notifications, slow work on the UI thread, or observers
+        that were never removed.
       required: false
     - id: kp_4
-      statement: Mentions possible violation of the Single Responsibility principle if subjects manage
-        both business logic and notification logic.
-      required: false
+      statement: Suggests debugging steps, such as logging registrations and notifications, and checking
+        which thread they run on.
+      required: true
     hint_ladder:
     - Which pattern decouples a subject from multiple listeners?
     - What could prevent a listener from receiving a broadcast?
@@ -633,9 +651,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   exception_handling__q1:
-    stem: In a large Java service you notice that a NullPointerException is bubbling up and crashing the
-      thread. Explain how you would redesign the code to handle this exception more gracefully, and what
-      role a finally block could play.
+    stem: In a large Java service, a NullPointerException is bubbling up and crashing a worker thread.
+      How would you fix this properly, and what role could a finally block play?
     modality: verbal
     round_types:
     - oop_verbal
@@ -646,33 +663,34 @@ items:
       weight: 0.7
     - id: concept:abstraction_and_interfaces
       weight: 0.15
-    reference_answer: A NullPointerException means we accessed an object reference that was null. First,
-      we should guard against it by checking the reference or using Optional before dereferencing. In
-      the service method we can place the risky call inside a try block, catch NullPointerException (or
-      better, a more specific custom exception) to log the error and return a safe fallback or propagate
-      a controlled error response. A finally block is useful to close any resources—like streams, database
-      connections, or to release a lock—so they are always cleaned up regardless of success or exception.
-      Optionally, we could abstract the operation behind an interface and inject a mock that never returns
-      null, improving testability.
+    reference_answer: A NullPointerException is a bug, not a condition to handle, so I would not catch
+      it around the call and go on. That hides the cause, and the program continues with wrong data. I
+      would read the stack trace. Newer Java versions even name the variable that was null. Then I ask
+      why it was null. If the value may be missing, I handle that case openly, with a check or an Optional.
+      If it must never be missing, I reject it where it enters, with validation or Objects.requireNonNull,
+      so the error appears near its cause. One request should still not take down a worker, so I would
+      keep one general handler at the edge of the service, which logs the full error, returns a 500 for
+      that request and lets the thread go on. A finally block does not handle the error. It runs whether
+      or not there was one, so it is for cleaning up, such as releasing a lock. For streams and connections,
+      try-with-resources is safer.
     key_points:
     - id: kp_1
-      statement: Identifies the cause of NullPointerException (e.g., dereferencing a null reference) and
-        suggests checking for null or using Optional.
+      statement: Finds and fixes the source of the null, with validation, a null check or an Optional,
+        instead of only catching the exception.
       required: true
     - id: kp_2
-      statement: Proposes wrapping the risky call in a try-catch block that logs the error and possibly
-        recovers or returns a default value.
+      statement: Explains that catching NullPointerException around the call hides a bug.
       required: true
     - id: kp_3
-      statement: Describes using a finally block to release resources such as closing streams or unlocking
-        locks, ensuring cleanup even when an exception occurs.
+      statement: Keeps one general handler at the edge of the service, which logs the error and keeps
+        the thread alive.
       required: false
     - id: kp_4
-      statement: Mentions defining a custom unchecked exception or using an interface to abstract the
-        operation for better testability.
-      required: false
+      statement: Describes finally as cleanup that runs in every case, such as releasing a lock, or mentions
+        try-with-resources.
+      required: true
     hint_ladder:
-    - Think about where the null could originate and how to guard it.
+    - Is a NullPointerException something to recover from, or a bug to fix?
     - What must happen even if an exception is thrown?
     provenance: generated
     scored_use_approved: false
@@ -741,34 +759,36 @@ items:
       weight: 0.7
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: If the heap keeps growing, it usually means some objects are not being reclaimed.
-      In generational GC, objects that survive several young-generation collections are promoted to the
-      old generation. If those objects are unintentionally retained—perhaps via static collections, thread-local
-      caches, or listeners—they will accumulate and fill the old generation, causing long full GCs or
-      OOM. I would first enable GC logging or use jstat/VisualVM to see promotion rates and pause times.
-      If I see a high promotion count, I’d investigate the code paths that hold references, replace strong
-      references with WeakReference or clear caches, and possibly tune the old-gen size. After the fix,
-      heap usage should stabilise and pause times drop.
+    reference_answer: 'First I would check that it really is a leak. The heap always grows between collections,
+      so the number that matters is how much is left after a full collection. If that floor keeps rising,
+      objects are still reachable that the program no longer needs. The garbage collector is working correctly:
+      it may only remove what nobody refers to. Such objects survive the young collections, move to the
+      old generation and fill it, and then full collections become frequent and long, until memory runs
+      out. The usual holders are static maps, caches without a limit, listeners that are never removed,
+      and thread-local values in a thread pool. To find it, I would turn on GC logs or use jstat for the
+      trend, and then take two heap dumps some time apart and compare them in a tool such as Eclipse MAT.
+      It shows which objects grew and which reference keeps them alive. The fix is to remove that reference:
+      limit the cache, remove the listener, clear the thread-local. A larger heap only delays the failure.'
     key_points:
     - id: kp_1
-      statement: Explains that objects surviving many young-generation collections get promoted to the
-        old generation, which may fill up if they are unintentionally retained.
+      statement: Explains that objects which are still referenced cannot be collected, so they reach the
+        old generation and fill it.
       required: true
     - id: kp_2
-      statement: Describes using JVM monitoring tools (e.g., jstat, VisualVM) or GC logs to see promotion
-        rates and pause times.
+      statement: Names a typical holder, such as a static collection, a cache without a limit, a listener
+        or a thread-local.
       required: true
     - id: kp_3
-      statement: Suggests fixing the leak by removing strong references (e.g., clearing caches, using
-        WeakReference) or tuning GC parameters.
+      statement: Investigates with GC logs or jstat, and a heap dump that shows what keeps the objects
+        alive.
       required: true
     - id: kp_4
-      statement: Mentions that a high allocation rate combined with insufficient old-gen size can cause
-        frequent full GCs and OOM.
+      statement: Fixes it by removing the reference or limiting the cache, and knows that a larger heap
+        only delays the problem.
       required: false
     hint_ladder:
-    - Think about generations and objects that survive many collections.
-    - Consider tools or JVM flags that reveal GC activity.
+    - What must be true of an object before the collector may remove it?
+    - 'Which number would you watch: before or after a full collection?'
     provenance: generated
     scored_use_approved: false
     theta_eligible: false

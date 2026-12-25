@@ -896,9 +896,9 @@ items:
     reference_answer: In my final year capstone, we were manually compiling test logs, which took about
       12 hours each sprint. I proposed automating the logging with a Python script and set a goal to cut
       that time in half. After deployment, we tracked the actual time spent each sprint and saw the average
-      drop to 5.5 hours – a 54% reduction. This saved roughly 30 man-hours per month, which we translated
-      into a cost saving of about INR 45,000. I reported the numbers to the project supervisor, and we
-      decided to roll the script out to two other teams, further multiplying the benefit.
+      drop to 5.5 hours – a 54% reduction. With two sprints a month, that is about 13 hours a month that
+      we could spend on testing itself. I reported the numbers, and how I had measured them, to the project
+      supervisor, and we decided to roll the script out to two other teams, further multiplying the benefit.
     key_points:
     - id: kp_1
       statement: Identifies a specific project, the baseline metric before the change, and the metric
@@ -939,11 +939,11 @@ items:
       weight: 0.15
     reference_answer: During my internship at a mid-size manufacturing firm, I suggested switching the
       batch-size planning from a fixed 100-unit run to a demand-driven model. The operations manager doubted
-      it would improve on-time delivery, so I offered to prove a 10% increase in on-time shipments within
-      two months. I set up a dashboard tracking weekly delivery percentages and ran a pilot on one product
-      line. After eight weeks the on-time rate rose from 78% to 88%, exceeding the target. I presented
-      the data to the manager, incorporated his feedback on data granularity, and the model was later
-      adopted company-wide, saving about 200 hours of overtime annually.
+      it would improve on-time delivery, so I offered to prove that the on-time rate would rise by 8 percentage
+      points within two months. I set up a dashboard tracking weekly delivery percentages and ran a pilot
+      on one product line. After eight weeks the on-time rate rose from 78% to 88%, two points above the
+      target. I presented the data to the manager, incorporated his feedback on data granularity, and
+      the model was later adopted company-wide, saving about 200 hours of overtime annually.
     key_points:
     - id: kp_1
       statement: 'Sets the context: who the stakeholder was, why they were skeptical, and what the idea
@@ -988,9 +988,9 @@ items:
       the inference latency spiked to 2 seconds per frame, breaking our 30 fps target. I first gathered
       profiling data, discovered a bottleneck in the data-preprocessing thread, and then re-architected
       that stage using batch processing and GPU-accelerated libraries. After three days of iteration,
-      latency dropped to 28 ms, restoring the 30 fps rate. The demo ran on schedule, and the client praised
-      us for a 70% speed-up. I learned to prioritize data-flow analysis early and to involve teammates
-      in rapid prototyping, which I now apply to all projects.
+      latency dropped to 28 ms, below the 33 ms that 30 fps allows. The demo ran on schedule. I learned
+      to prioritize data-flow analysis early and to involve teammates in rapid prototyping, which I now
+      apply to all projects.
     key_points:
     - id: kp_1
       statement: Identifies a specific, concrete technical challenge rather than a vague difficulty.
@@ -1202,13 +1202,15 @@ items:
       weight: 0.15
     - id: concept:thinking_aloud
       weight: 0.15
-    reference_answer: I thanked the interviewer for the hint and said, "I see why that direction makes
-      sense for a quick prototype." Then I asked, "Are we aiming for the most time-efficient solution
-      or for optimal space complexity as well?" I explained that the hinted greedy approach would be O(n
-      log n), but a divide-and-conquer method could achieve O(n) while still meeting the constraints.
-      I suggested we could implement the greedy version first to validate the idea and then switch to
-      the linear algorithm if performance becomes a bottleneck. The interviewer appreciated the clarification
-      and let me proceed with the linear solution.
+    reference_answer: 'I would first make sure I understand the hint, because the interviewer may know
+      something I have missed. I would say, "Thank you. I see how sorting first makes the comparison easy."
+      Then I would ask about the assumption behind it: "Is O(n log n) good enough here, or should I aim
+      for linear time?" After that I would offer my idea with a reason, not as a correction: "I think
+      a hash map would find the pairs in one pass, in O(n), but it needs O(n) extra memory. Sorting in
+      place needs less memory. Which matters more to you?" That gives the interviewer a real choice. If
+      they prefer their way, I would follow it and do it well, because the point is to work together,
+      not to win. If I find on the way that my idea was wrong, I would say so openly. If the hint does
+      lead to a problem, a small example that shows it is more convincing than an opinion.'
     key_points:
     - id: kp_1
       statement: Acknowledges the interviewer’s hint and shows appreciation for it.

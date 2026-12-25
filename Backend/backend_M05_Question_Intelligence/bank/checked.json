@@ -4,6 +4,50 @@
   "dl_verbal"
  ],
  "items": {
+  "abstraction_and_interfaces__q1": {
+   "print": "96a75a73239c4516",
+   "read": "2026-12-26"
+  },
+  "abstraction_and_interfaces__q2": {
+   "print": "bf69559cd3f7839b",
+   "read": "2026-12-26"
+  },
+  "active_listening__q1": {
+   "print": "b8626f1304fefd40",
+   "read": "2026-12-26"
+  },
+  "active_listening__q2": {
+   "print": "ee06cfdddbd2bfe3",
+   "read": "2026-12-26"
+  },
+  "aggregation_and_grouping__q1": {
+   "print": "71b8feb02cb6068b",
+   "read": "2026-12-26"
+  },
+  "aggregation_and_grouping__q2": {
+   "print": "74ad532ee55e27cd",
+   "read": "2026-12-26"
+  },
+  "amortized_analysis__q1": {
+   "print": "9cf3051adfd46711",
+   "read": "2026-12-26"
+  },
+  "answer_structuring__star_1": {
+   "print": "782fe1c9b3caa25c",
+   "read": "2026-12-26"
+  },
+  "answer_structuring__star_2": {
+   "print": "eb82fe05f91befd7",
+   "read": "2026-12-26"
+  },
+  "arrays__q1": {
+   "print": "6d63ef35c4ca8ea2",
+   "read": "2026-12-26"
+  },
+  "arrays__q2": {
+   "print": "e0efe43fde0a856e",
+   "read": "2026-12-26"
+  },
   "attention_and_transformers__q1": {
    "print": "28f3c62f71aa0981",
    "read": "2026-12-26"
@@ -20,12 +64,68 @@
    "print": "4f2bee10943430a4",
    "read": "2026-12-26"
   },
+  "backtracking__q1": {
+   "print": "74bfbd5550185e66",
+   "read": "2026-12-26"
+  },
+  "backtracking__q2": {
+   "print": "edc88bd08aa28977",
+   "read": "2026-12-26"
+  },
+  "balanced_trees__q1": {
+   "print": "9353d6ab6e98738e",
+   "read": "2026-12-26"
+  },
+  "balanced_trees__q2": {
+   "print": "9b8924058c700d32",
+   "read": "2026-12-26"
+  },
   "bias_variance_tradeoff__q1": {
    "print": "059f5e58888e6fa7",
    "read": "2026-12-26"
   },
   "bias_variance_tradeoff__q2": {
    "print": "e8eca5e97b59bfd3",
+   "read": "2026-12-26"
+  },
+  "binary_search__q1": {
+   "print": "9f55e1bceb257ad9",
+   "read": "2026-12-26"
+  },
+  "binary_search_on_answer__q1": {
+   "print": "61e4fa2adb5a5618",
+   "read": "2026-12-26"
+  },
+  "binary_search_on_answer__q2": {
+   "print": "41f87f59fbf84656",
+   "read": "2026-12-26"
+  },
+  "binary_search_trees__bst_deletion_balance_tradeoff": {
+   "print": "daae765d8ed62727",
+   "read": "2026-12-26"
+  },
+  "bit_manipulation__q1": {
+   "print": "6a4e36f9b260d714",
+   "read": "2026-12-26"
+  },
+  "bit_manipulation__q2": {
+   "print": "ea52e4ffd82acfaf",
+   "read": "2026-12-26"
+  },
+  "caching_and_locality__q1": {
+   "print": "3c4b241f57d59466",
+   "read": "2026-12-26"
+  },
+  "caching_and_locality__q2": {
+   "print": "dd8fd4d228a9bcf6",
+   "read": "2026-12-26"
+  },
+  "clarifying_questions__q1": {
+   "print": "fccd1322ca0537df",
+   "read": "2026-12-26"
+  },
+  "clarifying_questions__q2": {
+   "print": "4107298a3f1a3a39",
    "read": "2026-12-26"
   },
   "class_imbalance__q1": {
@@ -36,6 +136,14 @@
    "print": "cf274a41deaecb2d",
    "read": "2026-12-26"
   },
+  "classes_and_objects__q1": {
+   "print": "cc32d5178fc8bddc",
+   "read": "2026-12-26"
+  },
+  "classes_and_objects__q2": {
+   "print": "a262c63be2c6362f",
+   "read": "2026-12-26"
+  },
   "classification_metrics__q1_debugging_metrics_mismatch": {
    "print": "9c114551dd54c579",
    "read": "2026-12-26"
@@ -44,12 +152,84 @@
    "print": "b5b25ecb61231703",
    "read": "2026-12-26"
   },
+  "closing_questions__q1": {
+   "print": "84812e0d463160de",
+   "read": "2026-12-26"
+  },
+  "closing_questions__q2": {
+   "print": "19f57f8b1ddd61f4",
+   "read": "2026-12-26"
+  },
   "clustering__q1": {
    "print": "5736408312aeefc6",
    "read": "2026-12-26"
   },
   "clustering__q2": {
    "print": "d6744a7ceb0db858",
+   "read": "2026-12-26"
+  },
+  "combinatorics__q1": {
+   "print": "a7a488e444643695",
+   "read": "2026-12-26"
+  },
+  "combinatorics__q2": {
+   "print": "39ceab56e7db78af",
+   "read": "2026-12-26"
+  },
+  "compilation_and_interpretation__q1": {
+   "print": "1aecf200ad457a43",
+   "read": "2026-12-26"
+  },
+  "compilation_and_interpretation__q2": {
+   "print": "77bb98dece6e0816",
+   "read": "2026-12-26"
+  },
+  "computer_architecture_basics__q1": {
+   "print": "66da0bc8513a9f5a",
+   "read": "2026-12-26"
+  },
+  "computer_architecture_basics__q2": {
+   "print": "5c20f50e08fa6db4",
+   "read": "2026-12-26"
+  },
+  "concurrency_control__q1": {
+   "print": "282ea9aed8f9b4a4",
+   "read": "2026-12-26"
+  },
+  "concurrency_control__q2": {
+   "print": "09e7eebe5490eadc",
+   "read": "2026-12-26"
+  },
+  "concurrency_synchronisation__q1": {
+   "print": "553bd2d1e8b72a7f",
+   "read": "2026-12-26"
+  },
+  "concurrency_synchronisation__q2": {
+   "print": "03584ed044138cf9",
+   "read": "2026-12-26"
+  },
+  "congestion_control__q1": {
+   "print": "ee496b1ef769375d",
+   "read": "2026-12-26"
+  },
+  "congestion_control__q2": {
+   "print": "e8173438becfc79a",
+   "read": "2026-12-26"
+  },
+  "context_switching__q1": {
+   "print": "271f24623e4a078e",
+   "read": "2026-12-26"
+  },
+  "context_switching__q2": {
+   "print": "b39a7726c17344f8",
+   "read": "2026-12-26"
+  },
+  "control_flow__q1": {
+   "print": "16c9f9dc79d48ed6",
+   "read": "2026-12-26"
+  },
+  "control_flow__q2": {
+   "print": "ddd74cb40469ee02",
    "read": "2026-12-26"
   },
   "convolutional_networks__q1": {
@@ -76,6 +256,14 @@
    "print": "fb2ea0fc0746fc3c",
    "read": "2026-12-26"
   },
+  "deadlocks__q1": {
+   "print": "55915a695b02a2c2",
+   "read": "2026-12-26"
+  },
+  "deadlocks__q2": {
+   "print": "7ed1990328f6d720",
+   "read": "2026-12-26"
+  },
   "decision_trees__q1": {
    "print": "eb979d4330293265",
    "read": "2026-12-26"
@@ -84,12 +272,56 @@
    "print": "2b30048c9a65fa26",
    "read": "2026-12-26"
   },
+  "design_patterns__q1": {
+   "print": "89030240bc9adddc",
+   "read": "2026-12-26"
+  },
+  "design_patterns__q2": {
+   "print": "38f3b4250a17e454",
+   "read": "2026-12-26"
+  },
   "dimensionality_reduction__q1": {
    "print": "6f60b8597c996c39",
    "read": "2026-12-26"
   },
   "dimensionality_reduction__q2": {
    "print": "381c31239c10c51e",
+   "read": "2026-12-26"
+  },
+  "disagreeing_respectfully__q1": {
+   "print": "7856c4cc1e741956",
+   "read": "2026-12-26"
+  },
+  "disagreeing_respectfully__q2": {
+   "print": "348f98ff86819d89",
+   "read": "2026-12-26"
+  },
+  "divide_and_conquer__q1": {
+   "print": "f846833047948a83",
+   "read": "2026-12-26"
+  },
+  "divide_and_conquer__q2": {
+   "print": "ca596f6c42c998f5",
+   "read": "2026-12-26"
+  },
+  "dns__q1": {
+   "print": "076c67c7fa061438",
+   "read": "2026-12-26"
+  },
+  "dns__q2": {
+   "print": "ae982c85bf29c73c",
+   "read": "2026-12-26"
+  },
+  "dp_on_grids__item_1": {
+   "print": "70c1039d966605c5",
+   "read": "2026-12-26"
+  },
+  "dp_on_trees__tree_dp_maximum_independent_set_on_a_tre": {
+   "print": "5792d1613e52a2a1",
+   "read": "2026-12-26"
+  },
+  "dp_on_trees__tree_dp_rerooting_to_compute_max_distanc": {
+   "print": "a4fa2e7b2ef796cc",
    "read": "2026-12-26"
   },
   "dx_dl_backprop_neuron_core": {
@@ -152,12 +384,32 @@
    "print": "119a1526f2e0d828",
    "read": "2026-12-26"
   },
+  "dynamic_programming__dp_advanced_scenario_1": {
+   "print": "ac0e122a94b64b99",
+   "read": "2026-12-26"
+  },
+  "edit_distance__q1": {
+   "print": "e542503d18d24aa8",
+   "read": "2026-12-26"
+  },
+  "edit_distance__q2": {
+   "print": "04a3e4a4a20e50e0",
+   "read": "2026-12-26"
+  },
   "embeddings__q1": {
    "print": "4bc6510a7fd9a847",
    "read": "2026-12-26"
   },
   "embeddings__q2": {
    "print": "1c1331bc5fcb18ac",
+   "read": "2026-12-26"
+  },
+  "encapsulation__encapsulation_debugging": {
+   "print": "ecc6fb9c675d8504",
+   "read": "2026-12-26"
+  },
+  "encapsulation__encapsulation_why": {
+   "print": "f543c8e215877120",
    "read": "2026-12-26"
   },
   "ensemble_methods__q1": {
@@ -168,6 +420,22 @@
    "print": "5bdce00856d808ca",
    "read": "2026-12-26"
   },
+  "exception_handling__q1": {
+   "print": "fa8df6420a677644",
+   "read": "2026-12-26"
+  },
+  "exception_handling__q2": {
+   "print": "10856525fd51980f",
+   "read": "2026-12-26"
+  },
+  "explaining_tradeoffs__q1": {
+   "print": "3cf1a072a68b2a7a",
+   "read": "2026-12-26"
+  },
+  "explaining_tradeoffs__q2": {
+   "print": "6114c86ba08481ee",
+   "read": "2026-12-26"
+  },
   "feature_engineering__q1": {
    "print": "e35f21a391fec820",
    "read": "2026-12-26"
@@ -176,12 +444,80 @@
    "print": "e68fa3317afa8e91",
    "read": "2026-12-26"
   },
+  "fenwick_trees__bit_01": {
+   "print": "ab5249395d8e3b98",
+   "read": "2026-12-26"
+  },
+  "fenwick_trees__bit_02": {
+   "print": "c24b3835fad63126",
+   "read": "2026-12-26"
+  },
+  "file_systems__q1": {
+   "print": "50d0ee1a81925832",
+   "read": "2026-12-26"
+  },
+  "file_systems__q2": {
+   "print": "c5163cf8ecce5b32",
+   "read": "2026-12-26"
+  },
+  "filler_reduction__q1": {
+   "print": "ecac0600a3b71dbe",
+   "read": "2026-12-26"
+  },
+  "filler_reduction__q2": {
+   "print": "e0a4b4a9a586f18f",
+   "read": "2026-12-26"
+  },
+  "functional_dependencies__q1": {
+   "print": "f6f87b35a23336b7",
+   "read": "2026-12-26"
+  },
+  "functional_dependencies__q2": {
+   "print": "12aa2586a16ba430",
+   "read": "2026-12-26"
+  },
+  "functions_and_scope__q1": {
+   "print": "c7ec09e4a3dc7c6b",
+   "read": "2026-12-26"
+  },
+  "functions_and_scope__q2": {
+   "print": "c80c47f9d99b209e",
+   "read": "2026-12-26"
+  },
   "gradient_descent__q1": {
    "print": "cd399b045c464a24",
    "read": "2026-12-26"
   },
   "gradient_descent__q2": {
    "print": "6fca65d7c8141e20",
+   "read": "2026-12-26"
+  },
+  "graph_traversal_bfs__bfs_debug_scenario": {
+   "print": "c7c50c42d2dd52a4",
+   "read": "2026-12-26"
+  },
+  "graph_traversal_dfs__dfs_order_impact_on_connected_components": {
+   "print": "c006bdaea333f73b",
+   "read": "2026-12-26"
+  },
+  "graph_traversal_dfs__dfs_vs_bfs_in_detecting_cycles_in_an_und": {
+   "print": "16f0ff44c184d5eb",
+   "read": "2026-12-26"
+  },
+  "graphs_representation__q1": {
+   "print": "86e7afe3a997958c",
+   "read": "2026-12-26"
+  },
+  "graphs_representation__q2": {
+   "print": "c7beecd9b6fd5a1d",
+   "read": "2026-12-26"
+  },
+  "greedy__greedy_correctness_via_matroid_property": {
+   "print": "0d4c65a6befc6da2",
+   "read": "2026-12-26"
+  },
+  "greedy__greedy_vs_dp_trade_off": {
+   "print": "10f9ff7ce52c25e9",
    "read": "2026-12-26"
   },
   "gx_dl_attention_intro": {
@@ -436,6 +772,38 @@
    "print": "7a7375607aa4d6e4",
    "read": "2026-12-26"
   },
+  "handling_interruptions__q1": {
+   "print": "0e990412869245b0",
+   "read": "2026-12-26"
+  },
+  "handling_interruptions__q2": {
+   "print": "8ccb1cee7032416c",
+   "read": "2026-12-26"
+  },
+  "heaps__q1": {
+   "print": "831f066e90abe83e",
+   "read": "2026-12-26"
+  },
+  "heaps__q2": {
+   "print": "9c53d032544f2db3",
+   "read": "2026-12-26"
+  },
+  "http_and_rest__q1": {
+   "print": "db9b61c1e72cf9b7",
+   "read": "2026-12-26"
+  },
+  "http_and_rest__q2": {
+   "print": "ef93e2f93e3d3ca1",
+   "read": "2026-12-26"
+  },
+  "https_and_tls__q1": {
+   "print": "9cbebdedcbf256d5",
+   "read": "2026-12-26"
+  },
+  "https_and_tls__q2": {
+   "print": "229fc57434bcc2fe",
+   "read": "2026-12-26"
+  },
   "hyperparameter_tuning__q1": {
    "print": "50d91a2f02bbcd14",
    "read": "2026-12-26"
@@ -444,12 +812,72 @@
    "print": "74f1caae9287765c",
    "read": "2026-12-26"
   },
+  "indexing__q1": {
+   "print": "fc108dcd3389f880",
+   "read": "2026-12-26"
+  },
+  "indexing__q2": {
+   "print": "0c1931d3b8b58f5f",
+   "read": "2026-12-26"
+  },
+  "inheritance__q1": {
+   "print": "84b13f05ce9cff81",
+   "read": "2026-12-26"
+  },
+  "inheritance__q2": {
+   "print": "ce405b33f4ac0845",
+   "read": "2026-12-26"
+  },
+  "inter_process_communication__q1": {
+   "print": "708ab59e042d0a1b",
+   "read": "2026-12-26"
+  },
+  "inter_process_communication__q2": {
+   "print": "0ee081210fdb409d",
+   "read": "2026-12-26"
+  },
+  "interval_scheduling__q1": {
+   "print": "4113393acc2eea2a",
+   "read": "2026-12-26"
+  },
+  "interval_scheduling__q2": {
+   "print": "df5992018ff0183b",
+   "read": "2026-12-26"
+  },
+  "ip_addressing__q1": {
+   "print": "2811f7c8b7871970",
+   "read": "2026-12-26"
+  },
+  "ip_addressing__q2": {
+   "print": "07dbc57f13f5bbe6",
+   "read": "2026-12-26"
+  },
+  "isolation_levels__q1": {
+   "print": "693aeb8ec987eb09",
+   "read": "2026-12-26"
+  },
+  "isolation_levels__q2": {
+   "print": "163ed151c4262490",
+   "read": "2026-12-26"
+  },
+  "joins__q1": {
+   "print": "cfa15b837be39184",
+   "read": "2026-12-26"
+  },
   "k_nearest_neighbours__q1": {
    "print": "cb479f26c6e0ed9d",
    "read": "2026-12-26"
   },
   "k_nearest_neighbours__q2": {
    "print": "92f240d2f15afc60",
+   "read": "2026-12-26"
+  },
+  "knapsack__q1": {
+   "print": "92a3b12054d7568e",
+   "read": "2026-12-26"
+  },
+  "knapsack__q2": {
+   "print": "d7d3405b5409f533",
    "read": "2026-12-26"
   },
   "large_language_models__q1": {
@@ -476,6 +904,10 @@
    "print": "7b7dc2c48b9eb319",
    "read": "2026-12-26"
   },
+  "linked_lists__q1": {
+   "print": "270a788a5b41c8ea",
+   "read": "2026-12-26"
+  },
   "logistic_regression__q1": {
    "print": "cd042d482a9acead",
    "read": "2026-12-26"
@@ -484,12 +916,52 @@
    "print": "933b57d4a11a873c",
    "read": "2026-12-26"
   },
+  "longest_increasing_subsequence__q1_debugging_lis_implementation": {
+   "print": "867298ad40b4d09f",
+   "read": "2026-12-26"
+  },
+  "longest_increasing_subsequence__q2_tradeoff_dp_vs_patience": {
+   "print": "cf1cdf4798b61b95",
+   "read": "2026-12-26"
+  },
   "loss_functions__q1": {
    "print": "81336105f63ad022",
    "read": "2026-12-26"
   },
   "loss_functions__q2": {
    "print": "f609469cf11c6c8e",
+   "read": "2026-12-26"
+  },
+  "matrix_operations__q1": {
+   "print": "b9e03e7a49e31cbe",
+   "read": "2026-12-26"
+  },
+  "matrix_operations__q2": {
+   "print": "53629529012fb841",
+   "read": "2026-12-26"
+  },
+  "memory_management__q1": {
+   "print": "a26c4973a7ebfa26",
+   "read": "2026-12-26"
+  },
+  "memory_management__q2": {
+   "print": "62d97f362398b08a",
+   "read": "2026-12-26"
+  },
+  "memory_model_gc__item_1": {
+   "print": "852ef5d7f1b05c78",
+   "read": "2026-12-26"
+  },
+  "memory_model_gc__item_2": {
+   "print": "4ec35d3709af0238",
+   "read": "2026-12-26"
+  },
+  "minimum_spanning_tree__mst_01": {
+   "print": "44bcbb55793d38a0",
+   "read": "2026-12-26"
+  },
+  "minimum_spanning_tree__mst_02": {
+   "print": "c22b0ef44c1edc37",
    "read": "2026-12-26"
   },
   "ml_deployment_and_monitoring__q1": {
@@ -508,12 +980,36 @@
    "print": "f0c232a1bbda7824",
    "read": "2026-12-26"
   },
+  "modular_arithmetic__fermat_application_debug": {
+   "print": "2711a44727925412",
+   "read": "2026-12-26"
+  },
+  "modular_arithmetic__modexp_scenario": {
+   "print": "1d12165b6ebacdcd",
+   "read": "2026-12-26"
+  },
+  "monotonic_stack__q1": {
+   "print": "505310db1254df04",
+   "read": "2026-12-26"
+  },
+  "monotonic_stack__q2": {
+   "print": "93b106129fcbc1d1",
+   "read": "2026-12-26"
+  },
   "naive_bayes__q1": {
    "print": "e50337c143701e92",
    "read": "2026-12-26"
   },
   "naive_bayes__q2": {
    "print": "0b4f7adad3162cfb",
+   "read": "2026-12-26"
+  },
+  "network_security_basics__q1": {
+   "print": "82ef7e79e17f04cd",
+   "read": "2026-12-26"
+  },
+  "network_security_basics__q2": {
+   "print": "dedcc2fa4652efbd",
    "read": "2026-12-26"
   },
   "neural_network_basics__q1": {
@@ -524,6 +1020,38 @@
    "print": "b0f407d4bb0cfa68",
    "read": "2026-12-26"
   },
+  "non_comparison_sorting__q1": {
+   "print": "6edaedbaa73fbc8d",
+   "read": "2026-12-26"
+  },
+  "non_comparison_sorting__q2": {
+   "print": "07fe1f2e60bc5e63",
+   "read": "2026-12-26"
+  },
+  "normalisation__q1_normalisation_whydecompose": {
+   "print": "cad426f7d33bfcfe",
+   "read": "2026-12-26"
+  },
+  "normalisation__q2_normalisation_denormalisation_tradeof": {
+   "print": "9f0cd662c64166b2",
+   "read": "2026-12-26"
+  },
+  "nosql_vs_relational__q1": {
+   "print": "9a9276d6b3fa4857",
+   "read": "2026-12-26"
+  },
+  "nosql_vs_relational__q2": {
+   "print": "139cf2d91e05ff92",
+   "read": "2026-12-26"
+  },
+  "number_theory__q1": {
+   "print": "253ef5e719122f67",
+   "read": "2026-12-26"
+  },
+  "number_theory__q2": {
+   "print": "77f9a335ef833e44",
+   "read": "2026-12-26"
+  },
   "optimisers__q1": {
    "print": "7ee6785c1b82399f",
    "read": "2026-12-26"
@@ -532,12 +1060,44 @@
    "print": "221567f48644de91",
    "read": "2026-12-26"
   },
+  "osi_and_tcp_ip_model__q1": {
+   "print": "4ce4447d91f4eb76",
+   "read": "2026-12-26"
+  },
+  "osi_and_tcp_ip_model__q2": {
+   "print": "58712c28bc1068c5",
+   "read": "2026-12-26"
+  },
   "overfitting__q1": {
    "print": "3277df6485020f41",
    "read": "2026-12-26"
   },
   "overfitting__q2": {
    "print": "7624ea0f8a96d079",
+   "read": "2026-12-26"
+  },
+  "pace_and_pausing__q1": {
+   "print": "c7b60b087457b1a2",
+   "read": "2026-12-26"
+  },
+  "pace_and_pausing__q2": {
+   "print": "026e6c0881cb2499",
+   "read": "2026-12-26"
+  },
+  "page_replacement__q1": {
+   "print": "91c3212608bf869a",
+   "read": "2026-12-26"
+  },
+  "page_replacement__q2": {
+   "print": "022e2fbddf385383",
+   "read": "2026-12-26"
+  },
+  "paging_and_segmentation__q1": {
+   "print": "00c1600719e672a4",
+   "read": "2026-12-26"
+  },
+  "paging_and_segmentation__q2": {
+   "print": "05ad4787bcb3a2b8",
    "read": "2026-12-26"
   },
   "pd_groupby_join": {
@@ -552,12 +1112,84 @@
    "print": "af46f0518d18dcac",
    "read": "2026-12-26"
   },
+  "pointers_and_references__q1": {
+   "print": "76163ef6523f53cd",
+   "read": "2026-12-26"
+  },
+  "pointers_and_references__q2": {
+   "print": "e04f13771ca56172",
+   "read": "2026-12-26"
+  },
+  "polymorphism__q1": {
+   "print": "b48ce401fedb68e1",
+   "read": "2026-12-26"
+  },
+  "polymorphism__q2": {
+   "print": "41330f8af08176e3",
+   "read": "2026-12-26"
+  },
+  "prefix_sums__item_1": {
+   "print": "14477c4e586e1dd1",
+   "read": "2026-12-26"
+  },
+  "prefix_sums__item_2": {
+   "print": "3de2cea4154011b4",
+   "read": "2026-12-26"
+  },
   "probability_for_ml__q1_bayes_interpretation": {
    "print": "c5e1b569e56322da",
    "read": "2026-12-26"
   },
   "probability_for_ml__q2_mle_parameter_estimation": {
    "print": "46972bfadc4d529c",
+   "read": "2026-12-26"
+  },
+  "process_scheduling__q1": {
+   "print": "5414072048cf0dac",
+   "read": "2026-12-26"
+  },
+  "process_scheduling__q2": {
+   "print": "53f143617bcb06b6",
+   "read": "2026-12-26"
+  },
+  "process_vs_thread__q1": {
+   "print": "359ed5b3df529eaa",
+   "read": "2026-12-26"
+  },
+  "process_vs_thread__q2": {
+   "print": "273447678d5fa64a",
+   "read": "2026-12-26"
+  },
+  "project_storytelling__project_challenge_resolution": {
+   "print": "edac7b095cf2f231",
+   "read": "2026-12-26"
+  },
+  "project_storytelling__project_team_dynamics": {
+   "print": "d010278d3f5f8e14",
+   "read": "2026-12-26"
+  },
+  "quantifying_impact__q1": {
+   "print": "2b74e37f87e016e8",
+   "read": "2026-12-26"
+  },
+  "quantifying_impact__q2": {
+   "print": "4ef291cb5af8dfa4",
+   "read": "2026-12-26"
+  },
+  "query_optimisation__q1": {
+   "print": "941b63b25775a5fe",
+   "read": "2026-12-26"
+  },
+  "query_optimisation__q2": {
+   "print": "5b2d8fb639ec71b5",
+   "read": "2026-12-26"
+  },
+  "queues__q1": {
+   "print": "2e14127f00b6150f",
+   "read": "2026-12-26"
+  },
+  "queues__q2": {
+   "print": "e0f4d19c2e54312e",
    "read": "2026-12-26"
   },
   "rec_cold_start": {
@@ -570,6 +1202,22 @@
   },
   "rec_metrics": {
    "print": "b9dc70983157cd22",
+   "read": "2026-12-26"
+  },
+  "receiving_feedback__q1": {
+   "print": "04b4d7a0ae33e4c2",
+   "read": "2026-12-26"
+  },
+  "receiving_feedback__q2": {
+   "print": "3388363ffba385e7",
+   "read": "2026-12-26"
+  },
+  "recurrence_relations__q1": {
+   "print": "82abb6baf2bfd685",
+   "read": "2026-12-26"
+  },
+  "recurrence_relations__q2": {
+   "print": "1546190e0e93b621",
    "read": "2026-12-26"
   },
   "regression_metrics__q1": {
@@ -588,12 +1236,52 @@
    "print": "b1c5e6a13ae19dc3",
    "read": "2026-12-26"
   },
+  "relational_model__q1": {
+   "print": "3ec9e5b96698c9a9",
+   "read": "2026-12-26"
+  },
+  "relational_model__q2": {
+   "print": "8a2e88d3eb643574",
+   "read": "2026-12-26"
+  },
+  "routing__item_1": {
+   "print": "becb4073e11ac18f",
+   "read": "2026-12-26"
+  },
+  "routing__item_2": {
+   "print": "b29d0efbfc754846",
+   "read": "2026-12-26"
+  },
+  "saying_i_dont_know__q1": {
+   "print": "6646f0995b0315ae",
+   "read": "2026-12-26"
+  },
+  "saying_i_dont_know__q2": {
+   "print": "c5468514fe7edf27",
+   "read": "2026-12-26"
+  },
+  "segment_trees__q1": {
+   "print": "d933e296d43cb544",
+   "read": "2026-12-26"
+  },
+  "segment_trees__q2": {
+   "print": "c87fda821d6482e8",
+   "read": "2026-12-26"
+  },
   "sequence_models__q1": {
    "print": "440ad364cf7890dd",
    "read": "2026-12-26"
   },
   "sequence_models__q2": {
    "print": "ef03a71ad6132fcb",
+   "read": "2026-12-26"
+  },
+  "shortest_paths__q1_debugnegativecycle": {
+   "print": "4c95d767194bc887",
+   "read": "2026-12-26"
+  },
+  "shortest_paths__q2_choosealgorithmforallpairs": {
+   "print": "e6fcba7ee16ff402",
    "read": "2026-12-26"
   },
   "skl_model_selection": {
@@ -608,12 +1296,124 @@
    "print": "be0e9e25ad4d650f",
    "read": "2026-12-26"
   },
+  "sliding_window__q1": {
+   "print": "aad800fd21912fde",
+   "read": "2026-12-26"
+  },
+  "sliding_window__q2": {
+   "print": "55087f0079481352",
+   "read": "2026-12-26"
+  },
+  "sockets__q1": {
+   "print": "6ff273400cfb330a",
+   "read": "2026-12-26"
+  },
+  "sockets__q2": {
+   "print": "7c47f899c91a8199",
+   "read": "2026-12-26"
+  },
+  "solid_principles__q1": {
+   "print": "c22a1197f1032e79",
+   "read": "2026-12-26"
+  },
+  "solid_principles__q2": {
+   "print": "4d957b97c197cafc",
+   "read": "2026-12-26"
+  },
+  "space_complexity__q1": {
+   "print": "7df87844dcef7ee1",
+   "read": "2026-12-26"
+  },
+  "sql_queries__q1": {
+   "print": "c9ad25a6d80a4a30",
+   "read": "2026-12-26"
+  },
+  "sql_queries__q2": {
+   "print": "7c299860a54e4c5d",
+   "read": "2026-12-26"
+  },
+  "stacks__q1": {
+   "print": "ea4ea080910f0af9",
+   "read": "2026-12-26"
+  },
+  "string_matching__q1": {
+   "print": "b28d0ded9c26ab97",
+   "read": "2026-12-26"
+  },
+  "string_matching__q2": {
+   "print": "10ccad9173876483",
+   "read": "2026-12-26"
+  },
+  "strings__q1": {
+   "print": "9caccfbc4f3df985",
+   "read": "2026-12-26"
+  },
+  "strings__q2": {
+   "print": "ba712a10ee232139",
+   "read": "2026-12-26"
+  },
+  "strongly_connected_components__scc_01": {
+   "print": "a2f8cc53eeab544c",
+   "read": "2026-12-26"
+  },
+  "strongly_connected_components__scc_02": {
+   "print": "942dacd17c8eeb35",
+   "read": "2026-12-26"
+  },
+  "subnetting__q1": {
+   "print": "6360f5f726b8f54d",
+   "read": "2026-12-26"
+  },
+  "subnetting__q2": {
+   "print": "5d6b862b0727d306",
+   "read": "2026-12-26"
+  },
+  "summarising_concisely__q1": {
+   "print": "8fe5803bfc2cc30c",
+   "read": "2026-12-26"
+  },
+  "summarising_concisely__q2": {
+   "print": "dc90c1fd6dbcff44",
+   "read": "2026-12-26"
+  },
   "support_vector_machines__q1": {
    "print": "1cff0528143b8a32",
    "read": "2026-12-26"
   },
   "support_vector_machines__q2": {
    "print": "d44741fece1a3269",
+   "read": "2026-12-26"
+  },
+  "system_calls__q1": {
+   "print": "57b440f95344f9a0",
+   "read": "2026-12-26"
+  },
+  "system_calls__q2": {
+   "print": "259064c3ff883421",
+   "read": "2026-12-26"
+  },
+  "tcp_reliability__q1": {
+   "print": "c2e942c751fafc9c",
+   "read": "2026-12-26"
+  },
+  "tcp_reliability__q2": {
+   "print": "76f7a1ae648ca3c9",
+   "read": "2026-12-26"
+  },
+  "tcp_vs_udp__choosing_transport_for_real_time_multipl": {
+   "print": "b679e6e2cdcd8d02",
+   "read": "2026-12-26"
+  },
+  "tcp_vs_udp__udp_packet_loss_debugging_scenario": {
+   "print": "269bf784defe2602",
+   "read": "2026-12-26"
+  },
+  "testing_and_debugging__q1": {
+   "print": "4da80f3de94bddfd",
+   "read": "2026-12-26"
+  },
+  "testing_and_debugging__q2": {
+   "print": "199e9cda90d006f8",
    "read": "2026-12-26"
   },
   "tf_data": {
@@ -630,6 +1430,22 @@
   },
   "tf_keras": {
    "print": "cf686fb8b712d770",
+   "read": "2026-12-26"
+  },
+  "thinking_aloud__q1": {
+   "print": "15e714346850b8c5",
+   "read": "2026-12-26"
+  },
+  "thinking_aloud__q2": {
+   "print": "06c53d61425fdf98",
+   "read": "2026-12-26"
+  },
+  "topological_sort__q1": {
+   "print": "fb551e857be20fd4",
+   "read": "2026-12-26"
+  },
+  "topological_sort__q2": {
+   "print": "dca4bb91a04468fa",
    "read": "2026-12-26"
   },
   "torch_autograd": {
@@ -668,12 +1484,44 @@
    "print": "269e1d9b6e38be6e",
    "read": "2026-12-26"
   },
+  "transactions_acid__q1": {
+   "print": "e0f05be8e7cc4330",
+   "read": "2026-12-26"
+  },
+  "transactions_acid__q2": {
+   "print": "b539a1f6b1613419",
+   "read": "2026-12-26"
+  },
   "transfer_learning__q1": {
    "print": "f998bf82111adc0a",
    "read": "2026-12-26"
   },
   "transfer_learning__q2": {
    "print": "31b1eeebf86699df",
+   "read": "2026-12-26"
+  },
+  "tree_traversals__item_1": {
+   "print": "b459602ed0f015dc",
+   "read": "2026-12-26"
+  },
+  "tree_traversals__item_2": {
+   "print": "22600e0d08430e6e",
+   "read": "2026-12-26"
+  },
+  "trees__q1": {
+   "print": "10e23a5db621f399",
+   "read": "2026-12-26"
+  },
+  "trees__q2": {
+   "print": "c82e2da46ee239e1",
+   "read": "2026-12-26"
+  },
+  "tries__debugging_a_trie_autocomplete_issue": {
+   "print": "62f032db3ab477e5",
+   "read": "2026-12-26"
+  },
+  "tries__trie_vs_hash_map_for_dictionary_lookup": {
+   "print": "de9c64da70e224b9",
    "read": "2026-12-26"
   },
   "ts_classical_ml": {
@@ -690,6 +1538,38 @@
   },
   "ts_seasonality": {
    "print": "5b22d32c481e5e24",
+   "read": "2026-12-26"
+  },
+  "two_pointers__q1": {
+   "print": "ea8c712bbdd3fdc4",
+   "read": "2026-12-26"
+  },
+  "two_pointers__q2": {
+   "print": "4d7238ec830ddaea",
+   "read": "2026-12-26"
+  },
+  "union_find__q1": {
+   "print": "59346367d87859b0",
+   "read": "2026-12-26"
+  },
+  "union_find__q2": {
+   "print": "6853e944d92f2f44",
+   "read": "2026-12-26"
+  },
+  "variables_and_types__q1": {
+   "print": "b97605c9b69d1524",
+   "read": "2026-12-26"
+  },
+  "variables_and_types__q2": {
+   "print": "df423ccd2b6a58f1",
+   "read": "2026-12-26"
+  },
+  "virtual_memory__vm_01": {
+   "print": "719b0025f14e3719",
+   "read": "2026-12-26"
+  },
+  "virtual_memory__vm_02": {
+   "print": "a0cb7686a3bdbfde",
    "read": "2026-12-26"
   }
  }
