@@ -50,24 +50,27 @@ items:
       weight: 0.7
     - id: concept:arrays
       weight: 0.15
-    reference_answer: For an array that might reach a billion elements, you should store its length in
-      size_t (or unsigned long long on a typical 64-bit system). size_t is defined to be big enough to
-      index any object in memory, usually 64 bits, so it comfortably exceeds 10^9. A signed 32-bit int
-      would only go up to about 2.1 × 10^9 and could overflow if the array grows further, leading to undefined
-      behavior. The extra memory cost of an 8-byte unsigned type is minimal compared to the safety it
-      gives, and it also matches the type returned by the standard library’s size() methods.
+    reference_answer: I would use size_t. It is the type the standard library uses for sizes and indexes,
+      and it is large enough for any object that fits in memory. On a 64-bit system it has 64 bits. A
+      signed 32-bit int would actually hold 10^9, because its limit is about 2.1 billion, but there is
+      little room left. If the array doubles its capacity, or I multiply the length by the element size,
+      the result can overflow, and in C++ signed overflow is undefined behaviour. The 4 extra bytes for
+      one length field do not matter. The trade-off with size_t is that it is unsigned. Subtracting past
+      zero gives a huge number instead of a negative one, so a loop like for (size_t i = n - 1; i >= 0;
+      i--) never ends, and comparing it with a negative int gives surprising results. If the code does
+      a lot of index arithmetic, a signed 64-bit type such as ptrdiff_t or int64_t is a reasonable choice
+      too.
     key_points:
     - id: kp_1
-      statement: size_t (or unsigned long long on 64-bit) is appropriate because it can represent values
-        up to at least 2^64-1, covering 10^9.
+      statement: Chooses size_t, or another 64-bit type, and says it covers 10^9 with plenty of room.
       required: true
     - id: kp_2
-      statement: Using a signed 32-bit int would overflow at around 2.1×10^9, so it is unsafe for future
-        growth beyond that.
+      statement: Knows that a signed 32-bit int ends at about 2.1 billion, so growth or multiplication
+        can overflow.
       required: true
     - id: kp_3
-      statement: Choosing a larger unsigned type adds negligible memory overhead (still 8 bytes on 64-bit)
-        but avoids undefined behavior from overflow.
+      statement: Mentions a trade-off of an unsigned type, such as wrapping below zero, or that the extra
+        memory does not matter.
       required: false
     hint_ladder:
     - Consider the maximum value each integer type can represent.
@@ -130,33 +133,34 @@ items:
     concepts:
     - id: concept:control_flow
       weight: 0.7
-    reference_answer: The most likely control-flow error is that the while condition never becomes false
-      because the counter isn’t moving toward the target as expected. A typical cause is using the wrong
-      relational operator – for example writing while (i <= n) and then incrementing i inside the loop,
-      but the loop body also contains a statement that resets i or the increment skips the exact value,
-      so i never exceeds n. In short, the loop condition and the update are mismatched, causing the loop
-      to run forever. The fix is to verify the operator (< vs <=) and ensure the increment reliably moves
-      i toward the bound.
+    reference_answer: 'The condition never becomes false, so I would check how the counter and the target
+      meet. A very common mistake is testing for an exact value: while (i != n) with a step of 2 jumps
+      from n - 1 to n + 1 and never equals n. Using i < n is safer, because passing the target also ends
+      the loop. The second common mistake is that the increment does not run every time, for example because
+      it is inside an if, or a continue jumps over it. The third is that something in the loop resets
+      the counter or moves the target. Going the wrong way, i-- instead of i++, belongs here too. A rarer
+      one is overflow: if the counter''s type cannot go past the target, as with i <= INT_MAX, the condition
+      is always true. To find it, I would print the counter and the target for a few rounds, or pause
+      in a debugger. Then I can see at once whether the counter stands still, jumps over the target or
+      moves away from it.'
     key_points:
     - id: kp_1
-      statement: Identifies that the loop condition may never become false because the counter is not
-        updated correctly.
+      statement: Identifies that the loop condition never becomes false, because the counter does not
+        reach or pass the target.
       required: true
     - id: kp_2
-      statement: 'Points out a common mistake: using the wrong relational operator (e.g., <= instead of
-        <) together with an increment that skips the terminating value.'
+      statement: Names a typical mistake, such as testing with != and stepping over the target, an increment
+        that is skipped, or a counter that is reset.
       required: true
     - id: kp_3
-      statement: Suggests checking that the increment actually moves the counter toward the target and
-        that the condition reflects the intended bound.
+      statement: Suggests a check, such as printing the counter or using a debugger.
       required: false
     - id: kp_4
-      statement: Mentions that placing the increment inside the loop body versus the loop header can also
-        cause the condition to stay unchanged.
+      statement: Prefers a condition such as i < n, which also ends when the target is passed.
       required: false
     hint_ladder:
-    - Consider the loop condition and the update statement.
-    - Think about off-by-one errors.
+    - Does the counter change in every round, and in the right direction?
+    - What if the counter jumps over the target?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -174,26 +178,29 @@ items:
     concepts:
     - id: concept:functions_and_scope
       weight: 0.7
-    reference_answer: When you call a recursive function, the runtime pushes an activation record onto
-      the call stack. That record contains the function's parameters and local variables, so each invocation
-      gets its own copy of `n`. As the recursion goes deeper, each frame holds the `n` value for that
-      level, and when the function returns, the frame is popped, restoring the previous `n`. If you declared
-      `n` as a global variable, every call would share the same memory location. Updating `n` in one call
-      would affect all other pending calls, breaking the independence of each step. The result would be
-      wrong Fibonacci numbers, and in many cases the recursion would never reach its base case because
-      the global `n` keeps changing, leading to a stack overflow.
+    reference_answer: 'Every call gets its own activation record on the call stack, and the parameter
+      n is stored there. When fib(5) calls fib(4), a new record with its own n is added on top, and the
+      old one stays as it was. When fib(4) returns, its record is removed, and fib(5) continues with its
+      own n, still 5, so it can go on to compute fib(3). With a global n there is only one variable for
+      all calls. To call for n - 1, the function has to change it, and when that call comes back, n is
+      no longer 5 but whatever the deeper calls left behind. The second call then works with the wrong
+      number, so the result is wrong. It may also pass the base case: if the code only checks for n ==
+      0 or n == 1, a value that has dropped below zero never stops, and the stack overflows. That is why
+      recursive functions keep their state in parameters and local variables.'
     key_points:
     - id: kp_1
-      statement: Each call gets its own `n` because function parameters are stored on the call stack as
-        part of the activation record.
+      statement: Each call has its own n, because parameters are stored in that call's activation record
+        on the stack.
       required: true
     - id: kp_2
-      statement: If `n` were global, all recursive calls would read and write the same variable, causing
-        incorrect results and likely infinite recursion.
+      statement: With a global n, all calls read and change the same variable, so a call finds a changed
+        n when a deeper one returns, and the result is wrong.
       required: true
     - id: kp_3
-      statement: The call stack unwinds, restoring each caller's `n` value, which is why recursion works
-        correctly with local scope.
+      statement: Explains that returning removes the record and brings back the caller's own n.
+      required: false
+    - id: kp_4
+      statement: Mentions that the base case may be missed, which can lead to a stack overflow.
       required: false
     hint_ladder:
     - Think about where parameters are stored during a function call.
@@ -337,25 +344,29 @@ items:
       weight: 0.7
     - id: concept:arrays
       weight: 0.15
-    reference_answer: Quicksort is classified as an in-place algorithm because it sorts the elements by
-      rearranging them inside the original array; it never allocates another array of size N. The only
-      extra memory it needs is the recursion stack. On average, the depth of recursive calls is O(log
-      N), so the auxiliary space is O(log N). In the worst case, when the pivot choices are poor and the
-      recursion becomes linear, the stack can grow to O(N), but even then no extra array is created. Hence
-      quicksort’s extra space is sub-linear, which satisfies the definition of an in-place sort.
+    reference_answer: 'No, it does not need another array of size N. Quicksort partitions by swapping
+      elements inside the original array. What it does need is the recursion stack, because each call
+      remembers its range. With reasonable pivots, the ranges halve roughly each time, so the depth, and
+      the extra space, is O(log N). With bad pivots, for example always the first element of an already
+      sorted array, each call removes only one element, and the depth becomes O(N). There is a simple
+      way to prevent that: recurse only into the smaller part and handle the larger one in a loop. Then
+      the stack never gets deeper than O(log N), even when the time is still O(N²). By the strict definition,
+      in-place means constant extra space, so quicksort does not quite qualify. In practice people call
+      it in-place, because the elements are rearranged in the array itself. Merge sort is the usual contrast,
+      because it normally needs a second array of size N.'
     key_points:
     - id: kp_1
-      statement: Quicksort uses only O(log N) extra space for the recursion stack in its average case.
+      statement: Quicksort needs O(log N) extra space for the recursion stack on average.
       required: true
     - id: kp_2
-      statement: No extra arrays or data structures proportional to N are allocated, so it is called in-place.
+      statement: It partitions by swapping inside the original array, without a second array, which is
+        why it is called in-place.
       required: true
     - id: kp_3
-      statement: In the worst case (already sorted input) the recursion depth can become O(N), increasing
-        space usage.
+      statement: In the worst case the recursion depth, and so the space, becomes O(N).
       required: false
     - id: kp_4
-      statement: The partition step itself works within the original array without additional memory.
+      statement: Mentions recursing into the smaller part first, which keeps the stack at O(log N).
       required: false
     hint_ladder:
     - Think about what part of quicksort uses additional memory.
@@ -390,16 +401,17 @@ items:
       the average stays constant.
     key_points:
     - id: kp_1
-      statement: Each bit flips from 0 to 1 at most once every 2^k increments, where k is its position.
+      statement: The bit at position k changes once every 2^k increments.
       required: true
     - id: kp_2
-      statement: Summing the flips over all bits for N increments yields O(N) total work.
+      statement: Summing the changes over all bits for N increments gives less than 2N, so O(N) total
+        work.
       required: true
     - id: kp_3
       statement: Therefore the amortised cost per increment is O(1).
       required: true
     - id: kp_4
-      statement: The worst-case cost of a single increment can be O(log N) when many trailing 1s are flipped.
+      statement: The worst-case cost of a single increment is O(log N), when many trailing 1s are flipped.
       required: false
     hint_ladder:
     - Think about how many times each bit changes over many increments.
@@ -481,8 +493,8 @@ items:
       statement: Shows that n^{log_b a}=n^{log_2 2}=n, so by Master case 1 the solution is Θ(n).
       required: true
     - id: kp_3
-      statement: Points out that optimal binary search should be Θ(log n), so making two calls doubles
-        work and loses the logarithmic advantage.
+      statement: Points out that a proper binary search is Θ(log n), and that searching both halves loses
+        the advantage of having a sorted array.
       required: true
     - id: kp_4
       statement: 'Mentions the fix: keep only one recursive call after comparing the middle element.'
@@ -510,9 +522,11 @@ items:
     reference_answer: When you insert at the front of a plain array you have to move every existing element
       one slot to the right to keep the data contiguous. That shift is O(N) for a single insert. If you
       do this N times, the total work becomes O(N²). Even though a dynamic array can grow automatically,
-      it still stores elements in a contiguous block, so the shifting cost doesn’t disappear. The only
-      way to get constant-time front insertions is to use a structure that doesn’t require shifting, such
-      as a singly linked list, where you just adjust the head pointer.
+      it still stores elements in a contiguous block, so the shifting cost doesn’t disappear. For constant-time
+      insertion at the front I need a structure that does not shift. A linked list only changes the head
+      pointer. A deque, which is often a circular buffer, does it in amortised constant time and keeps
+      the elements close together in memory, so it is usually faster in practice. And if I only build
+      the list once, I can append everything at the end and reverse it afterwards, which is O(N) in total.
     key_points:
     - id: kp_1
       statement: Inserting at index 0 of a contiguous array requires shifting all existing elements one
@@ -522,11 +536,10 @@ items:
       statement: Therefore each insertion costs O(N) time, leading to O(N²) for N repeated insertions.
       required: true
     - id: kp_3
-      statement: A dynamic array (like vector) still stores elements contiguously, so the shift cost remains
-        the same.
+      statement: A dynamic array still stores elements contiguously, so the shift cost remains.
       required: false
     - id: kp_4
-      statement: Using a linked list would give O(1) insertion at the front.
+      statement: Names a better choice, such as a linked list, a deque, or appending and reversing once.
       required: false
     hint_ladder:
     - Think about what must happen to the existing elements when you add a new one at index 0.
@@ -640,25 +653,29 @@ items:
       weight: 0.15
     - id: concept:hashing
       weight: 0.15
-    reference_answer: Generating every substring with two loops produces about n·(n+1)/2 substrings, so
-      the time is Θ(n^2) and if you keep them in a list the space is also Θ(n^2). If the goal is just
-      the longest repeated substring, you don’t need to materialise all of them. One practical improvement
-      is to use a sliding window of increasing length and store each window’s hash in a hash set; when
-      a collision occurs you’ve found a repeated substring of that length. You can binary-search the length
-      and use a rolling hash (Rabin-Karp) to check each length in O(n) time, giving O(n log n) overall,
-      or use suffix-array based methods for O(n). This cuts both time and space dramatically, keeping
-      only O(n) auxiliary space.
+    reference_answer: A string of length n has n(n+1)/2 substrings, so there are about n² of them. If
+      the code also copies each one, the cost is higher, because a substring can have up to n characters.
+      All together that is about n³/6 characters, so creating and storing them takes O(n³) time and space.
+      Storing only the start and end positions would be O(n²). For the longest repeated substring, we
+      need none of that. If some substring of length L appears twice, then one of length L - 1 does too,
+      so I can binary search on the length. For each length, I slide a window over the string with a rolling
+      hash and look it up in a set. That is O(n) on average, so O(n log n) in total with O(n) space. When
+      two hashes match, I compare the actual characters, because different strings can have the same hash.
+      A suffix array, or a suffix automaton in linear time, also solves it without hashing.
     key_points:
     - id: kp_1
-      statement: States that generating all substrings takes O(n^2) time and O(n^2) space if they are
-        stored.
+      statement: States that there are O(n²) substrings, and that copying all of them costs O(n³) characters,
+        or O(n²) if only positions are stored.
       required: true
     - id: kp_2
-      statement: Mentions that for the longest repeated substring you can use a sliding-window with a
-        hash set or binary search plus rolling hash to achieve O(n log n) or O(n) average time.
+      statement: Solves the longest repeated substring without listing them all, for example with binary
+        search on the length and a rolling hash, or a suffix array.
       required: true
     - id: kp_3
-      statement: Notes that you can avoid storing all substrings, reducing space to O(n) or O(1) extra.
+      statement: Gives the improved cost, such as O(n log n) time and O(n) space.
+      required: false
+    - id: kp_4
+      statement: Checks the characters when two hashes match.
       required: false
     hint_ladder:
     - How many substrings does a string of length n have?
@@ -691,8 +708,8 @@ items:
       result.
     key_points:
     - id: kp_1
-      statement: Describes layer-by-layer swapping of four cells at a time (transpose then reverse each
-        row or vice-versa).
+      statement: 'Describes a correct in-place method: transpose and then reverse each row, or rotate
+        four cells at a time, layer by layer.'
       required: true
     - id: kp_2
       statement: States the algorithm runs in O(N^2) time because each element is moved a constant number
@@ -818,24 +835,28 @@ items:
       weight: 0.15
     - id: concept:arrays
       weight: 0.15
-    reference_answer: 'I’d first build a prefix-sum array in a single pass: pref[i] = pref[i-1] + arr[i-1].
-      Then, instead of looping over the first k elements each time, I just return pref[k] (or pref[k]-pref[0]
-      for 0-based) inside the outer loop. This changes the overall complexity from O(N²) to O(N) because
-      the heavy work is done once. The downside is we need O(N) extra memory for the prefix array and
-      we pay an upfront O(N) cost, but the amortized cost per query becomes constant, which is a net win
-      for large N.'
+    reference_answer: 'The inner loop adds the same elements again for every k. I would build a prefix-sum
+      array in one pass, with pref[0] = 0 and pref[i] = pref[i-1] + arr[i-1], and then read pref[k] instead
+      of looping. Building it is O(N), each lookup is O(1), and the whole routine drops from O(N²) to
+      O(N). The price is O(N) extra memory, and if the array changes in between, the prefix sums are out
+      of date and must be updated. Before adding the array, though, I would look at how k moves. If the
+      outer loop simply goes through k = 1, 2, 3 and so on, one running total is enough: add the next
+      element in each round, and no extra array is needed. The prefix array is worth it when k jumps around,
+      or when I also need sums of ranges, which are pref[r] - pref[l]. I would also use a 64-bit type
+      for the sums, because they grow much larger than the elements.'
     key_points:
     - id: kp_1
-      statement: Compute a prefix-sum array once before the loop.
+      statement: Computes the prefix sums once, before the loop.
       required: true
     - id: kp_2
-      statement: Inside the loop, replace the inner summation with pref[k] – pref[0] (or pref[k] if 0-based).
+      statement: Replaces the inner summation with a lookup of pref[k], so the total time drops from O(N²)
+        to O(N).
       required: true
     - id: kp_3
-      statement: Overall time drops from O(N²) to O(N) for the whole routine.
+      statement: 'Names the trade-off: O(N) extra space, or updating the sums when the array changes.'
       required: false
     - id: kp_4
-      statement: The trade-off is O(N) extra space and a one-time O(N) preprocessing cost.
+      statement: Notes that a single running total is enough when k only increases by one.
       required: false
     hint_ladder:
     - Replace the inner loop with a constant-time lookup.
@@ -935,8 +956,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   sliding_window__q1:
-    stem: You have an array of daily temperatures and need to find the length of the longest contiguous
-      subarray where the temperature never drops more than 5 degrees; how would you solve this with a
+    stem: You have an array of daily temperatures and need the length of the longest run of consecutive
+      days in which no two temperatures differ by more than 5 degrees. How would you solve this with a
       sliding window?
     modality: verbal
     round_types:
@@ -950,29 +971,34 @@ items:
       weight: 0.15
     - id: concept:amortized_analysis
       weight: 0.15
-    reference_answer: I’d start with two indices, left and right, both at 0. As I expand right, I keep
-      the minimum and maximum temperature in the current window. If max-min exceeds 5, I shrink the window
-      by moving left forward until the condition holds again, updating min and max as needed. After each
-      right move, I record the window length if it’s larger than the best so far. Because each element
-      is added once and removed at most once, the total work is linear, O(n), and the extra space is O(1)
-      besides a few variables for min and max.
+    reference_answer: I keep a window from left to right and extend it one day at a time. The window is
+      valid while its maximum minus its minimum is at most 5. When a new day breaks that, I move left
+      forward until it is valid again, and after each step I compare the length with the best so far.
+      This works because a shorter window inside a valid one is also valid, so left never has to go back.
+      The difficult part is the minimum and maximum. Two variables are not enough, because when the day
+      with the maximum leaves the window, I need the next largest. So I keep two deques of indexes, one
+      with decreasing temperatures and one with increasing ones. A new day removes from the back all entries
+      that it makes useless, and an entry at the front is dropped once it is outside the window. The fronts
+      are then always the maximum and the minimum. Each index enters and leaves each deque once, so the
+      time is O(n), and the space is O(n) in the worst case.
     key_points:
     - id: kp_1
-      statement: Describes maintaining two pointers (left and right) to define the current window.
+      statement: Describes a window with a left and a right pointer, extended to the right.
       required: true
     - id: kp_2
-      statement: Explains updating the window when the temperature difference exceeds 5 by moving the
-        left pointer forward.
+      statement: Moves the left pointer forward when the maximum minus the minimum exceeds 5, and tracks
+        the longest valid window.
       required: true
     - id: kp_3
-      statement: Keeps track of the maximum window size seen so far.
+      statement: Keeps the window's minimum and maximum correct after elements leave, for example with
+        two monotonic deques or a sorted structure.
       required: true
     - id: kp_4
-      statement: Mentions that each element is visited at most twice, giving O(n) time.
+      statement: States O(n) time with deques, or O(n log n) with a sorted structure.
       required: false
     hint_ladder:
     - Think about how you can expand the window until a condition breaks, then contract it.
-    - What data you need to check the condition quickly?
+    - What happens to the maximum when the day that holds it leaves the window?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1074,28 +1100,31 @@ items:
       weight: 0.15
     - id: concept:arrays
       weight: 0.15
-    reference_answer: To eliminate the recursion you create an explicit stack, push the source vertex,
-      and then loop while the stack isn’t empty. Inside the loop you pop the top node, mark it visited,
-      and push its adjacent unvisited neighbours onto the stack – typically in reverse order so that the
-      leftmost neighbour is processed first, mimicking recursive DFS. This turns the call-stack into heap-allocated
-      storage, so you avoid stack-overflow for deep graphs. The trade-off is that you now manage the stack
-      yourself, which adds a few lines of code and may use slightly more memory than the call stack, but
-      you gain control over the traversal and can easily add extra state if needed.
+    reference_answer: I would keep my own stack on the heap. I push the start node, and while the stack
+      is not empty, I pop a node, skip it if it was already visited, mark it, process it, and push its
+      unvisited neighbours. If I push them in reverse order, the first neighbour is handled first, as
+      in the recursive version. The check after popping matters, because the same node can be pushed by
+      several neighbours before it is visited. That also means the stack can hold up to O(E) entries.
+      If that is too much, I push pairs of a node and the position in its neighbour list instead, and
+      then it holds only the current path, just like the recursion. The gain is that the depth is limited
+      by the heap, not by a call stack of a few megabytes, and an entry is usually smaller than a stack
+      frame. The cost is less readable code, especially when work has to happen after all the children
+      are finished, because then I need a marker for "on the way back".
     key_points:
     - id: kp_1
-      statement: Describes initializing an empty stack and pushing the start node.
+      statement: 'Uses its own stack: push the start node, pop a node, process it, and push its unvisited
+        neighbours.'
       required: true
     - id: kp_2
-      statement: 'Explains the loop: pop a node, process it, then push its unvisited neighbours in reverse
-        order to preserve DFS order.'
+      statement: Avoids processing a node twice, by checking or marking visited nodes.
       required: true
     - id: kp_3
-      statement: Mentions that the explicit stack uses heap memory, avoiding stack-overflow but may use
-        more memory overall.
+      statement: Explains that the explicit stack lives on the heap, so deep graphs no longer overflow
+        the call stack.
       required: false
     - id: kp_4
-      statement: Notes that recursion has implicit backtracking and cleaner code, while the manual stack
-        makes the algorithm iterative and easier to control.
+      statement: Mentions a trade-off, such as less readable code, more entries on the stack, or harder
+        work after the children (post-order).
       required: false
     hint_ladder:
     - Think about the order in which nodes are pushed and popped.
@@ -1161,27 +1190,30 @@ items:
       weight: 0.7
     - id: concept:graph_traversal_bfs
       weight: 0.15
-    reference_answer: A BFS queue expands by the number of frontier nodes each level. If the queue explodes,
-      either the graph has a huge branching factor or you are enqueuing the same node multiple times because
-      you forgot to mark visited nodes. Without a visited set, each edge can generate a new entry, causing
-      exponential growth. To fix it, maintain a visited hash or boolean array so each vertex is queued
-      at most once, and consider early exit conditions or depth limits if the search space is huge. These
-      steps dramatically curb the queue size.
+    reference_answer: 'A BFS queue holds the frontier, the nodes that were found but not yet processed.
+      There are two different reasons why it can explode. The first is a bug: the same node is added many
+      times, because it is not marked, or because it is marked only when it leaves the queue. Until then,
+      every neighbour can add it again. The fix is to mark a node at the moment it is added, so it is
+      in the queue at most once. The second is not a bug: if every node has b neighbours, level d has
+      about b to the power d nodes, and with ten neighbours, level six already has a million. A visited
+      set does not change that. I would first count how many entries are duplicates, to see which case
+      it is. For the second, a search from both ends at once helps most, because two searches of half
+      the depth are far smaller than one full one. Iterative deepening uses little memory, and a good
+      estimate of the distance allows A*. If a limit on the depth is acceptable, that helps too.'
     key_points:
     - id: kp_1
-      statement: Identifies that the graph has a very high branching factor or many duplicate nodes being
-        enqueued.
+      statement: 'Identifies the possible causes: the same nodes added more than once, or a high branching
+        factor.'
       required: true
     - id: kp_2
-      statement: Points out missing visited/marked set leading to revisiting nodes.
+      statement: Marks each node as visited when it is added to the queue, so it is queued at most once.
       required: true
     - id: kp_3
-      statement: Suggests pruning strategies such as early termination, limiting depth, or using a visited
-        hash to avoid repeats.
+      statement: Knows that the frontier can still grow exponentially with the depth, even without duplicates.
       required: false
     - id: kp_4
-      statement: Mentions that using a more memory-efficient queue implementation (e.g., deque) can help
-        but does not solve the fundamental blow-up.
+      statement: Suggests a way to reduce it, such as bidirectional search, iterative deepening, A* or
+        a depth limit.
       required: false
     hint_ladder:
     - What bookkeeping is usually done when you traverse a graph level by level?
@@ -1239,9 +1271,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   monotonic_stack__q2:
-    stem: In a production service you notice occasional spikes where the “largest rectangle in a histogram”
-      computation hangs for a few seconds. What could be going wrong with the monotonic-stack implementation,
-      and how would you debug it?
+    stem: In a production service, the "largest rectangle in a histogram" computation occasionally takes
+      a few seconds. A colleague blames histograms with many bars of equal height. Could equal heights
+      make a monotonic-stack solution slow, and how would you find the real cause?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -1255,34 +1287,36 @@ items:
       weight: 0.15
     - id: concept:amortized_analysis
       weight: 0.15
-    reference_answer: The most common cause is that the stack is not truly monotonic – for example, when
-      two consecutive bars have the same height we might push both without popping, so later bars cause
-      many redundant pops and the algorithm degrades to quadratic time. In production you can add counters
-      to track push and pop operations per request; if pushes far exceed pops, the amortized O(N) guarantee
-      is broken. Also verify that a sentinel bar of height zero is appended so the final cleanup loop
-      runs. Once the stack is correctly maintained as strictly decreasing (or non-increasing with proper
-      handling of equals) each index is pushed and popped once, restoring the linear runtime and eliminating
-      the spikes.
+    reference_answer: Equal heights cannot make it slow. In a monotonic-stack solution, every bar is pushed
+      once and popped at most once, whatever the heights are, so there are at most 2N stack operations.
+      Mistakes with equal heights, or a missing zero-height bar at the end, give a wrong area, not a slow
+      run. So I would look for work that is not constant per step. A common mistake is to scan left and
+      right again to find the width, instead of taking it from the index below the popped one. That is
+      quadratic for flat histograms, and it would explain why my colleague noticed them. Another is an
+      expensive operation in the loop, such as copying the stack or removing from the front of a list.
+      It may also be simply a very large input, or something outside the algorithm, such as garbage collection
+      or waiting for a lock. I would log the number of bars and the time of each request. If the time
+      grows in line with N, the algorithm is fine. If it grows with the square, I would count the steps
+      inside the loop.
     key_points:
     - id: kp_1
-      statement: Identifies that an unbounded stack growth (e.g., forgetting to pop equal heights) can
-        cause O(N²) behaviour.
+      statement: Explains that each bar is pushed once and popped at most once, so equal heights cannot
+        make the algorithm quadratic.
       required: true
     - id: kp_2
-      statement: Suggests adding instrumentation or logging to verify each bar is pushed and popped at
-        most once.
+      statement: Names a real cause, such as rescanning for the width, an expensive operation inside the
+        loop, or a very large input.
       required: true
     - id: kp_3
-      statement: Recommends checking edge cases such as duplicate heights or missing sentinel bars that
-        force extra passes.
-      required: false
-    - id: kp_4
-      statement: 'Proposes a fix: ensure the stack stores indices with strictly increasing heights or
-        use a sentinel zero height at the end.'
+      statement: Compares the time with the input size, or counts the operations, to find the cause.
       required: true
+    - id: kp_4
+      statement: Knows that wrong handling of equal heights or a missing sentinel affects the result,
+        not the speed.
+      required: false
     hint_ladder:
-    - What invariant must hold for the stack at every iteration?
-    - How can you measure whether that invariant is being violated during a slow request?
+    - How often can one bar be pushed and popped?
+    - How would the time grow with N if the algorithm is linear?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1352,35 +1386,36 @@ items:
       weight: 0.15
     - id: concept:arrays
       weight: 0.15
-    reference_answer: The most common hidden cost is the dynamic array that backs the binary heap. If
-      the heap keeps growing and the resize policy is to increase capacity by a small factor, each resize
-      copies the whole array, which is O(n) and can show up as a spike in insert latency. I would first
-      log the heap size before each insert and watch for frequent growth events. If I see many resizes,
-      I’d either pre-allocate a larger buffer or change the growth factor to something like 2×, which
-      makes the amortized cost of inserts stay O(log n). I’d also profile the insert routine to ensure
-      the extra time isn’t coming from cache misses or excessive swaps due to many equal priorities. Fixing
-      the resize strategy or switching to a more cache-friendly implementation restores the expected logarithmic
-      performance.
+    reference_answer: 'An insert into a binary heap takes O(log n) steps, and that hardly changes: going
+      from a thousand jobs to a million only doubles it. So a sudden slowdown usually comes from something
+      around the heap. First I would look at its size. If the workers have stopped or slowed down during
+      the outage, the queue only grows, and the array behind it must be enlarged. When it doubles, that
+      copy is rare, and inserts stay cheap on average, but a single insert can take long. If it grows
+      by a fixed amount each time, every few inserts copy everything, and the total becomes quadratic.
+      Second, if many threads share one lock, they wait for each other, and the time is spent waiting,
+      not in the heap. Third, the comparison itself may be slow, or the machine may be short of memory
+      and swapping. I would measure the heap size, the time waiting for the lock and the slowest inserts,
+      and take a profile. Then I would restore the workers, limit the queue, reserve space in advance,
+      or split it into several heaps.'
     key_points:
     - id: kp_1
-      statement: Identifies that the underlying array may be resizing frequently, causing occasional O(n)
-        re-allocations.
+      statement: Knows that an insert is O(log n), so a larger heap alone explains only a small slowdown.
       required: true
     - id: kp_2
-      statement: Points out that a badly balanced heap (e.g., many duplicate priorities) does not affect
-        asymptotic time but may increase constant factors due to extra swaps.
-      required: false
+      statement: Names a plausible cause, such as copying the array when it grows, lock contention, a
+        slow comparison or memory pressure.
+      required: true
     - id: kp_3
-      statement: Suggests monitoring heap size growth and checking if the resize factor is too small,
-        then increasing the growth factor or pre-allocating sufficient capacity.
+      statement: Diagnoses with measurements, such as the heap size, the time waiting for the lock, or
+        a profile.
       required: true
     - id: kp_4
-      statement: Recommends profiling the insert path to see if memory copying dominates, and possibly
-        switching to a custom allocator or a different priority-queue implementation.
+      statement: Proposes a matching fix, such as growing by a factor or reserving space, limiting the
+        queue, or reducing contention.
       required: false
     hint_ladder:
-    - What data structure does a binary heap use under the hood?
-    - Consider the cost of expanding that structure.
+    - How much more work is an insert when the heap is a thousand times larger?
+    - What else happens during an insert besides the sift-up?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1402,25 +1437,30 @@ items:
       weight: 0.15
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: I would choose counting sort. First, allocate a frequency array of size 5,000 initialized
-      to zero. Scan the input once, incrementing the count for each value – that’s O(n). Then iterate
-      over the frequency array, outputting each value the number of times it appears, which is another
-      O(k) pass. Since k = 5,000 is tiny compared to n = 10 million, the overall time is O(n + k) ≈ O(n).
-      The extra space is the frequency array, O(k), plus the output array, so overall O(k) auxiliary space.
-      This gives a linear-time, stable sort perfectly suited to the given constraints.
+    reference_answer: I would use counting sort, because the values lie in a small range. I create an
+      array of 5,000 counters, set to zero, and go through the input once, increasing the counter for
+      each value. Then I go through the counters in order and write each value back as many times as it
+      was counted. The first pass is O(n) and the second is O(n + k), where k is 5,000, so the total is
+      O(n + k). For ten million numbers that is practically linear, while a comparison sort would need
+      about n log n, roughly 23 comparisons per element. The extra space is only the 5,000 counters, O(k),
+      because I can overwrite the input. This simple version works for plain integers. If the numbers
+      were keys of records, I would have to move the records too. Then I turn the counts into starting
+      positions and copy the records into a second array of size n, in their original order, which also
+      keeps the sort stable.
     key_points:
     - id: kp_1
-      statement: Proposes using counting sort because the key range (0-4999) is small relative to n.
+      statement: Proposes counting sort, because the key range (0 to 4999) is small relative to n.
       required: true
     - id: kp_2
-      statement: Describes building a frequency array of size 5000 and then reconstructing the sorted
-        output.
+      statement: Describes counting each value in an array of size 5000 and then writing the values back
+        in order.
       required: true
     - id: kp_3
-      statement: States time complexity O(n + k) ≈ O(n) and space complexity O(k) where k = 5000.
+      statement: States time complexity O(n + k), and O(k) extra space when the input is overwritten.
       required: true
     - id: kp_4
-      statement: Mentions stability is inherent and that the algorithm is linear for this data set.
+      statement: Mentions that sorting records by such a key needs positions and a second array, which
+        keeps it stable.
       required: false
     hint_ladder:
     - Think about the range of possible values versus the number of elements.
@@ -1431,9 +1471,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   non_comparison_sorting__q2:
-    stem: In a production log-processing pipeline you need to sort 64-bit timestamps that arrive in real-time,
-      but you can only store a few megabytes of auxiliary data. Which non-comparison sort would you pick
-      and why?
+    stem: You need to sort large batches of 64-bit timestamps, and the comparison sort you use has become
+      a bottleneck. Would radix sort be a good choice, and what does it cost in time and memory?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -1447,30 +1486,35 @@ items:
       weight: 0.15
     - id: concept:bit_manipulation
       weight: 0.15
-    reference_answer: 'I would use radix sort, processing the 64-bit timestamps a few bits at a time—say
-      8 bits per pass, giving a base of 256. Each pass uses counting sort on the current byte, which needs
-      a count array of size 256 (just 1 KB). With 8 passes we cover all 64 bits, so the total work is
-      8 × (O(n + 256)) ≈ O(n). The auxiliary memory stays under a few megabytes: the count array plus
-      a temporary output buffer of size n, which can be reused. This approach meets the real-time requirement,
-      stays linear, and respects the tight space budget.'
+    reference_answer: 'Radix sort is a good candidate, because the keys have a fixed size. I would process
+      them one byte at a time, starting with the lowest byte. Each pass counts how often each of the 256
+      values occurs, turns the counts into positions, and copies the numbers in that order. The copy must
+      be stable, because each pass relies on the order from the one before. Eight passes cover 64 bits,
+      so the time is O(8 · (n + 256)), which is linear. With 16 bits per pass there are only four passes,
+      but 65,536 counters, which fit less well into the fastest cache. The memory cost is the important
+      point: the counters are tiny, but the copying needs a second buffer as large as the input. If that
+      does not fit, I can start from the highest byte and swap in place, but that is not stable, or sort
+      smaller blocks and merge them. For small batches a comparison sort is often faster. And timestamps
+      are often almost in order already, where a sort like Timsort is close to linear.'
     key_points:
     - id: kp_1
-      statement: Selects radix sort with a base that fits the memory constraint (e.g., 2⁸ or 2¹⁶).
+      statement: 'Describes radix sort: processing the keys digit by digit, from the lowest to the highest,
+        with a stable counting sort.'
       required: true
     - id: kp_2
-      statement: Explains processing the timestamps digit by digit (least-significant to most-significant)
-        using counting sort as the stable sub-routine.
+      statement: Gives the time as O(d · (n + b)) for d passes with base b, which is linear for 64-bit
+        keys.
       required: true
     - id: kp_3
-      statement: Justifies that with d passes (d = 64 / bits-per-digit) the total time is O(d·(n + b))
-        ≈ O(n), and auxiliary space is O(b) where b is the base size, fitting a few MB.
+      statement: Knows that it needs a second buffer of size n as well as the small counter array.
       required: true
     - id: kp_4
-      statement: Mentions that the algorithm is cache-friendly and amortized linear for the stream.
+      statement: Weighs it against alternatives, such as an adaptive comparison sort for almost sorted
+        timestamps.
       required: false
     hint_ladder:
-    - What sort works digit by digit and can use a small fixed-size bucket array?
-    - Consider how many passes are needed if you process a few bits each time.
+    - What sort works digit by digit?
+    - Where do the elements go during each pass?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1489,33 +1533,34 @@ items:
       weight: 0.7
     - id: concept:arrays
       weight: 0.15
-    reference_answer: The most common cause is an off-by-one error when moving the low and high pointers.
-      If you set low = mid + 1 after a comparison but compute mid as (low + high)/2 without guarding against
-      overflow, you might skip the target index. Also, if the loop condition is while(low <= high) but
-      you update high = mid - 1 incorrectly, the search space can shrink past the target. Another subtle
-      bug is integer overflow in mid calculation; using mid = low + (high - low)/2 avoids that. Finally,
-      ensure the array is actually sorted, because binary search assumes a monotonic order. Fixing these
-      pointer updates and mid computation usually resolves the -1 returns.
+    reference_answer: 'Most likely the bounds do not match the loop condition. There are two consistent
+      styles. Either high is the last index, the loop runs while low <= high, and I set high = mid - 1.
+      Or high is one past the end, the loop runs while low < high, and I set high = mid. Mixing them loses
+      elements. For example, with high = mid - 1 and the condition low < high, the loop stops while one
+      element is still unchecked, and if that is the target, the function returns -1. That fits "sometimes",
+      because it depends on where the target is. The second suspect is the data: if the array is not completely
+      sorted, or is sorted with a different rule, such as text order instead of numeric order, the search
+      goes the wrong way. The sum low + high can also overflow for very large arrays, but that usually
+      causes a crash with a negative index. I would test arrays of size 0, 1, 2 and 3 and search for every
+      element, which finds such errors quickly.'
     key_points:
     - id: kp_1
-      statement: The low/high pointers may be updated incorrectly, causing the search space to skip the
-        target.
+      statement: The bounds and the loop condition may not match, so an element is skipped or the last
+        one is never checked.
       required: true
     - id: kp_2
-      statement: Using integer overflow or wrong mid calculation (e.g., (low+high)/2) can lead to infinite
-        loops or missed indices.
-      required: true
-    - id: kp_3
-      statement: Not handling the case when low exceeds high properly results in premature termination
-        with -1.
+      statement: Gives a concrete example, such as low < high together with high = mid - 1.
       required: false
+    - id: kp_3
+      statement: Checks that the array is really sorted, in the same order the comparison uses.
+      required: true
     - id: kp_4
-      statement: Ensuring the array is truly sorted in non-decreasing order is a prerequisite for binary
-        search correctness.
+      statement: Suggests testing very small arrays, searching for every element, or mentions the overflow
+        in low + high.
       required: false
     hint_ladder:
-    - Think about the loop termination condition and how mid is computed.
-    - Consider off-by-one errors when updating low and high.
+    - When the loop ends, has every candidate been checked?
+    - What does binary search assume about the array?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1626,24 +1671,26 @@ items:
       i it records the length of the longest proper prefix that matches a suffix ending at i, which tells
       us how far we can shift the pattern without re-examining characters. Building this table scans the
       pattern once, so O(M). In the search phase we compare characters of the text and pattern; when a
-      mismatch occurs we jump the pattern index to the failure value instead of resetting to zero. This
-      jump never moves the text pointer backward, so each text character is compared at most twice. Hence
-      the matching runs in O(N). Adding the O(M) preprocessing gives a total O(N+M) time bound.
+      mismatch occurs we jump the pattern index to the failure value instead of resetting to zero. The
+      text pointer never moves backward. One text character can be compared several times, if several
+      jumps follow each other, but each jump shortens the current match, and a match can only grow by
+      one per text character. So there cannot be more jumps than characters, and the total is at most
+      2N comparisons. Hence the matching runs in O(N). Adding the O(M) preprocessing gives a total O(N+M)
+      time bound.
     key_points:
     - id: kp_1
-      statement: The failure function stores the length of the longest proper prefix of the pattern that
-        is also a suffix for each prefix.
+      statement: The failure function stores, for each prefix of the pattern, the length of the longest
+        proper prefix that is also a suffix of it.
       required: true
     - id: kp_2
-      statement: During the scan, the algorithm never moves the text index backwards, ensuring each character
-        is examined at most twice.
+      statement: The text index never moves backwards, and the total number of comparisons is at most
+        about 2N.
       required: true
     - id: kp_3
-      statement: Computing the failure function itself takes O(M) time by iterating once over the pattern.
+      statement: Computing the failure function itself takes O(M) time.
       required: false
     - id: kp_4
-      statement: Overall time is O(N+M) because the matching phase is linear in N and the preprocessing
-        phase is linear in M.
+      statement: 'Overall time is O(N+M): matching is linear in N and preprocessing is linear in M.'
       required: true
     hint_ladder:
     - Think about what happens when a mismatch occurs.
@@ -1763,10 +1810,12 @@ items:
       n/2. Let δ be the smaller of those two distances. In the merge step we consider only points whose
       x-coordinate lies within δ of the dividing line, forming a vertical strip. Those points are sorted
       by y-coordinate, and for each point we compare it with the next up to seven points in the strip
-      – a property that follows from geometry. This merge work is linear, so the recurrence is T(n)=2T(n/2)+Θ(n),
-      which solves to Θ(n log n). Compared with the naïve O(n²) double loop, the divide-and-conquer version
-      needs extra O(n) auxiliary space for the sorted lists and incurs the cost of the initial sort, but
-      it dramatically reduces runtime for large n.
+      – a property that follows from geometry. If the points are kept sorted by y while the halves are
+      merged, as in merge sort, this step is linear. Sorting the strip again each time would add a factor
+      of log n. So the recurrence is T(n)=2T(n/2)+Θ(n), which solves to Θ(n log n). Compared with the
+      naïve O(n²) double loop, the divide-and-conquer version needs extra O(n) auxiliary space for the
+      sorted lists and incurs the cost of the initial sort, but it dramatically reduces runtime for large
+      n.
     key_points:
     - id: kp_1
       statement: Proposes sorting points by x-coordinate and recursively solving left and right halves.
@@ -1806,33 +1855,34 @@ items:
       weight: 0.15
     - id: concept:recursion
       weight: 0.15
-    reference_answer: 'I would start with a recursive function that takes the current index, the current
-      subset, and the current sum. At each call I have two branches: include the element at the index
-      or skip it. Before recursing on the include branch I add the element to the running sum; if that
-      sum exceeds K I stop that branch immediately – that’s the prune. If the sum equals K I record the
-      subset as a valid answer, but I still backtrack because later elements might also be excluded to
-      form other subsets. The exclude branch simply recurses without changing the sum. This way the recursion
-      explores the subset tree but cuts off any path that can’t possibly reach the target sum, reducing
-      the average work compared to the full 2^N enumeration. The worst-case complexity remains O(2^N)
-      when no pruning occurs.'
+    reference_answer: 'I would write a recursive function that takes the current index, the current subset
+      and the remaining sum. At each index there are two branches: take the element or leave it out. After
+      the last element, I record the subset if the remaining sum is zero. Pruning means leaving a branch
+      as soon as it cannot reach K any more. If all numbers are positive, two tests are safe. The sum
+      is already larger than K, or the sum plus everything that is left is still smaller than K. I can
+      precompute what is left with suffix sums. Sorting the numbers makes the first test stronger: once
+      an element is too big, all later ones are too. With negative numbers the first test is wrong, because
+      a sum above K can come down again, so I would have to use the smallest and largest sums still possible.
+      The worst case stays O(2^N), and it cannot be better if many subsets are valid, because all must
+      be listed. If only the number of subsets is needed, dynamic programming is better.'
     key_points:
     - id: kp_1
-      statement: 'Describes the recursive decision tree: at each index choose include or exclude the element.'
+      statement: 'Describes the recursive decision tree: at each index, include or exclude the element.'
       required: true
     - id: kp_2
-      statement: Shows that you keep a running sum and stop recursing when the sum exceeds K (pruning).
+      statement: Keeps a running sum and stops when it can no longer reach K, for example when it exceeds
+        K.
       required: true
     - id: kp_3
-      statement: Mentions that when the running sum equals K you can record the current subset and still
-        backtrack to find other solutions.
-      required: false
+      statement: Says that stopping above K is valid only if there are no negative numbers.
+      required: true
     - id: kp_4
-      statement: Notes the time complexity in the worst case is O(2^N) but pruning can reduce it for many
-        inputs.
+      statement: Mentions a second test on the sum of the remaining elements, or that the worst case stays
+        O(2^N).
       required: false
     hint_ladder:
     - Think about what information you can maintain as you go deeper in the recursion.
-    - When does a branch become hopeless for reaching the target sum?
+    - When is it certain that a branch cannot reach K, and does that hold for negative numbers?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1855,30 +1905,31 @@ items:
       weight: 0.15
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: 'The usual slowdown comes from the way you test whether a queen placement is safe.
-      If you iterate over all previously placed queens or scan the whole board for column and diagonal
-      conflicts, each recursive call does O(N) work, which explodes for N=12. A standard fix is to maintain
-      three auxiliary structures: a boolean array for columns, one for the main diagonal (row-col constant),
-      and one for the anti-diagonal (row+col constant). With these, you can check safety in O(1) time.
-      An even faster variant uses bit masks for the three arrays and bitwise AND/OR to test and set bits,
-      cutting the constant factor dramatically. The algorithm’s theoretical O(N!) bound remains, but the
-      per-node work drops from linear to constant, making N=12 solve in milliseconds.'
+    reference_answer: 'I would check two things. The first is whether the search prunes early: it should
+      place exactly one queen per row and test each one as it is placed. If it fills the board first and
+      tests at the end, it tries far too many boards. The second is how it tests whether a placement is
+      safe. If it goes over all earlier queens or scans the board, each test costs O(N) or more, and it
+      runs millions of times for N=12. A standard fix is to maintain three auxiliary structures: a boolean
+      array for columns, one for the main diagonal (row-col constant), and one for the anti-diagonal (row+col
+      constant). With these, you can check safety in O(1) time. An even faster variant uses bit masks
+      for the three arrays and bitwise AND/OR to test and set bits, cutting the constant factor dramatically.
+      The number of positions tried stays the same, and it still grows roughly like N!, but the work for
+      each drops from linear to constant.'
     key_points:
     - id: kp_1
-      statement: Identifies that checking column and diagonal conflicts with O(N) scans at each placement
-        is a bottleneck.
+      statement: 'Identifies a real inefficiency: testing conflicts by scanning the board or all queens
+        at each placement, or not pruning until the board is full.'
       required: true
     - id: kp_2
-      statement: Proposes using three boolean arrays (or bit masks) to record occupied columns, main diagonals,
-        and anti-diagonals for O(1) conflict checks.
+      statement: Proposes boolean arrays (or bit masks) for occupied columns and both diagonals, for O(1)
+        conflict checks.
       required: true
     - id: kp_3
       statement: Mentions that the bit-mask version can further speed up by representing the three arrays
         as integers and using bit operations.
       required: false
     - id: kp_4
-      statement: Notes that the overall time complexity stays O(N!), but the constant factor drops dramatically
-        with O(1) checks.
+      statement: Notes that the search itself stays exponential, and only the work per position drops.
       required: false
     hint_ladder:
     - What does the solver do every time it tries to place a queen?
@@ -2076,8 +2127,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   longest_increasing_subsequence__q1_debugging_lis_implementation:
-    stem: You run an O(N log N) LIS routine that maintains a tails array and uses binary search, but on
-      the input [3, 1, 2, 1, 2, 3] it returns length 2 instead of 4. What is likely wrong?
+    stem: You wrote an O(N log N) routine for the longest non-decreasing subsequence. It keeps a tails
+      array and uses binary search, but on the input [3, 1, 2, 1, 2, 3] it returns 3 instead of 4. What
+      is likely wrong?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -2091,30 +2143,36 @@ items:
       weight: 0.15
     - id: concept:arrays
       weight: 0.15
-    reference_answer: The most common bug is using the wrong bound in the binary search. In the patience-sorting
-      LIS algorithm, tails[i] must store the smallest possible tail for a subsequence of length i+1, so
-      when we process a new number we should replace the first element that is greater than or equal to
-      it (lower_bound). If the code uses a strict ‘>’ check, equal values overwrite a later slot, preventing
-      the algorithm from extending the sequence. In the array [3,1,2,1,2,3], the second ‘2’ should replace
-      the tail of length-2 subsequence, allowing a length-4 LIS (1,2,2,3). Changing the binary search
-      to return the first index with value ≥ key fixes the result.
+    reference_answer: 'The answer 3 is the length of the longest strictly increasing subsequence, 1, 2,
+      3. For non-decreasing, equal values may follow each other, as in 1, 2, 2, 3, so 4 is right. The
+      difference is in the binary search. tails[i] holds the smallest possible last value of a subsequence
+      of length i + 1. For the strict version, a new value replaces the first tail that is greater than
+      or equal to it, a lower bound. An equal value then only replaces its twin, and the length does not
+      grow. For the non-decreasing version, it must replace the first tail that is strictly greater, an
+      upper bound, so an equal value can come after it. In this example, with the upper bound, the tails
+      go [3], [1], [1, 2], [1, 1], [1, 1, 2], [1, 1, 2, 3], which gives 4. So the fix is one call: upper_bound
+      instead of lower_bound, or bisect_right instead of bisect_left in Python. The tails array itself
+      is not the subsequence, only its length is right.'
     key_points:
     - id: kp_1
-      statement: The binary search is updating the tails array with ‘>’ instead of ‘>=’, causing equal
-        values to replace earlier entries incorrectly.
+      statement: Recognises that 3 is the strictly increasing answer, and that equal values must be allowed
+        to extend the subsequence.
       required: true
     - id: kp_2
-      statement: Because of the wrong comparison, the algorithm treats the second ‘2’ as not extending
-        the subsequence, limiting the length.
+      statement: Says the binary search uses the lower bound (first tail ≥ value), but needs the upper
+        bound (first tail > value).
       required: true
     - id: kp_3
-      statement: Fixing the comparison to use lower_bound (first element ≥ key) restores the correct length
-        4.
+      statement: Shows it on the example, or explains that with a lower bound an equal value only replaces
+        its twin.
+      required: false
+    - id: kp_4
+      statement: Recalls that tails[i] is the smallest possible last value of a subsequence of length
+        i+1.
       required: false
     hint_ladder:
-    - Think about how you update the tails array when you find a position with binary search.
-    - Recall the invariant that tails[i] is the smallest possible tail of an increasing subsequence of
-      length i+1.
+    - Which subsequence has length 3 here, and which has length 4?
+    - Which tail should an equal value replace?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2213,9 +2271,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   edit_distance__q2:
-    stem: Your production service stores user passwords after applying a custom edit-distance based similarity
-      check to prevent weak passwords. Suddenly you notice many login attempts failing even for correct
-      passwords. What could be going wrong in the edit-distance implementation?
+    stem: Your search service uses edit distance to suggest corrections for misspelled names. After someone
+      rewrote it to use less memory, some distances come out wrong. What could be going wrong in the implementation,
+      and how would you find it?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -2229,34 +2287,34 @@ items:
       weight: 0.15
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: A likely culprit is a bug in the DP initialization. If the first row or column is
-      not set to 0…i or 0…j, every cell will be off by a constant, making the computed distance larger
-      than it should be, so a correct password may be rejected. Another common issue is storing the distance
-      in an 8-bit integer; for strings longer than 127 characters the value overflows and wraps around,
-      again causing false mismatches. Finally, when optimizing space to two rows, forgetting to copy the
-      current row to the previous one before the next iteration corrupts the recurrence. Debugging by
-      printing the DP matrix for simple pairs like "abc" vs "abd" quickly reveals the problem, and adding
-      proper unit tests fixes it.
+    reference_answer: The memory-saving version keeps only two rows, or one, instead of the whole table,
+      and that is where I would look first. With two rows, a typical error is to forget to swap them,
+      or to let both names point to the same array, so a row overwrites the values it still needs. With
+      one row, the value from the upper left has to be saved in a variable before it is overwritten. The
+      second suspect is the start of each row. Its first cell must be i, the cost of deleting i characters,
+      and that is easy to lose when the first column no longer exists as such. The first row must be 0,
+      1, 2 and so on. A third is swapping the two strings to keep the row short. For plain edit distance
+      that is harmless, but if insertions and deletions have different costs, they must be swapped too.
+      To find it, I would run the old and the new version on thousands of short random strings and take
+      the shortest pair on which they differ. Then I can follow the table by hand.
     key_points:
     - id: kp_1
-      statement: Points out that an off-by-one error in the DP base-case (initialising first row/column)
-        can shift all distances.
+      statement: 'Suspects the reduced rows: a row that is overwritten too early, not swapped, or a lost
+        upper-left value.'
       required: true
     - id: kp_2
-      statement: Mentions possible integer overflow if distances are stored in a small type, causing wrap-around
-        and incorrect comparisons.
+      statement: 'Checks the base cases: the first row 0, 1, 2 and so on, and the first cell of each row.'
       required: true
     - id: kp_3
-      statement: Suggests that using only O(min(m,n)) space without keeping previous row correctly can
-        corrupt the recurrence.
-      required: false
+      statement: Tests against known pairs or the old version, for example on short random strings.
+      required: true
     - id: kp_4
-      statement: Recommends adding unit tests for known string pairs and checking that the function returns
-        the expected distance.
+      statement: Mentions another possible cause, such as a number type that is too small, or costs that
+        differ for insertion and deletion.
       required: false
     hint_ladder:
-    - Think about how the DP table is seeded before the main loops.
-    - What data type are you using to hold the distance values?
+    - Which three neighbours does each cell need, and are they still there?
+    - What is the first cell of each row?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2372,25 +2430,32 @@ items:
       weight: 0.15
     - id: concept:sorting
       weight: 0.15
-    reference_answer: The greedy choice works because the job with the highest profit that still fits
-      a free day cannot be replaced by any other job without losing profit. Suppose an optimal schedule
-      differs; take the first day where it doesn’t use the greedy job. That day must contain a lower-profit
-      job, and the greedy job must be scheduled later or not at all. By swapping the two, we keep all
-      deadlines satisfied and increase (or keep) total profit. Repeating this exchange transforms any
-      optimal schedule into the greedy one, proving optimality. The algorithm sorts jobs by profit and
-      slots each in the latest free day before its deadline, guaranteeing the maximum achievable profit.
+    reference_answer: 'It is optimal because of an exchange argument. The algorithm takes the jobs from
+      the highest profit to the lowest, and puts each one into the latest free day before its deadline.
+      Suppose the best schedule agrees with it on all jobs so far, and now the greedy algorithm puts job
+      J on day d. If the best schedule has J on another day, that day is earlier, because d was the latest
+      one free. I can swap J with whatever is on day d: J still meets its deadline, and the other job
+      only moves earlier, so it is fine too. If the best schedule does not contain J at all, then day
+      d is either empty, and adding J would improve it, or holds a job that greedy has not looked at yet,
+      which therefore has no higher profit. Replacing that job with J loses nothing. Step by step, the
+      best schedule turns into the greedy one without losing profit. Using the latest free day matters,
+      because it keeps the early days open for jobs with tight deadlines. It takes O(n log n) for sorting,
+      plus finding the free day, which union-find makes almost constant.'
     key_points:
     - id: kp_1
-      statement: Shows that choosing the highest-profit job that can still meet its deadline never harms
-        the ability to schedule remaining jobs.
+      statement: 'Uses an exchange argument: an optimal schedule can be changed into the greedy one without
+        losing profit.'
       required: true
     - id: kp_2
-      statement: 'Uses an exchange argument: any optimal schedule can be transformed to the greedy schedule
-        without decreasing profit.'
+      statement: Explains that the swap keeps all deadlines, because the other job only moves to an earlier
+        day, or that the replaced job has no higher profit.
       required: true
     - id: kp_3
-      statement: Mentions that after sorting jobs by profit descending, we place each in the latest free
-        slot before its deadline, which ensures maximal utilization of early slots for lower-profit jobs.
+      statement: 'Explains why the latest free day is used: it keeps earlier days open for jobs with tight
+        deadlines.'
+      required: false
+    - id: kp_4
+      statement: Mentions sorting by profit, or the running time.
       required: false
     hint_ladder:
     - Think about how you could modify an optimal schedule to include the greedy choice.
@@ -2466,10 +2531,12 @@ items:
     reference_answer: First, I would sort all meeting intervals by their end time. Then I scan the sorted
       list, keeping track of the end time of the last meeting I accepted. For each interval, if its start
       time is ≥ that end time, I add it to my schedule and update the end marker. This greedy choice works
-      because an optimal solution can always be transformed to one that picks the earliest-finishing meeting
-      among those that start earliest, without reducing the total count. By repeatedly applying this exchange
-      argument, the algorithm yields the maximum possible number of non-overlapping meetings. The sort
-      dominates the runtime, giving O(N log N) time and O(1) extra space.
+      because of an exchange argument. Take any optimal schedule and look at its first meeting. The meeting
+      that ends earliest of all ends no later than that one, so I can put it in its place, and everything
+      after it still fits. The number of meetings stays the same. The same argument applies to the rest
+      of the day, so the greedy schedule is as large as the optimal one. Choosing the shortest meeting,
+      or the one that starts first, does not have this property. The sort dominates the runtime, giving
+      O(N log N) time and O(1) extra space.
     key_points:
     - id: kp_1
       statement: Sort the intervals by their finishing times in ascending order.
@@ -2671,9 +2738,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   tree_traversals__item_2:
-    stem: During a production incident you notice that a depth-first search on a very deep binary tree
-      is causing a stack overflow. Which tree traversal would you switch to, and what trade-offs does
-      it introduce in terms of memory usage and order of node processing?
+    stem: During a production incident you notice that a recursive depth-first search on a very deep binary
+      tree is causing a stack overflow. How would you change the traversal, and what trade-offs does it
+      introduce in terms of memory usage and order of node processing?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -2686,27 +2753,36 @@ items:
       weight: 0.15
     - id: concept:stacks
       weight: 0.15
-    reference_answer: The overflow comes from the recursive call stack of a depth-first traversal. Switching
-      to a level-order traversal eliminates recursion; we use a queue to hold nodes of the current level.
-      This uses memory proportional to the maximum width of the tree, which for a highly unbalanced tree
-      is much smaller than the recursion depth that caused the overflow. The trade-off is that we lose
-      the DFS order – nodes are visited breadth-first rather than root-left-right – which may affect algorithms
-      that depend on preorder or postorder properties, but it solves the immediate stack-size problem.
+    reference_answer: The recursion uses one stack frame per level, so a very deep tree fills the call
+      stack. The smallest change is to keep depth-first search, but with my own stack on the heap. I pop
+      a node, process it, and push the right child and then the left one, which gives the same preorder
+      as before. The memory is still proportional to the depth, but the heap is far larger than the call
+      stack, and each entry is only a pointer. In-order works in a similar way, while post-order needs
+      a bit more care. The other option is level-order with a queue. It needs memory for the widest level.
+      For a long thin tree that is almost nothing, but in a balanced tree the last level holds about half
+      of all the nodes. It also changes the order to level by level, so it only fits if the order does
+      not matter, or if I want the nearest nodes first. If there is almost no memory, Morris traversal
+      uses constant extra space by changing pointers for a while. I would also ask why the tree is so
+      deep. A search tree should probably be balanced.
     key_points:
     - id: kp_1
-      statement: Suggest switching to level-order (breadth-first) traversal using a queue.
+      statement: Replaces the recursion, either with an explicit stack on the heap or with a level-order
+        traversal using a queue.
       required: true
     - id: kp_2
-      statement: Explain that level-order uses O(width) memory, which for a balanced tree is O(n) in the
-        worst case but typically far less than recursion depth for a skewed tree.
+      statement: 'Compares the memory: a stack grows with the depth of the tree, a queue with its widest
+        level.'
       required: true
     - id: kp_3
-      statement: Contrast that the node processing order changes from depth-first (root-left-right) to
-        visiting nodes level by level, which may affect algorithms that rely on DFS ordering.
+      statement: 'Says what happens to the order: an explicit stack keeps depth-first order, while level-order
+        changes it.'
+      required: true
+    - id: kp_4
+      statement: Mentions the cause, a badly unbalanced tree, or Morris traversal with constant space.
       required: false
     hint_ladder:
-    - What traversal can be implemented without recursion?
-    - Consider the data structure that naturally processes items in FIFO order.
+    - Can you keep depth-first order without recursion?
+    - What decides how much memory each option needs?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2728,16 +2804,17 @@ items:
       weight: 0.15
     - id: concept:balanced_trees
       weight: 0.15
-    reference_answer: When deleting a node with two children we replace it with either its inorder predecessor
-      – the rightmost node in its left subtree – or its inorder successor – the leftmost node in its right
-      subtree. Both preserve the BST ordering because the replacement is the next smaller or larger key.
-      After swapping, we delete the predecessor/successor, which now has at most one child, so the actual
-      removal is O(1). However, if we always pick the predecessor, the left side may shrink more often,
-      and if the tree was already skewed, that side can become deeper, gradually unbalancing the tree.
-      The same risk exists with the successor on the right side. Over many deletions this bias can turn
-      a balanced BST into a near-linear chain, making lookups, inserts, and further deletes degrade to
-      O(n). To avoid that, we either alternate the choice, use randomised BSTs, or periodically rebalance
-      the tree with an AVL or Red-Black rotation scheme, restoring the logarithmic guarantees.
+    reference_answer: A node with two children cannot simply be removed, so I replace its key with a neighbour
+      in sorted order and remove that node instead. The first option is the inorder successor, the smallest
+      key in the right subtree. The second is the inorder predecessor, the largest key in the left subtree.
+      Both keep the search order, and the node that is really removed has at most one child, so removing
+      it is easy. Finding it means walking down, so a deletion costs O(h), where h is the height. The
+      effect on balance is a slow bias. If I always use the successor, the right subtrees lose nodes again
+      and again, and the tree gradually leans to the left. With the predecessor it is the other way round.
+      After very many insertions and deletions, the average depth grows clearly beyond log n. Alternating
+      between the two reduces that, but guarantees nothing, and sorted insertions can turn a plain BST
+      into a list anyway. For a time-critical service I would use a self-balancing tree, such as red-black,
+      which keeps every operation at O(log n).
     key_points:
     - id: kp_1
       statement: Describes using the inorder predecessor (maximum in left subtree) as replacement.
@@ -2746,12 +2823,11 @@ items:
       statement: Describes using the inorder successor (minimum in right subtree) as replacement.
       required: true
     - id: kp_3
-      statement: Explains that both choices keep the BST property but may cause the tree to become unbalanced
-        if the chosen subtree is deep.
+      statement: Explains that both keep the BST property, but that always using the same side slowly
+        unbalances the tree.
       required: true
     - id: kp_4
-      statement: Mentions that repeated deletions using one side can bias the tree, leading to degraded
-        O(n) performance, and that rebalancing (e.g., AVL or Red-Black rotations) may be needed.
+      statement: Mentions the cost O(h), and that a self-balancing tree guarantees O(log n).
       required: false
     hint_ladder:
     - Recall the two nodes that are immediate neighbours of the deleted key in sorted order.
@@ -2776,26 +2852,31 @@ items:
       weight: 0.7
     - id: concept:binary_search_trees
       weight: 0.15
-    reference_answer: In an AVL tree each node stores a balance factor – the height difference between
-      its left and right subtrees – which must stay within –1 to +1. When we insert a key, only the nodes
-      on the path from the root to the inserted node can have their heights changed, so at most one node
-      will end up with a balance factor of ±2. A rotation (single or double) locally re-arranges the three
-      involved nodes, preserving the in-order ordering, and restores the balance factor to the allowed
-      range. Because the imbalance can only appear at the deepest unbalanced node, a single rotation (LL
-      or RR case) or a double rotation (LR or RL case) suffices; thus the worst case for one insertion
-      is two rotations. After the rotation the height of that subtree drops by at most one, keeping the
-      overall tree height O(log n).
+    reference_answer: 'A correct AVL tree repairs itself after every insertion, so if ours has become
+      unbalanced, I would suspect a bug: heights that are not updated on the way back up, or a missing
+      rotation case. The rule is that at every node the heights of the two subtrees differ by at most
+      one. An insertion can break it only on the path from the new node to the root, and it may break
+      it at several nodes there. I walk up from the new node, update the heights, and stop at the first
+      node with a difference of two. A rotation there makes the taller child the new parent and moves
+      one subtree across. The sorted order stays the same, and the taller side becomes one level shorter.
+      If the extra height is on the outside, one rotation is enough. If it is on the inside, it takes
+      two, a double rotation. Afterwards this subtree has the same height as before the insertion, so
+      all nodes above are balanced again. So one insertion needs at most two rotations. Deletion can need
+      O(log n) of them.'
     key_points:
     - id: kp_1
-      statement: A rotation restructures a local subtree while preserving the in-order sequence of keys.
+      statement: A rotation restructures a local subtree while preserving the sorted order of the keys.
       required: true
     - id: kp_2
-      statement: After insertion, the tree may violate the AVL balance factor by at most 2, so at most
-        one single or double rotation is required.
+      statement: At most one single or one double rotation, so two rotations, is needed for an insertion.
       required: true
     - id: kp_3
-      statement: The worst-case height reduction after the necessary rotation(s) brings the height back
-        within O(log n).
+      statement: Explains that the repaired subtree returns to its height before the insertion, so the
+        nodes above are balanced again.
+      required: false
+    - id: kp_4
+      statement: Points out that a correct AVL tree never stays unbalanced, so heights or a rotation case
+        must be wrong in the code.
       required: false
     hint_ladder:
     - Recall the AVL balance factor limits and which nodes' heights change after insertion.
@@ -2820,30 +2901,36 @@ items:
       weight: 0.7
     - id: concept:binary_search_trees
       weight: 0.15
-    reference_answer: When we delete a node from a red-black tree, we might remove a black node, which
-      reduces the black-height on one side of the tree and breaks the property that every path from a
-      node to its leaves contains the same number of black nodes. To repair this, we propagate a “double-black”
-      up the tree, performing colour flips at each step to rebalance the black count. This can involve
-      up to O(log n) recolourings as we move toward the root, but the structural fix requires at most
-      two rotations – either a single rotation when a sibling is red, or a double rotation when the sibling
-      and its children are black and the far child is red. Thus deletion is more involved than insertion,
-      which needs at most one colour change and one rotation, while deletion may need many colour flips
-      but no more than two rotations in the worst case.
+    reference_answer: A new node is inserted as red, so the number of black nodes on every path stays
+      the same. The only thing that can be wrong is a red node with a red parent. A deletion may remove
+      a black node, and then every path through that place has one black node too few. That is harder
+      to repair, because the missing black must be found somewhere else. I look at the sibling and its
+      children. If the sibling is red, one rotation gives me a black sibling, and I continue. If the sibling
+      and both its children are black, I colour the sibling red and move the problem up to the parent.
+      If the sibling has a red child, one or two rotations and a few colour changes finish the repair.
+      Only the case that moves up can repeat, and it needs no rotation. So a deletion needs O(log n) colour
+      changes in the worst case, but at most three rotations. An insertion also needs O(log n) colour
+      changes, but at most two rotations. That small, fixed number of rotations is one reason why libraries
+      like red-black trees.
     key_points:
     - id: kp_1
-      statement: Deletion may remove a black node, potentially violating the black-height property along
-        the path to the root.
+      statement: Deletion may remove a black node, which breaks the rule that every path has the same
+        number of black nodes.
       required: true
     - id: kp_2
-      statement: Fixing the violation may require a series of colour flips (re-coloring) and up to two
-        rotations as the “double black” is pushed upward.
+      statement: Insertion adds a red node, so it can only create two red nodes in a row, which is easier
+        to repair.
       required: true
     - id: kp_3
-      statement: In the worst case, O(log n) colour changes but at most two rotations are performed.
+      statement: In the worst case a deletion needs O(log n) colour changes, but only a constant number
+        of rotations, at most three.
+      required: true
+    - id: kp_4
+      statement: Describes the cases by the colour of the sibling and its children.
       required: false
     hint_ladder:
-    - Remember the five cases for fixing a double-black after deletion.
-    - Compare the number of recolourings needed versus structural changes.
+    - Which rule breaks when a black node disappears?
+    - Which case can repeat on the way up, and does it need a rotation?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2865,31 +2952,36 @@ items:
       weight: 0.15
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: A typical cause is an incorrect end-of-word flag. If internal nodes aren’t marked
-      as word endings, the search may stop early and return whatever leaf it reaches, pulling in unrelated
-      words. Another issue is mishandling child pointers – for example, treating a missing child as an
-      empty node and continuing the search, which can walk down a wrong branch. Also, when deleting words,
-      if you don’t prune nodes that become useless, stale paths remain and may still be visited for a
-      prefix, causing spurious suggestions. Finally, inconsistent case handling can mix words that shouldn’t
-      match. Fixing these points usually restores correct autocomplete results.
+    reference_answer: 'Everything below the node for "app" begins with "app", so if unrelated words appear,
+      the code is not really collecting from that node. I would check the walk first. If a letter is missing
+      on the way, the function must return nothing. A common bug is to stop at the last node it found,
+      for example "ap", or to stay at the root, and list everything below. The second suspect is how the
+      words are built. Many versions keep one shared buffer, add a letter on the way down and must remove
+      it on the way back. If that is forgotten, letters from one branch end up in the next. The third
+      is the mapping from a letter to a child. With an array of 26 and c - ''a'', a capital letter or
+      an accent gives a wrong index. If the suggestions are stored in each node for speed, they may be
+      out of date after a deletion, or a slow answer for an earlier prefix may arrive last. A missing
+      end-of-word flag is a different symptom: it gives fragments such as "appl", which still begin with
+      "app".'
     key_points:
     - id: kp_1
-      statement: Missing or incorrect end-of-word marker causes non-terminal nodes to be treated as complete
-        words.
+      statement: 'Checks the walk to the prefix node: when a letter is missing, it must return nothing
+        instead of listing from another node.'
       required: true
     - id: kp_2
-      statement: Improper handling of null/undefined child pointers can lead to traversing wrong branches.
+      statement: Names another plausible bug, such as a buffer that is not restored on the way back, a
+        wrong child index, or outdated stored suggestions.
       required: true
     - id: kp_3
-      statement: Failure to prune empty branches after deletions may leave stale paths that match the
-        prefix.
+      statement: 'Knows what a wrong end-of-word flag does: it returns fragments or misses words, not
+        words with another prefix.'
       required: false
     - id: kp_4
-      statement: Using case-insensitive comparison inconsistently can mix unrelated entries.
+      statement: Mentions capital letters or other characters that are not handled the same way everywhere.
       required: false
     hint_ladder:
-    - Think about node termination flags and child traversal.
-    - Consider what happens when you delete or update nodes.
+    - Can a word below the node for "app" begin with anything else?
+    - What should happen when a letter of the prefix has no child?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -2911,33 +3003,32 @@ items:
       weight: 0.15
     - id: concept:strings
       weight: 0.15
-    reference_answer: A trie searches character by character, so lookup cost is O(L) where L is the length
-      of the query, and prefix searches stop as soon as the prefix node is reached, giving O(P) for a
-      prefix of length P. A hash map, on the other hand, hashes the entire word and gives average O(1)
-      lookup for exact matches, but it cannot answer prefix queries without scanning keys or building
-      extra indexes. In memory, a trie stores a node for each character, leading to high overhead especially
-      when many nodes have few children; a hash map stores only full keys, usually using less memory if
-      the hash function is efficient. However, hash maps benefit from better cache locality because entries
-      are in contiguous buckets, while tries suffer pointer chasing. So, tries excel when you need fast
-      prefix operations despite higher space, whereas hash maps are preferable for pure exact-match lookups
-      with tighter memory constraints.
+    reference_answer: For an exact lookup, a trie follows one node per character, so it takes O(L) steps
+      for a word of length L, no matter how many words there are. A hash map is usually called O(1), but
+      it has to read the whole word to compute the hash and to compare it, so it is O(L) as well. In practice
+      the hash map is faster, because it makes one or two memory accesses, while the trie jumps to a new
+      node for each letter. For prefixes the trie wins clearly. It walks to the end of the prefix in O(P),
+      and everything below is a match, already in alphabetical order. A hash map would have to check every
+      key, or store every prefix too. In memory, a trie shares common beginnings, but a simple one with
+      26 pointers in each node wastes most of them, and is usually much larger than the hash map. Compressed
+      tries fix much of that. So I would use a hash map for spell checking, and a trie for autocomplete.
+      A sorted array with binary search is a simple third option that finds prefixes too, if the dictionary
+      does not change.
     key_points:
     - id: kp_1
-      statement: Tries give O(L) lookup where L is word length, independent of dictionary size, and naturally
-        support prefix search in O(P) time.
+      statement: Tries look up a word in O(L), independent of the dictionary size, and find a prefix in
+        O(P).
       required: true
     - id: kp_2
-      statement: Hash maps provide average O(1) lookup for full words but cannot handle prefix queries
-        without extra work.
+      statement: Hash maps are fast for exact words, but cannot answer prefix queries without extra work.
       required: true
     - id: kp_3
-      statement: Tries consume more memory due to per-character node overhead, especially with sparse
-        branching, while hash maps store only whole keys and values, often using less space with a good
-        hash function.
+      statement: 'Compares the memory: a simple trie has many mostly empty nodes, while compressed tries
+        or a hash map use less.'
       required: false
     - id: kp_4
-      statement: Cache locality is better in hash maps because of contiguous array storage, whereas tries
-        involve pointer chasing, which can be slower in practice despite theoretical bounds.
+      statement: Mentions memory locality, that hashing also reads the whole word, or a sorted array as
+        an alternative.
       required: false
     hint_ladder:
     - Think about how each structure accesses data for a full word versus a prefix.
@@ -2948,9 +3039,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   segment_trees__q1:
-    stem: In a live leaderboard you need to support point updates to a player's score and queries for
-      the total score of players ranked between positions L and R; how would you use a segment tree with
-      lazy propagation to handle both efficiently?
+    stem: You keep the scores of players in an array, ordered by player ID. You need to change single
+      scores and to ask for the total score of all players with IDs from L to R. How would you use a segment
+      tree, and when would you need lazy propagation?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -2964,41 +3055,42 @@ items:
       weight: 0.15
     - id: concept:arrays
       weight: 0.15
-    reference_answer: 'We would build a segment tree over the array of player scores, where each leaf
-      stores a single score and each internal node stores the sum of its children. For a point update
-      we treat it as a range update of length one: we descend the tree, applying any pending lazy tags,
-      update the leaf, and then recompute sums while unwinding. For a range-sum query we start at the
-      root and recursively visit only those children whose intervals intersect [L, R]; before using a
-      child’s stored sum we push down its lazy tag so that any deferred updates are reflected. Both operations
-      touch at most O(log n) nodes, giving O(log n) time, and the tree uses O(n) space.'
+    reference_answer: I would build a segment tree over the array. Each leaf holds one score, and each
+      inner node holds the sum of its two children, so the root is the total. To change one score, I go
+      down to its leaf, change it, and recompute the sums on the way back up. That is one path, so O(log
+      n). For a sum from L to R, I start at the root. If a node's range lies completely inside, I take
+      its sum. If it lies outside, I ignore it, and otherwise I ask both children. At most a few nodes
+      per level are visited, so this is O(log n) too. The tree uses O(n) memory. For these two operations
+      I do not need lazy propagation. It becomes useful when an update covers a whole range, such as a
+      bonus of ten points for everybody from L to R. Then I change the sum of a covered node, leave a
+      note on it, and pass the note to the children only when I have to go below. If updates stay single
+      and only sums are needed, a Fenwick tree is shorter and faster.
     key_points:
     - id: kp_1
-      statement: Describes building the tree where each leaf holds a player's score and internal nodes
-        store the sum of their segment.
+      statement: Describes a tree in which leaves hold single scores and inner nodes hold the sum of their
+        range.
       required: true
     - id: kp_2
-      statement: Explains that a point update is a range update of size one, propagated down to the leaf,
-        updating ancestors' sums.
+      statement: Updates a single score along one path, and recomputes the sums above it, in O(log n).
       required: true
     - id: kp_3
-      statement: Shows that a range-sum query traverses O(log n) nodes, using lazy tags to ensure pending
-        updates are applied before reading child sums.
+      statement: Answers a range sum by combining O(log n) nodes that lie fully inside the range.
       required: true
     - id: kp_4
-      statement: Mentions the overall time complexity per operation is O(log n) and space is O(n).
+      statement: Knows that lazy propagation is needed for updates of whole ranges, not for single ones.
       required: false
     hint_ladder:
-    - Think about what each node of the tree should store.
-    - Recall how lazy tags are applied during range updates.
+    - What should each inner node store?
+    - How many nodes does a single change affect, and how many does a change to a whole range?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   segment_trees__q2:
-    stem: During a code-review you notice a segment-tree implementation that rebuilds the entire tree
-      after every update instead of using lazy propagation. What are the performance implications, and
-      why is lazy propagation the preferred technique?
+    stem: During a code review you notice a segment-tree implementation that rebuilds the entire tree
+      after every update. What are the performance implications, and what would you do instead for single
+      updates and for updates of a whole range?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -3012,30 +3104,32 @@ items:
       weight: 0.15
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: Rebuilding the whole segment tree after each update forces you to touch every node,
-      which is O(n) work per update. If you have m updates, the total time becomes O(m·n), which quickly
-      blows up even for moderate n. Lazy propagation, on the other hand, stores a pending update flag
-      at each node; an update only modifies O(log n) nodes and defers the rest until a query needs the
-      exact values. This keeps each operation at O(log n) and the overall memory overhead at O(n) for
-      the tree plus another O(n) array of lazy tags. Hence, lazy propagation preserves the logarithmic
-      performance guarantee and avoids the quadratic blow-up of the naive rebuild method.
+    reference_answer: 'A rebuild touches every node, so each update costs O(n), and m updates cost O(m
+      · n). With a hundred thousand elements and as many updates, that is about ten billion steps, and
+      the tree is no better than a plain array with prefix sums. The point of the tree is that a change
+      affects only a few nodes. For a single element, I change the leaf and recompute the sums on the
+      path to the root, which is O(log n), and nothing else is needed. For an update of a whole range,
+      changing every leaf would again be O(n) in the worst case. That is where lazy propagation helps.
+      If a node lies completely inside the range, I update its sum, store the pending change on it, and
+      stop. The change is passed to its children only when a later operation has to go below it. That
+      keeps range updates and queries at O(log n), for one extra array of size O(n). Rebuilding is still
+      right in one case: when most of the elements change at once, one O(n) build is cheaper than many
+      updates.'
     key_points:
     - id: kp_1
-      statement: States that rebuilding the whole tree costs O(n) per update, turning a sequence of m
-        updates into O(m·n) time.
+      statement: States that rebuilding costs O(n) per update, so m updates cost O(m·n).
       required: true
     - id: kp_2
-      statement: Notes that lazy propagation limits each update to O(log n) by deferring work to future
-        queries.
+      statement: For a single update, only the path from the leaf to the root has to change, in O(log
+        n), without lazy propagation.
       required: true
     - id: kp_3
-      statement: Points out that the extra memory for lazy tags is only O(n), negligible compared to rebuilding
-        cost.
-      required: false
-    - id: kp_4
-      statement: Highlights that in the worst case (e.g., many range updates) the naive rebuild approach
-        can cause time-outs, while lazy propagation maintains logarithmic guarantees.
+      statement: For range updates, lazy propagation stores a pending change on a node and passes it down
+        only when needed, in O(log n).
       required: true
+    - id: kp_4
+      statement: Mentions the extra O(n) memory, or that one rebuild is fine when most elements change.
+      required: false
     hint_ladder:
     - Compare the cost of a single update in both approaches.
     - Consider worst-case scenarios with many updates.
@@ -3189,24 +3283,30 @@ items:
       weight: 0.7
     - id: concept:space_complexity
       weight: 0.15
-    reference_answer: The crash is most likely due to running out of memory. An adjacency matrix for 5000
-      vertices needs 5000 × 5000 entries; even with a single byte per entry that’s about 25 MB, and with
-      ints it’s over 100 MB, which can exceed the process heap or stack limits. The fix is to move to
-      a sparse representation, such as an adjacency list, which stores only existing edges and uses O(V+E)
-      space. If the graph is still dense, you could compress the matrix using a bitset or allocate it
-      on the heap instead of the stack, but the usual solution is to replace the matrix with a list.
+    reference_answer: 'Because it breaks at such a round number, I would first look for a fixed size in
+      the code, such as int graph[5000][5000]. Vertex 5000 is then outside the array, and writing there
+      corrupts memory or crashes. The second suspect is memory. A matrix for V vertices has V² entries,
+      so 5,000 vertices mean 25 million: 25 MB with one byte each, or 100 MB with 4-byte integers. That
+      is too much for the stack, which often has only 8 MB, though the heap of a normal machine can hold
+      it. But the growth is quadratic, so 50,000 vertices would need 10 GB. A debugger or an address sanitizer
+      shows quickly which of the two it is. If the graph is sparse, the right fix is an adjacency list,
+      which needs O(V + E) and grows with the data. If it is dense, or I need to test single edges very
+      quickly, I would keep the matrix, but allocate it on the heap with the real size, and use one bit
+      per entry. That needs only about 3 MB for 5,000 vertices.'
     key_points:
     - id: kp_1
-      statement: Identifies that an adjacency matrix for 5000 vertices needs 25 million boolean/int entries,
-        consuming ~100 MB or more, leading to memory exhaustion.
+      statement: 'Identifies a plausible cause: a fixed array size of 5000 that is exceeded, or a matrix
+        of 25 million entries that is too large for the stack or the memory limit.'
       required: true
     - id: kp_2
-      statement: Proposes switching to an adjacency-list (or a sparse structure) to reduce memory usage
-        to O(V+E).
+      statement: Knows that the matrix needs O(V²) memory, about 25 MB with bytes or 100 MB with 4-byte
+        integers.
       required: true
     - id: kp_3
-      statement: Mentions possible alternative fixes such as using a bitset to halve memory or allocating
-        the matrix dynamically if it was on the stack.
+      statement: Proposes an adjacency list, which needs O(V+E).
+      required: true
+    - id: kp_4
+      statement: Mentions allocating on the heap with the real size, or a bitset when the graph is dense.
       required: false
     hint_ladder:
     - Recall the memory size of a 2-D array of size N × N.
@@ -3306,9 +3406,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   graph_traversal_dfs__dfs_order_impact_on_connected_components:
-    stem: You have a huge sparse graph stored as an adjacency list. Explain how a single DFS run can be
-      used to list all connected components, and why the order in which you start DFS matters for the
-      component count you report.
+    stem: You have a huge sparse undirected graph stored as an adjacency list. Explain how you would use
+      DFS to list all connected components. Does it matter from which vertex you start?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -3366,12 +3465,14 @@ items:
       weight: 0.15
     - id: concept:graphs_representation
       weight: 0.15
-    reference_answer: To detect a cycle we can run Kahn's topological sort. First compute indegrees for
-      all courses, then repeatedly pick any course with indegree zero, add it to the order and decrement
+    reference_answer: 'To detect a cycle we can run Kahn''s topological sort. First compute indegrees
+      for all courses, then repeatedly pick any course with indegree zero, add it to the order and decrement
       indegrees of its neighbours. If the graph is acyclic we will eventually process every vertex, producing
       a full ordering. However, if at some step there is no vertex with indegree zero while some vertices
-      are still unprocessed, the remaining vertices form a cycle, meaning the student cannot finish those
-      courses. Thus, a completed ordering signals no cycle, and an early stop signals a cycle.
+      are still unprocessed, there is a cycle among the remaining ones, and the student cannot finish
+      those courses. The rest is not only the cycle: courses that depend on it are stuck too. To show
+      the cycle itself, I would follow the prerequisites among the remaining courses until one repeats.
+      Thus, a completed ordering signals no cycle, and an early stop signals a cycle.'
     key_points:
     - id: kp_1
       statement: 'Describes Kahn''s algorithm: repeatedly remove nodes with indegree zero.'
@@ -3459,25 +3560,31 @@ items:
       weight: 0.15
     - id: concept:dynamic_programming
       weight: 0.15
-    reference_answer: If distances still improve after |V|-1 passes, Bellman-Ford has detected a negative-weight
-      cycle reachable from the source. The algorithm guarantees that any further relaxation must be due
-      to such a cycle. To locate the cycle, run one more full relaxation pass and record any vertex whose
-      distance gets updated; these vertices lie on or can reach the cycle. Starting from any of them,
-      follow the predecessor pointers for |V| steps to ensure you’re inside the cycle, then continue until
-      you revisit a vertex, which gives the cycle’s nodes. Note that cycles not reachable from the source
-      won’t be reported, so the source’s reachability matters.
+    reference_answer: A shortest path without cycles has at most |V| - 1 edges, so after that many passes
+      all distances should be final. If one still improves, some path becomes shorter by using more edges,
+      and that is only possible with a cycle whose total weight is negative, reachable from the source.
+      For the vertices on it, and all vertices that can be reached from it, there is no shortest distance,
+      because each extra round makes it smaller. To find the cycle, I run one more pass and take any vertex
+      whose distance still improves. That vertex is on the cycle or reachable from it, but not necessarily
+      on it. So I follow its predecessor links |V| times, which certainly brings me into the cycle. From
+      there I follow the links until I meet the same vertex again, and the vertices on the way are the
+      cycle. To mark everything affected, I run a BFS from all vertices that improved. A negative cycle
+      that the source cannot reach is not found. If I need that too, I start with distance zero at every
+      vertex.
     key_points:
     - id: kp_1
-      statement: A change after |V|-1 iterations means the graph contains a negative-weight cycle reachable
-        from the source.
+      statement: A change after |V|-1 passes means there is a negative-weight cycle reachable from the
+        source.
       required: true
     - id: kp_2
-      statement: To find vertices in the cycle, one can run another pass and mark any vertex whose distance
-        relaxes, then follow predecessor links to trace the cycle.
+      statement: Takes a vertex that still improves in one more pass and follows the predecessor links
+        back into the cycle.
       required: true
     - id: kp_3
-      statement: If the cycle is not reachable from the source, Bellman-Ford will not report it, so reachability
-        must be considered.
+      statement: Knows that such a vertex may only be reachable from the cycle, without being on it.
+      required: false
+    - id: kp_4
+      statement: Mentions that a cycle the source cannot reach is not detected.
       required: false
     hint_ladder:
     - Think about what Bellman-Ford guarantees after |V|-1 iterations.
@@ -3548,24 +3655,30 @@ items:
       weight: 0.15
     - id: concept:graphs_representation
       weight: 0.15
-    reference_answer: For a graph that dense, Prim’s algorithm is the better choice. Using an adjacency
-      list plus a min-heap gives O(E log V) time, which for 20 M edges is far less work than sorting all
-      edges for Kruskal (O(E log E)). Even if we used an adjacency matrix, Prim runs in O(V²) – about
-      10⁸ operations – still cheaper than the sort. The heap lets us pull the cheapest edge to the growing
-      tree efficiently, while Kruskal would need to sort 20 M edges and then do union-find operations,
-      which adds extra overhead.
+    reference_answer: 'I would use Prim''s algorithm in its simple version with an array instead of a
+      heap. A full graph with 10,000 vertices has about 50 million edges, so 20 million is dense. The
+      array version keeps, for each vertex, its cheapest connection to the tree. In each of the V rounds,
+      it scans the array for the smallest one and then updates the neighbours. That is O(V²), about 100
+      million simple steps, plus one look at each edge. With a heap, Prim is O(E log V), which is more
+      here, because E is so large. Kruskal has to sort 20 million edges first, O(E log E), and hold them
+      all in memory. That takes a few seconds and would work, but it is slower than the array version.
+      For a sparse graph the picture changes: with 50,000 edges, both Kruskal and Prim with a heap are
+      far better than V². So the choice depends on how E compares with V². If the edges are already sorted,
+      or arrive as a list in a file, I would take Kruskal, because its union-find part is almost linear.'
     key_points:
     - id: kp_1
-      statement: Chooses Prim's algorithm with a binary/min-heap (or Fibonacci heap) because it runs in
-        O(E log V) on dense graphs when adjacency lists are used.
+      statement: Chooses Prim's algorithm, because the graph is dense.
       required: true
     - id: kp_2
-      statement: Explains that Kruskal would be O(E log E) and the union-find overhead plus sorting 20
-        M edges is heavier than Prim's heap operations.
+      statement: 'Compares the costs: Prim with an array is O(V²), about 10^8 steps, against sorting 20
+        million edges for Kruskal, O(E log E).'
       required: true
     - id: kp_3
-      statement: Mentions that with an adjacency matrix Prim can be O(V^2), which is still better than
-        sorting all edges for Kruskal in this case.
+      statement: Knows that Prim with a heap is O(E log V), which suits sparse graphs better.
+      required: false
+    - id: kp_4
+      statement: Says when Kruskal would be the better choice, such as sparse graphs or edges that are
+        already sorted.
       required: false
     hint_ladder:
     - Think about the cost of sorting all edges versus repeatedly extracting the minimum edge.
@@ -3591,29 +3704,36 @@ items:
       weight: 0.15
     - id: concept:greedy
       weight: 0.15
-    reference_answer: 'The most common cause is that the greedy ordering got corrupted – perhaps the sorting
-      step now compares wrong fields or the comparator is unstable, so Kruskal may pick a heavier edge
-      before a lighter one. Another likely culprit is a union-find bug: if path compression or union by
-      rank is missing or implemented incorrectly, the algorithm can fail to detect cycles and inadvertently
-      add extra edges, inflating the total weight. Finally, a subtle issue could be a change in how edge
-      weights are stored – overflow or sign flips can make a light edge appear heavy, again breaking the
-      MST guarantee.'
+    reference_answer: 'First I would check whether the input changed. If a road was removed or a weight
+      went up, a larger total can be correct. So I would run the old and the new version on the same graph.
+      If they differ, the new code is wrong, because all minimum spanning trees of a graph have the same
+      total weight. Assuming Kruskal, I would look at the order of the edges first. A comparator that
+      compares the wrong field, sorts in descending order, compares numbers as text, or overflows when
+      it subtracts two weights makes the algorithm take heavy edges too early. Then the union-find. If
+      find returns a parent instead of the root, two connected vertices can look separate, and the algorithm
+      accepts an edge that closes a cycle. Counting the edges shows that at once: a spanning tree has
+      exactly V - 1. Leaving out path compression would only make it slower, not wrong. Missing edges,
+      for example from a new filter or an incomplete load, also raise the total. As a permanent test,
+      I would compare the result with a simple Prim on small random graphs.'
     key_points:
     - id: kp_1
-      statement: Points out that the change may have broken the greedy property – e.g., edges are no longer
-        processed in non-decreasing weight order.
+      statement: Suspects that edges are no longer processed from the lightest to the heaviest, for example
+        because of a wrong comparator or an overflow.
       required: true
     - id: kp_2
-      statement: Identifies a possible bug in the union-find implementation (missing path compression
-        or incorrect rank updates) causing cycles to be added.
+      statement: 'Suspects the union-find: a wrong root accepts an edge that closes a cycle, which shows
+        because the result has more than V-1 edges.'
       required: true
     - id: kp_3
-      statement: Mentions that edge weights might have been altered (e.g., integer overflow or sign error)
-        leading to a different ordering.
+      statement: Checks first whether the input graph or its weights changed, by running both versions
+        on the same graph.
+      required: false
+    - id: kp_4
+      statement: Knows that missing path compression makes it slower, not wrong.
       required: false
     hint_ladder:
-    - 'Recall the two key invariants Kruskal relies on: sorted edges and correct cycle detection.'
-    - What could go wrong if the data type for weight changes?
+    - Recall the two things Kruskal relies on.
+    - Can the same graph have two minimum spanning trees with different total weights?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -3679,30 +3799,32 @@ items:
       weight: 0.7
     - id: concept:minimum_spanning_tree
       weight: 0.15
-    reference_answer: 'For Kruskal we need a DSU that gives almost O(1) amortized union and find, so we
-      should use the classic parent array with two extra arrays: rank (or size) and path compression.
-      The parent array stores each node’s representative, rank helps us attach the shallower tree under
-      the deeper one, and path compression flattens the structure on each find. This gives inverse-Ackermann
-      amortized time, which is effectively constant even for 10,000 vertices. The implementation is simple
-      – just three integer arrays – and uses O(n) memory, which is trivial for this size. The only real
-      trade-off is recursion depth if you write find recursively; an iterative loop avoids possible stack
-      overflow, but both give the same asymptotic performance.'
+    reference_answer: 'Kruskal calls find twice for every edge and union V - 1 times, so I would use a
+      parent array with union by size and path compression. Then each operation is almost constant, and
+      10,000 vertices need only two small integer arrays. Both heuristics are a few lines. With union
+      by size alone, a tree is never deeper than log n, about 13 levels here, so even a recursive find
+      is safe. With path compression alone, a chain can get long before it is compressed, so I would write
+      find as a loop, or shorten the path while walking, which is called path halving. But I would say
+      openly that the DSU is not what decides the speed here. A dense graph has up to 50 million edges,
+      and sorting them takes most of the time and memory. So the more useful choice is the algorithm:
+      Prim with an array is O(V²) and does not sort anything. If it has to be Kruskal, I would stop as
+      soon as V - 1 edges are accepted, and take the edges from a heap or sort them in parts, so the heavy
+      ones are never sorted.'
     key_points:
     - id: kp_1
-      statement: States that for Kruskal we need near-constant union and find, so DSU with both union
-        by rank and path compression is ideal.
+      statement: Chooses a parent array with union by rank or size and path compression, for almost constant
+        operations.
       required: true
     - id: kp_2
-      statement: Notes that a simple array parent representation is sufficient; no need for extra structures
-        like segment trees.
+      statement: Notes that the memory is only O(n), which is negligible for 10,000 vertices.
       required: true
     - id: kp_3
-      statement: 'Discusses trade-off: recursive path compression may cause stack overflow for very deep
-        recursion, so an iterative implementation may be safer.'
+      statement: Discusses a trade-off, such as a recursive or an iterative find, or using only one of
+        the two heuristics.
       required: false
     - id: kp_4
-      statement: Mentions memory usage is O(n) and acceptable for 10,000 vertices; any extra bookkeeping
-        (rank/size array) is negligible.
+      statement: Recognises that sorting the edges dominates Kruskal on a dense graph, or that Prim may
+        suit it better.
       required: false
     hint_ladder:
     - Recall what Kruskal repeatedly does with edges.
@@ -3774,29 +3896,35 @@ items:
       weight: 0.15
     - id: concept:amortized_analysis
       weight: 0.15
-    reference_answer: Adding the edge introduces a new directed path that links two or more previously
-      disjoint SCCs, so they collapse into a single component, reducing the count. To update efficiently,
-      we look at the tail of the edge and run a forward DFS in the original graph to find all vertices
-      that become reachable, and a backward DFS from the head to find all vertices that can now reach
-      it. The intersection of these two reachability sets forms the merged SCC. By maintaining the condensation
-      DAG and using a union-find on its nodes, we can merge the affected components in almost linear time
-      overall, giving an amortized cost far lower than recomputing Kosaraju or Tarjan from scratch.
+    reference_answer: The new edge has closed at least one cycle. The number fell by three, so four components
+      that were separate have become one. An edge from u to v can only merge components if v could already
+      reach u. Then everything on a path from v to u is now on a cycle. So the update is a small search.
+      I check whether u and v are already in the same component. If so, nothing changes. Otherwise, I
+      search forward from v, and backward from u along reversed edges. The vertices found by both searches
+      form the new component. If the two sets have nothing in common, there was no path from v to u, and
+      nothing merges. It is better to do this on the condensed graph, where each component is one node,
+      and to record the merge with union-find. In the worst case one update still costs as much as a full
+      run. Removing an edge is harder, because a component may split, and then I would recompute that
+      component.
     key_points:
     - id: kp_1
-      statement: The new edge creates a path that connects previously separate SCCs, merging them into
-        a larger component.
+      statement: 'The new edge closes a cycle, so components that were separate merge into one: here four
+        become one.'
       required: true
     - id: kp_2
-      statement: An incremental SCC algorithm can update the decomposition by exploring only the vertices
-        reachable from the edge’s tail and those that can reach its head.
+      statement: For a new edge u → v, the merged part is everything reachable from v that can also reach
+        u.
       required: true
     - id: kp_3
-      statement: Using a union-find structure on the condensation DAG or a dynamic DFS/BFS from the affected
-        vertices gives amortized near-linear update time.
+      statement: Searches only the affected part, forward from v and backward from u, preferably on the
+        condensed graph.
       required: true
+    - id: kp_4
+      statement: Records the merge with union-find, or notes that the worst case is still a full search,
+        or that deletions are harder.
+      required: false
     hint_ladder:
-    - Consider reachability both forward from the source and backward from the destination of the new
-      edge.
+    - Which path must already exist for the new edge to close a cycle?
     - What structure represents SCCs compactly and supports quick merges?
     provenance: generated
     scored_use_approved: false
@@ -3838,9 +3966,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   bit_manipulation__q2:
-    stem: In a system that stores user permissions as a 32-bit mask, you notice a bug where revoking a
-      permission sometimes leaves other bits unchanged. How would you correctly clear a specific permission
-      bit using bitwise operators?
+    stem: A system stores user permissions as a 32-bit mask. Revoking a permission that the user does
+      not have sometimes grants it instead. What is the likely bug, and how would you correctly clear
+      one permission bit?
     modality: verbal
     round_types:
     - dsa_verbal
@@ -3851,23 +3979,32 @@ items:
       weight: 0.7
     - id: concept:arrays
       weight: 0.15
-    reference_answer: 'To clear permission k, first build a mask with a 1 at that position: 1 << k. Then
-      invert the mask: ~(1 << k). Finally AND this with the current permission integer: perms = perms
-      & ~(1 << k). This forces that bit to 0 while leaving all others untouched. Using XOR would flip
-      the bit, which explains why the bug appeared when the wrong operator was used.'
+    reference_answer: 'The code probably uses XOR. perms ^ (1 << k) flips bit k: it clears the bit if
+      it was set, but sets it if it was not. So revoking works for users who have the permission and grants
+      it to those who do not. To clear a bit in every case, I build a mask with a 1 only at position k,
+      invert it, and combine it with AND: perms = perms & ~(1 << k). The inverted mask has a 0 at position
+      k and 1 everywhere else, so AND forces that bit to 0 and leaves the others as they are. If it was
+      already 0, nothing changes, which is exactly what revoking twice should do. Granting is the opposite,
+      perms | (1 << k), and checking is (perms & (1 << k)) != 0. I would use an unsigned type, because
+      shifting a 1 into the sign bit of a signed 32-bit integer is a trap, and give each permission a
+      named constant. A test that revokes a permission twice would have caught this bug.'
     key_points:
     - id: kp_1
-      statement: Creates a mask with 1 << k where k is the permission index.
+      statement: Recognises that XOR toggles the bit, so it sets the permission if it was not there.
       required: true
     - id: kp_2
-      statement: Negates the mask and ANDs it with the current permission integer to clear that bit.
+      statement: Creates a mask with 1 << k, inverts it, and ANDs it with the permissions to clear that
+        bit.
       required: true
     - id: kp_3
-      statement: Mentions that using XOR would toggle the bit, which is not what we want.
+      statement: Explains that all the other bits stay unchanged, and that doing it twice is harmless.
+      required: false
+    - id: kp_4
+      statement: Mentions using an unsigned type, or a test that revokes twice.
       required: false
     hint_ladder:
-    - Recall how to create a mask that has zeros only at the position you want to clear.
-    - Think about the NOT operator.
+    - Which operator changes a 0 into a 1 and a 1 into a 0?
+    - How do you make a mask that has a zero only at the position you want to clear?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -3976,8 +4113,10 @@ items:
       with result = 1, base = 1234567 mod 1,000,000,007. While the exponent is non-zero, if the current
       exponent bit is 1 multiply result by base and take mod; then square the base and take mod, shift
       the exponent right. This performs at most 2·log₂(987654) modular multiplications, so the overall
-      time is O(log exponent). Because we reduce modulo after every multiplication, the numbers never
-      grow beyond the modulus, avoiding overflow and keeping the computation fast.
+      time is O(log exponent). Because we reduce after every multiplication, both factors stay below the
+      modulus, about 10^9, so a product stays below 10^18 and fits into a 64-bit integer. With 32-bit
+      integers it would overflow. For real cryptography I would use a tested library, because the time
+      of this simple loop depends on the bits of the exponent, and that can reveal a secret one.
     key_points:
     - id: kp_1
       statement: Describes binary exponentiation (exponentiation by squaring) that repeatedly squares
@@ -4015,26 +4154,30 @@ items:
       weight: 0.7
     - id: concept:number_theory
       weight: 0.15
-    reference_answer: Fermat's little theorem states that a^(p-1) ≡ 1 (mod p) when p is prime, so the
-      inverse of a is a^(p-2) mod p. With modulus 8, which is not prime, this property breaks; for example
-      3^6 mod 8 = 1, but 3^6 ≠ 1 for all a, and 3^6 does not give the inverse of 3. The fix is to compute
-      the modular inverse with the extended Euclidean algorithm, which finds x such that a·x + m·y = gcd(a,m).
-      When gcd is 1, x is the inverse modulo m. This works for any composite modulus as long as a and
-      m are coprime.
+    reference_answer: 'Fermat''s little theorem says that a^(p-1) leaves the remainder 1 when p is prime
+      and does not divide a. Then a^(p-2) is the inverse. But 8 is not prime, so the formula does not
+      apply. For example, with a = 3 it gives 3^6 = 729, and 729 mod 8 is 1. The inverse should give 1
+      when multiplied by 3, but 3 · 1 is 3, so 1 is wrong. The real inverse of 3 is 3 itself, because
+      9 mod 8 is 1. The general fix is the extended Euclidean algorithm. It finds x and y with a·x + m·y
+      = gcd(a, m). If the gcd is 1, then x mod m is the inverse. If it is not 1, no inverse exists, and
+      the function should say so: no even number has one modulo 8. It takes O(log m) steps, about the
+      same as Fermat. Euler''s theorem is another way, with a^(φ(m)-1), but it needs φ(m), and so the
+      factors of m. If the problem always uses a prime such as 10^9 + 7, Fermat is fine.'
     key_points:
     - id: kp_1
-      statement: Points out Fermat's little theorem requires the modulus to be prime.
+      statement: Points out that Fermat's little theorem requires the modulus to be prime, and 8 is not.
       required: true
     - id: kp_2
-      statement: Shows that 8 is composite, so a^(m-2) mod m does not give the inverse for all a coprime
-        to 8.
+      statement: Shows or explains that a^(m-2) mod m is then not the inverse, for example for 3 modulo
+        8.
       required: true
     - id: kp_3
-      statement: Proposes using the extended Euclidean algorithm to compute the inverse for any modulus
-        where a and m are coprime.
+      statement: Proposes the extended Euclidean algorithm, which works for any modulus when a and m are
+        coprime.
       required: true
     - id: kp_4
-      statement: Mentions that for prime moduli the FLT method works and is O(log m).
+      statement: Mentions that no inverse exists when a and m share a factor, such as even numbers modulo
+        8.
       required: false
     hint_ladder:
     - Recall the condition under which Fermat's little theorem holds.
@@ -4117,7 +4260,7 @@ items:
       required: true
     hint_ladder:
     - Think of arranging the 8 tasks in a line and then cutting the line into 4 non-empty segments.
-    - Use Stirling numbers of the second kind or a recursive counting argument.
+    - How many places are there to cut, and how many cuts do you need?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false

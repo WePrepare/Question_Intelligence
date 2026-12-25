@@ -56,22 +56,28 @@ items:
       weight: 0.7
     - id: concept:caching_and_locality
       weight: 0.15
-    reference_answer: Even with the same clock, a newer CPU may have a deeper or wider pipeline, different
-      cache sizes, or a different branch predictor. If the new chip has smaller L1/L2 caches or higher
-      latency, memory accesses will stall more often, slowing the program. Likewise, a wider pipeline
-      can increase the number of cycles an instruction spends in flight, and if the branch predictor is
-      weaker, more mispredictions cause flushes. Any of these architectural changes—especially cache hierarchy—can
-      degrade effective throughput despite identical clock rates.
+    reference_answer: The clock speed only says how many cycles there are per second, not how much work
+      is done in each. So I would look at what makes the new CPU need more cycles for the same instructions.
+      The most common reason is memory. If the caches are smaller or slower, or the memory has a higher
+      latency, the processor spends more cycles waiting. Next is the pipeline. A deeper one loses more
+      cycles at every wrongly predicted branch, and a weaker predictor makes that happen more often. A
+      narrower core, with fewer execution units or a smaller window for reordering, completes fewer instructions
+      per cycle. Some instructions, such as division or vector operations, may also simply take longer
+      on the new design. I would also check that the clock really is the same under load, because heat
+      or a power limit can lower it. To find out, I would measure instructions per cycle, cache misses
+      and branch misses on both machines with a tool such as perf, and see which one differs.
     key_points:
     - id: kp_1
-      statement: Mentions that cache hierarchy differences (size, latency, associativity) can increase
-        memory access stalls.
+      statement: Mentions that differences in the caches or the memory latency can increase the time spent
+        waiting for data.
       required: true
     - id: kp_2
-      statement: Notes that pipeline depth or width changes can affect instruction throughput per cycle.
+      statement: Notes that a deeper pipeline, a weaker branch predictor or fewer execution units lower
+        the instructions completed per cycle.
       required: false
     - id: kp_3
-      statement: References possible differences in branch predictor quality or execution unit availability.
+      statement: Suggests measuring instructions per cycle, cache misses or branch misses, or mentions
+        throttling.
       required: false
     hint_ladder:
     - Think about resources beyond clock frequency that affect how fast instructions retire.
@@ -95,25 +101,29 @@ items:
       weight: 0.7
     - id: concept:testing_and_debugging
       weight: 0.15
-    reference_answer: A sudden drop in hit rate usually means the service is no longer looking up the
-      same keys that were cached. A deployment might have changed the request-parameter order, added a
-      version prefix, or altered the TTL logic, so the generated cache key no longer matches existing
-      entries. I would first diff the code to see any key-construction changes, then instrument a few
-      requests to log the keys before and after the change. Checking cache logs for miss reasons and running
-      a small-scale A/B test can confirm the culprit. Once identified, I’d either revert the key change,
-      adjust the invalidation policy, or update the TTL to bring the hit rate back up.
+    reference_answer: First I would look at the shape of the drop. If it fell at the moment of the deployment
+      and is climbing back, the cache is probably just cold. A cache inside the process is empty after
+      every restart, and that is normal. If it stays low, something in the release changed how the cache
+      is used. The key may be built differently, for example with a new version prefix, another order
+      of parameters, or a value that is unique for each request, such as a timestamp. The lifetime may
+      be shorter, entries may be invalidated too often, or larger entries may push others out. The traffic
+      may also have changed at the same time, for example because of a new page. I would compare the code
+      that builds the key, log some keys from before and after, and look at misses, evictions and expiries
+      separately, because each one points to a different cause. The fix follows from that. For the next
+      release, I would warm the cache or roll out in steps, so the database is not hit by all the misses
+      at once.
     key_points:
     - id: kp_1
-      statement: Identifies possible causes such as changed cache keys, altered TTLs, or data-format incompatibility
-        introduced by the deployment.
+      statement: Identifies a plausible cause, such as a cold cache after the restart, changed keys, a
+        shorter lifetime or more evictions.
       required: true
     - id: kp_2
-      statement: 'Describes a systematic debugging approach: check deployment diff, monitor key generation,
-        examine logs for cache misses, and run a controlled A/B test.'
+      statement: 'Investigates step by step: the changes in the release, the keys before and after, and
+        the figures for misses, evictions and expiries.'
       required: true
     - id: kp_3
-      statement: Mentions restoring hit rate by fixing the root cause (e.g., reverting key schema or updating
-        invalidation logic).
+      statement: Restores the hit rate by fixing the cause, or protects the database with warming or a
+        gradual rollout.
       required: false
     hint_ladder:
     - Think about what the cache actually stores and how the service looks it up.
@@ -124,8 +134,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   caching_and_locality__q2:
-    stem: Explain why a write-through cache can improve read latency but may hurt write throughput, and
-      when you would prefer a write-back policy instead.
+    stem: Compare write-through and write-back caching. How does each affect reads, writes and safety,
+      and when would you prefer write-back?
     modality: verbal
     round_types:
     - systems_verbal
@@ -137,43 +147,45 @@ items:
       weight: 0.7
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: With a write-through cache, every write operation updates both the cache line and
-      the underlying storage immediately. This guarantees that the persistent copy is always current,
-      but the write latency now includes the slower store access, reducing overall write throughput. Reads,
-      however, are fast because the data is already cached, avoiding the store round-trip. A write-back
-      cache, by contrast, writes only to the cache and marks the line dirty, flushing to the backing store
-      later in batches. This removes the store latency from the critical path, boosting write throughput,
-      but it introduces a window where a crash could lose recent updates. You’d pick write-back when you
-      have a write-heavy workload and can tolerate brief inconsistency—for example, logging or analytics
-      pipelines that buffer data before persisting to disk.
+    reference_answer: 'The difference is when the backing store is updated. With write-through, every
+      write goes to the cache and to the store before it counts as done. The store is always current,
+      and losing the cache loses nothing, but each write is as slow as the store. With write-back, a write
+      only changes the cache and marks the entry as dirty, and it reaches the store later, when it is
+      evicted or at an interval. Writes are fast, and many writes to the same entry become one. The risk
+      is that a crash loses whatever was not written yet, and anyone who reads the store directly sees
+      old data. Reads are the same in both: a hit is fast. One small difference is that evicting a dirty
+      entry must first write it out, so a miss can take longer. I would choose write-back when there are
+      many writes, often to the same data, and losing the last few seconds is acceptable, such as view
+      counters. CPU caches use it too. For payments I would choose write-through, or write to a durable
+      log first.'
     key_points:
     - id: kp_1
-      statement: States that write-through updates the backing store on every write, guaranteeing consistency
-        but adding the store’s write latency to each operation.
+      statement: States that write-through updates the store on every write, which keeps it current but
+        makes writes as slow as the store.
       required: true
     - id: kp_2
-      statement: Notes that reads benefit because the data is already in the cache, eliminating a round-trip
-        to main memory or disk.
+      statement: Explains that write-back delays and combines writes, which is faster but can lose data
+        in a crash.
       required: true
     - id: kp_3
-      statement: Explains that write-back defers writes, batching them in the cache, which raises write
-        throughput at the risk of data loss on failure.
-      required: true
-    - id: kp_4
-      statement: Provides a scenario where write-back is preferable, such as high-write workloads with
-        tolerable staleness or when the backing store is a slow disk.
+      statement: Notes that a read served from the cache is fast under both policies.
       required: false
+    - id: kp_4
+      statement: Gives a fitting case for write-back, such as many repeated writes where a small loss
+        is acceptable.
+      required: true
     hint_ladder:
-    - Separate the path of a read from that of a write.
-    - Consider what happens if the system crashes after a write.
+    - When does each policy update the backing store?
+    - What is lost if the cache crashes right after a write?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   compilation_and_interpretation__q1:
-    stem: You notice a Java application’s startup time spikes after a recent code change; the JIT compiler
-      seems to be re-compiling many methods. What could be causing this behavior?
+    stem: A Java application starts much more slowly after a recent code change, and the compilation log
+      shows many methods being compiled more than once. What could be causing this, and how would you
+      investigate?
     modality: verbal
     round_types:
     - systems_verbal
@@ -184,37 +196,44 @@ items:
       weight: 0.7
     - id: concept:testing_and_debugging
       weight: 0.15
-    reference_answer: A likely cause is that the recent change altered method signatures or added enough
-      new bytecode to overflow the JIT’s code cache. When the cache fills, the VM evicts older compiled
-      code, forcing it to re-compile methods on the next execution, which shows up as a startup spike.
-      Additionally, tiered compilation may reset its profiling data if the bytecode layout changes, causing
-      methods to start again in the interpreter stage before being hot-compiled. Turning off the JIT temporarily
-      or inspecting the compilation log with -XX:+PrintCompilation can verify whether the methods are
-      being re-compiled repeatedly.
+    reference_answer: 'Some repetition is normal. The JVM starts by interpreting, compiles warm methods
+      quickly with C1, and compiles the hottest ones again with C2, which optimises more. So seeing a
+      method twice does not prove a problem. What would be unusual is a method that is compiled, thrown
+      away and compiled again. That is deoptimisation. The JIT optimises on assumptions, for example that
+      an interface has only one implementation. If the new code loads a second one, or a branch that was
+      never taken is taken now, the assumption fails, and the method goes back to the interpreter until
+      it is compiled again. In the output of PrintCompilation these are marked "made not entrant". A full
+      code cache can also cause trouble, but it is rare at startup, and the JVM prints a warning. But
+      I would first check something simpler: the change may just do more work at startup, such as loading
+      more classes, scanning packages or opening connections. A startup profile, or a comparison with
+      the previous version, shows which it is.'
     key_points:
     - id: kp_1
-      statement: Identifies that profile-guided optimizations or tiered compilation may be invalidated
-        by changed bytecode signatures.
+      statement: Knows that tiered compilation normally compiles a hot method more than once, first quickly
+        and then with more optimisation.
       required: true
     - id: kp_2
-      statement: Explains that adding or removing methods can increase the size of the code cache, causing
-        previous compiled code to be evicted and re-compiled.
+      statement: Names a real cause of extra compilation, such as deoptimisation when an assumption about
+        types or branches fails, or a full code cache.
       required: true
     - id: kp_3
-      statement: Mentions that disabling the JIT or using -XX:+PrintCompilation can confirm the re-compilation
-        pattern.
+      statement: Considers that the change simply does more work at startup, such as loading more classes.
       required: false
+    - id: kp_4
+      statement: Investigates with the compilation log or a startup profile, compared with the previous
+        version.
+      required: true
     hint_ladder:
-    - Think about what the JIT stores about compiled methods.
-    - What happens when the code cache runs out of space?
+    - Is compiling a method twice always a problem?
+    - What does the JIT assume when it optimises, and what if that stops being true?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   compilation_and_interpretation__q2:
-    stem: Compare static linking performed by a traditional compiler with dynamic linking used by an interpreter’s
-      runtime. What are the main trade-offs for performance and deployment?
+    stem: Compare static linking with dynamic linking. What are the main trade-offs for performance and
+      deployment?
     modality: verbal
     round_types:
     - systems_verbal
@@ -225,30 +244,33 @@ items:
       weight: 0.7
     - id: concept:computer_architecture_basics
       weight: 0.15
-    reference_answer: Static linking embeds all required code into the final binary, so at launch the
-      OS can load and run it without any symbol lookup, giving the fastest start-up and consistent performance.
-      However, the executable is larger and any library update requires recompiling the whole program.
-      Dynamic linking, used by many interpreters and JIT runtimes, loads shared objects at run-time, allowing
-      multiple programs to share the same memory pages and letting developers patch or upgrade libraries
-      without rebuilding the application. The downside is a small runtime cost for resolving symbols and
-      possible version-mismatch issues, which can affect start-up latency and introduce indirection overhead
-      during execution.
+    reference_answer: 'With static linking, the linker copies the library code that a program needs into
+      the executable when it is built. With dynamic linking, the executable only names the libraries,
+      and the loader finds them and connects the calls when the program starts, or on the first call.
+      Static linking makes deployment simple: one file, and no missing or wrong library on the target
+      machine, which is one reason why Go programs are easy to put into containers. It also starts a little
+      faster, and calls into the library can be optimised. The price is a larger file, and a security
+      fix in a library means building and shipping every program that contains it again. Dynamic linking
+      turns that round. One copy of a library on disk and in memory serves many programs, and one update
+      repairs them all. But the program depends on what is installed, so a missing or incompatible version
+      can stop it, and there is a small cost at startup and for each call. That cost is rarely noticeable,
+      so deployment usually decides.'
     key_points:
     - id: kp_1
-      statement: Static linking produces a single executable, eliminating runtime symbol resolution and
-        thus faster start-up and predictable performance.
+      statement: Static linking puts the library code into the executable, which gives simple deployment
+        and slightly faster startup.
       required: true
     - id: kp_2
-      statement: Dynamic linking reduces binary size, enables shared library reuse, and allows updates
-        without recompiling the whole program, but adds runtime lookup overhead.
+      statement: Dynamic linking loads shared libraries at run time, which saves space and lets a library
+        be updated without rebuilding the program.
       required: true
     - id: kp_3
-      statement: Mentions that interpreters typically load bytecode and resolve symbols on demand, offering
-        flexibility at the cost of slower execution compared to fully compiled code.
+      statement: 'Mentions a cost of each: rebuilding every program for a library fix, or missing and
+        incompatible versions at run time.'
       required: false
     hint_ladder:
-    - Consider what happens at load time versus execution time.
-    - Think about binary size versus the ability to update components independently.
+    - When is the library's code connected to the program in each case?
+    - What must you do in each case when a library gets a security fix?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -307,32 +329,34 @@ items:
       weight: 0.7
     - id: concept:caching_and_locality
       weight: 0.15
-    reference_answer: First I’d look at the deployment timeline to see if a recent change coincides with
-      the spike. Then I’d pull the service logs for that endpoint, filtering for errors or unusually long
-      request times, and check the latency metrics – especially the 95th-percentile histogram – to confirm
-      the pattern. If the logs show cache-miss warnings or repeated DB calls, I’d suspect a caching issue,
-      perhaps a key-eviction or stale data causing extra work. To verify, I’d craft a minimal curl request
-      that mimics the failing payload and run it against a staging copy of the service, watching the same
-      logs and metrics. If the reproducer shows the same delay, I can pinpoint the offending component
-      and either roll back the change or apply a hot-fix, then monitor the metrics to ensure latency returns
-      to baseline.
+    reference_answer: 'First I would see how bad it is and whether something changed. I would look at
+      the 95th and 99th percentile of the latency, the error rate and the traffic, and compare the start
+      of the spike with deployments and configuration changes. If a release fits, I would roll it back
+      at once. During an outage, the service comes before the explanation. Then I would find where the
+      time goes. A trace of one slow request, or logs with a request ID and the time of each step, shows
+      whether it is our own code, the database, another service, or waiting for a free connection or thread.
+      The metrics of that part tell me why: CPU, slow queries, a full pool or a lower cache hit rate.
+      I would also ask which requests are slow: all of them, or one customer, or one kind of input. With
+      that I can write the smallest request that shows the problem and repeat it on a test system with
+      similar data. I fix it, watch the same graphs return to normal, and keep the small case as a test.'
     key_points:
     - id: kp_1
-      statement: 'Outlines a systematic approach: check recent deployments, examine logs for errors, and
-        look at latency histograms.'
+      statement: 'Works step by step: checks recent changes, latency percentiles, errors and traffic.'
       required: true
     - id: kp_2
-      statement: Considers whether a cache miss or eviction pattern could cause the latency spike.
+      statement: Finds where the time is spent, using traces or timed logs, for example the database,
+        another service or a full pool.
       required: true
     - id: kp_3
-      statement: Describes creating a small reproducer (e.g., curl with same payload) to isolate the problem.
+      statement: Describes a small reproducing request, with the input that is slow, on a test system.
       required: false
     - id: kp_4
-      statement: Mentions rolling back or disabling the offending change if needed.
+      statement: Restores the service first, for example by rolling back, and confirms the fix with the
+        same metrics.
       required: false
     hint_ladder:
-    - What observability data helps you narrow down where time is spent?
-    - How can you isolate the problem with a tiny test request?
+    - What would you do first while users are affected?
+    - How can you see which step of a slow request takes the time?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false

@@ -17,22 +17,28 @@ items:
       weight: 0.7
     - id: concept:functional_dependencies
       weight: 0.15
-    reference_answer: A primary key is the unique, immutable identifier for a row. If you pick something
-      like an order status or a timestamp, the same order could appear twice or the key could change,
-      breaking referential integrity when other tables reference it. This leads to duplicate rows, update
-      and delete anomalies, and makes joins unreliable. A stable surrogate key, like an auto-increment
-      integer, guarantees uniqueness, keeps foreign-key links intact, and allows the database to build
-      efficient indexes, ensuring consistent query results.
+    reference_answer: 'The primary key is how every other table, and every update, refers to one exact
+      order, so it has to be unique, never null and stable. If I declared something non-unique as the
+      key, such as the order status or a timestamp, the database would reject the second order with the
+      same value. If I only treated it as the key without declaring it, duplicates would get in, and an
+      update or a join meant for one order would hit several. A key that can change, such as an email
+      address, is also a problem: every foreign key that points to it must change too, or the references
+      break. That is why I would use a surrogate key, such as a generated number or a UUID, and put a
+      unique constraint on any natural identifier. A narrow, stable key also keeps the indexes small.'
     key_points:
     - id: kp_1
-      statement: Explains that a primary key must uniquely identify each row and remain stable over time.
+      statement: Explains that a primary key must identify each row uniquely, never be null, and stay
+        stable over time.
       required: true
     - id: kp_2
-      statement: Describes how using a non-unique or mutable attribute can cause duplicate rows, update
-        anomalies, and broken foreign-key relationships.
+      statement: 'Says what goes wrong with a poor choice: rejected inserts or duplicate rows, updates
+        that hit several rows, or broken foreign keys when the key changes.'
       required: true
     - id: kp_3
-      statement: Mentions that a good primary key simplifies referential integrity and indexing.
+      statement: Suggests a surrogate key, with a unique constraint on the natural identifier.
+      required: false
+    - id: kp_4
+      statement: Mentions that the key is indexed and referenced by other tables, so a small one helps.
       required: false
     hint_ladder:
     - Think about what happens when other tables reference this column.
@@ -43,9 +49,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   relational_model__q2:
-    stem: During a production outage you notice many queries on the Customer table are timing out after
-      a recent schema change that added a foreign key to Orders. What could be happening, and how would
-      you diagnose and fix it?
+    stem: During a production outage you notice many queries on the Customer table timing out. A recent
+      schema change gave Orders a foreign key to Customer. What could be happening, and how would you
+      diagnose and fix it?
     modality: verbal
     round_types:
     - dbms_verbal
@@ -59,28 +65,32 @@ items:
       weight: 0.15
     - id: concept:joins
       weight: 0.15
-    reference_answer: The foreign key adds a referential constraint, and if the referencing column in
-      Customer isn’t indexed, every join to Orders forces a full table scan or row-by-row lock, causing
-      timeouts. I would first look at the query’s execution plan to see if scans or lock waits appear,
-      then verify that an index exists on Customer.id (or the FK column). Adding the missing index usually
-      resolves the slowdown, and if lock contention persists, I’d check for cascading deletes or updates
-      that are holding locks and adjust the constraint or batch the operation.
+    reference_answer: The foreign key does not slow reads by itself, so I would look at locks and at the
+      checks it adds. Adding the constraint makes the database validate every existing order, and that
+      can hold locks on both tables while it runs. After that, each new order checks its customer row,
+      and each delete or key change on Customer has to search Orders for rows that still refer to it.
+      If Orders.customer_id has no index, that search is a full scan with locks held, and other queries
+      queue behind it. I would check which sessions are waiting and what blocks them, and run EXPLAIN
+      on the slow statements. The usual fix is an index on Orders.customer_id. Some databases create it
+      for you, and others, such as PostgreSQL, do not. Next time I would add the constraint without validation
+      first, and validate it at a quiet hour.
     key_points:
     - id: kp_1
-      statement: Identifies that the new foreign key may have caused missing or inefficient indexes on
-        the referencing columns.
+      statement: Identifies that the foreign key adds checks and locks, and that validating it or checking
+        it without an index can block other queries.
       required: true
     - id: kp_2
-      statement: Suggests checking the execution plan for full table scans or lock contention caused by
-        the FK constraint.
+      statement: Checks for lock waits and blocking sessions, and reads the execution plan.
       required: true
     - id: kp_3
-      statement: Proposes adding an index on the foreign-key column or redesigning the query to avoid
-        costly joins.
+      statement: Adds an index on the referencing column, Orders.customer_id.
+      required: true
+    - id: kp_4
+      statement: Mentions adding the constraint without validating at once, or at a quiet time.
       required: false
     hint_ladder:
-    - What does the database need to do when enforcing a foreign-key during a join?
-    - Which diagnostic tool shows how a query is being executed?
+    - What must the database check when a customer row is deleted?
+    - How would you see who is waiting for whom?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -109,16 +119,17 @@ items:
       returns those whose salary exceeds that average.'
     key_points:
     - id: kp_1
-      statement: Computes average salary per department using GROUP BY.
+      statement: Computes the average salary per department, with a correlated subquery, a GROUP BY or
+        a window function.
       required: true
     - id: kp_2
-      statement: Selects employee name where salary > department average.
+      statement: Selects the names of employees whose salary is above their own department's average.
       required: true
     - id: kp_3
-      statement: Joins Employees with Departments to get department name (optional).
+      statement: Joins Departments only if the department name is needed.
       required: false
     - id: kp_4
-      statement: Uses a correlated subquery or a CTE with window AVG().
+      statement: Mentions a second way to write it, such as a CTE with AVG() OVER (PARTITION BY dept_id).
       required: false
     hint_ladder:
     - Think about grouping by department first.
@@ -145,29 +156,33 @@ items:
       weight: 0.15
     - id: concept:indexing
       weight: 0.15
-    reference_answer: 'The slowdown is likely because the query applies a function to order_date, like
-      WHERE DATE(order_date) >= CURDATE() - INTERVAL 30 DAY, which forces a full table scan as the index
-      can''t be used. To fix it, rewrite the predicate as a range: WHERE order_date >= CURDATE() - INTERVAL
-      30 DAY AND order_date < CURDATE(); This lets the optimizer perform an index range scan. After rewriting,
-      run EXPLAIN to verify the index is used, and if the query also selects other columns, consider a
-      covering index that includes those columns.'
+    reference_answer: 'The first thing I would check is whether the query wraps the column in a function,
+      such as WHERE DATE(order_date) >= CURDATE() - INTERVAL 30 DAY. The index is sorted by order_date,
+      not by DATE(order_date), so the database cannot seek into it. I would compare the bare column instead:
+      WHERE order_date >= CURDATE() - INTERVAL 30 DAY. Doing arithmetic on the constant side is fine.
+      If the column is already bare, the reason may be selectivity. If the last 30 days are a large part
+      of the table, reading it all is cheaper than following the index row by row, and the optimiser is
+      right to do so. SELECT * makes that more likely, because each match needs a lookup, so I would select
+      fewer columns or use a covering index. EXPLAIN shows which case it is, and whether the statistics
+      are out of date.'
     key_points:
     - id: kp_1
-      statement: Identifies that applying a function (e.g., DATE_SUB) to order_date prevents index use.
+      statement: Identifies that a function applied to order_date itself stops the index from being used
+        for a range.
       required: true
     - id: kp_2
-      statement: Suggests rewriting the predicate as a range condition (order_date >= DATE_SUB(CURDATE(),
-        INTERVAL 30 DAY)).
+      statement: Rewrites the condition as a range on the bare column.
       required: true
     - id: kp_3
-      statement: Mentions checking statistics or using EXPLAIN to confirm index usage.
+      statement: Mentions that if 30 days is a large share of the table, a full scan can be the right
+        plan, or that a covering index helps.
       required: false
     - id: kp_4
-      statement: May propose adding a covering index if additional columns are selected.
+      statement: Uses EXPLAIN to confirm, and checks statistics.
       required: false
     hint_ladder:
-    - Consider the function applied to the indexed column.
-    - Think about how the optimizer can use a range scan.
+    - Is the indexed column compared directly, or through a function?
+    - How much of the table do the last 30 days hold?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -194,16 +209,15 @@ items:
       hierarchical relationships.'
     key_points:
     - id: kp_1
-      statement: Uses a self-join where the employees table is aliased twice and joined on employees.manager_id
-        = manager.emp_id.
+      statement: 'Uses a self-join: the employees table appears twice under different aliases, matched
+        on the employee''s manager_id and the manager''s emp_id.'
       required: true
     - id: kp_2
-      statement: Selects employee name and manager name, handling NULL manager_id to show employees without
-        a manager.
+      statement: Selects the employee's name and the manager's name with a correct join condition.
       required: true
     - id: kp_3
-      statement: Mentions that the join is an inner join by default, but can be changed to LEFT JOIN to
-        keep employees without managers.
+      statement: Chooses a LEFT JOIN so that employees without a manager still appear, or says that an
+        inner join would drop them.
       required: false
     hint_ladder:
     - Think about the table referencing itself via a foreign key.
@@ -214,8 +228,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   aggregation_and_grouping__q1:
-    stem: You have a sales table with columns region, product, and amount. How would you find the top-earning
-      product per region in a single query, and why is the HAVING clause needed here?
+    stem: You have a sales table with columns region, product and amount. How would you find the top-earning
+      product in each region in a single query, and would HAVING help here?
     modality: verbal
     round_types:
     - dbms_verbal
@@ -227,32 +241,32 @@ items:
       weight: 0.7
     - id: concept:sql_queries
       weight: 0.15
-    reference_answer: 'To get the highest-earning product per region I would first aggregate sales: SELECT
-      region, product, SUM(amount) AS total FROM sales GROUP BY region, product. Then I’d wrap that as
-      a subquery or CTE and apply ROW_NUMBER() OVER (PARTITION BY region ORDER BY total DESC) as rn. Finally
-      I select rows where rn = 1. The HAVING clause can be used before the window step if we want to discard
-      products with negligible sales, e.g., HAVING SUM(amount) > 1000, so only meaningful totals participate
-      in the ranking. This approach returns exactly one product per region with the maximum revenue.'
+    reference_answer: 'I would first add up the sales: SELECT region, product, SUM(amount) AS total FROM
+      sales GROUP BY region, product. I would put that in a CTE and rank within each region: ROW_NUMBER()
+      OVER (PARTITION BY region ORDER BY total DESC) AS rn. The outer query keeps the rows where rn =
+      1. If two products can tie for first place and I want both, I would use RANK instead, because ROW_NUMBER
+      picks one of them arbitrarily. HAVING is not needed for this. It filters groups by their own aggregate,
+      so it can drop products with small totals, but it cannot say "the largest in this region", because
+      that compares groups with each other. The filter on rn also has to be in an outer query, because
+      window functions are calculated after WHERE, GROUP BY and HAVING.'
     key_points:
     - id: kp_1
-      statement: Uses GROUP BY region, product and SUM(amount) to compute total sales per product per
-        region.
+      statement: Uses GROUP BY region, product with SUM(amount) to get each product's total per region.
       required: true
     - id: kp_2
-      statement: Applies a window function (ROW_NUMBER or RANK) partitioned by region ordered by the summed
-        amount descending to pick the top product.
+      statement: Ranks the totals within each region, with ROW_NUMBER or RANK partitioned by region, or
+        compares each with the region's maximum.
       required: true
     - id: kp_3
-      statement: Explains that HAVING filters aggregated rows before the window function, e.g., to exclude
-        products with total sales below a threshold.
-      required: false
-    - id: kp_4
-      statement: Mentions that the final SELECT picks rows where row_number = 1 to return one row per
-        region.
+      statement: Keeps only the first row per region, in an outer query.
       required: true
+    - id: kp_4
+      statement: Says HAVING filters groups by their own total and is not what picks the top one, or mentions
+        ties.
+      required: false
     hint_ladder:
-    - Think about aggregating first, then ranking within each group.
-    - HAVING works on aggregated results, not on raw rows.
+    - Think about adding up first, then ranking within each group.
+    - Can HAVING compare one group with another?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -275,35 +289,33 @@ items:
       weight: 0.15
     - id: concept:query_optimisation
       weight: 0.15
-    reference_answer: The slowdown is likely because the HAVING clause forces the engine to compute COUNT
-      for every department before it can apply the >10 filter, so it cannot stop early. Adding an index
-      on dept alone does not help COUNT(*) aggregation; the index isn’t covering, so the optimizer may
-      abandon index-only scans and fall back to a full table scan or a costly hash aggregation. In some
-      engines the new index even changes the plan to a less efficient one. To fix it you could create
-      a covering index (dept) with INCLUDE of all other columns, or rewrite the query as SELECT dept,
-      cnt FROM (SELECT dept, COUNT(*) AS cnt FROM employees GROUP BY dept) t WHERE cnt > 10, letting the
-      engine materialise counts first. Either way, the key is that the index isn’t aiding the aggregation
-      step.
+    reference_answer: 'An index on dept should normally help this query, because it already holds everything
+      COUNT(*) per dept needs, in group order. HAVING is not the cause either: it runs after the groups
+      are counted, with or without the index. So I would compare the plan before and after with EXPLAIN
+      ANALYZE. One possibility is that the optimiser now walks the index but still visits the table for
+      every row, in random order. In PostgreSQL that happens when the visibility map is out of date after
+      many writes, and VACUUM fixes it. Another is stale statistics that make the index look cheaper than
+      it is, which ANALYZE fixes. The job may also write to this table, and every insert now maintains
+      one more index. Finally, the slowdown may be a coincidence: more rows, or other work at the same
+      hour. If the index does not earn its cost, I would drop it.'
     key_points:
     - id: kp_1
-      statement: Recognises that the HAVING clause forces the optimizer to compute the full COUNT for
-        each department before filtering.
+      statement: Says HAVING filters after the groups are counted, so it is not what the new index changed.
       required: true
     - id: kp_2
-      statement: Explains that a newly created index on dept may be a non-covering index, causing extra
-        lookups or preventing index-only aggregation.
+      statement: Suspects a changed plan, such as an index scan that visits the table row by row, or stale
+        statistics.
       required: true
     - id: kp_3
-      statement: Mentions that the optimizer might choose a full table scan or a less efficient hash aggregation
-        because the index does not help the COUNT aggregation.
-      required: false
-    - id: kp_4
-      statement: 'Suggests possible fixes: use a covering index (dept) with INCLUDE(*) or rewrite using
-        a derived table to pre-filter.'
+      statement: Compares the plans before and after with EXPLAIN ANALYZE.
       required: true
+    - id: kp_4
+      statement: Mentions the write cost of maintaining the index, refreshing statistics or vacuuming,
+        or dropping the index.
+      required: false
     hint_ladder:
-    - What does the HAVING clause operate on?
-    - Consider whether the index can satisfy the aggregate without touching the table.
+    - Does an index on dept hold everything this query needs?
+    - How would you see what the optimiser does differently now?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -322,31 +334,30 @@ items:
       weight: 0.7
     - id: concept:normalisation
       weight: 0.15
-    reference_answer: 'First, list attributes that never appear on the right side of any FD; here B and
-      C never appear on the right, so any key must contain them. Compute the closure of {A, C}: A gives
-      B, then BC gives D, and D gives A, so we get {A, B, C, D}. Hence {A, C} is a superkey. Test minimality:
-      removing A leaves only C, whose closure is just C, so not a key; removing C leaves A, whose closure
-      is {A, B} only, so not a key. Therefore {A, C} is minimal and is a candidate key. No other combination
-      of attributes can cover all attributes, so it is the sole candidate key.'
+    reference_answer: 'I start with attributes that never appear on the right side of a dependency, because
+      nothing can derive them. The right sides are B, D and A, so only C is never derived, and every key
+      must contain C. C alone gives just C, so it is not a key. Then I add one attribute at a time and
+      compute closures. {A, C}: A gives B, and B with C gives D, so we have everything. {B, C}: they give
+      D, and D gives A, so everything. {C, D}: D gives A, and A gives B, so everything. Each of these
+      has two attributes and C alone is not enough, and nothing without C can be a key, so all three are
+      minimal. Any larger set contains one of them, so the candidate keys are exactly AC, BC and CD. The
+      common mistake is to stop at the first key you find.'
     key_points:
     - id: kp_1
-      statement: Identifies that A and D appear on the left side of some FD, while B and C appear only
-        on the right side of at least one FD.
+      statement: Identifies that only C never appears on a right side, so every key must contain C.
       required: true
     - id: kp_2
-      statement: Computes closure of {A, C} and shows it yields all attributes, establishing {A, C} as
-        a superkey.
+      statement: Computes closures to test sets, for example that {A, C} gives all four attributes.
       required: true
     - id: kp_3
-      statement: Demonstrates that removing either A or C from {A, C} loses some attributes, proving {A,
-        C} is minimal and thus a candidate key.
+      statement: 'Finds all three candidate keys: AC, BC and CD.'
       required: true
     - id: kp_4
-      statement: Mentions that no other minimal superkey exists, so {A, C} is the only candidate key.
+      statement: Checks minimality, because C alone does not determine anything else.
       required: false
     hint_ladder:
-    - Start with attribute closure and think about attributes not appearing on the right side.
-    - Try removing attributes from a superset key to see if it remains a key.
+    - Which attribute can never be derived from the others?
+    - After you find one key, are there others?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -366,32 +377,33 @@ items:
       weight: 0.7
     - id: concept:normalisation
       weight: 0.15
-    reference_answer: 'The fact that two rows share the same EmployeeID with different Departments shows
-      EmployeeID does not uniquely determine Department, so the FD EmployeeID → Department is violated.
-      This indicates the table is not in at least 2NF, leading to update anomalies when a department changes.
-      To fix it, we split the relation: keep a primary Employee table with EmployeeID as the key, and
-      create a separate table (or a linking table) that records the Department for each EmployeeID, or
-      move Department to its own Department table with a foreign key. After decomposition, the FD holds
-      in the appropriate relation and the schema reaches 3NF.'
+    reference_answer: 'It tells me that the rule "one employee has one department" is not true of this
+      data, and that nothing in the schema enforces it. EmployeeID cannot be the primary key of this table,
+      or the second row would have been rejected. What to do depends on which is wrong, the data or the
+      rule, so I would ask the business. If an employee really has one department, the rows are errors:
+      I would find them with GROUP BY EmployeeID HAVING COUNT(DISTINCT Department) > 1, decide which value
+      is right, and then enforce the rule by keeping Department in an Employee table whose primary key
+      is EmployeeID. If an employee can belong to several departments, or the rows are history, the dependency
+      never held. Then I would model it as a separate table of EmployeeID and DepartmentID, with dates
+      if history matters. I would settle this before migrating, not after.'
     key_points:
     - id: kp_1
-      statement: Recognises that EmployeeID is not a proper key for the table because the FD is violated.
+      statement: Recognises that EmployeeID does not determine Department in this data, so it cannot be
+        the key of this table.
       required: true
     - id: kp_2
-      statement: Explains that the violation means the relation is not in 2NF/3NF and suffers from update
-        anomalies.
+      statement: Says it must be decided whether the data is wrong or the rule is wrong.
       required: true
     - id: kp_3
-      statement: Proposes decomposing the table into Employee(EmployeeID, …) and Assignment(EmployeeID,
-        Department) or moving Department to a separate Department table linked by a foreign key.
+      statement: 'Proposes the matching fix: clean the rows and enforce a key, or model it as a separate
+        employee and department table.'
       required: true
     - id: kp_4
-      statement: Mentions that after decomposition the FD EmployeeID → Department holds in the appropriate
-        relation.
+      statement: Shows how to find the conflicting rows, or mentions department history.
       required: false
     hint_ladder:
-    - Think about the definition of a functional dependency and what it says about keys.
-    - Consider redesigning the relation to satisfy at least 3NF.
+    - What does a functional dependency promise about two rows with the same EmployeeID?
+    - Could an employee really have two departments?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -412,27 +424,29 @@ items:
       weight: 0.7
     - id: concept:functional_dependencies
       weight: 0.15
-    reference_answer: In that table the primary key is OrderID, but CustomerName and CustomerAddress depend
-      only on CustomerID, not on the whole key, and ProductName and ProductPrice depend only on ProductID.
-      This violates 2NF because of partial dependencies. First we bring the table to 1NF by ensuring each
-      field holds a single atomic value. Then we split out a Customer table (CustomerID, Name, Address)
-      and a Product table (ProductID, Name, Price). The Order table then keeps OrderID, CustomerID, ProductID,
-      eliminating the partial dependencies and achieving 2NF. Finally, because ProductPrice depends on
-      ProductID, not on OrderID, we have no transitive dependencies, so the design is also in 3NF.
+    reference_answer: An order can hold several products, so one row is identified by OrderID and ProductID
+      together. CustomerName and CustomerAddress depend only on the order, and ProductName and ProductPrice
+      depend only on the product. Those are partial dependencies on a composite key, so the table is in
+      1NF but not in 2NF. In practice the same address and product name are repeated on many rows, a change
+      must be made everywhere, a product cannot be stored until someone orders it, and deleting the last
+      order loses it. I would split it into Customers, Products, Orders with a CustomerID, and OrderItems
+      with OrderID, ProductID and quantity. Giving customers their own table also removes the transitive
+      dependency, order to customer to address, and that is 3NF, which is where I would normally stop.
+      I would still store the price paid in OrderItems, because the product's price will change later.
     key_points:
     - id: kp_1
-      statement: Identifies repeating groups and partial dependencies on a composite key.
+      statement: Identifies that the key is OrderID with ProductID, and that customer and product details
+        depend on only part of it.
       required: true
     - id: kp_2
-      statement: Explains moving to 1NF by ensuring atomic values.
+      statement: 'Names what goes wrong: repeated data and update, insert or delete anomalies.'
       required: true
     - id: kp_3
-      statement: Shows conversion to 2NF by removing partial dependencies, creating separate Customer
-        and Product tables.
+      statement: Splits it into customers, products, orders and order items.
       required: true
     - id: kp_4
-      statement: Mentions achieving 3NF by eliminating transitive dependencies, e.g., storing only ProductID
-        in Order table.
+      statement: Aims for 3NF, and says which dependency each step removes, or keeps the price paid on
+        the order line.
       required: false
     hint_ladder:
     - Look for attributes that depend on only part of the key.
@@ -443,9 +457,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   normalisation__q2_normalisation_denormalisation_tradeof:
-    stem: In a high-traffic reporting system you notice many joins on a denormalised sales view that duplicates
-      product details. What are the trade-offs of keeping this denormalisation versus normalising it back,
-      especially regarding query performance and data integrity?
+    stem: 'In a high-traffic reporting system, the sales table is denormalised: product details are repeated
+      on every row. What are the trade-offs of keeping it that way versus normalising it, especially for
+      query performance and data integrity?'
     modality: verbal
     round_types:
     - dbms_verbal
@@ -459,27 +473,29 @@ items:
       weight: 0.15
     - id: concept:aggregation_and_grouping
       weight: 0.15
-    reference_answer: Keeping the denormalised view means the reporting queries avoid expensive joins,
-      so read latency is low, which is critical for a high-traffic dashboard. However, product details
-      are stored repeatedly; any price or description change must be applied to every row, risking stale
-      or inconsistent data. That also inflates storage and can slow bulk updates. If we normalise back
-      to separate Product and Sales tables, we regain data integrity and simplify maintenance, but each
-      report now needs a join, increasing CPU and I/O. To mitigate, we could add covering indexes or a
-      materialised view that refreshes periodically, balancing read speed with consistency. The decision
-      hinges on read-write ratio and acceptable anomaly risk.
+    reference_answer: 'Keeping it denormalised means the reports read one table and avoid joins, which
+      helps when reads far outnumber writes. The price is redundancy. A changed product name has to be
+      updated on every row, and if one update is missed the reports disagree with each other. It also
+      takes more storage, and wide rows are slower to scan. Normalising into Sales and Products gives
+      one place to change a fact, but every report then needs a join. A join to a small product table
+      on an indexed key is usually cheap, so I would measure before assuming it is the problem. A good
+      middle way is to keep the normalised tables as the source of truth and build a materialised view
+      or a reporting table from them, refreshed on a schedule, and accept that it is slightly out of date.
+      One exception: the price at the time of sale belongs on the sale, because it is history and not
+      a duplicate.'
     key_points:
     - id: kp_1
-      statement: States that denormalisation reduces join cost, speeding read-heavy queries.
+      statement: States that denormalising avoids joins, which speeds up read-heavy queries.
       required: true
     - id: kp_2
-      statement: Notes that it introduces redundancy, leading to potential update anomalies.
+      statement: Notes that repeated data can become inconsistent when it is updated.
       required: true
     - id: kp_3
-      statement: 'Mentions maintenance overhead: every product price change must propagate to many rows.'
+      statement: 'Mentions the cost of the redundancy: storage, or updating many rows.'
       required: false
     - id: kp_4
-      statement: Discusses that normalising improves consistency and simplifies ETL, but may require indexing
-        or materialised views to retain performance.
+      statement: Offers a way to have both, such as a materialised view or reporting table built from
+        normalised tables, and its staleness.
       required: true
     hint_ladder:
     - Consider the impact on read latency versus update complexity.
@@ -505,29 +521,28 @@ items:
       weight: 0.15
     - id: concept:trees
       weight: 0.15
-    reference_answer: 'I would create a composite B-tree index on (status, created_at). Because the WHERE
-      clause filters on both columns, the index can be used to seek directly to the matching rows, cutting
-      down the scan dramatically. The order matters: if status is more selective or is sometimes queried
-      alone, it should be first; otherwise created_at could lead. This index will speed up the query but
-      adds write overhead – every INSERT, UPDATE or DELETE now has to maintain the extra structure, and
-      it consumes extra disk space. If the query only needs columns that are in the index, making it a
-      covering index would also eliminate the bookmark lookup, giving an extra boost.'
+    reference_answer: I would create one composite index on (status, created_at). A B-tree sorts by the
+      first column and then by the second within it. If the query is status equal to something and created_at
+      in a range, all matching rows sit next to each other, so the database seeks to the first one and
+      reads forward. The rule for the order is equality columns first, then the range column. The other
+      way round, the range on created_at comes first, and status can only filter the rows inside it. The
+      same index also serves queries on status alone, but not on created_at alone. Two separate indexes
+      are usually worse than one composite. The costs are extra work on every insert, delete and change
+      to those columns, plus storage. If the query needs only a few more columns, adding them makes the
+      index covering and avoids going back to the table. I would confirm with EXPLAIN.
     key_points:
     - id: kp_1
-      statement: Proposes a composite (multi-column) index on (status, created_at) in that order because
-        the query predicates use both columns.
+      statement: Proposes a composite index on both columns.
       required: true
     - id: kp_2
-      statement: 'Explains that the column order matters: status first if it has higher selectivity or
-        is used alone in other queries.'
+      statement: 'Explains the order: the column compared with equality comes first, then the range column.'
       required: true
     - id: kp_3
-      statement: Mentions the overhead of maintaining the index on inserts/updates and the extra storage
-        cost.
+      statement: Mentions the cost on writes and in storage.
       required: false
     - id: kp_4
-      statement: Notes that a covering index could avoid look-ups if the query only selects columns covered
-        by the index.
+      statement: Notes that a covering index avoids table lookups, or that the index also serves queries
+        on its first column alone.
       required: false
     hint_ladder:
     - Think about how the optimizer uses multi-column indexes.
@@ -554,33 +569,32 @@ items:
       weight: 0.15
     - id: concept:trees
       weight: 0.15
-    reference_answer: 'A full index scan on the primary key usually means the optimizer thinks it must
-      read most of the rows – either the predicate is not selective enough or the statistics are stale.
-      Since the PK is clustered, scanning it also pulls the whole row data, driving CPU. I would first
-      look at the query: is it missing a filter, or using a parameter that leads to a generic plan (parameter
-      sniffing)? Next, I’d verify that column statistics are up-to-date; outdated stats can mislead the
-      optimizer into a scan. If the predicate is truly selective, adding a non-clustered index on the
-      filtered column(s) or a covering index that includes needed columns can turn the scan into an index
-      seek. Finally, I’d consider query rewrites or forcing a better plan if necessary.'
+    reference_answer: 'First I would check what the plan means in this database, because the words differ.
+      In SQL Server, a scan of the clustered primary key reads the whole table, while a lookup is called
+      a seek. In PostgreSQL, an Index Scan is the normal way to look up a few rows, so what matters there
+      is how many times it runs and how many rows it returns. If the whole table is read, the query has
+      no selective condition that an index supports: a missing filter, a function on the column, a type
+      mismatch, or out-of-date statistics. If each scan is small but runs a million times, it is probably
+      the inner side of a nested loop, or the application is sending one query per row. So I would find
+      the statement using the most CPU, and compare estimated with actual rows. The fix follows: an index
+      on the filtered column, fresh statistics, a rewritten condition, or one query instead of many.'
     key_points:
     - id: kp_1
-      statement: Identifies that the primary key is likely a clustered index and the scan indicates the
-        query cannot use a narrow range – perhaps due to low selectivity or missing predicate.
+      statement: Works out whether the plan reads the whole index or does many small lookups.
       required: true
     - id: kp_2
-      statement: Suggests checking the query predicates, statistics, and possible parameter sniffing that
-        leads to a full index scan.
+      statement: Checks the query's conditions, the statistics, and estimated against actual rows.
       required: true
     - id: kp_3
-      statement: Recommends actions such as adding a more selective non-clustered index, updating statistics,
-        or rewriting the query to use a range predicate.
+      statement: 'Recommends the matching fix: an index on the filtered column, updated statistics, or
+        a rewritten condition.'
       required: false
     - id: kp_4
-      statement: Mentions that a covering index could reduce the need to visit the clustered leaf pages.
+      statement: Mentions a small scan repeated many times, by a nested loop or by the application.
       required: false
     hint_ladder:
-    - What does an index scan versus an index seek tell you about selectivity?
-    - What role do statistics play in the optimizer’s choice?
+    - How many rows does each scan return, and how often does it run?
+    - What role do statistics play in the optimiser's choice?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -603,34 +617,33 @@ items:
       weight: 0.15
     - id: concept:joins
       weight: 0.15
-    reference_answer: The planner first looks at table statistics. If it thinks the join column is not
-      selective, it may pick a hash join that reads both tables fully. Without an index on the foreign
-      key, the only way to locate matching rows is a sequential scan, so the cost estimate is high but
-      the optimizer assumes it’s still cheaper than many index lookups. When you create an index on that
-      key, the column becomes highly selective; the optimizer can now use an index-nested-loop or merge
-      join, fetching only matching rows via the index. Updated statistics show a lower cardinality, so
-      the estimated cost drops dramatically, and the plan switches to the index-driven path, cutting runtime
-      from minutes to seconds.
+    reference_answer: 'The optimiser estimates the cost of each plan it has available, and picks the cheapest.
+      Without an index on the foreign key, there is no cheap way to find the rows that match one value,
+      so it had to read the whole table, probably building a hash table for a hash join. That was not
+      a wrong choice: for a join that needs most of the rows, it is the best plan. The index adds a new
+      option. If the other tables and filters leave only a few rows, the database can take each one and
+      look up its matches directly, which is an index nested-loop join. It then touches thousands of rows
+      instead of millions, so minutes become seconds. The data did not become more selective, only a cheaper
+      path to it exists. The same index would not help if the query needed most of the table, and bad
+      statistics could still lead the optimiser to the wrong choice.'
     key_points:
     - id: kp_1
-      statement: The original plan likely performed a hash join or nested-loop without an index, causing
-        a full scan of the large table.
+      statement: Says that without the index the matching rows could only be found by reading the whole
+        table, for example for a hash join.
       required: true
     - id: kp_2
-      statement: Adding an index on the foreign key enables the optimizer to use an index-nested-loop
-        or merge join, drastically reducing rows examined.
+      statement: Says the index makes an index nested-loop join possible, which touches far fewer rows.
       required: true
     - id: kp_3
-      statement: The optimizer bases its choice on statistics; stale or missing stats can mislead it to
-        think the scan is cheaper.
+      statement: Explains that the optimiser compares estimated costs, which come from table statistics.
       required: false
     - id: kp_4
-      statement: After creating the index, the optimizer re-estimates row counts and selects a cheaper
-        access path.
+      statement: Notes that the index helps because few rows are needed, and would not if most of the
+        table were.
       required: false
     hint_ladder:
-    - Think about how the optimizer uses column selectivity and available access paths.
-    - Consider the role of statistics in cost estimation.
+    - What access paths did the optimiser have before the index?
+    - How many rows does each plan have to touch?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -653,30 +666,28 @@ items:
       weight: 0.15
     - id: concept:indexing
       weight: 0.15
-    reference_answer: When the plan shows a Sort taking most of the cost, the optimizer could have chosen
-      an index that matches the ORDER BY clause, turning the sort into an index-ordered scan, which saves
-      time but requires the index to exist and stay up-to-date. Alternatively, it could replace the sort-based
-      aggregation with a hash aggregate; this avoids ordering but needs enough work_mem and may produce
-      nondeterministic row order. Parallel sorting is another option – it speeds up the operation but
-      consumes extra CPU cores and may increase contention. Finally, redesigning the query to read from
-      a materialized view that stores pre-sorted or pre-aggregated results eliminates the sort altogether,
-      trading storage and data latency for query speed.
+    reference_answer: It depends on why the sort is there. If it serves an ORDER BY or a merge join, an
+      index in that order lets the database read the rows already sorted. The trade-off is slower writes
+      and more storage, and if many rows need a table lookup, sorting may still be cheaper. If the sort
+      is there for a GROUP BY or DISTINCT, a hash aggregate can replace it. It needs memory for all the
+      groups, and the output is unordered, so it does not help when the report must be sorted. If only
+      the first few rows are needed, a LIMIT lets the database keep just the top ones instead of sorting
+      everything. When the sort cannot be avoided, I would look in the EXPLAIN ANALYZE output for a sort
+      that spills to disk, and give it more memory or feed it fewer rows and columns. Parallel workers
+      help too, at the price of CPU. For a fixed report, a pre-aggregated materialised view removes the
+      work, but its data is older.
     key_points:
     - id: kp_1
-      statement: The optimizer can use an index that already provides the required order, eliminating
-        the explicit sort.
+      statement: Says an index that already has the required order can remove the sort.
       required: true
     - id: kp_2
-      statement: It may rewrite the query to use a GROUP BY with a hash aggregate, which avoids sorting
-        but uses more memory.
+      statement: Says a hash aggregate can replace a sort used for grouping, at the cost of memory.
       required: true
     - id: kp_3
-      statement: Enabling parallelism can speed up the sort but increases CPU usage and may affect other
-        workloads.
+      statement: Checks whether the sort spills to disk, and mentions more memory, fewer rows or a LIMIT.
       required: false
     - id: kp_4
-      statement: Forcing a materialized view or pre-aggregated table removes the sort entirely at the
-        cost of storage and freshness.
+      statement: Mentions a materialised view or pre-aggregated table, at the cost of storage and freshness.
       required: false
     hint_ladder:
     - What physical operators can produce ordered output without an explicit sort?
@@ -702,31 +713,34 @@ items:
       weight: 0.15
     - id: concept:concurrency_control
       weight: 0.15
-    reference_answer: The most likely culprit is a breach of atomicity during recovery. When the power
-      went out, the transaction may have been in the commit phase but not yet flushed to stable storage.
-      After restart, the recovery manager replayed the log entry, thinking the commit hadn't happened,
-      and then applied the transaction again, resulting in two debit rows. Proper durability ensures the
-      commit record is persisted before acknowledging success, and atomicity guarantees the whole transaction
-      is either fully applied or not at all. A robust redo/undo mechanism with idempotent writes prevents
-      such duplicate entries.
+    reference_answer: 'I would first suspect a retry, not the database. The debit may have committed just
+      before the power went out, but the confirmation never reached the application. On restart the application,
+      or the customer, sent it again, and the database correctly ran a second, separate transaction. ACID
+      does not prevent that: atomicity and durability cover each transaction, and nobody told the database
+      that the two were the same payment. A real database also recovers safely. It writes the log before
+      the data, redoes committed work, undoes the rest, and redo is built so that applying it twice changes
+      nothing. The other possibility is that the debit and its record were not in one transaction, so
+      only one of them survived and was repeated. The fix is a unique payment ID created by the client
+      and stored with a unique constraint, so a retry finds the first debit and returns its result.'
     key_points:
     - id: kp_1
-      statement: The loss of atomicity caused a partially completed transaction to be written twice.
+      statement: Suggests that the commit succeeded but its confirmation was lost, so the application
+        sent the same payment again.
       required: true
     - id: kp_2
-      statement: Durability guarantees that once a commit is recorded, the change survives crashes.
+      statement: Explains that atomicity and durability hold for each transaction, and do not stop a second,
+        identical one.
       required: true
     - id: kp_3
-      statement: If the system performed a redo without proper idempotence, it could replay the same commit,
-        leading to duplication.
+      statement: Proposes a unique payment or idempotency key with a unique constraint.
       required: false
     - id: kp_4
-      statement: Isolation levels do not directly cause duplicate commits, but a mis-configured recovery
-        routine can bypass them.
+      statement: Mentions that log recovery redoes committed work and undoes the rest, without applying
+        it twice.
       required: false
     hint_ladder:
-    - Think about what guarantees ACID provides when a failure occurs.
-    - Consider which ACID property ensures the system can recover to a consistent state.
+    - What does the application know if the power fails just after the commit?
+    - How would the database know that two requests are the same payment?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -746,27 +760,29 @@ items:
       weight: 0.7
     - id: concept:isolation_levels
       weight: 0.15
-    reference_answer: The discrepancy points to a breach of isolation. While each order transaction may
-      be atomic, concurrent sessions reading the orders table can see rows that are only partially committed
-      or miss rows that are about to be committed, leading to non-repeatable reads or phantom rows in
-      the aggregate query. As a result, the total sales figure can be out of sync with the sum of individual
-      orders. Raising the isolation level to serializable (or using explicit locking around the aggregation)
-      ensures that the total is calculated on a consistent snapshot, eliminating the mismatch.
+    reference_answer: 'This points to isolation. Each order can be saved correctly by itself, and the
+      two figures can still differ because they were read or written at different moments. If the report
+      runs one query for the total and another for the individual orders, then under READ COMMITTED each
+      query sees what was committed when it started, and orders that commit in between appear in only
+      one of them. If the total is a stored counter, the likely fault is a lost update: two orders read
+      the same value, both add to it, and the second write overwrites the first. For the report, I would
+      run both queries in one transaction at REPEATABLE READ, or snapshot, so they see the same data,
+      or get both numbers from one query. For the counter, I would update it in one statement, SET total
+      = total + amount, in the same transaction as the order. SERIALIZABLE also works, but costs more
+      blocking or more retries.'
     key_points:
     - id: kp_1
-      statement: The isolation property is being violated, allowing non-repeatable reads or phantom reads.
+      statement: Names isolation as the property involved.
       required: true
     - id: kp_2
-      statement: Concurrent updates to the orders table can interleave, causing the aggregate query to
-        see a partially committed state.
-      required: false
+      statement: Explains that concurrent orders commit between two reads, or overwrite each other's update
+        of a stored total.
+      required: true
     - id: kp_3
-      statement: Ensuring a serializable isolation level would make the aggregate reflect a consistent
-        snapshot.
+      statement: 'Suggests a fix: one consistent snapshot, a higher isolation level, or an atomic update.'
       required: true
     - id: kp_4
-      statement: Atomicity guarantees each individual order is fully recorded, but does not protect the
-        consistency of a derived total across transactions.
+      statement: Says that atomicity of each order does not make a total across orders consistent.
       required: false
     hint_ladder:
     - Focus on how concurrent transactions interact with each other.
@@ -793,29 +809,30 @@ items:
       weight: 0.15
     - id: concept:concurrency_synchronisation
       weight: 0.15
-    reference_answer: Deadlocks arise when two or more transactions each hold a lock the other needs,
-      forming a cycle in the wait-for graph. With Strict Two-Phase Locking every transaction keeps its
-      exclusive locks until it commits, so if T1 locks row A and then requests row B while T2 already
-      holds B and asks for A, they wait forever. The lock manager can periodically build a wait-for graph
-      from the lock table; a cycle indicates a deadlock. The usual remedy is to pick a victim—often the
-      youngest or the one that has done the least work—abort it, roll back its changes, and release its
-      locks, letting the other transaction proceed. Some systems also use timeout-based detection as a
-      lightweight fallback.
+    reference_answer: 'A deadlock arises when two or more transactions each hold a lock that another one
+      needs, so they wait in a circle. Under strict two-phase locking, a transaction keeps its exclusive
+      locks until it commits. If T1 locks row A and asks for row B, while T2 holds B and asks for A, neither
+      can go on. The database detects this itself: it keeps a graph of who waits for whom, and a cycle
+      in it is a deadlock. It then picks a victim, usually the transaction that is cheapest to undo, and
+      rolls it back, so the other can continue. Some systems also use a lock timeout. So the application
+      must expect this error and simply run the transaction again. That already stops the failed orders.
+      To make deadlocks rare, I would read the database''s deadlock report, take locks always in the same
+      order, for example products sorted by ID, keep transactions short, and make sure the updates use
+      an index, so they lock only the rows they need.'
     key_points:
     - id: kp_1
-      statement: Deadlocks happen when two transactions hold locks the other needs, creating a cyclic
+      statement: Deadlocks happen when transactions hold locks that the others need, which creates a circular
         wait.
       required: true
     - id: kp_2
-      statement: Under Strict 2PL each transaction holds exclusive locks until commit, which can form
-        cycles.
+      statement: Two-phase locking allows it, because locks are kept until commit while new ones are requested.
       required: true
     - id: kp_3
-      statement: Detection can be done via a wait-for graph built from lock manager data.
-      required: false
+      statement: The database finds the cycle in a wait-for graph and rolls back a victim, or uses a timeout.
+      required: true
     - id: kp_4
-      statement: Resolution typically aborts the youngest transaction (or the one with least work) and
-        releases its locks.
+      statement: The application retries the victim, and prevents deadlocks with a fixed lock order and
+        short transactions.
       required: false
     hint_ladder:
     - Think about the lock acquisition order and what the lock manager can observe.
@@ -840,30 +857,31 @@ items:
       weight: 0.7
     - id: concept:isolation_levels
       weight: 0.15
-    reference_answer: 'MVCC gives snapshot isolation, meaning a transaction works on a version of the
-      data that existed when it began. If a reporting query starts a few minutes before another transaction
-      commits new order rows, the report continues to read the older snapshot, so it appears stale even
-      though the data is now committed. To see the fresh data you either need to restart the report after
-      the commit or raise the isolation level: READ-COMMITTED will fetch the latest committed version
-      for each statement, while SERIALIZABLE or a true read-your-writes mode forces the transaction to
-      see all prior commits. Adjusting the client to begin a new transaction after the update or using
-      a newer snapshot resolves the issue.'
+    reference_answer: 'With MVCC, readers do not block writers. Each reader works from a snapshot and
+      sees only what was committed when that snapshot was taken. A report that started before the commit
+      cannot see it, and that is the guarantee, not a fault: every number in the report describes the
+      same moment. Raising the isolation level does not help. REPEATABLE READ and SERIALIZABLE keep one
+      snapshot for the whole transaction. READ COMMITTED takes a new snapshot for each statement, so a
+      report made of many statements would see newer data as it goes, but its parts may then disagree
+      with each other, and one long statement still sees only the data from its own start. So I would
+      keep the snapshot, print "data as of" on the report, and run it again when fresh numbers are needed.
+      I would also check whether the report reads from a replica that is behind, because that looks the
+      same.'
     key_points:
     - id: kp_1
-      statement: 'MVCC provides snapshot isolation: each transaction sees the database state as of its
-        start timestamp.'
+      statement: Says a reader sees a consistent snapshot of what was committed when it was taken, without
+        blocking writers.
       required: true
     - id: kp_2
-      statement: A long-running report started before the committing transaction will continue to see
-        the older snapshot, appearing stale.
+      statement: Explains that the report's snapshot was taken before the commit, so not seeing it is
+        correct behaviour.
       required: true
     - id: kp_3
-      statement: Switching to a stricter isolation level such as REPEATABLE READ with read-committed semantics,
-        or restarting the report after the commit, eliminates the staleness.
-      required: false
+      statement: Says READ COMMITTED takes a new snapshot per statement, while higher levels keep one,
+        so raising the level does not give fresher data.
+      required: true
     - id: kp_4
-      statement: Alternatively, using a ‘read-your-writes’ or SERIALIZABLE level forces the report to
-        see the latest committed version.
+      statement: Suggests rerunning the report, showing its "as of" time, or checking for a lagging replica.
       required: false
     hint_ladder:
     - Recall what MVCC’s snapshot is tied to – transaction start time.
@@ -874,9 +892,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   isolation_levels__q1:
-    stem: In a high-traffic e-commerce site, a user reports that after adding an item to the cart, the
-      same item sometimes disappears when they view the cart again. What isolation level issue could cause
-      this, and why?
+    stem: On a busy shopping site, a user adds an item to the cart, and sometimes the item is gone when
+      they view the cart again. How could the isolation level allow this, and what would you change?
     modality: verbal
     round_types:
     - dbms_verbal
@@ -888,38 +905,42 @@ items:
       weight: 0.7
     - id: concept:concurrency_control
       weight: 0.15
-    reference_answer: The symptom points to a non-repeatable read. Under READ COMMITTED each SELECT sees
-      only committed data, but it does not lock the rows for the duration of the transaction. So a second
-      SELECT on the cart can see a change made by another transaction that added or removed the item after
-      the first read, making the item appear to disappear. Using REPEATABLE READ would hold shared locks
-      on the rows read, guaranteeing that the same rows return the same values throughout the transaction,
-      eliminating this issue. If new rows could appear (phantoms), SNAPSHOT ISOLATION would be needed.
+    reference_answer: 'The likely cause is a lost update. Suppose two requests touch the same cart at
+      once, for example two tabs, or a price refresh running in the background. Both read the cart, each
+      changes its own copy, and each writes the whole cart back. The second write overwrites the first,
+      and the added item disappears. READ COMMITTED allows this, because it only promises that you read
+      committed data, not that the data is unchanged when you write. I would fix the write itself: store
+      one row per cart item and insert it, or update in a single statement, so nothing is read and written
+      back. Otherwise I would lock the row with SELECT FOR UPDATE, or keep a version number and retry
+      if it changed. I would also check that the page is not reading from a cache or a replica that is
+      behind, because then the item is only hidden, and no isolation level would fix that.'
     key_points:
     - id: kp_1
-      statement: The problem is likely a non-repeatable read caused by using READ COMMITTED.
+      statement: Explains that another transaction changed the cart between this user's read and a later
+        read or write.
       required: true
     - id: kp_2
-      statement: Another concurrent transaction committed a change to the cart row after the first read,
-        so the second read sees a different value.
+      statement: Says READ COMMITTED allows it, as a lost update or a non-repeatable read.
       required: true
     - id: kp_3
-      statement: Upgrading to REPEATABLE READ would prevent the item from disappearing in the same session.
+      statement: 'Suggests a fix: an atomic update, a row lock, a version check, or a higher isolation
+        level.'
       required: false
     - id: kp_4
-      statement: If phantom rows are involved (new rows inserted), SNAPSHOT ISOLATION would also help.
+      statement: Mentions a stale cache or replica as another cause.
       required: false
     hint_ladder:
-    - Think about a transaction that reads a row and another that modifies it.
-    - Consider what guarantees the isolation level provides for repeat reads.
+    - What happens if two requests read the cart, and both write it back?
+    - What does READ COMMITTED not promise?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   isolation_levels__q2:
-    stem: During a nightly batch job you notice that some rows are being double-counted in a summary report,
-      even though the query uses SUM. Which isolation level behavior explains this, and what trade-off
-      does fixing it involve?
+    stem: A nightly summary report is built from several SUM queries, one for each order status, while
+      orders keep changing. Some orders are counted twice. How does the isolation level explain this,
+      and what is the trade-off of fixing it?
     modality: verbal
     round_types:
     - dbms_verbal
@@ -933,33 +954,33 @@ items:
       weight: 0.15
     - id: concept:aggregation_and_grouping
       weight: 0.15
-    reference_answer: The issue is a phantom read. The batch job runs a SUM over a set of rows while another
-      transaction is inserting new rows into the same range. Under REPEATABLE READ or READ COMMITTED the
-      aggregator can read the range, then the insert becomes visible, and the aggregator may read the
-      range again or the optimizer may scan twice, causing the new rows to be added twice. SERIALIZABLE
-      isolation locks the whole range, preventing any inserts until the transaction completes, thus eliminating
-      the phantom. However, this stricter level reduces concurrency and can increase lock contention,
-      potentially extending the batch runtime.
+    reference_answer: 'Under READ COMMITTED, each query sees what was committed when that query started.
+      Suppose the report sums the pending orders first and the shipped orders next. An order that moves
+      from pending to shipped in between is counted in both. An order that moves the other way is missed,
+      and new orders appear only in the later sums. The fix is to let all the queries see one moment:
+      run them in one transaction at REPEATABLE READ, or snapshot isolation, or get everything from one
+      query with GROUP BY status. The trade-off depends on the database. With snapshots, readers block
+      nobody, but old row versions must be kept until the report ends. With locks, SERIALIZABLE blocks
+      the orders the report has read, so writers wait. Before blaming isolation, I would check for a join
+      that repeats rows, because that double-counts at every isolation level.'
     key_points:
     - id: kp_1
-      statement: The double-counting arises from a phantom read occurring under REPEATABLE READ or READ
-        COMMITTED.
+      statement: Explains that under READ COMMITTED each query sees a different moment, so a row that
+        changes in between can be counted twice.
       required: true
     - id: kp_2
-      statement: Another concurrent transaction inserts new detail rows that become visible to the aggregation
-        after it has already read a partial set, causing the same rows to be summed twice.
+      statement: 'Fixes it with one consistent view: REPEATABLE READ or snapshot, SERIALIZABLE, or a single
+        query.'
       required: true
     - id: kp_3
-      statement: Switching to SERIALIZABLE prevents phantoms by locking the range, ensuring the aggregation
-        sees a stable set.
-      required: false
-    - id: kp_4
-      statement: The trade-off is reduced concurrency and higher locking overhead, which may lengthen
-        the batch window.
+      statement: 'Names the trade-off: more blocking or retries, or old versions kept for longer.'
       required: true
+    - id: kp_4
+      statement: Mentions a join that multiplies rows as another cause.
+      required: false
     hint_ladder:
-    - Think about a transaction that inserts rows while another transaction aggregates them.
-    - What does SERIALIZABLE guarantee versus REPEATABLE READ?
+    - Does the second query see the same data as the first?
+    - What does it cost to make every query see the same moment?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -982,32 +1003,32 @@ items:
       weight: 0.15
     - id: concept:indexing
       weight: 0.15
-    reference_answer: For a high-throughput, low-latency analytics pipeline I would pick a document-oriented
-      NoSQL store such as MongoDB or Couchbase. These databases shard data horizontally, letting us scale
-      writes across many nodes and keep insertion latency sub-millisecond. They also support flexible
-      schemas, so each event can carry different fields without costly ALTER TABLE operations. Indexes
-      can be built on the most-queried attributes, and built-in aggregation pipelines let us compute rolling
-      counts or histograms without joining tables. A relational DB would struggle with the write volume
-      and schema evolution, unless we heavily partition and tune, which adds operational complexity. Hence
-      the document store better matches the CAP trade-off of high availability and partition tolerance
-      needed for continuous ingestion.
+    reference_answer: Between those two I would lean towards the document store for the raw events, because
+      it is built to spread writes over many machines by a shard key, and events with different fields
+      fit without schema changes. A single relational server cannot take millions of inserts a second,
+      and sharding one by hand is a lot of work. But I would say openly that neither is the ideal tool.
+      Dashboards read a few columns over many rows, and that is what a columnar or time-series store,
+      such as ClickHouse or Druid, is made for. In practice I would put a log such as Kafka in front to
+      absorb bursts, compute counts per minute in the stream, and let the dashboard read those small aggregates.
+      They could even live in a relational database. The choice depends on the queries, how fresh the
+      data must be, and whether losing or repeating an event matters.
     key_points:
     - id: kp_1
-      statement: Highlights horizontal sharding and write scalability of document stores.
+      statement: Reasons from the write volume, and says how the chosen store spreads writes over machines.
       required: true
     - id: kp_2
-      statement: Mentions flexible schema handling for evolving event payloads.
+      statement: Says how the dashboard's queries stay fast, for example with pre-computed aggregates.
       required: true
     - id: kp_3
-      statement: Notes built-in aggregation pipelines and indexing for low-latency queries.
+      statement: Weighs flexible event fields against the joins, constraints and transactions of a relational
+        database.
       required: false
     - id: kp_4
-      statement: Explains why a relational DB would need heavy partitioning and be operationally more
-        complex.
+      statement: Mentions a columnar or time-series store, or a queue in front, as a better fit.
       required: false
     hint_ladder:
-    - Think about write volume, schema flexibility, and the CAP theorem.
-    - Consider built-in aggregation features versus SQL GROUP BY.
+    - Think about how the writes are spread over machines.
+    - Does the dashboard need raw events, or totals per minute?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -1030,29 +1051,33 @@ items:
       weight: 0.15
     - id: concept:isolation_levels
       weight: 0.15
-    reference_answer: The stale reads indicate the key-value store is operating under eventual consistency
-      – after a partition or node failure, replicas diverge and reads may return older values until replication
-      catches up. To guarantee fresh reads you can switch to a strong consistency mode, such as read-your-writes
-      or linearizable reads, by directing reads to the primary replica or using quorum reads (R + W >
-      N). This may increase latency but ensures the session data is up-to-date. Alternatively, you could
-      enable write-through caching with version stamps and perform a read-repair on miss. The trade-off
-      is moving from high availability toward consistency in the CAP triangle.
+    reference_answer: 'That is eventual consistency. A write is confirmed by one node and copied to the
+      others afterwards. When a node fails, reads go to a replica that has not caught up yet, so they
+      return the older session. If the failed node was the primary, its last writes may be lost completely.
+      To get fresh reads, I would send session reads to the primary, or use quorums: with N copies, choose
+      R and W so that R + W is greater than N, and every read then overlaps the latest confirmed write.
+      I would also make a write wait for at least one replica before it is confirmed, so a failover does
+      not lose it. The price is higher latency, and refused requests when too few nodes are up. For sessions,
+      it is often enough that users see their own writes, so sending each user to the same replica may
+      do. Anything about security, such as logging out, deserves the stronger guarantee.'
     key_points:
     - id: kp_1
-      statement: Identifies eventual consistency as the default model causing stale reads.
+      statement: Identifies eventual consistency, because replicas are updated after the write is confirmed.
       required: true
     - id: kp_2
-      statement: Proposes quorum reads or primary-only reads to achieve strong consistency.
+      statement: Proposes reading from the primary, or quorum reads and writes with R + W greater than
+        N.
       required: true
     - id: kp_3
-      statement: Mentions the CAP trade-off of sacrificing availability/latency for consistency.
+      statement: 'Mentions the cost: more latency, or less availability during a failure.'
       required: false
     - id: kp_4
-      statement: Suggests read-repair or version stamping as additional mechanisms.
+      statement: Mentions that a failover can lose unreplicated writes, or that reading your own writes
+        may be enough for sessions.
       required: false
     hint_ladder:
-    - Recall the CAP theorem axes for a key-value store.
-    - What read/write quorum settings give you linearizability?
+    - When is a write confirmed, and when do the other copies have it?
+    - How many replicas must a read ask to be sure of meeting the latest write?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false

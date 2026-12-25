@@ -16,14 +16,16 @@ items:
       weight: 0.7
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: Threads are lighter because they live inside a single process. They share the same
-      virtual address space, code segment, global variables and open file descriptors, so the kernel only
-      needs to allocate a tiny thread control block and a private stack. A process, on the other hand,
-      gets its own page tables and separate memory pages; creating one involves a fork or exec, which
-      copies or maps those structures. Consequently, the memory footprint per thread is much smaller,
-      and switching between threads only saves registers and a stack pointer, while a process switch must
-      reload a full set of page tables. That’s why a thread-based server typically uses far less RAM than
-      a process-based one.
+    reference_answer: 'Threads are lighter because they live inside one process and share its address
+      space: the code, the global data, the heap and the open files. A new thread needs only its own registers,
+      a small kernel record and a stack. A new process needs its own address space with its own page tables,
+      its own table of open files and so on. With fork, the memory is not copied at once. Both processes
+      share the pages until one writes to them, and then the page is copied, so the cost grows as the
+      workers diverge. That is why hundreds of processes use much more memory than hundreds of threads.
+      Switching is cheaper too, because between threads of one process the address space stays the same
+      and the cached address translations remain valid. The price is isolation: one bad pointer in a thread
+      can crash or corrupt all the others, while a crashed process takes down only itself. A thread pool,
+      or a fixed set of processes, also avoids creating one for every request.'
     key_points:
     - id: kp_1
       statement: A thread shares the same address space, code, and open file descriptors with its parent
@@ -61,26 +63,30 @@ items:
       weight: 0.15
     - id: concept:inter_process_communication
       weight: 0.15
-    reference_answer: Because threads live in the same address space, any synchronization primitive—like
-      a mutex around a file buffer—is shared automatically. If thread A locks file X then waits for a
-      lock on file Y held by thread B, while thread B does the opposite, they form a circular wait and
-      deadlock. With separate processes, each has its own virtual memory and its own file descriptor table,
-      so they would only contend for a lock if they explicitly used a named semaphore or lock file. Thus,
-      thread-level isolation makes it easier to inadvertently create a circular wait, whereas process
-      isolation forces the designers to use explicit inter-process communication, reducing the chance
-      of accidental deadlocks.
+    reference_answer: 'Threads share one address space, so every lock in the program is visible to all
+      of them, and it is easy to build a circle by accident. Here, thread A may hold the lock for its
+      file while it waits for B''s signal, and B holds its own lock while it waits for A''s. Neither can
+      go on. With separate processes, memory is private, so locks are shared only if someone sets that
+      up on purpose, with shared memory, a named semaphore or a file lock. That makes an accidental deadlock
+      less likely, but not impossible. File locks live in the kernel, so two processes that each lock
+      one file and wait for the other deadlock in exactly the same way, and two processes waiting for
+      each other on pipes do too. So isolation changes how much is shared, not the rule. In both cases
+      I would fix the design: do not wait for a signal while holding a lock, and take several locks always
+      in the same order.'
     key_points:
     - id: kp_1
-      statement: Threads share the same address space, so mutexes protecting file buffers are visible
-        to both, making circular wait possible.
+      statement: Threads share an address space, so locks and conditions are visible to all of them, and
+        a circular wait is easy to create.
       required: true
     - id: kp_2
-      statement: Separate processes would need explicit IPC mechanisms; each would have its own file descriptor
-        table, reducing accidental sharing of locks.
+      statement: Processes share locks only through explicit mechanisms such as shared memory, named semaphores
+        or file locks.
       required: true
     - id: kp_3
-      statement: Even with processes, deadlock can still happen if they coordinate via OS-level locks,
-        but the scope of resources is narrower.
+      statement: Says processes can still deadlock, for example on file locks or pipes.
+      required: false
+    - id: kp_4
+      statement: 'Suggests the fix: do not wait while holding a lock, or use a fixed lock order.'
       required: false
     hint_ladder:
     - Recall what resources are automatically shared between threads versus processes.
@@ -154,32 +160,35 @@ items:
       weight: 0.15
     - id: concept:concurrency_synchronisation
       weight: 0.15
-    reference_answer: In SRTF the scheduler always picks the process with the smallest remaining CPU burst.
-      If a burst of shorter tasks keeps arriving, they will repeatedly pre-empt the high-priority real-time
-      job, causing it to be postponed and miss its deadline – a classic starvation scenario. Additionally,
-      if the real-time task holds a lock or the kernel disables interrupts for a period, the scheduler
-      cannot pre-empt it even when a shorter job appears, further delaying completion. Finally, SRTF relies
-      on correct remaining-time estimates; if those are off, the scheduler may choose the wrong task,
-      also leading to deadline misses.
+    reference_answer: SRTF looks only at the remaining CPU time, not at priority or deadlines. So "high
+      priority" means nothing to it. Whenever a shorter task arrives, it takes the CPU from the real-time
+      task, and if short tasks keep coming, the real-time task can starve and miss its deadline. That
+      is the main cause, and it is the policy working as designed. The scheduler also has to guess the
+      remaining time, usually from past behaviour, so a wrong guess can put the task even further back.
+      Two other causes exist under any scheduler. The task may wait for a lock that a less important task
+      holds, which is priority inversion, or the kernel may have interrupts or pre-emption switched off
+      for a while, so the task cannot start in time. I would move it to a real-time policy, either fixed
+      priorities with pre-emption or earliest deadline first, use priority inheritance on shared locks,
+      and check with a schedulability test that all the deadlines fit.
     key_points:
     - id: kp_1
-      statement: Identifies that a newly arriving shorter task can pre-empt the real-time task, pushing
-        its completion later.
+      statement: Identifies that SRTF ignores priority, so a newly arrived shorter task pre-empts the
+        real-time task.
       required: true
     - id: kp_2
-      statement: Points out that if the short tasks arrive continuously, the real-time task may suffer
-        starvation.
+      statement: Points out that a steady stream of short tasks can starve it.
       required: true
     - id: kp_3
-      statement: Mentions that lock contention or disabling interrupts can delay the scheduler’s pre-emptive
-        decision.
+      statement: 'Mentions other delays: a lock held by another task (priority inversion), disabled interrupts,
+        or wrong estimates of the remaining time.'
       required: false
     - id: kp_4
-      statement: Notes that inaccurate estimation of remaining burst times can mislead SRTF decisions.
+      statement: Suggests a real-time policy, such as fixed-priority pre-emptive scheduling or earliest
+        deadline first.
       required: false
     hint_ladder:
-    - What can prevent the scheduler from switching immediately?
-    - Think about continuous arrival of even shorter jobs.
+    - What does SRTF compare when it picks the next task?
+    - Think about a steady stream of shorter jobs.
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -201,27 +210,30 @@ items:
       weight: 0.15
     - id: concept:system_calls
       weight: 0.15
-    reference_answer: When the timer fires, the kernel first traps to a privileged handler. It saves the
-      current process's architectural state – general-purpose registers, program counter, stack pointer
-      and any floating-point state – into its PCB and marks its state as READY. The scheduler then chooses
-      the next runnable process from the ready queue. The kernel loads that process’s saved registers,
-      PC and SP from its PCB, updates its state to RUNNING, and finally returns from the interrupt, restoring
-      the new process’s context. If the new process runs in a different protection ring, the CPU also
-      switches privilege levels during the return.
+    reference_answer: 'The timer interrupt puts the CPU into kernel mode, and the hardware and the handler
+      save the running process''s program counter, stack pointer and registers. The kernel does its timekeeping,
+      sees that the time slice is used up, and calls the scheduler. The old process is marked as ready,
+      not blocked, because it could still run, and goes back into the ready queue. The scheduler picks
+      the next process. The kernel stores the rest of the old state in its process control block and loads
+      the new one''s: its kernel stack, its registers and, if it is a different process, its page tables,
+      by changing the register that points to them. Floating-point and vector registers are saved too.
+      Then the new process is marked as running, and the return from interrupt restores its program counter
+      and goes back to user mode, exactly where it stopped earlier. If the scheduler picks a thread of
+      the same process, the page tables stay, which makes the switch cheaper.'
     key_points:
     - id: kp_1
-      statement: Saves the current process's CPU registers, program counter, and stack pointer into its
-        PCB.
+      statement: Saves the current process's registers, program counter and stack pointer, in its PCB
+        or on its kernel stack.
       required: true
     - id: kp_2
-      statement: Updates the process state in the PCB (e.g., from RUNNING to READY).
+      statement: Changes the old process from running to ready.
       required: true
     - id: kp_3
-      statement: Selects the next process from the ready queue and loads its saved context (registers,
-        PC, SP) from its PCB.
+      statement: Picks the next process and loads its saved state.
       required: true
     - id: kp_4
-      statement: Performs a mode switch if the next process belongs to a different privilege level.
+      statement: Switches the address space (the page tables) when the next process is a different one,
+        and returns to user mode.
       required: false
     hint_ladder:
     - Think about what the CPU needs to resume execution later.
@@ -247,28 +259,30 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: 'The main overheads are: (1) saving the complete architectural state – general,
-      floating-point and SIMD registers – which can be costly; (2) invalidating or reloading TLB entries
-      and cache lines when the new process has a different address space, causing memory-management latency;
-      and (3) kernel bookkeeping like updating PCB fields and manipulating the scheduler’s queues. To
-      cut these costs you can keep the register set small (e.g., lazy FPU saving), use per-CPU run-queues
-      to improve cache locality, or move to user-level threads that avoid kernel-mode switches altogether.
-      Pinning threads to cores and using huge pages also reduce TLB misses, further lowering switch latency.'
+    reference_answer: 'There is a direct cost and an indirect one. The direct cost is the kernel''s work:
+      entering the kernel, saving and loading registers, including the large vector registers, running
+      the scheduler and switching the page tables. That is usually a few microseconds or less. The indirect
+      cost is often larger. The new process finds the caches full of someone else''s data, and the cached
+      address translations, the TLB, may be useless or flushed, so it runs slowly at first. Modern CPUs
+      tag TLB entries with an address space ID, so they need not be flushed at every switch. I would first
+      measure how many switches happen, with vmstat or pidstat, and why, because the best fix is usually
+      fewer of them. That means a thread pool about the size of the number of cores instead of hundreds
+      of threads, less lock contention, and batched or asynchronous I/O. Pinning important threads to
+      cores keeps their caches warm, and coroutines or user-level threads switch without the kernel.'
     key_points:
     - id: kp_1
-      statement: Saving and restoring the full register set, especially floating-point or SIMD registers,
-        adds time.
+      statement: Saving and restoring registers, including floating-point or vector registers, and running
+        the scheduler take time.
       required: true
     - id: kp_2
-      statement: Flushing or updating TLB entries and cache lines when the address space changes contributes
-        overhead.
+      statement: Cold caches and lost TLB entries after a change of address space add an indirect cost.
       required: true
     - id: kp_3
-      statement: Kernel bookkeeping such as updating PCB fields and ready-queue structures adds CPU cycles.
+      statement: Measures the number and the cause of the switches, for example with vmstat or pidstat.
       required: false
     - id: kp_4
-      statement: Reducing overhead can be done by using lightweight threads (user-level threads) or avoiding
-        unnecessary register saves, and by employing per-CPU run-queues to limit cache/TLB misses.
+      statement: Reduces it, for example with fewer runnable threads, less lock contention, pinning, or
+        user-level threads.
       required: true
     hint_ladder:
     - Identify what work the kernel does besides just copying registers.
@@ -412,7 +426,8 @@ items:
     drafted_at: '2026-10-07'
   deadlocks__q2:
     stem: Your team is designing a database server that uses the Banker's algorithm to avoid deadlocks.
-      A client requests 3 units of resource A and 2 of B, and the system’s available vector is (4,3).
+      Available resources are A=4, B=3. Client P1 holds (2,2) with a maximum claim of (5,4). P2 holds
+      (1,1) with a maximum of (4,4), and P3 holds (1,0) with a maximum of (3,3). P1 now requests (3,2).
       Show how the safety check works and decide whether to grant the request.
     modality: verbal
     round_types:
@@ -425,30 +440,34 @@ items:
       weight: 0.7
     - id: concept:process_scheduling
       weight: 0.15
-    reference_answer: 'First we compute the client’s need: if its maximum claim is (5,4) and it currently
-      holds (2,2), the need is (3,2). The request (3,2) is ≤ need and also ≤ available (4,3), so the preliminary
-      test passes. For the safety check we set work = available – request = (1,1) and pretend the client’s
-      allocation becomes (5,4). We then try to find a finishing order: any other process whose remaining
-      need is ≤ work can finish, releasing its resources back to work. If we can eventually mark all processes
-      finished, the state is safe. In this example, after the request, we can still find a sequence (e.g.,
-      other process 1, then the requesting client) that satisfies the safety condition, so the request
-      is granted. If no such sequence existed, we would deny the request to keep the system safe.'
+    reference_answer: 'First I check that the request is allowed. P1''s remaining need is its maximum
+      minus what it holds: (5,4) minus (2,2), which is (3,2). The request (3,2) is not more than that,
+      and not more than the available (4,3), so I can try it. I pretend to grant it: available becomes
+      (1,1), P1 holds (5,4), and its need becomes (0,0). Now I look for an order in which everyone can
+      finish. P1 needs nothing more, so it can finish and return (5,4), and available becomes (6,5). P2
+      needs (3,3), which fits, and returns (1,1), so (7,6). P3 needs (2,3), which fits too, and returns
+      (1,0), so (8,6), which is everything. The order P1, P2, P3 works, so the state is safe and I grant
+      the request. If no such order existed, P1 would have to wait, even though the resources are free.
+      In a real database this is rare, because clients seldom know their maximum in advance, so databases
+      detect deadlocks and abort one transaction instead.'
     key_points:
     - id: kp_1
-      statement: Calculates the client’s need as (max-allocation) − (current allocation) and verifies
-        it does not exceed the available vector.
+      statement: Computes P1's need as (3,2), and checks the request against both the need and the available
+        (4,3).
       required: true
     - id: kp_2
-      statement: 'Runs the safety algorithm: finds a process whose need ≤ work, marks it finished, adds
-        its allocation to work, and repeats until all processes can finish.'
+      statement: Pretends to grant it, leaving (1,1) available, and runs the safety check from there.
       required: true
     - id: kp_3
-      statement: Concludes that the state remains safe and the request can be granted, or explains why
-        it would lead to an unsafe state.
+      statement: Finds an order in which all can finish, such as P1, P2, P3, and concludes that the state
+        is safe and the request is granted.
       required: true
+    - id: kp_4
+      statement: 'Mentions a limit of the algorithm: maximum claims must be known in advance.'
+      required: false
     hint_ladder:
-    - Compute the need vector for the client and compare with available.
-    - Simulate the safety algorithm by finding a sequence that can finish.
+    - What does P1 still need after this request is granted?
+    - Who can finish with (1,1) available, and what do they give back?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -469,28 +488,30 @@ items:
       weight: 0.7
     - id: concept:concurrency_synchronisation
       weight: 0.15
-    reference_answer: I would replace the blocking reads on the pipe with a non-blocking or asynchronous
-      interface, using select or poll to know when data is available. If the workers need to share large
-      data structures, I’d map a shared-memory segment and protect it with a semaphore or a POSIX mutex
-      so only one process updates at a time. The workers would then send small control messages via a
-      message queue to signal when the shared buffer is ready. This combination eliminates the wait on
-      a full pipe, keeps data consistent through the lock, and lets the pool stay responsive. The overhead
-      is a tiny extra semaphore and a bit of context switching, but latency improves dramatically.
+    reference_answer: I would first ask why workers wait for each other at all, because the simplest fix
+      is work that does not depend on another worker. Where they must exchange data, I would separate
+      the messages from the waiting. Each worker uses non-blocking pipes or sockets and an event loop
+      with poll or epoll, so it goes on with other requests and reads only when data is ready. A message
+      queue between them does the same job and also absorbs bursts. It should have a limit and a rule
+      for when it is full, or the waiting only moves somewhere else. For large data I would use shared
+      memory, so nothing is copied, and send only a small "ready" message. Shared memory gives no protection
+      by itself, so access needs a semaphore or a mutex that is set up to work between processes, held
+      only briefly. With message passing, consistency is easier, because each piece of data has one owner.
+      That is why I would begin there, and use shared memory only if copying turns out to be too slow.
     key_points:
     - id: kp_1
-      statement: Describes using non-blocking pipes or message queues with select/poll to avoid indefinite
-        waits.
+      statement: Uses non-blocking pipes or sockets with select, poll or epoll, or a message queue, so
+        a worker does not wait idly.
       required: true
     - id: kp_2
-      statement: Mentions a synchronization primitive (e.g., semaphore or mutex) to protect shared state
-        when using shared memory.
+      statement: Protects shared memory with a semaphore or a mutex that works between processes.
       required: true
     - id: kp_3
-      statement: Explains how the chosen IPC ensures ordering or atomicity of messages.
+      statement: 'Notes the trade-off: message passing copies data but is simpler, while shared memory
+        is fast but needs synchronisation.'
       required: false
     - id: kp_4
-      statement: Notes the trade-off between latency and memory overhead for shared memory vs. message
-        passing.
+      statement: Limits the queue, or questions why the workers depend on each other.
       required: false
     hint_ladder:
     - Think about separating control signalling from bulk data transfer.
@@ -516,33 +537,34 @@ items:
       weight: 0.15
     - id: concept:system_calls
       weight: 0.15
-    reference_answer: First I’d list the processes with ps -ef and note their PIDs. Then I’d inspect /proc/<pid>/fd
-      to see which pipe ends each holds and /proc/<pid>/locks to see the mutexes. Using lsof -p <pid>
-      shows the pipe descriptors, and pstack or gdb attached to each process reveals the call stack stuck
-      in read(). I’d also run strace -p <pid> to confirm the read is blocking. Once I’ve identified the
-      circular wait – process A holds lock 1 and reads from pipe B, process B holds lock 2 and reads from
-      pipe A – I can break it by sending SIGUSR1 to one process to trigger a clean-up handler that releases
-      its lock, or by temporarily changing the code to use non-blocking reads with a timeout and retry.
-      The root fix is to reorder lock acquisition so the pipe read occurs after both locks are released
-      or replace the lock with a single semaphore guarding the whole exchange.
+    reference_answer: 'First I would confirm the circle. ps shows both processes sleeping, and strace
+      -p shows each of them stuck in a read() on a certain file descriptor. In /proc/<pid>/fd I can see
+      which pipe that is, and the same pipe number in the other process shows who should be writing to
+      it. gdb or pstack attached to each process gives the call stack, so I can see which lock it holds
+      while it waits. File locks are also listed in /proc/locks and by lslocks, but an ordinary mutex
+      is not, so for that I need the debugger. Then the circle is clear: A holds lock 1 and waits for
+      data from B, and B holds lock 2 and waits for data from A. To get the system going, I would end
+      one of the processes. Its pipe ends close, so the other''s read returns end of file, and the kernel
+      releases its file locks. The real fix is never to wait on a pipe while holding a lock, and to put
+      a timeout on the read.'
     key_points:
     - id: kp_1
-      statement: Mentions using ps, pstack or /proc to view open file descriptors and lock states.
+      statement: Finds where each process is blocked, for example with strace, gdb or pstack.
       required: true
     - id: kp_2
-      statement: Describes sending a signal (e.g., SIGUSR1) to trigger a dump of lock information via
-        strace or lsof.
+      statement: Identifies who holds which pipe and lock, using /proc/<pid>/fd, lsof, /proc/locks or
+        the call stacks.
       required: true
     - id: kp_3
-      statement: Proposes a remedy such as releasing one lock, reordering lock acquisition, or using non-blocking
-        reads with timeout.
+      statement: Breaks the deadlock by ending or interrupting one of the processes.
       required: false
     - id: kp_4
-      statement: Explains why the current ordering of lock and pipe read creates a circular wait.
-      required: false
+      statement: 'Proposes a lasting fix: do not read from the pipe while holding a lock, or use a timeout
+        or non-blocking reads.'
+      required: true
     hint_ladder:
-    - Which /proc entries expose file-descriptor and lock information?
-    - What signal can you use to make a process dump its state without terminating it?
+    - Which tool shows the system call a process is stuck in?
+    - What happens to the other process's read when one of them ends?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -561,29 +583,31 @@ items:
       weight: 0.7
     - id: concept:file_systems
       weight: 0.15
-    reference_answer: When write() is called, the CPU executes a trap instruction that switches to kernel
-      mode and jumps to the system-call entry point. The dispatcher looks up the syscall number, validates
-      the file descriptor, checks that the buffer address lies in the process’s address space, and verifies
-      write permission. It then resolves the descriptor to an open file object, acquires the file-system
-      lock if needed, and calls the file-system’s write routine. That routine may copy data into the kernel
-      buffer, trigger a page-in or page-out, and update the file’s inode. Once the write is done, the
-      kernel places the number of bytes written (or an error code) in the return register, releases any
-      locks, restores the saved user registers and stack, and executes an iret to return to user mode.
+    reference_answer: 'The C library puts the system call number and the arguments into registers and
+      executes a special instruction, which switches the CPU to kernel mode at a fixed entry point. The
+      kernel saves the user registers, uses the number to find the handler for write, and checks the arguments:
+      is the descriptor open and writable, and does the buffer belong to this process? From the descriptor
+      it finds the open file object, which knows whether this is a file, a pipe or a socket, and calls
+      the write function for that type. For a normal file, the data is copied from the user''s buffer
+      into the page cache, the pages are marked dirty, and the file''s size and position are updated.
+      The disk is usually written later, so a successful write does not mean that the data would survive
+      a power cut. That needs fsync. Finally the kernel puts the number of bytes written, or an error,
+      into the return register, restores the user state and goes back to user mode. The number can be
+      smaller than asked, so the program must check it.'
     key_points:
     - id: kp_1
-      statement: Describes the trap from user mode to kernel mode and the role of the system call dispatcher.
+      statement: Describes the switch from user mode to kernel mode, and the lookup of the handler by
+        system call number.
       required: true
     - id: kp_2
-      statement: Explains validation of arguments (file descriptor, buffer address, length) and permission
-        checks.
+      statement: Explains that the descriptor, the buffer address and the permission are checked.
       required: true
     - id: kp_3
-      statement: Mentions locating the file object, invoking the file system's write routine, and handling
-        buffering or page faults if needed.
+      statement: Mentions the file object and the copy into the page cache, with the disk written later.
       required: false
     - id: kp_4
-      statement: States that after the write completes, the kernel returns the number of bytes written
-        (or error) and restores user-mode context.
+      statement: States that the kernel returns the number of bytes written, or an error, and restores
+        user mode.
       required: true
     hint_ladder:
     - Think about what changes when control moves from user to kernel.
@@ -594,8 +618,9 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   system_calls__q2:
-    stem: A program that frequently calls getpid() seems to cause a noticeable slowdown. What could be
-      happening inside the kernel that makes this system call relatively expensive?
+    stem: A program calls getpid() millions of times in a tight loop, and a profile shows that the calls
+      take a noticeable share of its time. Why is such a simple system call relatively expensive, and
+      what would you do?
     modality: verbal
     round_types:
     - os_verbal
@@ -606,39 +631,43 @@ items:
       weight: 0.7
     - id: concept:context_switching
       weight: 0.15
-    reference_answer: Even though getpid() simply returns a value, it is still a system call, so the CPU
-      must trap to kernel mode, switch stacks, and execute the dispatcher. The kernel then reads the process’s
-      task_struct to fetch the PID, which may involve acquiring a spinlock to protect the structure and
-      can cause a cache line bounce on multi-core systems. Each trap also flushes the TLB entry for the
-      user-mode page tables. If the program calls getpid() thousands of times per second, these overheads
-      add up, leading to the slowdown. Caching the PID after the first call avoids the repeated traps.
+    reference_answer: 'The work inside is trivial: the kernel reads one number from the record of the
+      current process, without any lock. The cost is getting there and back. Each call switches the CPU
+      to kernel mode, saves and restores registers, finds the handler and returns. That takes in the order
+      of a hundred nanoseconds, while a normal function call takes about one or two. On processors that
+      need protection against attacks like Meltdown, the kernel also switches page tables at each entry
+      and exit, which adds more. For a few calls nobody would notice, but in a tight loop with millions
+      of them it adds up. The process ID does not change while the process runs, so I would call it once
+      and keep the value, and read it again only after a fork, because the child has a new one. For things
+      that do change, such as the time, Linux avoids the switch: it maps a small piece of code and data
+      into each process, the vDSO, so it can be read in user mode.'
     key_points:
     - id: kp_1
-      statement: Notes that getpid() still requires a trap to kernel mode, incurring a mode switch overhead.
+      statement: Notes that getpid() still enters and leaves kernel mode, and that this switch costs far
+        more than the work itself.
       required: true
     - id: kp_2
-      statement: Mentions that the kernel may need to acquire a lock or read a per-process data structure,
-        which can cause cache misses or contention.
-      required: false
+      statement: Points out that the cost is small per call, and matters only because the calls are repeated
+        in a loop.
+      required: true
     - id: kp_3
-      statement: Points out that if the call is inside a tight loop, the cumulative cost of many traps
-        and possible TLB flushes becomes noticeable.
+      statement: Suggests calling it once and keeping the value.
       required: true
     - id: kp_4
-      statement: Suggests alternatives such as caching the PID in user space or using gettid() only when
-        necessary.
+      statement: Mentions that a forked child has a new ID, or that calls such as reading the time avoid
+        the switch through the vDSO.
       required: false
     hint_ladder:
-    - Recall what a system call actually does to the CPU state.
-    - Consider what data structures the kernel must touch for getpid.
+    - What must the CPU do before the kernel can run any code?
+    - Can the value change while the program runs?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   memory_management__q1:
-    stem: In a long-running server you notice its memory usage keeps growing even after requests finish;
-      what could be causing heap fragmentation and how would you detect and mitigate it?
+    stem: In a long-running server you notice its memory usage keeps growing even after requests finish.
+      How would you tell a memory leak from heap fragmentation, and what would you do about each?
     modality: verbal
     round_types:
     - os_verbal
@@ -647,34 +676,35 @@ items:
     concepts:
     - id: concept:memory_management
       weight: 0.7
-    reference_answer: 'The growth is likely due to external fragmentation: the server repeatedly allocates
-      objects of different sizes, frees them, and leaves many small holes that cannot satisfy larger future
-      allocations, so malloc keeps requesting more pages from the OS. You can spot this by checking heap
-      statistics with tools like valgrind''s massif, malloc_info, or by printing the free-list distribution;
-      a high ratio of free blocks to total free memory indicates fragmentation. To mitigate, you can switch
-      to a memory pool or slab allocator that reuses fixed-size chunks, or redesign the code to allocate
-      objects of similar size and batch-free them, which reduces the number of size classes and keeps
-      the heap more compact.'
+    reference_answer: 'I would compare two numbers over time: how much memory the program believes it
+      is using, and how much the operating system has given it. If the live memory keeps growing, it is
+      a leak: something is never freed, or a cache has no limit. A heap profiler, such as massif or the
+      one in jemalloc, shows which code allocated it. If the live memory stays flat while the process
+      grows, the allocator is holding free memory it cannot use or return. That is fragmentation: blocks
+      of many sizes and lifetimes are mixed, so the free space is split into pieces too small for new
+      requests, and one long-lived object can keep a whole region alive. With glibc, malloc_info shows
+      the free memory in each arena. Then I would keep long-lived and short-lived objects apart, use a
+      memory pool for the objects of one request and free them together, reuse buffers of fixed sizes,
+      or try another allocator, such as jemalloc. Often neither is true: the allocator simply keeps memory
+      for reuse, and the growth stops at a plateau.'
     key_points:
     - id: kp_1
-      statement: Describes how repeated allocations and deallocations of varying sizes can leave small
-        free blocks that are unusable for larger requests (external fragmentation).
+      statement: Tells the two apart by comparing live allocated memory with the memory the process holds.
       required: true
     - id: kp_2
-      statement: Mentions tools or techniques to observe fragmentation, e.g., heap profiling, malloc_info,
-        or looking at free-list statistics.
+      statement: 'Describes fragmentation: free blocks of mixed sizes that cannot serve larger requests
+        or be returned.'
       required: true
     - id: kp_3
-      statement: Proposes mitigation strategies such as using memory pools, slab allocators, or allocating
-        objects of uniform size.
-      required: false
+      statement: Uses a tool, such as a heap profiler or allocator statistics.
+      required: true
     - id: kp_4
-      statement: Notes that internal fragmentation can also arise from over-allocation due to alignment
-        or size classes.
+      statement: 'Proposes a fix for each: free or limit what leaks, and use pools, fixed sizes or another
+        allocator for fragmentation.'
       required: false
     hint_ladder:
-    - Think about what malloc does when it cannot find a suitably sized free block.
-    - What observability does Linux give you about the heap?
+    - Does the memory the program is really using grow as well?
+    - What does the allocator do with a free block that is too small?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -694,25 +724,31 @@ items:
       weight: 0.7
     - id: concept:pointers_and_references
       weight: 0.15
-    reference_answer: A bump-pointer stack allocator simply moves a pointer down the pre-reserved stack
-      region for each call. The stack size is fixed at process start, and the OS places a guard page at
-      its end. When the recursive function calls itself many times, the pointer eventually crosses into
-      the guard page, which is unmapped, so the CPU raises a segmentation fault. Unlike the heap, which
-      grows on demand via malloc and can return NULL on failure, the stack cannot expand beyond its limit;
-      it overflows instead of returning an error. Thus the crash is a stack overflow, not a heap allocation
-      failure.
+    reference_answer: 'The stack is one contiguous region with a maximum size, often 8 MB for each thread
+      on Linux. Each call moves the stack pointer to make room for its local variables and return address,
+      and each return moves it back. That is why it is so fast: nothing has to be searched. A recursion
+      without a working stop condition, or one that is simply too deep, keeps moving the pointer until
+      it passes the limit. There is an unmapped guard page there, so the next write causes a fault, and
+      the program is killed. Nobody checked whether the call would fit, so there is no error to handle.
+      The heap is different. malloc looks for a free block and can ask the system for more, so it can
+      grow much larger, and if it fails it returns NULL, which the program can check. But heap memory
+      has to be freed explicitly, and it is slower. I would check the stop condition first, and then turn
+      the recursion into a loop, or keep an explicit stack on the heap.'
     key_points:
     - id: kp_1
-      statement: Explains that the stack grows downward (or upward) in a contiguous region and has a fixed
-        size limit; deep recursion can exceed this limit causing a stack overflow.
+      statement: Explains that the stack is a contiguous region with a size limit, and that deep recursion
+        runs past it.
       required: true
     - id: kp_2
-      statement: Contrasts with heap allocation, which obtains memory from a much larger pool managed
-        by malloc and can fail with NULL rather than a fault.
+      statement: Contrasts it with the heap, which malloc manages and can grow, and where a failure returns
+        NULL instead of a crash.
       required: true
     - id: kp_3
-      statement: Mentions that the segmentation fault occurs because the CPU tries to write to an unmapped
-        page beyond the stack guard page.
+      statement: Mentions the unmapped guard page that turns the overflow into a segmentation fault.
+      required: false
+    - id: kp_4
+      statement: Suggests a fix, such as correcting the stop condition or using a loop or an explicit
+        stack.
       required: false
     hint_ladder:
     - Recall what a guard page does for a process's stack.
@@ -738,32 +774,34 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: When RSS climbs unexpectedly, the process is likely incurring many page faults.
-      The OS may have swapped out pages that the process still accesses, so each fault brings a page back,
-      increasing resident memory. An aggressive replacement policy like Clock or a mis-tuned LRU can cause
-      this. Additionally, mechanisms such as transparent huge pages or copy-on-write can cause pages to
-      be materialised, inflating RSS. Checking the fault count via /proc/<pid>/stat or vmstat and looking
-      at smaps will reveal a high major-fault rate and swap-in activity, confirming the virtual-memory
-      behaviour.
+    reference_answer: 'RSS counts the pages of a process that are in physical memory right now, whether
+      or not it still needs them. So steady growth means it keeps touching new pages and few are given
+      back. The most common reason is in the program: a leak, a cache without a limit, or an allocator
+      that keeps freed memory. But some reasons lie in how memory is mapped. Pages of mapped files and
+      shared libraries count too, and they stay as long as memory is plentiful, although the kernel could
+      drop them at any time. With transparent huge pages, touching a few bytes can bring in 2 MB. After
+      a fork, pages that were shared are copied when someone writes to them. Swapping does not explain
+      it: a page that is swapped out leaves RSS, and coming back only restores it. To find out, I would
+      compare smaps_rollup over time, to see whether anonymous or file-backed memory grows. If it is anonymous,
+      I would use a heap profiler, and if it is file-backed, it is usually harmless.'
     key_points:
     - id: kp_1
-      statement: Explains that the process may be experiencing page faults due to aggressive swapping
-        or a working-set expansion caused by memory-intensive operations.
+      statement: Explains that RSS counts resident pages, so growth means new pages are touched and not
+        returned, for example by a leak, an unlimited cache or the allocator.
       required: true
     - id: kp_2
-      statement: Describes how the OS may be using a page-replacement algorithm (e.g., LRU or Clock) that
-        evicts pages still needed, causing repeated faults and RSS growth.
+      statement: Separates anonymous memory from file-backed pages, which the kernel can drop when it
+        needs to.
       required: true
     - id: kp_3
-      statement: Mentions that transparent huge pages or copy-on-write mappings can inflate RSS when pages
-        are materialized.
+      statement: Mentions transparent huge pages, or copy-on-write after a fork, as a cause of extra pages.
       required: false
     - id: kp_4
-      statement: Suggests checking /proc/<pid>/smaps or vmstat to confirm the fault rate and swap activity.
-      required: false
+      statement: Checks with /proc/<pid>/smaps, or a heap profiler.
+      required: true
     hint_ladder:
-    - Think about what RSS measures and how pages become resident.
-    - What OS actions can cause a stable working set to appear larger?
+    - What exactly does RSS count?
+    - Does the growth come from the heap or from mapped files?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -786,29 +824,30 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: Allocating a huge contiguous virtual block does not guarantee contiguous physical
-      memory. The MMU still walks page tables, and each page may be scattered across different frames,
-      leading to TLB misses and cache line inefficiency. Moreover, on NUMA systems the pages could be
-      placed on a remote node, so latency stays high unless you use NUMA-aware policies or allocate huge
-      pages. Even if you pin the virtual region with mlock, the OS can swap or migrate pages unless you
-      also request huge pages and set the appropriate numa node. Finally, frequent context switches flush
-      the TLB, so the process must stay on the same core to keep the translation cache warm.
+    reference_answer: Reserving a large virtual region is only a promise. At first no physical memory
+      is behind it, so the first touch of each page causes a page fault, and those faults can land in
+      the middle of a request. I would touch every page at start-up, or lock the region with mlock, which
+      brings the pages in and keeps them from being swapped out. Contiguous virtual addresses are also
+      not contiguous in physical memory. Each 4 KB page has its own translation, and a large region needs
+      more of them than the TLB can hold, so many accesses pay for a walk through the page tables. Huge
+      pages of 2 MB reduce that a lot. On a machine with several processors, the memory may sit next to
+      another one, and remote access is slower, so I would keep the thread and its memory on the same
+      NUMA node. mlock does not stop the kernel from moving a page between nodes. Finally, I would measure
+      the slowest requests before and after, because locks or the scheduler may be the real cause.
     key_points:
     - id: kp_1
-      statement: States that virtual addresses are translated via page tables, so a large contiguous virtual
-        region may be backed by non-contiguous physical pages, causing TLB misses.
+      statement: States that virtual memory gets physical pages only when it is first touched, so page
+        faults still happen unless it is touched or locked beforehand.
       required: true
     - id: kp_2
-      statement: Notes that without NUMA-aware allocation, the pages may reside on remote memory nodes,
-        increasing access latency despite pinning.
+      statement: Says that contiguous virtual pages may be scattered in physical memory and need many
+        TLB entries, which huge pages reduce.
       required: true
     - id: kp_3
-      statement: Mentions that the OS can still swap out or migrate pages unless mlock/hugepages and NUMA
-        policies are used.
+      statement: 'Mentions NUMA placement: memory on a remote node is slower.'
       required: false
     - id: kp_4
-      statement: Highlights that context switches can flush TLB entries, so the benefit of pinning is
-        lost unless the process stays on the same core.
+      statement: Knows that mlock keeps pages from being swapped out.
       required: false
     hint_ladder:
     - Consider the difference between virtual contiguity and physical contiguity.
@@ -835,34 +874,35 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: The spike in faults usually means the new feature is touching memory regions that
-      weren’t previously in the process’s working set. I would first look at the fault log or use perf
-      to see which virtual addresses are faulting. If they belong to newly allocated buffers, the working
-      set has grown and the current page replacement policy may be evicting useful pages too aggressively.
-      I’d verify the allocation pattern – maybe the code is scanning a large array linearly, causing many
-      cold pages. Depending on the finding, I could increase the allocated RAM, tune the replacement algorithm
-      (e.g., switch from FIFO to LRU), or add prefetching. If the faults are on addresses that should
-      be mapped, I’d suspect a bug like an off-by-one index that walks off the end of a buffer.
+    reference_answer: 'A page fault means the process touched a page that has no valid mapping at that
+      moment, so the new feature is touching more memory, or touching it in a worse pattern. I would first
+      separate the two kinds. A minor fault needs no disk: the page is new, or already in memory. A major
+      fault has to read from disk or swap, and that is the slow kind. ps or pidstat shows both, and perf
+      can show which code and which addresses cause them. Many minor faults usually mean large new allocations,
+      which are filled page by page on the first touch. Reusing buffers helps there. Many major faults
+      mean the working set no longer fits in memory, so pages are thrown out and read back, or that a
+      large mapped file is being read for the first time. Then I would process the data in smaller blocks,
+      improve the access order, for example along rows rather than columns, or add memory. An address
+      outside the mapping would not cause a rise like this. It would crash the program.'
     key_points:
     - id: kp_1
-      statement: Identifies that the new feature likely changes the program's working set, causing accesses
-        to pages that were previously unused.
+      statement: Identifies that the new feature touches more pages, or pages in a worse pattern, so the
+        working set changed.
       required: true
     - id: kp_2
-      statement: Mentions checking the page fault rate and the specific virtual addresses causing faults
-        via tools like /proc/pid/numa_maps or perf.
+      statement: Separates minor faults from major ones, which read from disk or swap.
       required: true
     - id: kp_3
-      statement: Suggests possible remedies such as increasing the working set size, adjusting the page
-        replacement algorithm, or pre-loading critical pages.
-      required: false
+      statement: Finds the code or the addresses that fault, for example with perf, pidstat or the process's
+        fault counters.
+      required: true
     - id: kp_4
-      statement: Notes that a bug like an off-by-one error could be causing accesses to unmapped regions,
-        leading to excessive faults.
+      statement: Suggests a matching fix, such as smaller blocks, better locality, reused buffers or more
+        memory.
       required: false
     hint_ladder:
-    - Think about the relationship between virtual address patterns and page table entries.
-    - Consider what the OS does when a page is not in memory.
+    - What does the OS do when a page is not in memory?
+    - Does every page fault go to the disk?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -885,44 +925,45 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: Even if the offset is inside the segment’s limit, the MMU first adds the segment
-      base to get a linear address, then looks up that address in the page table. If the linear address
-      lands in a page that is not present or has protection bits that deny the requested operation, the
-      hardware raises a segmentation fault. So a common cause is that the segment is correctly defined
-      but the page containing the address is unmapped or read-only. Additionally, a stale TLB entry for
-      the segment or page can cause the CPU to use an old translation that points to an invalid page,
-      also triggering a fault. Finally, sometimes the segment limit is set in units of pages while the
-      programmer assumes bytes, causing the offset to appear valid while the resulting linear address
-      is out of bounds.
+    reference_answer: 'With both, an address goes through two checks. The segment check compares the offset
+      with the limit, looks at the segment''s permissions, and adds the base to get a linear address.
+      Then paging translates that linear address, with its own checks for each page. So an offset can
+      be inside the limit and still fail. The page may not be mapped at all, or it may be mapped with
+      fewer rights, for example read-only or not executable, or reserved for the kernel. The segment may
+      also refuse the kind of access: writing to a read-only segment fails even at a valid offset. The
+      hardware does not decide that this is a "segmentation fault". It raises a page fault, and the kernel
+      looks at the address. If the page is just not loaded yet, it brings it in and the program never
+      notices. If the access is not allowed, it sends the signal that we see as a segmentation fault.
+      On today''s 64-bit systems, segments are almost flat, so in practice it is nearly always the page
+      check.'
     key_points:
     - id: kp_1
-      statement: Explains that the segment’s base address is added to the offset before paging, so the
-        resulting linear address may fall outside a valid page.
+      statement: Explains that the address passes the segment check first, and the resulting linear address
+        must then pass the page check.
       required: true
     - id: kp_2
-      statement: Mentions that protection bits in the page table (e.g., read/write/execute) can cause
-        a fault even if the segment permits the access.
+      statement: Says the page may be unmapped, or may not allow the access, such as a write to a read-only
+        page.
       required: true
     - id: kp_3
-      statement: Notes that a stale TLB entry for the segment or page can cause a mismatch, leading to
-        a fault.
+      statement: Mentions that the segment's own permissions can refuse the access even inside the limit.
       required: false
     - id: kp_4
-      statement: Points out that a mis-configured segment limit (e.g., limit in bytes vs. pages) could
-        be the root cause.
+      statement: Explains that the kernel handles the page fault, and signals the program only if the
+        access is not valid.
       required: false
     hint_ladder:
-    - Recall the order in which the MMU translates addresses.
-    - Think about protection bits and TLB behavior.
+    - What happens to the address after the segment check?
+    - Which permissions does each page have?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   page_replacement__q1:
-    stem: Your web server process suddenly starts swapping heavily and response time spikes; you suspect
-      a page-replacement issue. How would you determine which algorithm is currently in use and what its
-      impact is on the observed thrashing?
+    stem: Your web server suddenly starts swapping heavily and response times spike. A colleague says
+      the page-replacement algorithm must be bad and should be changed. How would you investigate, and
+      would you agree?
     modality: verbal
     round_types:
     - os_verbal
@@ -936,36 +977,36 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: 'I would first look at the page-fault rate using tools like vmstat or /proc/vmstat;
-      a very high fault count that spikes when the server load rises hints at thrashing. Then I’d examine
-      the pattern of faults: if the same set of pages keep being evicted and re-loaded in a round-robin
-      fashion, that’s characteristic of FIFO. If faults occur on pages that were just used, that points
-      to an LRU-like behavior. On Linux you can read /sys/devices/system/cpu/present or the "swap" stats
-      to see which algorithm the kernel is using, or run a short reference trace with ‘perf record’ and
-      compare it to known FIFO/LRU traces. Once I confirm the algorithm, I can argue that FIFO’s lack
-      of recency awareness is causing the hot pages to be swapped out, leading to thrashing, and that
-      moving to an LRU or working-set replacement would keep those hot pages resident and restore response
-      times.'
+    reference_answer: I would not start with the algorithm. Heavy swapping usually means that the processes
+      together need more memory than there is, and then every algorithm has to throw out pages that are
+      needed again. That is thrashing. I would check with vmstat whether pages are constantly swapped
+      both in and out, how high the pressure in /proc/pressure/memory is, and which process grew. Often
+      it is a leak, too many workers, or a batch job on the same machine. On Linux there is also no list
+      of algorithms to choose from. The kernel uses an approximation of LRU, with active and inactive
+      lists or, in newer versions, several generations, because exact LRU would cost too much on every
+      memory access. What I can adjust is how eagerly it swaps, with swappiness, or protect a service
+      with a memory limit on the others. The real fixes are fewer workers, a smaller cache, a repaired
+      leak or more memory. For a web server, failing fast is often better than swapping.
     key_points:
     - id: kp_1
-      statement: Describes checking page fault rate and the pattern of page references (e.g., FIFO shows
-        cyclic faults, LRU shows faults on recently used pages).
+      statement: 'Recognises thrashing: the active processes need more memory than there is, so pages
+        are evicted and needed again at once.'
       required: true
     - id: kp_2
-      statement: Explains that a high fault rate with repeatedly re-accessed pages indicates FIFO or sub-optimal
-        algorithm causing thrashing.
+      statement: Confirms it with measurements, such as swap-in and swap-out rates, and finds which process
+        uses the memory.
       required: true
     - id: kp_3
-      statement: Mentions using /proc/pid/stat or performance counters to see the current replacement
-        policy or to simulate it with a trace.
+      statement: Knows that Linux uses an approximation of LRU, which is not simply exchanged for another
+        algorithm.
       required: false
     - id: kp_4
-      statement: Suggests that switching to LRU or a working-set algorithm would reduce thrashing by keeping
-        hot pages resident.
-      required: false
+      statement: Proposes to reduce the demand or add memory, such as fewer workers, limits, fixing a
+        leak or more RAM.
+      required: true
     hint_ladder:
-    - Think about observable metrics and how different algorithms treat page faults.
-    - Consider a simple experiment you could run without modifying the kernel.
+    - Could any algorithm help if the needed pages do not fit?
+    - Which numbers show that pages go out and come straight back?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -987,33 +1028,30 @@ items:
       weight: 0.15
     - id: concept:memory_management
       weight: 0.15
-    reference_answer: I would start by saying FIFO is the cheapest to implement – a simple circular buffer
-      gives O(1) eviction, which is great for a hard-real-time guarantee, but it can suffer Belady’s anomaly
-      and may evict pages that will be needed soon, causing unpredictable miss rates. LRU offers a much
-      higher hit ratio because it keeps the most recently used pages, but tracking recency needs extra
-      data structures – a stack, timestamps, or a hardware reference bit – which adds overhead and can
-      increase worst-case page-fault latency, something a real-time system may not tolerate. The optimal
-      algorithm gives the best possible miss rate by evicting the page that will be used farthest in the
-      future, but it requires clairvoyance, so it’s only a theoretical bound. In this embedded context,
-      I would recommend a FIFO or a low-overhead approximation of LRU such as the clock algorithm, because
-      they give deterministic behavior and fit the limited RAM budget, while acknowledging the trade-off
-      of a slightly higher miss rate compared to true LRU.
+    reference_answer: 'I would first say that a hard real-time task should not depend on page replacement
+      at all. One fault can take far longer than its deadline, so its code and data are locked in memory,
+      and replacement is only for the rest. For the rest, FIFO is the cheapest: a queue, constant time,
+      almost no extra memory. But it ignores use, so it can evict a page that is needed constantly, and
+      with Belady''s anomaly more memory can even mean more faults. LRU usually has fewer faults, because
+      recent use is a good guess for the near future. Exact LRU must record every access, though, which
+      is too expensive without special hardware. The optimal algorithm evicts the page that is needed
+      latest. It needs to know the future, so it serves only as a yardstick for the others. In practice
+      I would choose the clock algorithm, which uses one reference bit per page and comes close to LRU
+      for little cost. Its search can take a varying time, so I would measure the worst case, not the
+      average.'
     key_points:
     - id: kp_1
-      statement: States that FIFO is simple O(1) to implement with a queue but can suffer Belady’s anomaly,
-        leading to unpredictable miss rates.
+      statement: States that FIFO is simple and cheap, but ignores use and can suffer Belady's anomaly.
       required: true
     - id: kp_2
-      statement: Explains LRU gives better hit ratio by tracking recent use, but needs extra hardware
-        or software (e.g., counters or stack) increasing overhead and worst-case latency.
+      statement: Explains that LRU usually has fewer faults, but recording every access is expensive.
       required: true
     - id: kp_3
-      statement: Mentions optimal replacement is unattainable in practice because it needs future reference
-        knowledge, but serves as a benchmark.
+      statement: Says the optimal algorithm needs to know the future, so it is only a benchmark.
       required: true
     - id: kp_4
-      statement: 'Relates the real-time constraint: deterministic execution time favors FIFO or a approximated
-        LRU (clock) over true LRU.'
+      statement: 'Relates it to real time: lock critical pages in memory, or choose a cheap approximation
+        such as clock and check the worst case.'
       required: false
     hint_ladder:
     - Focus on implementation cost, predictability, and worst-case latency.
@@ -1024,8 +1062,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   file_systems__q1:
-    stem: In a Linux system you notice that creating many small files in a directory makes listing it
-      sluggish; what does the underlying file system structure have to do with this behavior?
+    stem: On a Linux system, a directory with several hundred thousand small files has become slow to
+      work with, and ls takes very long. What does the structure of the file system have to do with this?
     modality: verbal
     round_types:
     - os_verbal
@@ -1035,39 +1073,44 @@ items:
     concepts:
     - id: concept:file_systems
       weight: 0.7
-    reference_answer: A directory in Unix-like systems is just a special file that contains a list of
-      (name, inode) pairs. In older file systems like ext2 each entry is appended to the end, so to find
-      a name the kernel scans the list sequentially – O(n) time. When you have thousands of tiny files,
-      that linear scan for every ls or open call becomes noticeable, making the directory appear sluggish.
-      Newer file systems such as ext4, XFS or Btrfs replace the flat list with a hashed B-tree or other
-      indexed structure, giving near constant-time lookups and preventing the slowdown. Hence the performance
-      issue is directly tied to how the directory’s metadata is organized.
+    reference_answer: 'A directory is a special file that maps names to inode numbers. The name is in
+      the directory, while size, owner and dates are in the inode of each file. Two operations suffer
+      in different ways. Opening one file by name means finding its entry. In old file systems, such as
+      plain ext2, that is a search through the whole list, so it gets slower with every file. ext4 and
+      XFS use an index, a hashed tree or a B-tree, so it stays fast even with many files. Listing is different:
+      ls has to read every entry in any case, and it sorts the names before it prints the first one. With
+      ls -l, or with colours, it also asks for the inode of every file, and that means hundreds of thousands
+      of small reads, which are scattered over the disk if they are not cached. So an index does not make
+      ls fast. ls -f, which skips the sorting, shows the difference. The lasting fix is to spread the
+      files over subdirectories, or to use a database or archives for so many small objects.'
     key_points:
     - id: kp_1
-      statement: Directories are essentially files that map file names to inode numbers.
+      statement: Explains that a directory maps file names to inode numbers, and that other details are
+        in the inode.
       required: true
     - id: kp_2
-      statement: Older file systems (e.g., ext2) store directory entries in a simple linear list, so lookup
-        is O(n).
+      statement: Says old file systems search a plain list, so finding a name gets slower with more files,
+        while ext4 or XFS use an index.
       required: true
     - id: kp_3
-      statement: When many small files exist, the linear scan becomes costly, causing slow ls.
+      statement: Explains that listing must read every entry, and that ls also sorts them or reads each
+        file's inode.
       required: true
     - id: kp_4
-      statement: Modern file systems (e.g., ext4, XFS) use hashed B-trees or other indexing to achieve
-        near O(1) lookup, mitigating the problem.
+      statement: Suggests a fix, such as subdirectories, or listing without sorting.
       required: false
     hint_ladder:
-    - Think about how directories are stored and searched.
-    - Consider the difference between linear and hashed directory implementations.
+    - What does ls need to know about each file besides its name?
+    - Is finding one name the same work as listing all of them?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   file_systems__q2:
-    stem: Your application crashes after a power loss; you discover the file system uses journaling. Explain
-      why journaling helps and what scenario could still cause corruption.
+    stem: After a power loss, the file system comes back cleanly because it uses journaling, but one of
+      your application's files contains wrong data. Explain what journaling protects, and how this could
+      still happen.
     modality: verbal
     round_types:
     - os_verbal
@@ -1077,35 +1120,35 @@ items:
     concepts:
     - id: concept:file_systems
       weight: 0.7
-    reference_answer: 'Journaling works by first recording the intended changes—usually the metadata updates—in
-      a separate log area. Only after the log entry is safely on disk does the file system apply the changes
-      to the main structures. If power is lost, on reboot the FS scans the journal: completed transactions
-      are replayed, incomplete ones are ignored, bringing the metadata back to a consistent state. However,
-      most journaling modes (write-back) do not journal the actual file data, only the metadata. So if
-      the crash occurs after data blocks have been written but before their corresponding metadata entry
-      is committed, the file may contain stale or partially written data, leading to corruption despite
-      a clean journal replay. Ordered or data-journaling modes mitigate this by ensuring data is flushed
-      before its metadata is logged.'
+    reference_answer: Journaling keeps the file system's own structures consistent. Before it changes
+      them, it writes the planned change to a log and marks it as committed. After a crash, it replays
+      the changes that were committed and ignores the unfinished ones, so there is no half-created file
+      and no block that belongs to two files. But by default most file systems journal only this metadata,
+      not the contents. In ext4's default mode, ordered, new data is written to disk before the metadata
+      that points to it. In writeback mode that order is not guaranteed, so a file can have its new size
+      and still contain old garbage. And in every one of these modes, overwriting a file in place can
+      stop halfway, and data that was still in memory is lost. The application has to protect itself.
+      I would write a new temporary file, call fsync, and then rename it over the old one, so a reader
+      finds either the old version or the new one. Or I would use a database, which keeps its own log.
     key_points:
     - id: kp_1
-      statement: Journaling writes intent (metadata changes) to a dedicated log before applying them to
-        the main file system structures.
+      statement: Journaling writes the intended metadata changes to a log before it applies them.
       required: true
     - id: kp_2
-      statement: After a crash, the system replays the journal, replaying committed transactions and discarding
-        incomplete ones, restoring consistency.
+      statement: After a crash, committed changes are replayed and incomplete ones are ignored, so the
+        file system's structure is consistent.
       required: true
     - id: kp_3
-      statement: Data blocks themselves may not be journaled in write-back mode, so if a power loss occurs
-        after data is written but before its metadata is committed, the file can become corrupted.
+      statement: File contents are usually not journaled, so data that was not flushed, or was overwritten
+        halfway, can be lost or wrong.
       required: true
     - id: kp_4
-      statement: Full-data (ordered) journaling reduces this risk by ensuring data is flushed before its
-        metadata is logged.
+      statement: Mentions how to protect the data, such as fsync, writing a new file and renaming it,
+        or full data journaling.
       required: false
     hint_ladder:
-    - Recall the two phases of a journaled write.
-    - Think about what is not protected by the journal.
+    - Does the journal hold the contents of the file, or only its bookkeeping?
+    - When is written data really on the disk?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false

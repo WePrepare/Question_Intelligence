@@ -16,12 +16,14 @@ items:
       weight: 0.7
     - id: concept:tcp_vs_udp
       weight: 0.15
-    reference_answer: The problem is probably at the Transport layer, which is Layer 4 of the OSI model.
-      Ping uses ICMP, a Network-layer (Layer 3) protocol, so the fact that ping succeeds shows that IP
-      routing and addressing are fine. Accessing a web server on port 80, however, requires a TCP connection;
-      ports are defined at the Transport layer. If the TCP service is not listening, or a firewall is
-      dropping TCP packets to port 80, the client will see the connection fail even though the host is
-      reachable. Thus the Transport layer is the most likely culprit.
+    reference_answer: The problem is above the network layer, and the first suspect is the transport layer,
+      Layer 4. Ping uses ICMP, which works at the network layer, so a reply shows that addressing and
+      routing to the host are fine. A web server needs a TCP connection to port 80, and ports belong to
+      the transport layer. How it fails tells me more. "Connection refused" means the host answered but
+      nothing is listening on port 80, so the web server is probably stopped or uses another port. A timeout
+      usually means a firewall is silently dropping TCP packets to that port. If the TCP connection opens
+      but no page comes back, the fault is higher, in the application itself. I would test it with curl
+      or telnet to port 80, and check on the server which ports are listening.
     key_points:
     - id: kp_1
       statement: Identifies the Transport layer (Layer 4) as the likely cause because ports are a transport-layer
@@ -45,7 +47,7 @@ items:
     drafted_at: '2026-10-07'
   osi_and_tcp_ip_model__q2:
     stem: Compare how the OSI model and the TCP/IP model treat the responsibilities of the Presentation
-      and Session layers, and explain why many textbooks collapse them into a single layer.
+      and Session layers, and explain why the TCP/IP model has no separate layers for them.
     modality: verbal
     round_types:
     - cn_verbal
@@ -54,37 +56,43 @@ items:
     concepts:
     - id: concept:osi_and_tcp_ip_model
       weight: 0.7
-    reference_answer: In the OSI reference model, the Presentation layer is responsible for syntax translation,
-      encryption, and data formatting, while the Session layer manages dialog control, synchronization,
-      and connection establishment. The TCP/IP model, however, does not define these as separate layers;
-      it lumps both responsibilities into its Application layer. This is because most Internet protocols—such
-      as HTTP, SMTP, and DNS—already incorporate both data representation and session management within
-      a single protocol stack. Consequently, textbooks often collapse the two OSI layers into one to reflect
-      how the TCP/IP suite is actually implemented, simplifying the model without losing functional meaning.
+    reference_answer: 'In the OSI model, the Presentation layer, Layer 6, deals with how data is represented:
+      encoding, compression and encryption. The Session layer, Layer 5, sets up, keeps track of and closes
+      a dialogue between two programs. The TCP/IP model has neither. It leaves both jobs to the Application
+      layer, so each protocol or program does what it needs. HTTP, for example, states the data format
+      in a Content-Type header, web applications keep a session with cookies or tokens, and TLS, a library
+      between the application and TCP, does the encryption. The reason is practical. TCP/IP described
+      protocols that already worked, and different applications need very different things here. DNS needs
+      no session at all, while a video call needs a long one. A separate layer for everyone would add
+      work without helping most of them. OSI is still useful as a vocabulary for saying where a problem
+      is.'
     key_points:
     - id: kp_1
-      statement: States that the OSI model has separate Presentation (Layer 6) and Session (Layer 5) layers,
-        while the TCP/IP model merges their functions into the Application layer.
+      statement: States that OSI has separate Presentation (Layer 6) and Session (Layer 5) layers, while
+        TCP/IP leaves their work to the Application layer.
       required: true
     - id: kp_2
-      statement: Explains that most Internet protocols (HTTP, SMTP, DNS) handle both data formatting and
-        session management within the same protocol, making separate layers unnecessary.
+      statement: 'Says what the two layers are for: data representation and encryption, and managing a
+        dialogue.'
       required: true
     - id: kp_3
-      statement: Notes that the collapse simplifies implementation and aligns with the practical design
-        of the TCP/IP suite.
+      statement: Explains that applications need these jobs to different degrees, so each protocol or
+        library handles them itself.
+      required: true
+    - id: kp_4
+      statement: Gives an example, such as HTTP's Content-Type, cookies or tokens for sessions, or TLS.
       required: false
     hint_ladder:
-    - Recall the number of layers in each model.
-    - Think about typical real-world protocols.
+    - What does each of the two OSI layers do?
+    - Where does a web application handle encryption and sessions?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   ip_addressing__q1:
-    stem: In your recent internship you noticed a server on a private network could not be reached from
-      the corporate VPN; you suspect an IP addressing issue. How would you diagnose and resolve it?
+    stem: A server on a private network cannot be reached from the corporate VPN, and you suspect an IP
+      addressing issue. How would you diagnose and resolve it?
     modality: verbal
     round_types:
     - cn_verbal
@@ -98,29 +106,31 @@ items:
       weight: 0.15
     - id: concept:routing
       weight: 0.15
-    reference_answer: First I would log onto the server and run ifconfig/ip to note its IPv4 address and
-      subnet mask, confirming it sits in a private block like 10.1.2.0/24. Next, from my laptop on the
-      VPN I’d check my own address and the routing table (ip route) to see whether a route to 10.1.2.0/24
-      exists via the VPN gateway. If the route is missing, I’d add a static route or ask the VPN admin
-      to push the correct subnet. If both sides use overlapping private ranges, I’d change one side’s
-      address pool to avoid conflict. Finally I’d test connectivity with ping or traceroute to confirm
-      the issue is resolved.
+    reference_answer: 'I would check both ends and then the path between them. On the server I would read
+      its address, subnet mask and default gateway with ip addr and ip route, say 10.1.2.15/24. On my
+      laptop on the VPN I would check the address I was given, and whether a route to 10.1.2.0/24 goes
+      through the tunnel. If it is missing, the VPN has to push that route. I would also check for overlap:
+      if my home network or the VPN pool uses 10.1.2.0/24 too, packets stay local and never enter the
+      tunnel, so one side must be renumbered. The way back matters just as much. The server, or its gateway,
+      needs a route to the VPN pool, or its replies get lost. If addresses and routes are right, I would
+      suspect a firewall. Then I would confirm the fix with ping, traceroute and the real service port.'
     key_points:
     - id: kp_1
-      statement: Checks the server's IP and subnet mask to ensure it belongs to the expected private range.
+      statement: Checks the server's IP address, subnet mask and default gateway.
       required: true
     - id: kp_2
-      statement: Verifies that the VPN client’s assigned IP and its route table include a path to the
-        server’s subnet.
+      statement: Verifies that the VPN client has a route to the server's subnet through the tunnel.
       required: true
     - id: kp_3
-      statement: Identifies any overlapping private ranges (e.g., 10.0.0.0/8 on both sides) that could
-        cause routing ambiguity.
+      statement: Looks for overlapping private ranges on the two sides.
       required: false
     - id: kp_4
-      statement: Proposes a fix such as adjusting the VPN’s address pool, adding a static route, or re-subnetting
-        the server’s network.
+      statement: Proposes a matching fix, such as pushing the route, renumbering one side, or adding the
+        return route.
       required: true
+    - id: kp_5
+      statement: Checks the return path, or a firewall, when addressing is right.
+      required: false
     hint_ladder:
     - Think about network masks, default gateways, and overlapping address ranges.
     - Consider what tools you would run from both ends.
@@ -141,28 +151,28 @@ items:
     concepts:
     - id: concept:ip_addressing
       weight: 0.7
-    reference_answer: IPv4’s 32-bit address space gives roughly 4.3 billion unique addresses, and after
-      decades of growth the public pool is essentially exhausted, forcing NAT and address sharing. IPv6
-      expands the address field to 128 bits, giving an astronomically large address space that removes
-      scarcity and lets ISPs allocate hierarchical blocks without overlap. It also adds native support
-      for stateless address autoconfiguration, eliminating the need for manual configuration or DHCP in
-      many cases, and makes NAT unnecessary, simplifying end-to-end connectivity. Additionally, IPv6 mandates
-      IPsec support and has a simpler fixed-length header, improving routing efficiency and security.
+    reference_answer: 'The main reason is that IPv4 ran out of addresses. An IPv4 address has 32 bits,
+      which gives about 4.3 billion addresses, fewer than the devices that want one, and the central pools
+      are used up. We keep IPv4 alive with NAT, where many devices share one public address, but NAT makes
+      it harder for devices to reach each other directly, and it adds state that must be kept in the middle.
+      IPv6 uses 128 bits, so every device can have its own global address, and providers can hand out
+      large, tidy blocks that keep routing tables simpler. It also has a simpler fixed-size base header,
+      with no header checksum for routers to recompute, and hosts can configure their own addresses. It
+      is not automatically more secure: IPsec was designed with it, but it is optional, and it works on
+      IPv4 too. Adoption is slow because the two are not compatible, so networks run both.'
     key_points:
     - id: kp_1
-      statement: IPv4 provides only about 4.3 billion addresses, which are exhausted for global allocation.
+      statement: IPv4 has only about 4.3 billion addresses, and the global pools are exhausted.
       required: true
     - id: kp_2
-      statement: IPv6 expands the address space to 2^128, eliminating scarcity and allowing hierarchical
-        allocation.
+      statement: IPv6 uses 128-bit addresses, which removes the scarcity.
       required: true
     - id: kp_3
-      statement: IPv6 embeds autoconfiguration (stateless address autoconfiguration) and eliminates the
-        need for NAT.
+      statement: Explains that NAT was the workaround, and what it costs, such as harder direct connections.
       required: false
     - id: kp_4
-      statement: IPv6 includes built-in security (IPsec mandatory) and simplifies header processing for
-        routers.
+      statement: 'Mentions another improvement: self-configuration of addresses, or a simpler header for
+        routers.'
       required: false
     hint_ladder:
     - Consider address space and built-in features.
@@ -187,36 +197,41 @@ items:
       weight: 0.7
     - id: concept:ip_addressing
       weight: 0.15
-    reference_answer: 'First, sort departments by host requirement: Engineering (300), HR (120), Sales
-      (60). For 300 hosts we need 9 host bits (2^9-2=510), so a /23 subnet works. Assign 172.16.0.0/23
-      to Engineering. Next, HR needs 120 hosts, requiring 8 host bits (2^8-2=254), so a /24 subnet. Give
-      it 172.16.2.0/24. Sales needs 60 hosts, needing 7 host bits (2^7-2=126), so a /25 subnet. Allocate
-      172.16.3.0/25. The remaining address space starts at 172.16.4.0, leaving a /22 block for future
-      use.'
+    reference_answer: 'I start with the largest department and give each the smallest block that fits,
+      remembering that two addresses in every subnet are reserved, for the network and for broadcast.
+      Engineering needs 300 hosts. Eight host bits give 254, which is too few, and nine give 510, so it
+      gets a /23: 172.16.0.0/23, which runs to 172.16.1.255. HR needs 120. Seven host bits give 126, so
+      a /25 is enough: 172.16.2.0/25, up to 172.16.2.127. Sales needs 60. Six host bits give 62, so a
+      /26 fits: 172.16.2.128/26, up to 172.16.2.191. The next free address is 172.16.2.192, and the rest
+      of the /16 stays available. Going from largest to smallest keeps every block on its own boundary,
+      so nothing overlaps. In practice I would point out that Sales and HR have almost no spare addresses,
+      and the router needs one too, so if they may grow I would give each the next larger size.'
     key_points:
     - id: kp_1
-      statement: Identifies the required host bits for each department (Engineering 9 bits, HR 8 bits,
-        Sales 7 bits).
+      statement: 'Works out the host bits: 9 for Engineering (/23), 7 for HR (/25) and 6 for Sales (/26).'
       required: true
     - id: kp_2
-      statement: Allocates subnets in descending order of size, e.g., Engineering gets 172.16.0.0/23,
-        HR gets 172.16.2.0/24, Sales gets 172.16.3.0/25.
+      statement: Allocates from largest to smallest without overlap, for example 172.16.0.0/23, 172.16.2.0/25
+        and 172.16.2.128/26.
       required: true
     - id: kp_3
-      statement: Shows the remaining address space after allocation (e.g., 172.16.4.0/22).
+      statement: Allows for the network and broadcast addresses in each subnet.
+      required: false
+    - id: kp_4
+      statement: Says where the free space begins, or that HR and Sales have little room to grow.
       required: false
     hint_ladder:
-    - Start with the largest department and allocate the smallest possible subnet that fits.
-    - Remember that each subnet must have room for network and broadcast addresses.
+    - Start with the largest department, and find the smallest block that fits.
+    - How many usable addresses do 6, 7, 8 and 9 host bits give?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   subnetting__q2:
-    stem: During a network audit you notice that a /24 subnet is being used for a branch office that only
-      has 10 devices, and the same address range is also being advertised to the internet via a static
-      route. What problems could arise and how would you remediate them?
+    stem: During a network audit you find a private /24 subnet used for a branch office with only 10 devices,
+      and the same private range is being advertised to the internet. What problems could arise, and how
+      would you remediate them?
     modality: verbal
     round_types:
     - cn_verbal
@@ -230,33 +245,33 @@ items:
       weight: 0.15
     - id: concept:routing
       weight: 0.15
-    reference_answer: The /24 is far larger than needed for ten devices, so you’re wasting valuable address
-      space that could be used elsewhere, especially in a private address plan. More critically, advertising
-      that private prefix to the internet creates a routing leak – external routers may try to send traffic
-      to that block, and it reveals internal topology, increasing attack surface. To fix it, shrink the
-      branch subnet to something like a /28 (16 addresses, 14 usable) and update the router’s interface
-      IP. Then either stop advertising the private prefix altogether, or place the branch behind NAT/firewall
-      and only advertise a summarized public prefix. Finally, clean up the static route and add ACLs to
-      block any inbound traffic to the private range.
+    reference_answer: The advertisement is the serious problem, so I would stop it first. Private ranges
+      must not be announced to the internet. Most providers filter them, so it brings no connectivity,
+      but where a filter is missing it can draw in traffic meant for someone else's use of the same range,
+      and it tells outsiders how the network is laid out. I would remove the route from what we announce,
+      and add an outbound filter that allows only our own public prefixes, so the mistake cannot come
+      back. The branch should reach the internet through NAT and a firewall. The size is a smaller matter.
+      A /24 for ten devices wastes addresses, but private space is plentiful, so I would only shrink it
+      if the address plan is tight. A /28 has 14 usable addresses, which leaves little room, so a /27
+      with 30 is safer. Changing it means updating the gateway, DHCP and any fixed addresses.
     key_points:
     - id: kp_1
-      statement: Points out wasted IP space and potential exhaustion of the organization's address pool.
+      statement: Explains that a private range must not be advertised to the internet, because it leaks
+        internal structure and can misdirect traffic.
       required: true
     - id: kp_2
-      statement: Explains that advertising a private /24 to the internet can cause routing leaks and expose
-        internal network structure.
+      statement: Removes the advertisement, and filters what is announced so only public prefixes go out.
       required: true
     - id: kp_3
-      statement: Suggests remediations such as summarizing the branch into a smaller subnet (e.g., /28)
-        and using NAT or a firewall to prevent the private prefix from being advertised.
-      required: true
+      statement: Notes that a /24 is far larger than ten devices need, and proposes a smaller block such
+        as a /28 or /27.
+      required: false
     - id: kp_4
-      statement: Mentions updating routing configurations to remove the static advertisement and ensuring
-        proper ACLs.
+      statement: Has the branch reach the internet through NAT and a firewall.
       required: false
     hint_ladder:
-    - Think about address waste and exposure of internal topology.
-    - Consider both routing table size and security implications.
+    - Which of the two findings is more urgent?
+    - How many usable addresses does a /28 have?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -277,30 +292,34 @@ items:
       weight: 0.7
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: Because UDP is connectionless, the network can discard packets without notifying
-      anyone. The glitches are likely due to packet loss either in the path—routers dropping packets because
-      of congestion or QoS policies—or at the receiver, where the kernel receive buffer overflows if the
-      app doesn't read fast enough. To pinpoint the cause, I would capture traffic with Wireshark on both
-      ends, check sequence numbers for gaps, and run a traceroute to see any congested hops. I’d also
-      look at the socket's receive buffer size and consider increasing it or enabling socket options like
-      SO_RCVBUF. If a firewall or NAT is in the path, I’d verify that UDP ports are allowed and that state
-      timeouts aren’t too short.
+    reference_answer: 'UDP does not tell anyone when a packet is lost, so the server''s log only proves
+      that packets left. Three things can go wrong afterwards. A router on the way can drop packets when
+      a link is congested. The receiver can drop them, if the application reads too slowly and the socket
+      buffer fills up. Or they can all arrive, but unevenly: with too much jitter, some frames come too
+      late to be shown, and that looks the same as loss. To tell these apart, I would capture packets
+      at both ends and compare them. UDP itself has no sequence numbers, but streaming protocols such
+      as RTP carry them, with timestamps, so I can see gaps, reordering and delay. On the receiver I would
+      check the UDP counters for receive buffer errors. The fix depends on the cause: a larger buffer
+      or a faster reader, a longer playout buffer for jitter, or a lower bitrate and some error correction
+      for loss on the path.'
     key_points:
     - id: kp_1
-      statement: UDP provides no delivery guarantee, so packets can be dropped by routers due to congestion
-        or buffer overflow.
+      statement: UDP gives no delivery guarantee, so packets can be dropped on the way, for example by
+        a congested router.
       required: true
     - id: kp_2
-      statement: Packet loss can also occur at the receiver if the application cannot read from the socket
-        quickly enough, causing kernel buffers to overflow.
+      statement: Packets can also be lost at the receiver, when the socket buffer overflows because the
+        application reads too slowly.
       required: true
     - id: kp_3
-      statement: Using tools like ping, traceroute, or Wireshark can identify where loss happens, and
-        checking socket receive buffer size or enabling QoS can mitigate it.
+      statement: 'Mentions jitter or reordering: packets that arrive too late to be played.'
       required: false
     - id: kp_4
-      statement: Firewalls or NAT devices may silently drop UDP traffic if they see no recent activity,
-        leading to intermittent glitches.
+      statement: Investigates by comparing captures at both ends, using the stream's own sequence numbers,
+        or the receiver's drop counters.
+      required: true
+    - id: kp_5
+      statement: Matches a fix to the cause, such as larger buffers, a lower bitrate or error correction.
       required: false
     hint_ladder:
     - Think about what can happen to a UDP packet after it leaves the sender.
@@ -324,14 +343,15 @@ items:
       weight: 0.7
     - id: concept:tcp_reliability
       weight: 0.15
-    reference_answer: For a fast-paced shooter, UDP is the better choice because it avoids the handshake
-      and retransmission delays of TCP, giving the sub-50 ms latency players expect. Since the game can
-      tolerate occasional missed position updates, dropping lost packets is acceptable and keeps the state
-      current. However, UDP gives no ordering or reliability, so the developers must add sequence numbers
-      to discard out-of-order packets and perhaps implement lightweight ACKs for critical data like health
-      changes or chat. TCP would guarantee delivery but its head-of-line blocking would introduce lag,
-      making the experience feel sluggish. A hybrid model—UDP for real-time movement and TCP or reliable
-      UDP for important state—often works best.
+    reference_answer: For a fast shooter I would use UDP. With TCP, one lost packet holds back everything
+      after it until it is sent again, and by then the old position is useless. With UDP, a lost position
+      update is simply replaced by the next one a few milliseconds later. The price is that UDP gives
+      no ordering, no delivery guarantee and no congestion control, so the game has to add what it needs.
+      I would number the updates, so late ones are thrown away, and send events that must arrive, such
+      as a kill or a purchase, with acknowledgements and retries on top of UDP. Chat and the store can
+      go over a normal TCP connection. I would also limit the sending rate when loss rises, so the game
+      does not make congestion worse. Some networks block UDP, so a fallback is useful. Existing libraries
+      already do much of this, so I would look at one before writing my own.
     key_points:
     - id: kp_1
       statement: UDP is preferred because it offers lower latency and does not retransmit lost packets,
@@ -372,26 +392,30 @@ items:
       weight: 0.7
     - id: concept:congestion_control
       weight: 0.15
-    reference_answer: When the receiver gets out-of-order packets, it sends duplicate ACKs indicating
-      the highest in-order sequence number it has. The sender interprets three duplicate ACKs as a sign
-      that a segment was lost and immediately retransmits that segment, rather than waiting for the retransmission
-      timer. This fast-retransmit restores the missing data quickly, preventing long pauses in the video.
-      At the same time, the loss event signals congestion, so TCP reduces its congestion window, slowing
-      the send rate to avoid further packet loss. Together, fast-retransmit and congestion control keep
-      the stream flowing with minimal disruption.
+    reference_answer: 'A segment was lost, and TCP repaired it. The receiver acknowledges the next byte
+      it expects. When later segments arrive after a gap, it repeats that same acknowledgement each time.
+      Three duplicates tell the sender that a segment is missing while others are still getting through,
+      so it retransmits at once instead of waiting for a timer. That is fast retransmit, and it usually
+      costs about one round trip. The freeze comes from ordering: TCP will not hand the later data to
+      the player until the gap is filled, even though it has already arrived. TCP also takes the loss
+      as a sign of congestion and reduces its sending rate for a while. So these mechanisms guarantee
+      a complete and correct stream, but not an on-time one. The player hides short repairs with its buffer.
+      If freezes are frequent, I would look for loss on the path, use a larger buffer or a lower bitrate,
+      or consider a protocol built for live video.'
     key_points:
     - id: kp_1
-      statement: Duplicate ACKs indicate out-of-order receipt and trigger fast-retransmit after three
-        duplicates.
+      statement: Duplicate ACKs mean later segments arrived after a gap, and three of them trigger fast
+        retransmit.
       required: true
     - id: kp_2
-      statement: Fast-retransmit quickly resends the missing segment, reducing perceived freeze time.
+      statement: Fast retransmit resends the missing segment without waiting for the timeout, so the pause
+        is shorter.
       required: true
     - id: kp_3
-      statement: The loss event also causes TCP to cut its congestion window, throttling the send rate.
+      statement: 'Explains the freeze: data after the gap waits until the missing segment arrives.'
       required: false
     - id: kp_4
-      statement: Retransmission timer is a fallback if duplicate ACKs are not received.
+      statement: The loss also makes TCP reduce its congestion window and send more slowly.
       required: false
     hint_ladder:
     - Think about what the receiver does when it sees a gap in sequence numbers.
@@ -416,29 +440,35 @@ items:
       weight: 0.7
     - id: concept:tcp_vs_udp
       weight: 0.15
-    reference_answer: Increasing the window lets the sender push more data before waiting for ACKs, which
-      improves throughput on high-latency links. However, a too-large window can cause more data to be
-      in flight, so a single packet loss forces retransmission of a larger amount of data, increasing
-      recovery time and memory usage. It also risks overwhelming buffers in intermediate routers, leading
-      to packet drops and higher congestion. Moreover, if the receiver’s advertised window is smaller,
-      the sender must still respect it, so the benefit is limited. The optimal size balances bandwidth-delay
-      product against buffer capacity and loss sensitivity.
+    reference_answer: 'For short requests it would probably change very little. The window limits how
+      much data can be in flight without an acknowledgement, and it only matters when it is smaller than
+      the bandwidth-delay product, bandwidth times round-trip time. A short response finishes while TCP
+      is still in slow start, so its speed is set by the round trips and the initial congestion window,
+      not by the maximum window. Reusing connections would help far more. For large transfers over long,
+      fast links, a bigger window does raise throughput. The costs are memory, because each connection
+      may buffer more, which adds up over thousands of connections, and queues: more data in flight can
+      fill router buffers and add delay for everyone. Reliability is not weakened, because everything
+      is still acknowledged. With selective acknowledgements only the missing segments are resent, but
+      there is more to hold in order while the gap is repaired. The sender still respects the receiver''s
+      window and its own congestion window.'
     key_points:
     - id: kp_1
-      statement: Larger windows increase throughput by allowing more unacknowledged data.
+      statement: Larger windows allow more unacknowledged data in flight, which raises throughput when
+        the bandwidth-delay product is large.
       required: true
     - id: kp_2
-      statement: A bigger window means a loss can affect more data, lengthening retransmission time.
-      required: true
-    - id: kp_3
-      statement: Excessive in-flight data can overflow router buffers, causing drops and congestion.
+      statement: Says that short requests gain little, because they finish during slow start.
       required: false
+    - id: kp_3
+      statement: 'Names a cost: more memory per connection, or fuller router queues with more delay and
+        loss.'
+      required: true
     - id: kp_4
-      statement: The sender must still obey the receiver’s advertised window, limiting gains.
+      statement: The sender is still limited by the receiver's advertised window and the congestion window.
       required: false
     hint_ladder:
-    - Consider the relationship between bandwidth-delay product and window size.
-    - What happens to buffer usage and loss recovery when many bytes are in flight?
+    - How does the window compare with bandwidth times round-trip time?
+    - How much data does a short response send at all?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -459,25 +489,29 @@ items:
       weight: 0.7
     - id: concept:tcp_reliability
       weight: 0.15
-    reference_answer: When the client experiences buffering, it usually means packet loss has occurred
-      on the path. TCP interprets loss as a congestion signal, so the sender cuts its congestion window
-      to half (multiplicative decrease) and enters congestion avoidance. If the loss is detected by triple
-      duplicate ACKs, it performs fast retransmit and then reduces cwnd, then grows it linearly each RTT.
-      If a timeout occurs, cwnd falls to one MSS and slow start restarts, probing the network again. This
-      behavior prevents overwhelming the network and gradually finds the new available bandwidth, which
-      is why the bitrate drops until the window grows back.
+    reference_answer: 'The likely trigger is packet loss on a congested path. TCP cannot see the congestion
+      itself, so it takes loss as the sign of it and slows down, because if every sender kept its speed
+      the queues would stay full and everyone would lose more. If three duplicate ACKs show the loss,
+      the sender retransmits and cuts its congestion window: classic Reno halves it, and CUBIC, the default
+      on Linux, cuts it by about 30 percent. Then it grows again carefully to find how much the path can
+      take. If a timeout shows the loss, it assumes something worse, drops the window to one segment and
+      begins with slow start. The buffering follows from that. For a few seconds data arrives more slowly
+      than it is played, and the player''s buffer runs dry. The lower bitrate is usually the player''s
+      own choice: it measures the throughput and switches to a smaller version of the video. Not every
+      algorithm works this way. BBR, for example, estimates bandwidth instead of waiting for loss.'
     key_points:
     - id: kp_1
-      statement: Identifies packet loss as the congestion signal causing cwnd reduction.
+      statement: Identifies packet loss as the signal of congestion that makes the sender shrink its window.
       required: true
     - id: kp_2
-      statement: Describes multiplicative decrease (halving cwnd) and transition to congestion avoidance.
+      statement: Describes the cut in the congestion window, followed by gradual growth.
       required: true
     - id: kp_3
-      statement: Mentions fast retransmit vs timeout handling and the role of slow start after a timeout.
+      statement: Tells duplicate ACKs apart from a timeout, which restarts slow start.
       required: false
     - id: kp_4
-      statement: Explains that the linear increase after reduction probes for available bandwidth.
+      statement: 'Explains why: to avoid overloading the path, and to probe for the bandwidth available
+        now.'
       required: false
     hint_ladder:
     - Think about what TCP does when it sees duplicate ACKs versus a timeout.
@@ -488,9 +522,8 @@ items:
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   congestion_control__q2:
-    stem: Your team is designing a new microservice that sends frequent small updates over TCP; you must
-      choose between keeping the default AIMD congestion control or disabling it in favor of a custom
-      rate limiter. What trade-offs should you discuss?
+    stem: Your team is designing a microservice that sends frequent small updates over TCP. Someone suggests
+      replacing TCP's congestion control with your own rate limiter to cut latency. What would you say?
     modality: verbal
     round_types:
     - cn_verbal
@@ -502,38 +535,45 @@ items:
       weight: 0.7
     - id: concept:http_and_rest
       weight: 0.15
-    reference_answer: 'The default AIMD algorithm gives fairness and self-regulation: it backs off when
-      the network is congested and ramps up slowly, which protects other traffic and avoids packet loss.
-      Disabling it removes this safety net; a custom rate limiter can guarantee a steady send rate, which
-      may reduce latency for tiny messages, but it risks overwhelming the path, causing loss, retransmissions,
-      and hurting other services. You also lose TCP''s built-in congestion avoidance, so you must implement
-      your own loss detection and back-off logic. The trade-off is between simplicity and network friendliness
-      versus tighter control over latency at the cost of potential instability.'
+    reference_answer: I would first ask whether congestion control is what causes the latency. Small updates
+      rarely fill the congestion window, so it hardly limits them. The usual cause is Nagle's algorithm,
+      which holds a small packet back until earlier data is acknowledged, and it gets worse together with
+      delayed acknowledgements. Setting TCP_NODELAY fixes that. Reusing connections also avoids a new
+      handshake for every update. Then I would explain that an application cannot really switch congestion
+      control off. It can choose another algorithm, such as BBR instead of CUBIC, and a rate limiter in
+      our code works on top of TCP, not instead of it. Removing the back-off would need our own protocol
+      over UDP, and then we would have to detect loss and slow down ourselves. Without that, a fixed rate
+      keeps pushing into a full link, causes more loss, and is unfair to other services. A rate limiter
+      is still useful for protecting the receiver, so I would keep both.
     key_points:
     - id: kp_1
-      statement: States that AIMD provides fairness and automatic back-off on congestion.
+      statement: States that TCP's congestion control backs off when the network is congested, and shares
+        it fairly with other traffic.
       required: true
     - id: kp_2
-      statement: Notes that disabling AIMD requires a custom mechanism to detect loss and throttle.
+      statement: Notes that a fixed-rate sender without back-off can overload the path and hurt other
+        services, unless it detects loss itself.
       required: true
     - id: kp_3
-      statement: Mentions potential benefit of lower latency for small updates.
+      statement: Says small updates are more likely delayed by Nagle's algorithm or new connections, for
+        example fixed with TCP_NODELAY.
       required: false
     - id: kp_4
-      statement: Warns about possible network overload and impact on other services.
+      statement: Says a rate limiter in the application works on top of TCP, or that another algorithm
+        can be chosen.
       required: false
     hint_ladder:
-    - Consider what happens to other flows if you ignore congestion signals.
-    - Think about latency versus stability.
+    - Do small updates ever fill the congestion window?
+    - What else in TCP can hold back a small packet?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   routing__item_1:
-    stem: Your company just deployed a new data center and you need to integrate it into the existing
-      ISP network using BGP. Explain why you would prefer iBGP over eBGP for internal routing and what
-      potential routing loops you must guard against.
+    stem: Your company is connecting a new data center to its network, which already uses BGP and belongs
+      to one autonomous system. Explain why you would use iBGP between your own routers rather than eBGP,
+      and how iBGP avoids routing loops.
     modality: verbal
     round_types:
     - cn_verbal
@@ -545,29 +585,35 @@ items:
       weight: 0.7
     - id: concept:ip_addressing
       weight: 0.15
-    reference_answer: In an internal network we use iBGP because all routers belong to the same autonomous
-      system, so the AS_PATH attribute stays unchanged and we can apply consistent policies across the
-      data center. iBGP does not modify the next-hop, which is useful for keeping the original external
-      path information. However, iBGP does not automatically prevent loops; each iBGP speaker must see
-      the same route only once, which is why we either build a full mesh of iBGP sessions or deploy route
-      reflectors/ confederations. Without that, a route could be reflected back to its origin and be re-advertised
-      endlessly, creating a routing loop and a storm of updates.
+    reference_answer: 'eBGP runs between different autonomous systems, and iBGP runs between routers inside
+      the same one. Since our routers share one AS number, the sessions between them are iBGP. It carries
+      the routes we learned from outside to all our routers with their attributes intact, such as local
+      preference and AS path, so every router makes the same choice of exit. The loop protection differs.
+      eBGP adds its AS number to the path, and a router rejects a route that already contains its own.
+      Inside one AS that number is not added, so iBGP uses another rule: a route learned from one iBGP
+      neighbour is not passed on to another iBGP neighbour. That prevents loops, but it means every router
+      needs a session with every other, a full mesh. Route reflectors relax the rule to save sessions,
+      and mark routes with an originator ID and a cluster list to stay loop-free. iBGP also keeps the
+      next hop unchanged, so an internal protocol such as OSPF must be able to reach it.'
     key_points:
     - id: kp_1
-      statement: Describes that iBGP keeps all AS numbers the same inside the enterprise, avoiding external
-        AS path manipulation.
+      statement: Says iBGP is used between routers in the same autonomous system, and eBGP between different
+        ones.
       required: true
     - id: kp_2
-      statement: Explains that iBGP requires a full mesh or route reflectors to prevent routing loops
-        within the AS.
+      statement: Explains the rule that a route learned from one iBGP peer is not passed to another, because
+        the AS path cannot reveal a loop inside one AS.
       required: true
     - id: kp_3
-      statement: Mentions that without proper loop prevention, the same update could be re-advertised
-        indefinitely, causing routing storms.
+      statement: Says this rule makes a full mesh, or route reflectors, necessary.
+      required: true
+    - id: kp_4
+      statement: Mentions that iBGP keeps the next hop or other attributes unchanged, so the next hop
+        must be reachable internally.
       required: false
     hint_ladder:
-    - Think about how AS_PATH is used by BGP to detect loops.
-    - What mechanism does iBGP lack that eBGP has for loop avoidance?
+    - How does eBGP use the AS path to detect a loop?
+    - What happens to a route that an iBGP router learns from another iBGP router?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -587,37 +633,42 @@ items:
       weight: 0.7
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: Even though LSAs are flooding, OSPF may not install routes if the routers belong
-      to different area types – for example, a stub area will not accept external LSAs, so traffic to
-      those prefixes is black-holed. Another common cause is a security device or ACL on the outbound
-      interface that drops the traffic after the routing decision. To troubleshoot, I would first verify
-      the OSPF database and area types, then confirm that the routes appear in the routing table with
-      ‘show ip route’. Next, I would inspect interface ACLs or firewall rules, and finally check for LSDB
-      mismatches or passive interfaces that might be preventing route installation.
+    reference_answer: LSAs only show that the control plane is talking. Traffic follows the forwarding
+      table, and that can differ. So I would follow one failing destination hop by hop. On each router
+      I would ask three things. Is there a route to it, and is it the OSPF one, or does a static route
+      or a better source win? Does the forwarding table agree with the routing table? And is the next
+      hop reachable, with a valid ARP entry? Typical causes are a static route to a dead next hop, a summary
+      route that covers a subnet which is down, so packets reach the area border and are discarded, and
+      an access list or firewall that drops the traffic but lets OSPF through. A link can also pass small
+      hello packets and lose large ones, when the MTU is wrong. I would check that neighbours are in the
+      Full state, because an MTU mismatch leaves them stuck before it. Finally I would check the return
+      path, because a one-way failure looks the same from the sender.
     key_points:
     - id: kp_1
-      statement: Identifies that mismatched OSPF area types (e.g., stub vs. normal) can cause routes to
-        be omitted from the routing table.
+      statement: Separates the exchange of routing information from the actual forwarding of packets.
       required: true
     - id: kp_2
-      statement: Points out that a firewall ACL or security policy could be dropping packets even though
-        routes exist.
+      statement: Names a plausible cause, such as an access list, a static or summary route that discards
+        traffic, an unreachable next hop, or an MTU problem.
       required: true
     - id: kp_3
-      statement: Suggests checking for LSDB inconsistencies, MTU mismatches, or passive interfaces that
-        prevent route installation.
+      statement: Troubleshoots hop by hop, comparing the routing table, the forwarding table and the next
+        hop.
+      required: true
+    - id: kp_4
+      statement: Checks the OSPF neighbour state or database, or the return path.
       required: false
     hint_ladder:
-    - Look at the OSPF area configuration on the affected routers.
-    - Consider what happens after the routing decision is made.
+    - Do LSAs prove that data packets can cross the same path?
+    - How would you find the router where the packets stop?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   dns__q1:
-    stem: A client on your laptop tries to open https://example.com but the browser hangs after the DNS
-      lookup; what could cause the DNS resolution to fail in this scenario?
+    stem: A user opens https://example.com, and the browser hangs while it is still looking up the name.
+      What could cause the DNS lookup to fail or stall, and how would you find out which it is?
     modality: verbal
     round_types:
     - cn_verbal
@@ -629,42 +680,40 @@ items:
       weight: 0.7
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: The most common cause is a mis-configured recursive resolver – the client may be
-      pointing to a DNS server that is offline, has the wrong IP, or is blocked by a corporate firewall.
-      In that case the resolver never gets a response, so the browser waits indefinitely. Another possibility
-      is that a firewall or DNS-filtering device is dropping UDP/53 packets, effectively cutting off the
-      lookup. If the resolver does get a response but the authoritative servers for example.com are down
-      or returning SERVFAIL, the client will also see a hang because it cannot retrieve the final A or
-      AAAA record. Any of these issues break the DNS resolution step, causing the browser to stall before
-      establishing the TLS connection.
+    reference_answer: 'A hang, rather than a quick error, suggests that a query is getting no answer.
+      The first suspect is the resolver the laptop is set to use: it may be down, unreachable, or left
+      over from another network or a VPN. The second is a firewall that drops DNS traffic on port 53.
+      In both cases the client waits, retries and then gives up. The third is further away: the resolver
+      works, but the domain''s own name servers do not answer, so it keeps trying until it returns an
+      error called SERVFAIL. If the name did not exist, the answer NXDOMAIN would come back quickly. To
+      find out, I would run dig example.com, and then the same against a public resolver, such as dig
+      @1.1.1.1 example.com. If only the second works, my resolver is the problem. If neither works for
+      any name, it is the network. If only this domain fails, dig +trace shows where the chain stops.'
     key_points:
     - id: kp_1
-      statement: The resolver might be using an incorrect or unreachable recursive DNS server (mis-configured
-        DNS settings).
+      statement: The configured resolver may be wrong, down or unreachable.
       required: true
     - id: kp_2
-      statement: A DNS response could be blocked or tampered with by a firewall or DNS-based filtering,
-        preventing the client from receiving an answer.
+      statement: A firewall or filter may be dropping DNS queries or answers.
       required: true
     - id: kp_3
-      statement: Cache poisoning or expired TTL could cause the resolver to repeatedly query a dead authoritative
-        server.
+      statement: The domain's authoritative name servers may not be answering.
       required: false
     - id: kp_4
-      statement: If the domain's authoritative name servers are down, the resolver cannot obtain the final
-        A/AAAA record.
-      required: false
+      statement: Isolates the cause, for example by asking a different resolver or trying another domain
+        with dig or nslookup.
+      required: true
     hint_ladder:
-    - Think about the steps a resolver performs after receiving a query.
-    - Consider both configuration and external factors.
+    - Who does the laptop ask first?
+    - What would you learn by asking a different resolver?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
     drafted_by: openai/gpt-oss-120b
     drafted_at: '2026-10-07'
   dns__q2:
-    stem: Compare iterative and recursive DNS queries from the perspective of a recursive resolver – when
-      would you prefer one over the other?
+    stem: Compare recursive and iterative DNS queries. When a laptop looks up a name for the first time,
+      which kind does each party send, and why is it split that way?
     modality: verbal
     round_types:
     - cn_verbal
@@ -674,36 +723,35 @@ items:
     concepts:
     - id: concept:dns
       weight: 0.7
-    reference_answer: A recursive query asks the resolver to fetch the final answer, so the resolver contacts
-      the root, the TLD, and the authoritative name servers in sequence, returning the A/AAAA record to
-      the client. This hides the lookup complexity from the client and typically gives lower overall latency
-      for the client, but it puts the processing and network load on the resolver and on the upstream
-      DNS hierarchy. An iterative query, on the other hand, returns a referral – the IP of the next server
-      – and the client (or a forwarding resolver) follows the chain itself. Iterative mode is lighter
-      on the resolver and can be useful for forwarders or when you want to distribute load across the
-      DNS tree, but it adds round-trip latency for the client and requires the client to understand referrals.
-      In practice, recursive queries are the default for end-user resolvers, while iterative queries are
-      used internally by DNS servers and for special low-resource scenarios.
+    reference_answer: 'A recursive query says "find the final answer for me". An iterative query says
+      "tell me what you know", and the reply may be a referral to another server. In a normal lookup both
+      are used. The laptop sends one recursive query to its resolver, which is run by the provider, the
+      company or a public service. The resolver then sends iterative queries: to a root server, which
+      refers it to the servers for .com, then to those, which refer it to the domain''s own servers, and
+      those give the address. The resolver returns the result and caches it. The split makes sense. The
+      laptop stays simple, and one resolver''s cache serves many users, so most lookups never reach the
+      root. Root and top-level servers do not accept recursive work, because doing it for the whole world
+      would cost far too much. An open resolver that answers recursive queries from anyone can also be
+      abused to flood others, so recursion is normally limited to known clients.'
     key_points:
     - id: kp_1
-      statement: In a recursive query the resolver does all the work, contacting root, TLD, and authoritative
-        servers on behalf of the client.
+      statement: In a recursive query, the server asked must return the final answer or an error.
       required: true
     - id: kp_2
-      statement: In an iterative query the resolver returns a referral to the client, which then contacts
-        the next server itself.
+      statement: In an iterative query, the server returns the best it knows, often a referral to the
+        next server.
       required: true
     - id: kp_3
-      statement: Recursive queries reduce client complexity and latency for the client, but increase load
-        on the resolver and on the DNS infrastructure.
-      required: false
+      statement: Says the client sends a recursive query to its resolver, and the resolver sends iterative
+        ones to the root, top-level and authoritative servers.
+      required: true
     - id: kp_4
-      statement: Iterative queries are useful for DNS servers that act as forwarders or for low-power
-        devices that prefer minimal processing.
+      statement: 'Explains why: simple clients, a shared cache, or less load on the root and top-level
+        servers.'
       required: false
     hint_ladder:
-    - Recall who does the work in each mode.
-    - Think about network load and latency.
+    - Who does the walking in each kind of query?
+    - What does a root server reply?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -720,11 +768,14 @@ items:
     concepts:
     - id: concept:http_and_rest
       weight: 0.7
-    reference_answer: A 404 Not Found tells us that the HTTP request reached the server and was correctly
-      formed, but the server has no representation for the URI you asked for. It’s not a client-side syntax
-      error or a server failure; the resource simply isn’t present at that path. The client should verify
-      the endpoint, maybe query a different URL, or present a user-friendly error. The network stack worked
-      fine – the issue is purely about resource existence.
+    reference_answer: A 404 means the request reached a server that understood it, but found nothing to
+      return for that URL. So the network, DNS and the server itself are working. All 4xx codes say that
+      the request cannot be served as it was sent, while 5xx codes say that the server failed. The usual
+      reasons are a typing mistake in the path, a missing version prefix such as /v1, or an ID that does
+      not exist or was deleted. It does not say whether the absence is permanent. The code 410 says that.
+      Some APIs also return 404 on purpose instead of 403, so a stranger cannot learn that a private resource
+      exists. The client should check the URL and the ID, show a clear "not found" message, and not retry
+      the same request again and again, because the result will be the same.
     key_points:
     - id: kp_1
       statement: Explains that 404 means the server could not find a current representation of the requested
@@ -760,28 +811,31 @@ items:
       weight: 0.7
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: A 429 Too Many Requests response means the server has enforced a rate-limit policy
-      because the client sent more POST calls than allowed in a given window. This is a protective measure
-      to prevent overload and can also deter abuse, tying into basic network security. To stay RESTful,
-      the client should respect the Retry-After header, implement exponential back-off, and possibly batch
-      or throttle requests. On the server side you could tune the quota, use leaky-bucket or token-bucket
-      algorithms, and ensure the endpoint remains stateless and idempotent where applicable.
+    reference_answer: 'A 429 means the server, or a gateway in front of it, is limiting the rate and we
+      have gone over the quota. In a load test that is often caused by the test itself: all requests come
+      from one address or one API key, so they hit a per-client limit that real users, spread over many
+      accounts, would never reach. So I would first check which limit fired and how it counts. If the
+      limit is meant to protect the service, it is working. On the client side, I would read the Retry-After
+      header, wait that long, and add exponential back-off with some randomness, so that all clients do
+      not come back at once. Creating an order is not idempotent, so a retry should carry an idempotency
+      key, which lets the server recognise the same order. On the server side, I could raise the quota
+      if there is capacity, use a token bucket to allow short bursts, or accept orders into a queue and
+      answer 202.'
     key_points:
     - id: kp_1
-      statement: Identifies that 429 signals the server is applying rate limiting because the client exceeded
-        a configured request quota.
+      statement: Identifies that 429 means a rate limit was exceeded, and that it protects the service
+        from overload.
       required: true
     - id: kp_2
-      statement: Describes that rate limiting protects the service from overload and can be part of a
-        security strategy against abuse.
+      statement: Notes that a load test from one client or key can trigger a limit that real traffic would
+        not.
       required: false
     - id: kp_3
-      statement: Suggests mitigation actions such as exponential back-off, retry-after header handling,
-        or adjusting client request patterns, while preserving statelessness of the API.
+      statement: 'Suggests mitigation: respect Retry-After, back off exponentially, or adjust the quota
+        or the burst size.'
       required: true
     - id: kp_4
-      statement: Mentions that the API should still be idempotent where appropriate and that the client
-        can cache the Retry-After value.
+      statement: Mentions an idempotency key, so a retried POST does not create a second order.
       required: false
     hint_ladder:
     - What does the 4xx class of codes represent?
@@ -805,33 +859,34 @@ items:
       weight: 0.7
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: The delay can stem from several handshake phases. First, DNS lookup or the TCP three-way
-      handshake may be slow, especially on a congested link. Once the TCP connection is up, the client
-      sends a ClientHello; if the server presents a large certificate chain or the client must fetch revocation
-      data via OCSP or CRL, that adds time. Lack of session resumption forces a full handshake, which
-      is longer. To debug, I’d capture the flow with Wireshark to see where the pause occurs, test the
-      server with openssl s_client -tls1_2 -servername example.com, check whether OCSP stapling is enabled,
-      and verify the certificate chain size. On the client side I’d ensure the root store is up-to-date
-      and test on a different network to rule out latency.
+    reference_answer: First I would check that it really is the handshake. DNS, the TCP connection and
+      TLS happen one after the other, and curl can print the time of each step. If TLS is the slow part,
+      the cause is usually round trips or waiting. TLS 1.2 needs two round trips and TLS 1.3 only one,
+      so an old version on a long path is slow, and without session resumption every new connection pays
+      the full price. A long certificate chain may not fit in the first packets and costs one more round
+      trip. The client may also stop to ask the certificate authority whether the certificate was revoked.
+      OCSP stapling avoids that, because the server sends the proof itself. On the server, a busy CPU
+      or a slow key store delays the signature. I would capture the packets and see which message comes
+      after the gap, and use openssl s_client to see the version, the chain and whether the session is
+      resumed. The fixes are TLS 1.3, resumption, a short chain and keeping connections open.
     key_points:
     - id: kp_1
-      statement: Identifies that DNS resolution, TCP three-way handshake, or certificate validation can
-        add latency before TLS negotiation.
+      statement: Separates the TLS handshake from DNS and the TCP connection, for example with timings
+        from curl or a packet capture.
       required: true
     - id: kp_2
-      statement: Mentions possible server-side issues such as large certificate chain, OCSP/CRL checks,
-        or lack of session resumption.
+      statement: Names a cause inside the handshake, such as extra round trips, no session resumption,
+        a large certificate chain or a revocation check.
       required: true
     - id: kp_3
-      statement: 'Suggests practical debugging steps: capture traffic with Wireshark/tcpdump, check server
-        logs, test with openssl s_client, and verify OCSP stapling.'
+      statement: 'Suggests practical checks: a packet capture, openssl s_client, or the load on the server.'
       required: false
     - id: kp_4
-      statement: Notes that client-side problems like outdated root store or slow network can also contribute.
+      statement: Proposes a fix, such as TLS 1.3, session resumption, OCSP stapling or reusing connections.
       required: false
     hint_ladder:
-    - Think about each step of the TLS handshake and what external factors can affect them.
-    - Consider both client-side and server-side configurations.
+    - How would you measure each step before the first byte separately?
+    - How many round trips does each TLS version need?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -852,28 +907,32 @@ items:
       weight: 0.7
     - id: concept:http_and_rest
       weight: 0.15
-    reference_answer: Certificate pinning makes the client accept only a known certificate or its public
-      key. When the service is redeployed, the TLS termination may get a new cert—perhaps from an automated
-      renewal—so the pinned value no longer matches, and the client aborts the request. To avoid this,
-      I’d pin to the issuing CA’s public key instead of the leaf certificate, or use a key-rotation approach
-      where the new cert is deployed alongside the old one and the client is allowed to accept either
-      for a transition period. Another option is to implement a fallback to the system trust store after
-      a configurable number of pin failures, balancing security with availability.
+    reference_answer: 'Pinning means the client accepts only one particular certificate or public key,
+      even if another one is perfectly valid. If a deployment or an automatic renewal brings in a new
+      certificate with a new key, the pin no longer matches and the client refuses to connect. It is occasional
+      because of the rollout: some instances already present the new certificate while others still have
+      the old one. To avoid it, I would pin the public key rather than the whole certificate, and keep
+      the same key at renewal, or always ship a second, backup pin for the next key. New pins must reach
+      all clients before the server switches. Between our own services I would rather trust a private
+      certificate authority and use mutual TLS, so that any certificate it issues is accepted and rotation
+      just works. What I would not do is fall back to the normal trust store when a pin fails, because
+      then an attacker only has to make the pin fail.'
     key_points:
     - id: kp_1
-      statement: Explains that pinning ties the client to a specific server certificate or public key,
-        so rotating certificates breaks the check.
+      statement: Explains that pinning ties the client to one certificate or public key, so a new one
+        is rejected even if it is valid.
       required: true
     - id: kp_2
-      statement: Describes how automated certificate renewal (e.g., Let’s Encrypt) or rolling updates
-        can replace the cert, causing failures.
+      statement: Connects the failures to a certificate or key that was replaced, with old and new instances
+        running side by side.
       required: true
     - id: kp_3
-      statement: Proposes a mitigation such as pinning to the CA’s public key, using a trust-on-first-use
-        fallback, or implementing a key-rotation strategy with overlapping certificates.
-      required: false
+      statement: 'Proposes a safe strategy: a backup pin or overlapping keys, keeping the key at renewal,
+        or trusting a private certificate authority.'
+      required: true
     - id: kp_4
-      statement: Mentions the trade-off between strict security and operational flexibility.
+      statement: Mentions the trade-off between strictness and the effort of rotation, or that falling
+        back when a pin fails removes the protection.
       required: false
     hint_ladder:
     - Recall what certificate pinning validates.
@@ -900,35 +959,34 @@ items:
       weight: 0.15
     - id: concept:network_security_basics
       weight: 0.15
-    reference_answer: The hangs are usually a symptom of the server thread blocking on a socket operation.
-      If accept() or recv() is called in blocking mode without a timeout, a client that disconnects or
-      stops sending will leave the thread stuck, and subsequent requests queue up. Another common cause
-      is the listen backlog filling up because the process cannot accept fast enough, or the OS limit
-      on open file descriptors being reached, which makes new connections wait. To diagnose, I would enable
-      socket-level logging, inspect /proc/sys/net/core/somaxconn and ulimit -n, and use netstat or ss
-      to see sockets in LISTEN, ESTABLISHED, or TIME_WAIT. The fix is to set non-blocking mode or use
-      select/poll/epoll with a reasonable timeout, configure SO_RCVTIMEO, increase the backlog, and ensure
-      the process raises its FD limit. Also handling SIGPIPE and checking for zero-byte reads avoids accidental
-      hangs.
+    reference_answer: 'I would first find out where the time goes: before the connection is accepted,
+      or after it. If all worker threads are busy, for example blocked in recv() on clients that stopped
+      sending, nobody calls accept(). The queue of waiting connections fills up, new connection attempts
+      are dropped, and the client retries after about one second, then three, then seven. That matches
+      "hangs for several seconds". A process that has reached its limit of open file descriptors looks
+      similar, because accept() fails. The service may also be waiting for a slow dependency without a
+      timeout. To diagnose, I would look at ss -ltn, where a receive queue near its limit means accept
+      is too slow, check the counter of listen queue overflows, compare open descriptors with ulimit -n,
+      and take a stack dump to see where threads are blocked. The fixes are read, write and connect timeouts
+      on every socket, closing dead connections, and an event loop such as epoll instead of one thread
+      per client. A longer queue only buys time.'
     key_points:
     - id: kp_1
-      statement: Blocking accept()/recv() without a timeout can make the thread wait indefinitely if the
-        peer stops sending.
+      statement: A blocking accept(), recv() or call to another service without a timeout can hold a thread
+        for a long time.
       required: true
     - id: kp_2
-      statement: Exhausted file descriptor limit or backlog queue full can cause new connections to be
-        delayed.
+      statement: A full backlog or an exhausted file descriptor limit can delay or drop new connections.
       required: true
     - id: kp_3
-      statement: Using select/poll or setting socket options like SO_RCVTIMEO and SO_REUSEADDR mitigates
-        the issue.
+      statement: Fixes it with timeouts on the sockets, or with non-blocking I/O such as epoll.
       required: true
     - id: kp_4
-      statement: Checking for half-closed connections and handling SIGPIPE prevents unexpected termination.
+      statement: Diagnoses with ss or netstat, the descriptor count, or a stack dump of the blocked threads.
       required: false
     hint_ladder:
-    - Think about what happens after accept() returns.
-    - Consider both blocking behavior and resource limits.
+    - What happens to new connections when every thread is busy?
+    - How would you see where a thread is stuck?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
@@ -950,30 +1008,30 @@ items:
       weight: 0.15
     - id: concept:tcp_vs_udp
       weight: 0.15
-    reference_answer: You cannot have two independent processes both binding to 0.0.0.0:443 directly.
-      The usual solution is to bind one service to a different IP address on the same machine, leaving
-      port 443 free for HTTPS. If that isn’t possible, you place a TLS-terminating reverse proxy (like
-      Nginx or HAProxy) on port 443; it performs the TLS handshake, then based on ALPN or the HTTP request
-      path forwards the traffic either to the HTTPS backend or to the raw TCP service on a different internal
-      port. Another option is to use SO_REUSEPORT with careful load-balancing logic, but that is rarely
-      recommended. In practice, the proxy approach cleanly separates the protocols while keeping a single
-      public port.
+    reference_answer: 'Two programs cannot both listen on the same address and port. The kernel identifies
+      a listener by protocol, IP address and port, before it sees any data. The cleanest way is to separate
+      them there: give the server a second IP address and bind each service to its own, or move one of
+      them to another port if clients can change. If both must share one address and port 443, something
+      has to accept the connection first and look at it. HAProxy or a tool like sslh can read the first
+      bytes without decrypting them. A TLS connection begins with a ClientHello that names the host, so
+      it can be passed to the HTTPS service, and everything else goes to the old TCP service, each on
+      its own internal port. This only works if the client speaks first. SO_REUSEPORT is not a solution.
+      It shares one port between copies of the same service, and the kernel would spread connections between
+      our two services without knowing which one was meant.'
     key_points:
     - id: kp_1
-      statement: You can bind the existing TCP service to a specific IP address and bind the HTTPS listener
-        to another IP (or use different IP families).
+      statement: Two different services cannot both listen on the same IP address and port.
       required: true
     - id: kp_2
-      statement: Alternatively, use a single listener and implement Application-Layer Protocol Negotiation
-        (ALPN) or a proxy (e.g., Nginx) that inspects the first bytes to route to the correct backend.
+      statement: Separates them by binding each to its own IP address, or by moving one to another port.
       required: true
     - id: kp_3
-      statement: If both must share the exact same IP and port, you need a TLS-terminating reverse proxy
-        that terminates HTTPS and forwards plain TCP to the other service.
-      required: false
+      statement: Or puts one proxy on port 443 that looks at the first bytes, or the TLS host name, and
+        forwards to the right service.
+      required: true
     - id: kp_4
-      statement: Setting SO_REUSEPORT allows multiple processes to bind to the same port, but they must
-        coordinate to avoid race conditions.
+      statement: Knows that SO_REUSEPORT spreads connections between copies of one service, and cannot
+        tell two services apart.
       required: false
     hint_ladder:
     - Think about how the kernel distinguishes traffic before the application sees it.
@@ -998,28 +1056,35 @@ items:
       weight: 0.7
     - id: concept:ip_addressing
       weight: 0.15
-    reference_answer: A firewall can be set to drop traffic from suspicious source IP ranges or to rate-limit
-      connections per IP, effectively throttling a flood. By enabling stateful inspection, it only permits
-      packets that belong to an established TCP handshake, discarding stray SYN packets typical of a SYN-flood.
-      You can also create rules that block traffic to the service port unless it originates from known
-      clients. However, if attackers spoof IPs or use legitimate ports, the firewall alone may not stop
-      the flood; you’d need upstream DDoS mitigation, traffic scrubbing, or an intrusion-prevention system.
-      So the firewall mitigates the symptom but has limits against sophisticated volumetric attacks.
+    reference_answer: A firewall can reduce the flood, but it cannot always stop it. I would limit how
+      many new connections each source address may open per second, block ranges that are clearly part
+      of the attack, and close every port the service does not need. If it is a SYN flood, the attacker
+      opens connections and never finishes them. SYN cookies on the server or the firewall help there,
+      because no memory is used until the handshake is complete. The limits are important. With many sources,
+      each address may stay below any fair per-address limit, and real users behind one shared address
+      can be blocked by mistake. If the requests look like normal web traffic, a firewall that sees only
+      addresses and ports cannot tell them apart. That needs a web application firewall or limits in the
+      application. A stateful firewall also keeps a table of connections, which can fill up itself. And
+      if the flood is larger than our internet link, it is lost before it reaches us, so the provider
+      or a DDoS protection service must filter it upstream.
     key_points:
     - id: kp_1
-      statement: Describes setting up inbound rule blocks based on source IP ranges or rate-limiting thresholds.
+      statement: Describes rate limits per source, or blocking address ranges, for the attacked service.
       required: true
     - id: kp_2
-      statement: Mentions using stateful inspection to allow only established connections and drop new
-        SYN floods.
+      statement: 'Names a limit: many or spoofed sources, or requests that look legitimate, get past simple
+        rules.'
       required: true
     - id: kp_3
-      statement: Notes that firewalls cannot stop attacks that spoof IPs or use legitimate ports, requiring
-        upstream DDoS protection.
+      statement: Says a flood larger than the link must be filtered upstream, by the provider or a DDoS
+        protection service.
+      required: false
+    - id: kp_4
+      statement: Mentions SYN cookies, or that a stateful firewall's own connection table can fill up.
       required: false
     hint_ladder:
-    - Think about rule granularity – IP, port, and connection state.
-    - Consider what traffic a firewall sees versus what an attacker can disguise.
+    - What can a firewall tell from an address and a port?
+    - What if the flood is larger than your internet link?
     provenance: generated
     scored_use_approved: false
     theta_eligible: false
