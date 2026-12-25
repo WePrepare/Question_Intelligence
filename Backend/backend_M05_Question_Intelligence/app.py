@@ -25,7 +25,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import bank as bank_module
-from . import ontology
+from . import m04_client, ontology
 from .router import router
 
 log = logging.getLogger("uvicorn.error")
@@ -47,6 +47,9 @@ async def lifespan(_app: FastAPI):
         len(loaded.questions),
         len(loaded.playlist),
     )
+    # A retraction M04 was down for: sent now, in the background (FR-5.24).
+    if m04_client.pending_path().exists():
+        m04_client.retry_soon()
     yield
 
 

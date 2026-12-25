@@ -337,6 +337,8 @@ def select(
             forced = by_id.get(item_id)
             if forced is None or not visible_to(forced, req.candidate_id):
                 continue
+            if forced.quality.flagged_broken > 0:
+                continue  # reported as broken: no re-test is worth asking it again
             params = parameters_for(forced, req.round_type)
             candidate = Candidate(
                 forced,
@@ -392,6 +394,8 @@ def select(
     for question in fallback_playlist or []:
         if question.id in req.seen_item_ids or not req.on_concepts(question):
             continue
+        if question.quality.flagged_broken > 0:
+            continue  # the last resort is not a way back in for a broken question
         if question.usable_in(req.round_type) and visible_to(question, req.candidate_id):
             params = parameters_for(question, req.round_type)
             candidate = Candidate(

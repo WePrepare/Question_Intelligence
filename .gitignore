@@ -54,3 +54,6 @@ Backend/data/exposure_params.json
 Backend/data/exposure_params.tmp
 
 Backend/data/pending_retractions.jsonl
+
+# What students reported as broken (flags.py). Runtime data, not the bank.
+Backend/data/flag_log.jsonl
