@@ -644,6 +644,8 @@ def select(
         # round and tells the student honestly, which it cannot do if this
         # looks like a crash.
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if request.preview:
+        return result
     # A draft served is a draft a student met (usage.py, 2026-11-22): the
     # review queue puts the ones met most first.
     served = loaded.get(result.question_id)

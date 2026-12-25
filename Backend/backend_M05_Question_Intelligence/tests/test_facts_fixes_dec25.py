@@ -225,3 +225,29 @@ def test_m04_still_down_keeps_the_queue(monkeypatch):
 
     monkeypatch.setattr(m04_client, "_post", down)
     assert m04_client.retry_pending() == (0, 1)
+
+
+# ── looking ahead is not asking ──────────────────────────────────────────
+
+
+def test_a_preview_is_not_counted_as_a_question_asked(client):
+    from backend_M05_Question_Intelligence import exposure, usage
+
+    question = next(q for q in bank_module.load().questions if not q.scored_use_approved)
+    body = {
+        "candidate_id": str(CANDIDATE),
+        "session_id": str(uuid.uuid4()),
+        "round_type": question.round_types[0],
+        "only_concepts": [question.primary_concept],
+        "allow_drafts": True,
+    }
+
+    def ask(**extra):
+        r = client.post("/v1/questions/select", headers=STUDENT, json={**body, **extra})
+        assert r.status_code == 200
+        return r.json()
+
+    ask(preview=True)
+    assert exposure.events() == [] and not usage.counts()
+    asked = ask()
+    assert [e.item_id for e in exposure.events()] == [asked["question_id"]]
