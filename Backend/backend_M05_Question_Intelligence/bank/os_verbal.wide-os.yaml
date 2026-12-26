@@ -1,0 +1,185 @@
+# =============================================================================
+#  WIDE BANK: Operating systems, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: os_verbal
+provenance: generated
+items:
+  wos_os_job:
+    c: [system_calls]
+    d: intro
+    t: conceptual
+    q: "What does an operating system do for the programs that run on it?"
+    a: "It shares the machine between them. It decides which program gets the processor and for how long, gives each its own memory and keeps them apart, and offers files, network and devices through one set of calls. Without it, every program would have to handle the disk and the keyboard itself, and one faulty program could stop all the others."
+    k: ["!It shares the processor and memory between programs", "It keeps programs apart", "It offers files and devices through system calls"]
+    h: ["What would each program have to do by itself without it?"]
+    fu: ["Which part of the operating system stays in memory all the time?"]
+    m: "The operating system is the desktop you see."
+
+  wos_kernel_user:
+    c: [system_calls]
+    d: easy
+    t: conceptual
+    q: "Why do processors have a user mode and a kernel mode?"
+    a: "In user mode a program can't touch devices or other programs' memory. If it tries, the processor stops it and hands over to the kernel. Only the kernel runs with full rights. A program that needs a file asks through a system call, which switches to kernel mode, checks the rights, does the work and switches back. So one bad program can't bring down the whole machine."
+    k: ["!User mode has limited rights", "Only the kernel may touch the hardware", "A system call is the controlled way in"]
+    h: ["What happens when a program tries to read another's memory?"]
+    fu: ["What else, besides a system call, brings the processor into the kernel?"]
+    m: "Kernel mode is only for the administrator's programs."
+
+  wos_process_states:
+    c: [process_scheduling]
+    d: easy
+    t: conceptual
+    q: "Which states does a process go through, and what moves it from one to another?"
+    a: "New, ready, running, waiting and finished. A ready process has everything but the processor. The scheduler makes it running. When its time is up, it goes back to ready. If it needs a disk or a network answer, it goes to waiting, and back to ready when that arrives, not straight to running. Lots of processes in ready means that the processor is short."
+    k: ["!Ready, running and waiting are the main states", "Waiting for input moves it out of running", "After waiting it becomes ready, not running"]
+    h: ["Where does a process go when the disk has answered?"]
+    fu: ["What is a zombie process on Linux?"]
+    m: "A waiting process keeps using the processor until its data comes."
+
+  wos_starvation:
+    c: [process_scheduling]
+    d: core
+    t: scenario
+    q: "A system always runs the task with the highest priority, and one report has been waiting since morning. What is this called, and how do schedulers prevent it?"
+    a: "Starvation: new tasks with a higher priority keep arriving, so the report never gets a turn. The usual answer is ageing, which raises a task's priority the longer it waits. Another is to give each class of tasks a share of the time. Linux's normal scheduler tracks how much time each task has had and picks one that has had too little."
+    k: ["!Starvation: a task never gets its turn", "Ageing raises the priority with waiting time", "Or give every class a share of the time"]
+    h: ["What if a task's priority could change while it waits?"]
+    fu: ["How is starvation different from a deadlock?"]
+    m: "It's a deadlock, so the report must be stopped."
+
+  wos_fork_exec:
+    c: [process_vs_thread]
+    d: core
+    t: conceptual
+    q: "What happens on Linux when you type a command in the shell? Explain fork, exec and wait."
+    a: "The shell calls fork, which makes a child process, a copy of itself. The child calls exec, which replaces its program with the one you typed; the process id stays the same. The shell calls wait until the child ends and reads its exit code. With & it doesn't wait. The copy is cheap, because memory pages are shared until one of them writes."
+    k: ["!fork makes a copy of the shell", "exec replaces the program in the child", "The shell waits and reads the exit code"]
+    h: ["Which process turns into the new program?"]
+    fu: ["What does copy-on-write save here?"]
+    m: "exec creates the new process."
+
+  wos_crash_isolation:
+    c: [process_vs_thread]
+    d: core
+    t: tradeoff
+    q: "A server handles each client in a thread. One client's request crashes, and all clients are cut off. Why, and what would you change?"
+    a: "Threads share one process. An invalid memory access in one makes the operating system end the whole process, with all its threads. Separate processes have their own memory, so a crash stays in one, at the price of more memory and slower exchange of data. A common middle way is several worker processes with some threads each, and a parent that starts a new one when a worker dies."
+    k: ["!A crash ends the process with all its threads", "Processes keep the damage in one", "A few workers with threads, restarted by a parent"]
+    h: ["What do all the threads share?"]
+    fu: ["Why does an exception in a Java thread not end the whole program?"]
+    m: "Threads are fully separated from each other."
+
+  wos_semaphore_mutex:
+    c: [concurrency_synchronisation]
+    d: easy
+    t: conceptual
+    q: "What is the difference between a mutex and a semaphore?"
+    a: "A mutex lets one thread at a time into a section, and the thread that locked it must unlock it. A semaphore holds a number: each wait takes one, each signal gives one back, and at zero others wait. So it can let in five at once, for five database connections for example. Any thread may signal, so it also works for telling another thread that something is ready."
+    k: ["!A mutex allows one, and its owner releases it", "A semaphore counts and can allow several", "Any thread can signal a semaphore"]
+    h: ["What would you use to allow at most five threads?"]
+    fu: ["Is a semaphore with the value 1 the same as a mutex?"]
+    m: "A semaphore is a faster mutex."
+
+  wos_spin_or_sleep:
+    c: [concurrency_synchronisation]
+    d: hard
+    t: tradeoff
+    q: "When is a spinlock better than a lock that puts the thread to sleep?"
+    a: "A spinlock keeps checking in a loop. That's better when the wait is shorter than the time it takes to put a thread to sleep and wake it, and the holder is running on another core, as in short sections of the kernel. If the wait is long, or there's only one core, it burns processor time for nothing. Many locks do both: they spin briefly, then sleep."
+    k: ["!Spinning wastes the processor but avoids a switch", "Good for very short waits on several cores", "Bad for long waits or a single core"]
+    h: ["What does putting a thread to sleep cost?"]
+    fu: ["Why must code holding a spinlock never wait for a disk?"]
+    m: "A spinlock is always faster, because it never sleeps."
+
+  wos_readers_writers:
+    c: [concurrency_synchronisation]
+    d: core
+    t: design
+    q: "A price list is read thousands of times a second and changed once an hour. How would you protect it?"
+    a: "With one ordinary lock, readers wait for each other for no reason. A read-write lock lets many read together and gives a writer the place alone. Watch out that steady readers don't keep the writer waiting for ever. Simpler still: build a new list, then swap the reference in one atomic step. Readers use the old one or the new one, never half of each, and need no lock."
+    k: ["!Many readers may go in together, a writer alone", "Writers must not starve", "Or build a new copy and swap it in one step"]
+    h: ["Do two readers disturb each other?"]
+    fu: ["When is a read-write lock slower than a normal one?"]
+    m: "Reading never needs any protection."
+
+  wos_lock_order:
+    c: [deadlocks]
+    d: core
+    t: practical
+    q: "A transfer locks the sender's account, then the receiver's. Sometimes two transfers hang for ever. How do you prevent it?"
+    a: "If A pays B while B pays A, each holds one lock and waits for the other. Always lock in the same order, whichever way the money goes: the smaller account number first. Then no circle can form. Also useful are a time limit on waiting, after which it lets go and tries again, and doing nothing slow while holding the locks. Databases find the circle and end one transaction."
+    k: ["!Two transfers in opposite directions wait for each other", "Lock in a fixed order, such as by account number", "Or give up after a time and try again"]
+    h: ["What happens when A pays B and B pays A at the same moment?"]
+    fu: ["What must your program do when the database ends one of the two?"]
+    m: "Give each account two locks."
+
+  wos_pipe_shell:
+    c: [inter_process_communication]
+    d: intro
+    t: practical
+    q: "What happens in cat access.log | grep 500 | wc -l, and how do the programs talk to each other?"
+    a: "The shell starts three processes and joins them by pipes: the output of each is the input of the next. All run at the same time. A pipe is a small buffer in the kernel; when it's full, the writer waits, and when it's empty, the reader waits. So even a huge file needs little memory. The result is the number of lines that contain 500."
+    k: ["!Three processes run at the same time", "A pipe joins one's output to the next one's input", "A full pipe makes the writer wait"]
+    h: ["Does grep wait until cat has finished?"]
+    fu: ["What happens to cat if the reader ends early?"]
+    m: "cat writes everything to a temporary file first."
+
+  wos_shared_or_message:
+    c: [inter_process_communication]
+    d: hard
+    t: tradeoff
+    q: "Two processes on one machine exchange video frames, 60 a second. Would you use shared memory or a socket?"
+    a: "Shared memory, because a frame is large, and a socket copies it into the kernel and out again. Both processes see the same memory, so nothing is copied, but you must organise it yourself: several buffers, and a semaphore to say which is ready. If one crashes in the middle, the other must cope. For small messages, or if they may later run on two machines, a socket is simpler."
+    k: ["!Shared memory avoids copying large data", "It needs its own synchronisation", "Sockets are simpler and work between machines"]
+    h: ["How often is each frame copied with a socket?"]
+    fu: ["How would you send only a small \"ready\" signal through a socket?"]
+    m: "Shared memory needs no locks, because the system handles it."
+
+  wos_page_fault:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What is a page fault, and is it always a problem?"
+    a: "The program uses an address whose page isn't in memory right now, so the processor hands over to the kernel. If the page is already somewhere in memory, the kernel only connects it, which is quick: a minor fault. If it must be read from the disk, it's a major fault and far slower. A few are normal, as when a program starts. If the address isn't allowed at all, the program gets a segmentation fault."
+    k: ["!The page isn't connected or not in memory", "Minor faults are quick, major ones read from the disk", "Many major faults mean that memory is short"]
+    h: ["Where could the page be at that moment?"]
+    fu: ["How does reading a file through mmap use page faults?"]
+    m: "Every page fault is an error in the program."
+
+  wos_thrashing_sign:
+    c: [page_replacement]
+    d: core
+    t: debugging
+    q: "A computer with many programs open becomes extremely slow. The disk is busy and the processor is almost idle. What is happening, and what helps?"
+    a: "It's thrashing. The programs together need more pages than fit in memory, so the system keeps throwing out pages that are needed again a moment later. Every one is waiting for the disk, so the processor has little to do. Close programs or add memory. A server should run fewer jobs at once, so that each one's working set, the pages it's using now, fits."
+    k: ["!More pages are needed than fit in memory", "The time goes into moving pages to and from the disk", "Run less at once, or add memory"]
+    h: ["What are all the programs waiting for?"]
+    fu: ["Why doesn't starting more programs raise the use of the processor here?"]
+    m: "The processor is too weak."
+
+  wos_belady:
+    c: [page_replacement]
+    d: easy
+    t: conceptual
+    q: "Does more memory always mean fewer page faults?"
+    a: "With LRU or the optimal method, yes: a larger memory always holds at least the pages a smaller one would. With FIFO it can go the wrong way, and that's called Belady's anomaly: for some orders of pages, four frames give more faults than three, because FIFO throws out the oldest page even when it's used all the time. It's rare in practice, but it shows why real systems use something close to LRU."
+    k: ["!With LRU more memory never gives more faults", "FIFO can have more faults with more frames", "This is Belady's anomaly"]
+    h: ["Which page does FIFO throw out, however often it's used?"]
+    fu: ["How do real systems come close to LRU without recording every access?"]
+    m: "More memory always gives fewer faults, whatever the method."
+
+  wos_delete_open_file:
+    c: [file_systems]
+    d: core
+    t: debugging
+    q: "You delete a 50 GB log file on a Linux server, but the disk stays full. Why?"
+    a: "Deleting removes the name from the directory, not the data. The file is really freed only when no name points to it and no program has it open. The service still has it open and goes on writing. lsof +L1 shows such files. Restart the service, or have it open its log again. Next time, empty the file instead, or use logrotate."
+    k: ["!Deleting only removes the name", "The space stays used while a program has the file open", "Restart it, or make it open the log again"]
+    h: ["Who might still be using the file?"]
+    fu: ["What is the difference between a hard link and a symbolic link?"]
+    m: "The disk needs to be defragmented."

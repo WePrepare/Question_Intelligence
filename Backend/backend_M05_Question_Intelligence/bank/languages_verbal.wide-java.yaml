@@ -1,0 +1,657 @@
+# =============================================================================
+#  WIDE BANK: Java (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: languages_verbal
+provenance: generated
+items:
+  wj_jdk_jvm:
+    c: [java_language]
+    d: intro
+    t: conceptual
+    f: "the JVM and memory"
+    q: "What are the JDK, the JRE and the JVM, and which one do you need to compile a program?"
+    a: "The JVM runs bytecode. The JRE is the JVM plus the standard libraries, enough to run a program. The JDK is all of that plus tools such as the compiler javac, the debugger and jar, so compiling needs the JDK. Since Java 11 most vendors ship only a JDK, and you can build a small runtime of your own with jlink."
+    k: ["!The JVM runs bytecode", "The JRE adds the libraries needed to run", "The JDK adds javac and other tools, so compiling needs it"]
+    h: ["Which of the three contains javac?"]
+    fu: ["Why can the same class file run on Windows and Linux?"]
+    m: "The JVM compiles your .java files."
+
+  wj_bytecode_jit:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "the JVM and memory"
+    q: "Java is called both compiled and interpreted. What really happens from your source file to the processor?"
+    a: "javac turns the source into bytecode, which no processor runs directly. The JVM starts by interpreting it and counts how often each method runs. Methods used a lot are compiled to machine code by the JIT compiler while the program runs, using what it has seen so far. That's why a Java service is slow for its first requests and gets faster."
+    k: ["!javac produces bytecode", "The JVM interprets it at first", "The JIT compiles the methods used most to machine code"]
+    h: ["Why does a Java server get faster after a few minutes?"]
+    fu: ["How would this affect a speed test you write by hand?"]
+    m: "Java is only interpreted, so it is always slow."
+
+  wj_pass_by_value:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "the JVM and memory"
+    q: "A method receives a list, adds an item to it, then sets its parameter to a new list. What does the caller see, and why?"
+    a: "The caller sees the added item but not the new list. Java always passes by value, and for an object the value copied is the reference. Both variables point to the same list, so a change to the list is visible. Setting the parameter only changes the method's own copy of the reference."
+    k: ["!Java always passes by value", "For objects the reference is copied", "Changing the object is visible, reassigning the parameter is not"]
+    h: ["What exactly is copied when you pass an object?"]
+    fu: ["How could a method give the caller a different list?"]
+    m: "Objects are passed by reference, so the caller gets the new list."
+
+  wj_string_compare:
+    c: [java_language]
+    d: easy
+    t: debugging
+    f: "the JVM and memory"
+    q: "Comparing two strings with == works for literals in your test, and fails for text a user typed. Why?"
+    a: "== asks whether both variables point to the same object. Equal literals share one object in the string pool, so it happens to be true. Text read while the program runs is a new object, so == is false even when the letters match. Use equals, or Objects.equals when either could be null."
+    k: ["!== compares references", "Literals share one object in the string pool", "Use equals to compare the text"]
+    h: ["Where do string literals live?"]
+    fu: ["What does intern() do?"]
+    m: "== compares the characters of two strings."
+
+  wj_string_immutable:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "the JVM and memory"
+    q: "Why are strings immutable in Java, and what do you gain from it?"
+    a: "Once made, a String never changes; methods such as replace return a new one. That makes it safe to share one object between threads and in the string pool, to store its hash code once, and to use it as a map key that can't change under you. It's also safer: a file path that was checked can't be altered afterwards. The cost is a new object for every change."
+    k: ["!Methods return a new string, the old one stays", "Safe to share between threads and in the pool", "Safe and fast as a map key"]
+    h: ["What would happen to a HashMap if a key could change?"]
+    fu: ["When do you use StringBuilder instead?"]
+    m: "Strings are immutable because they're declared final in your code."
+
+  wj_string_loop:
+    c: [java_language]
+    d: easy
+    t: optimisation
+    f: "the JVM and memory"
+    q: "Building a report by adding to a String inside a loop of 100,000 lines takes minutes. What is slow, and what do you do?"
+    a: "Each += makes a new string and copies everything written so far, so the work grows with the square of the number of lines. Use one StringBuilder outside the loop, append to it, and call toString once at the end. The compiler improves a single expression with +, but not one that's spread over a loop."
+    k: ["!Each += copies the whole text again", "The work grows with the square of the length", "Use one StringBuilder and call toString at the end"]
+    h: ["How many characters are copied on the last round of the loop?"]
+    fu: ["When would you write straight to a file instead?"]
+    m: "The compiler turns every + into a StringBuilder, so it makes no difference."
+
+  wj_integer_cache:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "the JVM and memory"
+    q: "Two Integer variables both hold 100 and == says true. With 1000 it says false. Explain."
+    a: "Boxing an int calls Integer.valueOf, which keeps ready-made objects for -128 to 127. So both 100s are the same object, while each 1000 is normally a new one, and == compares objects. Compare with equals, or unbox to int first. It's best not to use Integer where an int will do."
+    k: ["!Small values from -128 to 127 are cached", "== compares objects, not numbers", "Use equals or compare as int"]
+    h: ["What does boxing do behind the scenes?"]
+    fu: ["What does == do when one side is an int and the other an Integer?"]
+    m: "1000 is too big for Integer."
+
+  wj_unbox_null:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "the JVM and memory"
+    q: "The line int age = map.get(name); throws a NullPointerException, though the map isn't null. What happened?"
+    a: "The map holds Integer objects, and get returns null when the name isn't there. Putting that into an int makes Java call intValue on null, which fails. Use getOrDefault with a sensible value, or keep it as an Integer and check for null. Choose with care: an unknown age shouldn't quietly become 0."
+    k: ["!get returns null for a missing key", "Unboxing null throws the exception", "Use getOrDefault or check for null first"]
+    h: ["What type does the map really store?"]
+    fu: ["How do you tell a missing key from a key stored with null?"]
+    m: "get returns 0 when a key is missing."
+
+  wj_gc_generations:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "the JVM and memory"
+    q: "Why do Java garbage collectors divide the heap into a young and an old part?"
+    a: "Most objects die soon after they're made. New ones go into the young part, which is cleaned often and quickly, because only the few that survive are copied out and the rest costs nothing. Objects that survive several rounds move to the old part, which is cleaned less often and costs more. A program that creates lots of short-lived objects is usually fine."
+    k: ["!Most objects die young", "The young part is cleaned often and cheaply", "Survivors move to the old part"]
+    h: ["What is the cost of an object that is already dead when the young part is cleaned?"]
+    fu: ["What does it suggest if the old part keeps growing?"]
+    m: "The collector counts references to each object."
+
+  wj_oom_steps:
+    c: [java_language]
+    d: core
+    t: practical
+    f: "the JVM and memory"
+    q: "A service dies every night with OutOfMemoryError: Java heap space. How do you find out what fills the memory?"
+    a: "Start it with -XX:+HeapDumpOnOutOfMemoryError, so it writes a dump when it happens. Open that in a tool such as Eclipse MAT and see which objects hold the most and what keeps them alive. Compare with the time: a nightly job may load a whole table at once. Fix the cause, by reading in pages or limiting a cache. A larger heap only helps if the load is normal."
+    k: ["!Get a heap dump when it fails", "Look for the biggest objects and what holds them", "Fix the cause before making the heap larger"]
+    h: ["What can the JVM save at the moment it runs out?"]
+    fu: ["How would you tell a leak from a job that simply needs more memory?"]
+    m: "Call System.gc() before the job starts."
+
+  wj_threadlocal_leak:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "the JVM and memory"
+    q: "A web app keeps each user's details in a ThreadLocal. After some time one user sees another's name. How is that possible?"
+    a: "The server reuses a small pool of threads. A ThreadLocal belongs to the thread, not to the request, so a value that isn't cleared is still there when the same thread serves the next person. Call remove in a finally block or in the filter that set it. Values left behind also hold memory for as long as the thread lives."
+    k: ["!Pool threads are reused between requests", "The value stays with the thread", "Clear it with remove in a finally block"]
+    h: ["Does a new request always get a new thread?"]
+    fu: ["How else could you pass the user through the code?"]
+    m: "A ThreadLocal is cleared at the end of each request."
+
+  wj_final_finally:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "the JVM and memory"
+    q: "What do final, finally and finalize mean in Java?"
+    a: "final on a variable means it's set once, on a method that it can't be overridden, on a class that it can't be extended. finally is the block after try that runs whether or not an exception was thrown, used for cleaning up. finalize was a method the collector might call before removing an object; it's unreliable and deprecated, so use try-with-resources instead."
+    k: ["!final: set once, not overridden, or not extended", "finally runs with or without an exception", "finalize is deprecated and shouldn't be used"]
+    h: ["Which one belongs to exception handling?"]
+    fu: ["Can you add to a list that is declared final?"]
+    m: "A final list can't be changed."
+
+  wj_checked_unchecked:
+    c: [java_language]
+    d: core
+    t: tradeoff
+    f: "the JVM and memory"
+    q: "How do you decide between a checked and an unchecked exception for your own code?"
+    a: "A checked exception must be caught or declared, so use it when the caller can do something sensible about it, such as a missing file they can choose again. Use an unchecked one, a RuntimeException, for mistakes in the program such as a bad argument. Too many checked ones make people write empty catch blocks, so many libraries now use unchecked ones and document them."
+    k: ["!Checked must be caught or declared", "Use it when the caller can recover", "Unchecked is for programming mistakes"]
+    h: ["Can the caller do anything about it?"]
+    fu: ["What would you do with a checked exception inside a lambda?"]
+    m: "Checked exceptions are the ones that crash the program."
+
+  wj_try_resources:
+    c: [java_language]
+    d: easy
+    t: practical
+    f: "the JVM and memory"
+    q: "Your code opens a database connection and sometimes never closes it. How does try-with-resources help?"
+    a: "Anything that implements AutoCloseable can be opened in the brackets after try. Java closes it when the block ends, whether normally or by an exception, in the reverse order of opening. It also keeps the first exception and attaches one thrown while closing as suppressed. With a hand-written finally it's easy to forget one, or to hide the real error."
+    k: ["!It works with anything AutoCloseable", "Closed at the end, even after an exception", "The first exception isn't lost"]
+    h: ["What must a class implement to be used there?"]
+    fu: ["In which order are two resources closed?"]
+    m: "It catches all exceptions, so you need no catch."
+
+  wj_swallowed:
+    c: [java_language]
+    d: easy
+    t: debugging
+    f: "the JVM and memory"
+    q: "A payment sometimes fails and there is nothing in the logs. You find catch (Exception e) { } in the code. What is wrong, and how should it look?"
+    a: "The empty block hides every failure, even a bug nobody expected, and the program goes on as if the payment had worked. Catch only what you can handle, and do something: try again, tell the user, or undo. Otherwise let it go up to one place that logs it. If you wrap it, pass the original along so its stack trace isn't lost."
+    k: ["!An empty catch hides the failure", "Catch only what you can handle", "Log it with its cause, or let it go up"]
+    h: ["What does the caller believe after this block?"]
+    fu: ["Why is log.error(e.getMessage()) not enough?"]
+    m: "Catching Exception makes the code safe."
+
+  wj_class_not_found:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "the JVM and memory"
+    q: "What is the difference between ClassNotFoundException and NoClassDefFoundError, and what do you check first?"
+    a: "ClassNotFoundException comes when code asks for a class by its name, with Class.forName for example, and it isn't there. NoClassDefFoundError comes when a class was there at compile time and the JVM can't load it now: a missing or different jar, or a static block that failed earlier. Check which jars are really on the class path, and look further up the log for the first error."
+    k: ["!The first: a class asked for by name isn't found", "The second: present when compiled, not loadable now", "Check the class path and earlier errors in the log"]
+    h: ["Which of them can happen after a static block has failed?"]
+    fu: ["How do you find two versions of one library in a build?"]
+    m: "They're the same thing with two names."
+
+  wj_generics_erasure:
+    c: [java_language]
+    d: hard
+    t: conceptual
+    f: "the JVM and memory"
+    q: "Why can't you write new T[] or check x instanceof List<String> in Java?"
+    a: "Generics are checked by the compiler and then removed; this is called type erasure. While the program runs, a List<String> and a List<Integer> are both just List, and T is Object or its bound. So the JVM can't create an array of T or check the element type. Pass a Class<T>, or use a List<T> in place of an array."
+    k: ["!Generic types are removed after compiling", "At run time the element type isn't known", "Pass a Class<T> or use a list"]
+    h: ["What does the JVM know about T while running?"]
+    fu: ["Why was it designed this way?"]
+    m: "Generics make the program slower because they're checked while it runs."
+
+  wj_wildcards:
+    c: [java_language]
+    d: hard
+    t: conceptual
+    f: "collections"
+    q: "When do you write List<? extends Number> and when List<? super Integer>?"
+    a: "Use extends when you only read: every element is at least a Number, but you can't add one, because the list might really be a List<Double>. Use super when you only write: an Integer fits into a list of Integer, Number or Object, but what you read is only an Object. The short rule is producer extends, consumer super. If you do both, use the exact type."
+    k: ["!extends for reading, and you can't add", "super for writing Integers", "Producer extends, consumer super"]
+    h: ["Could you safely add an Integer to a List<Double>?"]
+    fu: ["Why is List<Integer> not a List<Number>?"]
+    m: "List<Integer> is a List<Number>, because Integer is a Number."
+
+  wj_default_methods:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "the JVM and memory"
+    q: "Why did Java 8 allow methods with a body in interfaces, and what happens if two interfaces give the same one?"
+    a: "Before that, adding a method to an interface broke every class that implemented it. A default method lets an interface such as Collection grow, with stream() for example, while old classes keep working. If a class gets the same default from two unrelated interfaces, it doesn't compile until the class overrides it. It can choose one with A.super.method()."
+    k: ["!New methods can be added without breaking old classes", "Two equal defaults don't compile", "The class must override and can choose one"]
+    h: ["What would have happened to all List classes when stream() was added?"]
+    fu: ["What can an abstract class still do that an interface can't?"]
+    m: "The first interface in the list wins."
+
+  wj_static_instance:
+    c: [java_language]
+    d: intro
+    t: conceptual
+    f: "the JVM and memory"
+    q: "What is the difference between a static and an instance member of a class?"
+    a: "A static member belongs to the class, and there's only one of it, however many objects exist. An instance member belongs to each object, so each has its own value. Static methods can be called without an object and can't use this. Use static for constants and helpers without state. Shared static data that changes is risky with several threads and hard to test."
+    k: ["!static belongs to the class and exists once", "Instance members belong to each object", "A static method has no this"]
+    h: ["How many copies are there when you make ten objects?"]
+    fu: ["Can a static method be overridden?"]
+    m: "A static variable can't be changed."
+
+  wj_record_class:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "the JVM and memory"
+    q: "What does a record give you, and when would you not use one?"
+    a: "record Point(int x, int y) {} creates a class with final fields, a constructor, accessors x() and y(), and equals, hashCode and toString based on the fields. It suits data that only carries values, such as a request or a pair. Don't use one if the object must change, extend another class, or hide its fields. A list inside it can still change, so copy it in the constructor."
+    k: ["!It makes the constructor, accessors, equals, hashCode and toString", "Its fields are final", "Not for objects that change or extend a class"]
+    h: ["Which methods do you normally write by hand for a data class?"]
+    fu: ["How do you check the values given to a record?"]
+    m: "A record is fully immutable whatever it holds."
+
+  wj_optional_use:
+    c: [java_language]
+    d: core
+    t: tradeoff
+    f: "streams and lambdas"
+    q: "When is Optional a good choice, and where should you avoid it?"
+    a: "It's good as the return type of a method that may find nothing, such as findByEmail, because the caller sees it in the signature and must decide. Use map, orElse or orElseThrow on it. Avoid it for fields and parameters, and never return null in its place. Calling get without checking is no better than null. For a list, return an empty list."
+    k: ["!Good as a return type when there may be no result", "Use map, orElse or orElseThrow, not a bare get", "Not for fields, parameters or lists"]
+    h: ["Who has to know that there may be no result?"]
+    fu: ["What is the difference between orElse and orElseGet?"]
+    m: "Optional should replace every null in the program."
+
+  wj_enum_status:
+    c: [java_language]
+    d: easy
+    t: design
+    f: "the JVM and memory"
+    q: "An order's status is stored as the numbers 0, 1 and 2 throughout the code. Why is an enum better?"
+    a: "With numbers, any int is accepted, and nobody knows what 2 means. An enum has only the allowed values, so the compiler catches a wrong one, and the code reads OrderStatus.SHIPPED. It can have fields and methods, such as canCancel(), and a switch expression without a default must handle every case. In the database, store its name, not its position, which changes when someone reorders them."
+    k: ["!Only allowed values compile", "The names explain themselves and can carry methods", "Store the name, not the ordinal"]
+    h: ["What stops someone from passing 7?"]
+    fu: ["How does EnumMap differ from HashMap?"]
+    m: "An enum is only a list of numbers with names."
+
+  wj_hashmap_inside:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "collections"
+    q: "What happens inside a HashMap when you put a key and later get it?"
+    a: "It takes the key's hashCode and works out a bucket from it. In that bucket it compares with equals to find the same key, and replaces the value or adds a new entry. get does the same search. When the map is three quarters full, it doubles its size and spreads the entries again. A bucket with many entries becomes a tree, so bad hashes cost less."
+    k: ["!hashCode chooses the bucket", "equals finds the key within it", "It grows at three quarters full"]
+    h: ["Which two methods of the key are used, and in which order?"]
+    fu: ["What is the worst case for get, and why?"]
+    m: "The map compares the key with every other key."
+
+  wj_fail_fast:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "collections"
+    q: "You remove items from an ArrayList inside a for-each loop and get a ConcurrentModificationException, though there is only one thread. Why?"
+    a: "The for-each uses an iterator, which remembers how many times the list had been changed. When you call list.remove yourself, the count no longer fits, and the next step throws. It has nothing to do with threads. Use removeIf with a condition, or the iterator's own remove. The check isn't a promise: removing the second-to-last item can slip through without an exception."
+    k: ["!The iterator notices a change it didn't make", "One thread is enough", "Use removeIf or the iterator's remove"]
+    h: ["Who is keeping track of the position in the list?"]
+    fu: ["Which collections allow changes during a loop?"]
+    m: "Another thread must be changing the list."
+
+  wj_remove_int:
+    c: [java_language]
+    d: easy
+    t: debugging
+    f: "collections"
+    q: "A List<Integer> holds 5, 6 and 7. You call list.remove(1) to delete the number 1 and lose the 6. What happened?"
+    a: "List has two remove methods: one takes an int position and one takes an object. With a plain int, Java picks the position, so the element at index 1, the 6, is removed. To remove a value, pass an object: list.remove(Integer.valueOf(1)). That removes the first one equal to it and returns false if there is none."
+    k: ["!There are two overloads, by position and by object", "An int chooses the position", "Use Integer.valueOf to remove a value"]
+    h: ["Which version of remove does an int match exactly?"]
+    fu: ["What happens with remove(5) on a list of three?"]
+    m: "remove always looks for the value."
+
+  wj_comparable:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "collections"
+    q: "What is the difference between Comparable and Comparator?"
+    a: "Comparable is implemented by the class itself, with compareTo, and gives its one natural order, such as dates by time. Comparator is a separate object that compares two others, so you can have as many orders as you like, even for classes you can't change. For example, list.sort(Comparator.comparing(Employee::getName).thenComparing(Employee::getAge))."
+    k: ["!Comparable is the class's own single order", "Comparator is outside the class, and there can be many", "Comparators can be combined with thenComparing"]
+    h: ["Who knows how to compare: the object, or somebody else?"]
+    fu: ["How do you sort in reverse, with nulls last?"]
+    m: "A class can have only one Comparator."
+
+  wj_compare_minus:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "collections"
+    q: "A comparator written as (a, b) -> a.score - b.score sorts correctly in all tests, then goes wrong with real data. What is the bug?"
+    a: "The subtraction can overflow. If a is a large positive number and b a large negative one, the result wraps round to a negative number, so the order is wrong. Sorting may even fail with \"Comparison method violates its general contract\". Use Integer.compare(a.score, b.score) or Comparator.comparingInt. The tests only used small numbers."
+    k: ["!The subtraction can overflow and change sign", "Then the order is wrong or sorting throws", "Use Integer.compare or comparingInt"]
+    h: ["What is two billion minus minus two billion in an int?"]
+    fu: ["Why is casting a difference of doubles to int also wrong?"]
+    m: "int never overflows in Java; it throws an exception."
+
+  wj_unmodifiable:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "collections"
+    q: "You return Collections.unmodifiableList(items) so nobody can change it, yet the caller sees it change. Why, and what is different with List.copyOf?"
+    a: "unmodifiableList is only a read-only view of your list. The caller can't add to it, but when your class changes its own list, the view shows it. List.copyOf makes a separate list that never changes, though the objects inside can still change. It costs a copy and doesn't accept null. Choose the view if callers should see updates."
+    k: ["!unmodifiableList is a view of the same list", "Changes to the original show through", "List.copyOf makes a separate one"]
+    h: ["Is there one list in memory, or two?"]
+    fu: ["What does List.of do when you try to add to it?"]
+    m: "unmodifiableList makes a copy of the list."
+
+  wj_lru_map:
+    c: [java_language]
+    d: core
+    t: coding
+    f: "collections"
+    q: "How would you build a small cache in Java that throws out the entry used longest ago?"
+    a: "Extend LinkedHashMap with accessOrder set to true in its constructor, so each get moves an entry to the end. Override removeEldestEntry to return size() > limit, and the oldest one is removed after a put. Everything stays constant time. It isn't safe with several threads: wrap it with synchronizedMap, or use a library such as Caffeine for real work."
+    k: ["!LinkedHashMap with access order", "Override removeEldestEntry with the limit", "Not safe for several threads by itself"]
+    h: ["Which map remembers an order as well as the keys?"]
+    fu: ["Why must even get be protected when there are several threads?"]
+    m: "HashMap removes old entries when it's full."
+
+  wj_aslist:
+    c: [java_language]
+    d: easy
+    t: debugging
+    f: "collections"
+    q: "Arrays.asList(1, 2, 3).add(4) throws UnsupportedOperationException. Why, and how do you get a normal list?"
+    a: "Arrays.asList gives a list that sits directly on the array, and an array can't grow. You can set an element, which also changes the array, but not add or remove. For a normal list write new ArrayList<>(Arrays.asList(1, 2, 3)). Take care with int[]: Arrays.asList on it gives a list with one element, the array itself."
+    k: ["!The list is a view on a fixed-size array", "set works, add and remove don't", "Wrap it in a new ArrayList"]
+    h: ["Can an array change its length?"]
+    fu: ["How do you turn an int[] into a List<Integer>?"]
+    m: "Arrays.asList returns an ArrayList from java.util."
+
+  wj_stack_deque:
+    c: [java_language]
+    d: easy
+    t: tradeoff
+    f: "collections"
+    q: "Java has a class called Stack. Why is ArrayDeque recommended instead?"
+    a: "Stack extends Vector, so each call takes a lock you don't need, and it lets you insert in the middle, which a stack shouldn't allow. ArrayDeque is faster, works as a stack with push and pop, and as a queue with offer and poll. It doesn't accept null. Declare the variable as Deque, so the class can change later."
+    k: ["!Stack is old, locked and based on Vector", "ArrayDeque is faster and works as stack and queue", "ArrayDeque doesn't accept null"]
+    h: ["Which class does Stack extend?"]
+    fu: ["Which queue would you use to always take the smallest item first?"]
+    m: "ArrayDeque is only for queues."
+
+  wj_set_choice:
+    c: [java_language]
+    d: intro
+    t: conceptual
+    f: "collections"
+    q: "What are the differences between HashSet, LinkedHashSet and TreeSet?"
+    a: "All three hold each element once. HashSet gives no order and is the fastest, with constant time for add and contains. LinkedHashSet remembers the order you added things, for a little more memory. TreeSet keeps them sorted, takes logarithmic time, and can answer questions such as the next larger element. Use HashSet unless you need an order."
+    k: ["!HashSet: fastest, no order", "LinkedHashSet: order of adding", "TreeSet: sorted, logarithmic time"]
+    h: ["Which one can give you the next larger element?"]
+    fu: ["What must elements provide to go into a TreeSet?"]
+    m: "HashSet returns elements in the order they were added."
+
+  wj_equals_contract:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "equals and hashCode"
+    q: "What rules must a correct equals method follow?"
+    a: "An object equals itself. If a equals b, then b equals a. If a equals b and b equals c, a equals c. The answer stays the same while nothing changes, and equals(null) is false, not an exception. Whenever two objects are equal, their hashCode must be the same too. Records and IDE tools write it for you, which avoids most mistakes."
+    k: ["!Reflexive, symmetric and transitive", "equals(null) is false", "Equal objects have equal hash codes"]
+    h: ["What should happen if you swap the two objects?"]
+    fu: ["Can two unequal objects have the same hashCode?"]
+    m: "Two objects with the same hashCode are equal."
+
+  wj_mutable_key:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "equals and hashCode"
+    q: "You put an Employee into a HashSet, then change their email. Now contains returns false for the same object. Why?"
+    a: "The email is part of hashCode. The object was put into the bucket for its old hash, and after the change the search looks in a different one, so it isn't found, though it's still in the set. It can't be removed either. Use fields that never change, such as an id, or make keys immutable. If you must change one, remove it first and add it again."
+    k: ["!The hash changed after it was stored", "The search looks in another bucket", "Use unchanging fields for equals and hashCode"]
+    h: ["Which bucket is the object in, and which one is searched?"]
+    fu: ["How would iterating over the set show the problem?"]
+    m: "HashSet moves an object when its fields change."
+
+  wj_equals_subclass:
+    c: [java_language]
+    d: hard
+    t: design
+    f: "equals and hashCode"
+    q: "In equals, should you check the type with instanceof or with getClass? What goes wrong with each?"
+    a: "With instanceof, a Point can equal a ColourPoint, but if ColourPoint also compares the colour, the answer depends on which one you ask, and symmetry is broken. getClass avoids that, but then a subclass that adds nothing, such as a Hibernate proxy, never equals its parent. A common answer is to make the class final, or hold the Point inside instead of extending it."
+    k: ["!instanceof can break symmetry when a subclass adds a field", "getClass makes harmless subclasses unequal", "Make the class final or use composition"]
+    h: ["Is point.equals(colourPoint) the same as colourPoint.equals(point)?"]
+    fu: ["How do records avoid the question?"]
+    m: "instanceof and getClass always give the same result here."
+
+  wj_hash_constant:
+    c: [java_language]
+    d: core
+    t: optimisation
+    f: "equals and hashCode"
+    q: "Someone's hashCode always returns 1. Is that legal, and what does it do to a HashMap?"
+    a: "It's legal, because equal objects do have equal hashes. But every key lands in the same bucket, so the map has to search inside it. That makes get slow: linear, or logarithmic when the bucket has become a tree and the keys can be compared. Use Objects.hash with the fields that equals uses, so the keys spread out."
+    k: ["!It's correct but slow", "All keys share one bucket", "Build the hash from the same fields as equals"]
+    h: ["How many buckets does the map really use?"]
+    fu: ["Which fields must not go into hashCode?"]
+    m: "It breaks the contract, so the map loses entries."
+
+  wj_bigdecimal_set:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "equals and hashCode"
+    q: "new BigDecimal(\"1.0\") and new BigDecimal(\"1.00\") are two entries in a HashSet but one in a TreeSet. How can that be?"
+    a: "HashSet uses equals, and BigDecimal's equals also compares the number of decimals, so 1.0 and 1.00 differ. TreeSet uses compareTo, which looks only at the value and returns 0, so it sees one element. compareTo isn't consistent with equals here. For money, compare with compareTo, and use stripTrailingZeros or a fixed scale before using it as a key."
+    k: ["!HashSet uses equals, which includes the scale", "TreeSet uses compareTo, which only sees the value", "Compare amounts with compareTo"]
+    h: ["Which method does each set use to decide that two are the same?"]
+    fu: ["Why should you not create a BigDecimal from a double?"]
+    m: "One of the two sets has a bug."
+
+  wj_runnable_callable:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "concurrency in Java"
+    q: "What is the difference between Runnable and Callable?"
+    a: "Both describe work for another thread. Runnable's run returns nothing and can't throw a checked exception. Callable's call returns a value and can throw. You give a Callable to an ExecutorService with submit and get a Future; calling get on it waits for the result. If the work failed, get throws an ExecutionException with the real cause inside."
+    k: ["!Runnable returns nothing", "Callable returns a value and can throw", "The result comes through a Future"]
+    h: ["Which one can give you a number back?"]
+    fu: ["What happens to an exception in a submitted task if nobody calls get?"]
+    m: "Callable starts its own thread."
+
+  wj_executor_pool:
+    c: [java_language]
+    d: core
+    t: tradeoff
+    f: "concurrency in Java"
+    q: "Why use an ExecutorService instead of starting a new Thread for each request?"
+    a: "A platform thread costs about a megabyte of stack and time to create, and thousands of them exhaust the machine. A pool reuses a fixed number and queues the rest, so the load has a limit. It also gives you results through a Future and a clean shutdown. Give the queue a limit too: newFixedThreadPool has an unbounded one, and it can fill the memory when work arrives faster than it's done."
+    k: ["!Threads are expensive to create and hold", "A pool limits how many run at once", "The queue needs a limit as well"]
+    h: ["What happens with ten thousand requests at once?"]
+    fu: ["How would you choose the size of the pool for work that mostly waits?"]
+    m: "A pool makes each task run faster."
+
+  wj_volatile_flag:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "concurrency in Java"
+    q: "One thread loops while (running) and another sets running to false, but the loop never stops. Why, and what does volatile do?"
+    a: "Without a rule between the threads, the looping one may never see the change: the compiler can read the field once and keep that value. volatile guarantees that a write by one thread is seen by later reads in others. It doesn't make running++ or a check followed by a change safe; that needs a lock or an Atomic class. For stopping, interrupt is often better."
+    k: ["!One thread may never see the other's write", "volatile makes writes visible to other threads", "It doesn't make count++ safe"]
+    h: ["Must a thread read the field again on every round?"]
+    fu: ["Why does adding a print statement sometimes make the bug go away?"]
+    m: "volatile locks the variable."
+
+  wj_sync_lock:
+    c: [java_language]
+    d: core
+    t: tradeoff
+    f: "concurrency in Java"
+    q: "When would you use ReentrantLock instead of synchronized?"
+    a: "synchronized is simpler, and the lock is always released when the block ends, so it's the first choice. ReentrantLock can do more: tryLock with a time limit, waiting that can be interrupted, a fair order, and several conditions. The price is that you must unlock in a finally block yourself. If many threads read and few write, look at ReadWriteLock."
+    k: ["!synchronized is simple and releases by itself", "ReentrantLock can give up after a time or be interrupted", "It must be unlocked in finally"]
+    h: ["What if a thread shouldn't wait for ever?"]
+    fu: ["What does reentrant mean?"]
+    m: "ReentrantLock can't deadlock."
+
+  wj_chm_atomic:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "concurrency in Java"
+    q: "You use a ConcurrentHashMap and still lose counts with map.put(word, map.get(word) + 1). Why?"
+    a: "Each call is safe alone, but between get and put another thread can change the value, and one of the two updates is lost. Use an operation that does it all in one step: map.merge(word, 1, Integer::sum), or computeIfAbsent with a LongAdder when there are many updates. A thread-safe class doesn't make a series of calls safe."
+    k: ["!get then put is two steps", "Another thread can come in between", "merge or compute does it in one"]
+    h: ["What can happen between the get and the put?"]
+    fu: ["Why does ConcurrentHashMap not accept null values?"]
+    m: "With ConcurrentHashMap no update can be lost."
+
+  wj_wait_notify:
+    c: [java_language]
+    d: hard
+    t: conceptual
+    f: "concurrency in Java"
+    q: "Why must wait() be called inside a while loop and inside a synchronized block?"
+    a: "The thread must hold the object's lock to check the condition, and wait gives the lock up while it sleeps; without the lock you get IllegalMonitorStateException. After waking, the condition may be false again, because another thread got there first, or the thread woke without a reason, which Java allows. So it checks again in the loop. In new code a BlockingQueue is usually simpler."
+    k: ["!wait needs the lock and releases it while waiting", "The condition may be false again after waking", "Check again in a loop"]
+    h: ["Who might take the item between the notify and your thread running?"]
+    fu: ["When is notify not enough, and notifyAll needed?"]
+    m: "An if is enough, because notify means the condition is true."
+
+  wj_completable:
+    c: [java_language]
+    d: core
+    t: coding
+    f: "concurrency in Java"
+    q: "Your page needs a user's profile and orders from two services, 300 ms each. How would you load both in about 300 ms in Java?"
+    a: "Start both at once: supplyAsync for the profile, supplyAsync for the orders, each on a pool of your own. Join them with thenCombine to build the page, and set a limit with orTimeout. Decide what happens when one fails: exceptionally can return an empty list of orders, so the profile still shows. Without your own pool they run on the common one, which waiting calls can fill."
+    k: ["!Start both with supplyAsync", "Join them with thenCombine", "Handle a timeout and a failure of one"]
+    h: ["Does the second call need anything from the first?"]
+    fu: ["Why should you give supplyAsync your own executor?"]
+    m: "Calling the two services one after another in one thread takes 300 ms."
+
+  wj_java_deadlock:
+    c: [java_language]
+    d: hard
+    t: debugging
+    f: "concurrency in Java"
+    q: "A Java service stops answering, with no errors and almost no CPU use. How do you check for a deadlock, and how do you prevent it?"
+    a: "Take a thread dump with jstack or jcmd Thread.print. It names the threads that wait for each other and prints \"Found one Java-level deadlock\" if there's a circle. Typically one thread holds A and wants B, while another holds B and wants A. Always take locks in the same order, hold them briefly, and don't call unknown code while holding one. tryLock with a time limit also helps."
+    k: ["!Take a thread dump with jstack or jcmd", "Two threads hold what the other needs", "Always take locks in the same order"]
+    h: ["What does low CPU use tell you about the threads?"]
+    fu: ["What else could make every thread wait, without a deadlock?"]
+    m: "Restart the service whenever it hangs."
+
+  wj_virtual_threads:
+    c: [java_language]
+    d: hard
+    t: tradeoff
+    f: "concurrency in Java"
+    q: "What are virtual threads, and when do they not help?"
+    a: "Since Java 21, a virtual thread is a light thread managed by the JVM. When it waits for a network or a database, it lets go of the real thread, so you can have a great many of them and still write simple blocking code. They don't make calculations faster; that is limited by the cores. Don't pool them, and still limit access to a database with only 20 connections."
+    k: ["!Light threads managed by the JVM", "Good for many tasks that mostly wait", "No help for heavy calculation"]
+    h: ["What does a real thread do while it waits for a database?"]
+    fu: ["Why is pooling virtual threads a mistake?"]
+    m: "Virtual threads make every program faster."
+
+  wj_lazy_stream:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "streams and lambdas"
+    q: "You write names.stream().map(this::save); and nothing is saved. Why?"
+    a: "Streams are lazy. map only describes a step, and nothing runs until a terminal operation such as forEach, collect or count asks for a result. Here there isn't one. For an action, write names.forEach(this::save). Don't put side effects in map, because Java may skip steps it doesn't need, as count can do since Java 9."
+    k: ["!Intermediate steps are lazy", "A terminal operation starts the work", "Use forEach for actions, not map"]
+    h: ["What is asking the stream for a result?"]
+    fu: ["In what order are two steps applied to the elements?"]
+    m: "map runs at once on each element."
+
+  wj_flatmap:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "streams and lambdas"
+    q: "What is the difference between map and flatMap on a stream?"
+    a: "map turns each element into exactly one other. flatMap turns each element into a stream and joins them all into one. If every order has a list of items, map(Order::getItems) gives a stream of lists, while flatMap(o -> o.getItems().stream()) gives a stream of items. Optional has both as well, and there flatMap avoids an Optional inside an Optional."
+    k: ["!map gives one result for each element", "flatMap joins several streams into one", "Example: from orders to all their items"]
+    h: ["What do you get when each order has a list of items?"]
+    fu: ["How would you count all the words in a list of lines?"]
+    m: "flatMap is a faster map."
+
+  wj_grouping:
+    c: [java_language]
+    d: core
+    t: coding
+    f: "streams and lambdas"
+    q: "How would you use streams to count how many employees each department has, and to get the average salary in each?"
+    a: "Collect with groupingBy. For the count: collect(Collectors.groupingBy(Employee::getDepartment, Collectors.counting())). For the average, use averagingDouble(Employee::getSalary) as the second part. The result is a map from department to number, without a fixed order; pass TreeMap::new for sorted keys. If a department can be null, filter it first, because groupingBy doesn't accept a null key."
+    k: ["!groupingBy with the department as key", "counting or averagingDouble as the second collector", "The result is a map"]
+    h: ["Which collector makes a map from a key to a group?"]
+    fu: ["How would you get only the highest-paid person in each department?"]
+    m: "You need a loop, because streams can't make a map."
+
+  wj_parallel_stream:
+    c: [java_language]
+    d: hard
+    t: tradeoff
+    f: "streams and lambdas"
+    q: "A colleague adds parallel() to every stream to make things faster. What do you tell them?"
+    a: "Splitting and joining costs time, so it helps only with a lot of elements, heavy work on each, and a source that splits well, such as an array. All parallel streams share one common pool, so one that waits for a network slows the others. Shared variables inside them cause races. Measure with real data first; for small lists it's usually slower."
+    k: ["!Worth it only for many elements and heavy work", "All share one common pool, so don't block in it", "Measure before and after"]
+    h: ["How many threads do all parallel streams share?"]
+    fu: ["Why does an ArrayList split better than a LinkedList?"]
+    m: "parallel() always uses all cores and is faster."
+
+  wj_effectively_final:
+    c: [java_language]
+    d: core
+    t: conceptual
+    f: "streams and lambdas"
+    q: "Why does the compiler refuse count++ on a local variable inside a lambda?"
+    a: "A lambda may use local variables only if they never change after being set: they must be effectively final. The lambda gets a copy of the value, and it may run later or on another thread, when the method has ended. Changing a copy would only confuse. Use a result from the stream, such as count() or sum(). An AtomicInteger works but usually shows the wrong approach."
+    k: ["!Local variables in a lambda must be effectively final", "The lambda holds a copy and may run later", "Let the stream return the count"]
+    h: ["Where is a local variable when the method has already ended?"]
+    fu: ["Why can a lambda change a field of the object?"]
+    m: "Lambdas can't use variables from outside at all."
+
+  wj_tomap_duplicate:
+    c: [java_language]
+    d: core
+    t: debugging
+    f: "streams and lambdas"
+    q: "Collectors.toMap(User::getCity, u -> u) works in testing and throws IllegalStateException with real users. Why?"
+    a: "Two users live in the same city, and toMap doesn't know which to keep, so it throws \"Duplicate key\". Give it a third argument that decides, such as (first, second) -> first. If you really want all users of a city, use groupingBy, which gives a list for each. The test data had only one user in each city."
+    k: ["!Two elements have the same key", "A merge function decides which to keep", "groupingBy keeps them all in a list"]
+    h: ["What if two users share a city?"]
+    fu: ["What happens if a value is null?"]
+    m: "toMap keeps the last one, as put does."
+
+  wj_functional_interface:
+    c: [java_language]
+    d: easy
+    t: conceptual
+    f: "streams and lambdas"
+    q: "What is a functional interface, and which common ones do you know?"
+    a: "It's an interface with exactly one abstract method, so a lambda can stand for it. Common ones: Predicate takes a value and returns true or false, Function takes one and returns another, Consumer takes one and returns nothing, Supplier takes nothing and returns one. Runnable and Comparator count too. @FunctionalInterface makes the compiler refuse a second abstract method."
+    k: ["!Exactly one abstract method", "A lambda can be used for it", "Predicate, Function, Consumer and Supplier"]
+    h: ["How does Java know which method a lambda is the body of?"]
+    fu: ["Can a functional interface have default methods?"]
+    m: "Any interface can be written as a lambda."
