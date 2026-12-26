@@ -104,8 +104,10 @@ Both are covered by `tests/test_session_seam.py`, and both mutations fail it.
 - ✅ **Tracks name their concepts** (`dfb002a`): `/v1/bank/tracks` carries each
   track's `concept_ids`, so M06 can tell which tracks a student's courses
   cover.
-- ⬜ **Whether to commit `Backend/data/review_log.jsonl`** — the decision log
-  is not ignored and holds real decisions. The user's call.
+- ✅ **`Backend/data/review_log.jsonl` is in git** (6 Dec): approvals of a whole
+  batch ship with the bank. Decisions made on the review page go to
+  `review_decisions.jsonl`, which git ignores (26 Dec): in the tracked file, one
+  approval on the server stopped the auto-deploy.
 
 ### 2026-10-22 — what the bank carries today (an audit for the demo)
 

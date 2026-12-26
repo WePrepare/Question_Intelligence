@@ -55,5 +55,9 @@ Backend/data/exposure_params.tmp
 
 Backend/data/pending_retractions.jsonl
 
+# Decisions made on the review page (review.py). The ones that ship with the bank
+# are in review_log.jsonl, which is in git.
+Backend/data/review_decisions.jsonl
+
 # What students reported as broken (flags.py). Runtime data, not the bank.
 Backend/data/flag_log.jsonl

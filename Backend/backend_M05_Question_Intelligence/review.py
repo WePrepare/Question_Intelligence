@@ -40,7 +40,13 @@ log = logging.getLogger(__name__)
 REVIEWER_ROLES = frozenset({Role.admin, Role.placement_officer, Role.reviewer})
 
 LOG_ENV = "M05_REVIEW_LOG"
-DEFAULT_LOG = Path(__file__).resolve().parents[1] / "data" / "review_log.jsonl"
+_DATA = Path(__file__).resolve().parents[1] / "data"
+#: Decisions that ship with the bank, in git: approvals of a whole batch.
+SHIPPED_LOG = _DATA / "review_log.jsonl"
+#: Decisions made on this installation's review page. Never in git: they used to go
+#: into the shipped file, and the auto-deploy refuses a repo with a changed tracked
+#: file, so one approval on the server stopped every later update to the bank.
+DEFAULT_LOG = _DATA / "review_decisions.jsonl"
 
 #: What a reviewer may change. Concepts, provenance and round types are
 #: deliberately absent: they decide what M04 believes about a student, and that
@@ -148,12 +154,22 @@ class ReviewStore:
 
     # ── log ──────────────────────────────────────────────────────────────
 
+    def _lines(self) -> list[str]:
+        """The shipped decisions, then this installation's own, so a rejection made
+        on the page outlives an approval that ships later. A log that was named
+        (`M05_REVIEW_LOG`, or a path) is read alone."""
+        named = self._path or os.environ.get(LOG_ENV)
+        paths = [self.path] if named else [SHIPPED_LOG, self.path]
+        return [
+            line
+            for path in paths
+            if path.exists()
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
+
     def history(self, question_id: str | None = None) -> list[dict[str, Any]]:
-        path = self.path
-        if not path.exists():
-            return []
         out = []
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in self._lines():
             if not line.strip():
                 continue
             try:
