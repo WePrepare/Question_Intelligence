@@ -1,0 +1,295 @@
+# =============================================================================
+#  WIDE BANK: Object-oriented programming, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  wob_class_vs_object:
+    c: [classes_and_objects]
+    d: intro
+    t: conceptual
+    q: "What is the difference between a class and an object? Use an example from a food delivery app."
+    a: "A class describes what something has and can do; an object is one actual thing made from it. Restaurant is a class with a name, a menu and a method isOpen. \"Sharma Sweets\" with its own menu is one object, and another restaurant is a second. Both share the code of the methods, but each has its own data."
+    k: ["!A class is the description", "An object is one instance with its own data", "The methods are shared by all objects"]
+    h: ["How many classes, and how many objects, are there for fifty restaurants?"]
+    fu: ["What does a constructor do when an object is made?"]
+    m: "A class is a group of objects."
+
+  wob_valid_constructor:
+    c: [classes_and_objects]
+    d: core
+    t: debugging
+    q: "In your code, an Order object is created empty and filled by eight setters. Sometimes an order without a customer reaches the billing code. How would you redesign it?"
+    a: "Make it impossible to create a wrong order. The constructor takes what every order needs, the customer and at least one item, checks it, and fails at once if something is missing. Optional parts get defaults, or a builder when there are many. Then code that receives an Order can trust it. Remove the setters nobody needs, and give changes a name, such as cancel()."
+    k: ["!The constructor demands and checks what is required", "A half-filled object can't exist", "Use a builder when there are many optional parts"]
+    h: ["When would you like to find out that the customer is missing?"]
+    fu: ["Where would you check a rule that needs the database?"]
+    m: "Check for a missing customer in every method that uses the order."
+
+  wob_god_class:
+    c: [classes_and_objects]
+    d: core
+    t: design
+    q: "A class called AppManager has 4,000 lines and everyone changes it. How do you break it up without stopping the work of the team?"
+    a: "Find groups of methods that use the same fields; each group is a candidate for its own class, such as sending emails or working out prices. Move one group at a time. Keep the old method for now and let it call the new class, so callers don't break. Write tests for the behaviour first. Start with the part that changes most often."
+    k: ["!Group the methods by the data they use", "Move one group at a time, with the old methods passing calls on", "Tests first"]
+    h: ["Which methods touch the same fields?"]
+    fu: ["How do you know when a class is small enough?"]
+    m: "Rewrite the whole class in a new branch over a month."
+
+  wob_value_entity:
+    c: [classes_and_objects]
+    d: hard
+    t: conceptual
+    q: "Two Money objects of 100 rupees are the same, but two customers called Ravi are not. How does this show in your classes?"
+    a: "Money is a value: only its content matters, so equality compares amount and currency, and it shouldn't change once made. A customer is an entity: it keeps its identity while its name or address changes, so equality compares the id. Mixing the two leads to errors, such as merging two people with the same name, or changing a price that several orders share."
+    k: ["!A value is equal when its content is equal, and doesn't change", "An entity is equal by its id", "Mixing them up causes real errors"]
+    h: ["What stays the same when a customer moves house?"]
+    fu: ["Is an address a value or an entity in a delivery app?"]
+    m: "Every class should compare all its fields."
+
+  wob_why_private:
+    c: [encapsulation]
+    d: intro
+    t: conceptual
+    q: "Why should a BankAccount not have a public balance field?"
+    a: "Anyone could write any number into it, even a negative one, and no rule would run. With a private balance and methods deposit and withdraw, every change goes through a check, and can be recorded. It also lets you change how the balance is stored, for example as a list of transactions, without touching the code that uses the class."
+    k: ["!Outside code can't break the rules", "Every change goes through a method that checks", "The inside can change without affecting callers"]
+    h: ["What stops someone from setting it to minus one million?"]
+    fu: ["Does a public setter for balance solve the problem?"]
+    m: "private keeps the data secret from hackers."
+
+  wob_getter_setter:
+    c: [encapsulation]
+    d: core
+    t: tradeoff
+    q: "A class has private fields, and a getter and a setter for every one. Is it well encapsulated?"
+    a: "Not really. Anyone can still change everything; only the way of writing it is longer. The rules then live in the callers. Offer methods that say what the object does, such as ship() or changeAddress(), and check the rules there. Give a getter only when somebody needs to read the value. Simple objects that only carry data between layers are an exception."
+    k: ["!A setter for each field gives the control away", "Offer actions with checks inside", "Data carriers are an exception"]
+    h: ["Where is the rule \"a shipped order can't change its address\" checked?"]
+    fu: ["What does \"tell, don't ask\" mean?"]
+    m: "Private fields with getters and setters are always well encapsulated."
+
+  wob_train_wreck:
+    c: [encapsulation]
+    d: hard
+    t: debugging
+    q: "You find order.getCustomer().getAddress().getCity().getTaxRate() in twenty places. What is the problem, and what would you do?"
+    a: "Every one of those places knows how four classes are connected, so a change in any of them breaks all twenty, and any step can be null. Ask the nearest object for what you need: order.taxRate(), which finds the answer inside. This is the Law of Demeter: talk only to your direct neighbours. A chain on one builder or stream isn't the same problem."
+    k: ["!The callers know the inside of several classes", "One change breaks many places", "Ask the nearest object for the result"]
+    h: ["What happens in these places when an address no longer has a city object?"]
+    fu: ["When does this rule lead to too many small pass-on methods?"]
+    m: "Store each step in a variable, and the problem is gone."
+
+  wob_inherit_or_compose:
+    c: [inheritance]
+    d: core
+    t: tradeoff
+    q: "\"Prefer composition over inheritance.\" What does that mean, and when is inheritance still right?"
+    a: "Composition means a class holds another and uses it: a Car has an Engine. You can swap the part, even while running, and only its public methods matter. With inheritance, the child depends on how the parent works inside, and a change there can break it. Inherit when the child truly is a kind of the parent and can stand in for it everywhere."
+    k: ["!Composition: hold an object and use it", "Inheritance ties the child to the parent's inside", "Inherit only for a true \"is a\""]
+    h: ["Is a car an engine, or does it have one?"]
+    fu: ["How would you give a class the abilities of two others in Java?"]
+    m: "Never use inheritance."
+
+  wob_stack_extends_list:
+    c: [inheritance]
+    d: hard
+    t: debugging
+    q: "A developer writes class Stack extends ArrayList to save time. What goes wrong?"
+    a: "The stack inherits every method of the list, so callers can insert in the middle or clear it, and it no longer behaves like a stack. A stack isn't a kind of list; it only uses one. Keep the list in a private field and offer push, pop and peek. If the list's class changes, only the inside of Stack is affected. Java's own Stack has this mistake."
+    k: ["!It inherits methods that break the rules of a stack", "A stack uses a list but isn't one", "Keep the list private and offer only push, pop and peek"]
+    h: ["What can a caller do with add(0, x)?"]
+    fu: ["How would you let callers loop over it safely?"]
+    m: "It's fine, because extending saves code."
+
+  wob_constructor_order:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "A parent's constructor calls a method that the child overrides, and the child's method finds its own fields still empty. Why?"
+    a: "The parent's constructor runs first, before the child's fields have been set. In Java and C#, the call still goes to the child's version, which then sees null or 0. In C++, the parent's version runs instead. Don't call methods that can be overridden from a constructor. Make them private or final, or do the step after the object is complete."
+    k: ["!The parent's constructor runs before the child's fields are set", "In Java the child's version is called", "Don't call overridable methods in a constructor"]
+    h: ["Which constructor finishes first?"]
+    fu: ["What does calling super(...) first have to do with it?"]
+    m: "The child's constructor runs before the parent's."
+
+  wob_fragile_base:
+    c: [inheritance]
+    d: hard
+    t: scenario
+    q: "You change one method in a base class with 15 subclasses, and two features far away break. How do you deal with such a hierarchy?"
+    a: "Subclasses rely on what the base does inside, not only on its public methods, so any change can break one. In the short run, write tests for the subclasses before touching the base. Then make methods final unless they're meant to be overridden, and document those that are. In the long run, move behaviour into small objects the classes are given, and make the tree flatter."
+    k: ["!Subclasses depend on the inside of the base", "Allow overriding only where it's planned", "Move behaviour out by composition"]
+    h: ["What do the subclasses know about the base class?"]
+    fu: ["How would you find out which subclasses override the method?"]
+    m: "Copy the base class for each subclass."
+
+  wob_overload_override:
+    c: [polymorphism]
+    d: intro
+    t: conceptual
+    q: "What is the difference between overloading and overriding?"
+    a: "Overloading means several methods with the same name and different parameters in one class; the compiler picks one from the types of the arguments. Overriding means a subclass gives its own version of a method with the same signature; which one runs is decided while the program runs, from the real object. In Java, @Override lets the compiler catch a wrong signature."
+    k: ["!Overloading: same name, different parameters, chosen when compiling", "Overriding: a subclass's own version, chosen at run time", "@Override catches mistakes"]
+    h: ["Which of the two needs a subclass?"]
+    fu: ["Can you overload by return type only?"]
+    m: "They're two words for the same thing."
+
+  wob_replace_switch:
+    c: [polymorphism]
+    d: core
+    t: design
+    q: "A function has a long switch over the type of notification: email, SMS, push. Each new type means changing it in five places. How does polymorphism help?"
+    a: "Give each type its own class with the same method, such as send(message), and let the caller hold a list of Notifier objects and call send on each. A new type is then a new class, and the callers don't change. One place, a factory or a map, still has to choose the class. If there's only one small switch that rarely changes, leave it."
+    k: ["!Each type gets its own class with a shared method", "A new type doesn't change the callers", "One place still chooses the class"]
+    h: ["What do all three types have in common?"]
+    fu: ["When is a switch the better choice?"]
+    m: "Put the five switches into one bigger function."
+
+  wob_duck_typing:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "In Java a class must say implements Drawable. In Python it doesn't have to. How does polymorphism work in each?"
+    a: "Java checks when compiling that the object's class has declared the interface, so a missing method is found early. Python only looks for the method when it's called: anything with a draw method works, which is called duck typing. That's flexible, but a mistake shows up only while running. Python's Protocol lets a tool such as mypy check it without the class declaring anything."
+    k: ["!Java needs a declared type, checked when compiling", "Python looks for the method at the call", "Protocol lets tools check it in Python"]
+    h: ["When does each language find out that a method is missing?"]
+    fu: ["How do Go's interfaces compare to these two?"]
+    m: "Python has no polymorphism, because it has no interfaces."
+
+  wob_interface_test:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: practical
+    q: "Your order code calls a payment provider directly, and the tests charge a real card. How does an interface help?"
+    a: "Define an interface with what your code needs, such as charge(amount, card), and let the order code receive it instead of creating the provider itself. In production you pass the real one; in tests you pass a fake that remembers the calls and can pretend to fail. Changing the provider then touches one class. Keep the interface in your own words, not the provider's."
+    k: ["!The order code depends on an interface", "Tests pass in a fake", "Another provider means changing one class"]
+    h: ["What does the order code really need from the provider?"]
+    fu: ["How would you still test the real provider?"]
+    m: "Turn off the payment code while testing."
+
+  wob_interface_too_early:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: tradeoff
+    q: "A colleague writes an interface for every class, each with one implementation. Is that good design?"
+    a: "Mostly not. An interface is useful when there are several versions, when you need a fake in tests, or at the border to something outside. With only one version, it's a second file to change each time and makes the code harder to follow. You can add one later, when a second version comes; modern tools do that quickly. Follow the habits of the framework you use."
+    k: ["!Useful with several versions, for fakes, or at an outside border", "Otherwise it's extra work", "It can be added later"]
+    h: ["How many implementations are there today?"]
+    fu: ["Can a test replace a class that has no interface?"]
+    m: "Every class must have an interface."
+
+  wob_leaky_abstraction:
+    c: [abstraction_and_interfaces]
+    d: hard
+    t: conceptual
+    q: "What is a leaky abstraction? Give an example you could meet at work."
+    a: "An abstraction should let you use something without knowing its inside. It leaks when the inside shows anyway. A database library lets you write user.orders as if it were a list, but each access sends a query, so a loop over 500 users becomes 500 queries. You then have to understand SQL after all. You can't avoid it fully, but know what lies underneath, and offer a way to handle such cases."
+    k: ["!You have to know the inside after all", "Example: a library that hides queries, and the page gets slow", "Know one level below the one you use"]
+    h: ["What does user.orders really do?"]
+    fu: ["How would you solve the 500 queries?"]
+    m: "A leaky abstraction is one that leaks memory."
+
+  wob_single_resp:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "\"A class should have only one reason to change.\" What does that mean in practice?"
+    a: "Ask who would request a change. If the finance team changes how a bill is worked out, and the design team changes how it looks, those are two reasons, and one class for both means each can break the other. Split it into a calculation and a layout. It doesn't mean one method for each class; too many tiny classes are also hard to follow."
+    k: ["!A reason to change is a person or a need", "Split what changes for different reasons", "It doesn't mean one method per class"]
+    h: ["Who would ask you to change this class?"]
+    fu: ["How does this show in the history of the file?"]
+    m: "Every class may only have one method."
+
+  wob_liskov_square:
+    c: [solid_principles]
+    d: hard
+    t: conceptual
+    q: "A Square extends Rectangle and sets both sides whenever one is set. Why does this break the Liskov principle?"
+    a: "The principle says that a subclass must work wherever its parent is expected. Code that sets a rectangle's width to 5 and its height to 4 expects an area of 20; with a Square it gets 16. In mathematics a square is a rectangle, but here the behaviour differs. Let both implement Shape with area(), or make them unchangeable, so the problem can't arise."
+    k: ["!A subclass must be usable wherever the parent is", "Setting one side changes the other, which callers don't expect", "Use a common Shape, or objects that don't change"]
+    h: ["What area does code expect after setting 5 and 4?"]
+    fu: ["Is throwing \"not supported\" in a subclass the same kind of problem?"]
+    m: "A square is a rectangle, so inheriting is always correct."
+
+  wob_interface_segregation:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "An interface Worker has work(), eat() and chargeBattery(). The Robot class throws an exception in eat(). Which principle is broken, and what is better?"
+    a: "Interface segregation: no class should have to provide methods it can't use. Callers who see a Worker think eat works. Split it into small ones, such as Workable, Eater and Chargeable, and let each class implement what fits. A method that only needs work then asks for a Workable. An empty method or an exception in an implementation is the sign to look for."
+    k: ["!A class is forced to have methods it can't use", "Split into small interfaces", "Callers ask only for what they need"]
+    h: ["What does a caller expect when it sees eat()?"]
+    fu: ["How small is too small for an interface?"]
+    m: "Leave eat() empty, and the design is right."
+
+  wob_dependency_injection:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "What is dependency injection, and how does it differ from the dependency inversion principle?"
+    a: "Dependency injection is a way of working: an object is given what it needs, usually in its constructor, and doesn't create it itself. Dependency inversion is a rule for design: the important code and the details both depend on an interface, not on each other. You can inject a concrete class and still break the rule. Spring does the injecting for you, but a plain constructor is enough."
+    k: ["!Injection: objects are given what they need", "Inversion: depend on interfaces, not details", "You can have one without the other"]
+    h: ["Who creates the database connection your class uses?"]
+    fu: ["Why is an injected constructor argument easier to test than a field Spring fills?"]
+    m: "They're the same thing, and need a framework."
+
+  wob_strategy_discount:
+    c: [design_patterns]
+    d: core
+    t: design
+    q: "A shop has discounts for students, for festivals and for large orders, and new ones come every month. Which pattern fits, and how would you build it?"
+    a: "Strategy: each discount is its own class, or just a function, with the same method, such as apply(order). The checkout holds the ones that are active and calls them, without knowing the rules. A new discount is a new class and its own tests. Decide separately whether they add up or only the best counts. If marketing changes numbers daily, keep those in data, not in code."
+    k: ["!Each discount behind the same method", "The checkout doesn't know the rules", "Decide how several discounts combine"]
+    h: ["What do all the discounts have in common?"]
+    fu: ["How does Strategy differ from State?"]
+    m: "One if for each discount in the checkout is the simplest forever."
+
+  wob_factory_choice:
+    c: [design_patterns]
+    d: easy
+    t: conceptual
+    q: "What problem does a factory solve, and when is it not needed?"
+    a: "It puts the decision which class to create in one place. Callers ask for a storage, and the factory returns the local or the cloud version from a setting, so they never name the class. It also helps when creating takes several steps. If there's only one class and a simple constructor, a factory only adds a layer. Many languages just use a function for it."
+    k: ["!The choice of the class is made in one place", "Callers depend on the interface only", "Not needed for one class with a simple constructor"]
+    h: ["Who decides which class is created?"]
+    fu: ["What is the difference between a factory method and an abstract factory?"]
+    m: "A factory makes creating objects faster."
+
+  wob_decorator_adapter:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "Both Decorator and Adapter wrap another object. What is the difference?"
+    a: "An adapter changes the interface: your code expects charge(), the library offers makePayment(), and the adapter translates. A decorator keeps the same interface and adds something, such as caching or logging, so you can put several around each other. Java's BufferedReader around another Reader is a decorator. If the caller sees the same methods as before, it's a decorator."
+    k: ["!An adapter changes the interface", "A decorator keeps it and adds behaviour", "Decorators can be stacked"]
+    h: ["Does the caller see the same methods as before?"]
+    fu: ["How does a proxy fit in?"]
+    m: "They're the same pattern with two names."
+
+  wob_singleton_trouble:
+    c: [design_patterns]
+    d: core
+    t: tradeoff
+    q: "Your team makes the configuration a singleton that every class reads directly. What trouble can that bring, and what would you do instead?"
+    a: "Every class depends on it without showing it, so you can't see what a class needs, and tests share one state and affect each other. Creating it can also go wrong with several threads. Having one object is fine; reaching for it from everywhere is the problem. Create it once at the start, and pass it, or only the values needed, into the constructors."
+    k: ["!Hidden dependencies", "Tests share its state", "Create it once and pass it in"]
+    h: ["Can you see from the constructor that a class needs the configuration?"]
+    fu: ["How would you make a singleton safe for several threads in Java?"]
+    m: "A singleton is bad because it uses too much memory."
+
+  wob_pattern_overuse:
+    c: [design_patterns]
+    d: core
+    t: behavioural
+    q: "When would you decide not to use a design pattern, even though one fits?"
+    a: "When the simple version is easy to read and nothing suggests that it will grow. A pattern adds classes and names that the next person must understand, so it should pay for that with a change it makes easy. Begin with plain code, and bring in the pattern when the second or third case arrives. A good answer names a real example where you did this or wished you had."
+    k: ["!A pattern has a cost: more classes to understand", "Begin simple, and add it when cases repeat", "Give a real example"]
+    h: ["What does the pattern make easier, and do you need that now?"]
+    fu: ["How do you explain to a colleague that their pattern is too much?"]
+    m: "Using more patterns is always better design."

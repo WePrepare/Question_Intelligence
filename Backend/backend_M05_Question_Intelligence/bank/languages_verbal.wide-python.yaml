@@ -1,0 +1,633 @@
+# =============================================================================
+#  WIDE BANK: Python (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: languages_verbal
+provenance: generated
+items:
+  wp_list_tuple:
+    c: [python_language]
+    d: intro
+    t: conceptual
+    f: "data types and mutability"
+    q: "What is the difference between a list and a tuple in Python, and when do you use each?"
+    a: "A list can change: you can add, remove and replace items. A tuple can't change once it's made. Use a list for a collection that grows, and a tuple for a fixed group of values, such as a point or several return values. A tuple can be a dictionary key if everything in it is hashable; a list never can."
+    k: ["!A list can change, a tuple can't", "A tuple suits a fixed group of values", "A tuple can be a dictionary key"]
+    h: ["Which one could be a key in a dictionary?"]
+    fu: ["Can a list inside a tuple still change?"]
+    m: "A tuple is a list written with round brackets, with no other difference."
+
+  wp_is_equals:
+    c: [python_language]
+    d: easy
+    t: debugging
+    f: "data types and mutability"
+    q: "A check written as if status is \"active\" works on your machine and fails for text read from a file. What is wrong?"
+    a: "is asks whether both are the same object, not whether they're equal. Python often shares one object for short strings written in the code, so the check seems to work. Text read from a file is a new object. Use == for values, and keep is for None, True and False. Newer versions of Python even warn about is with a literal."
+    k: ["!is compares identity", "== compares values", "Keep is for None"]
+    h: ["Are two equal strings always the same object?"]
+    fu: ["Why is x is None preferred over x == None?"]
+    m: "is is only a faster ==."
+
+  wp_nested_list:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "data types and mutability"
+    q: "You create a board with [[0] * 3] * 3, set board[0][0] = 1, and the whole first column changes. Why?"
+    a: "The outer * 3 doesn't make three rows. It puts the same inner list in three places, so changing one row changes them all. The inner [0] * 3 is fine, because numbers can't change. Build each row separately: [[0] * 3 for _ in range(3)]."
+    k: ["!The same inner list is repeated three times", "A change shows in every row", "Use a comprehension to make separate rows"]
+    h: ["How many different inner lists are there?"]
+    fu: ["How could you prove it with id()?"]
+    m: "* makes a deep copy of the list."
+
+  wp_shallow_deep:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "data types and mutability"
+    q: "You copy a settings dictionary with .copy(), change a list inside the copy, and the original changes too. What happened?"
+    a: "copy makes a new outer dictionary, but the values inside are the same objects, so both point to the same list. That's a shallow copy. copy.deepcopy copies everything inside as well. It's slower and can fail on things such as open files. If only one part changes, copy just that part."
+    k: ["!copy is shallow: the inner objects are shared", "deepcopy copies the inner ones too", "Or copy only the part you change"]
+    h: ["Is the list inside also copied?"]
+    fu: ["What do list(x) and x[:] do, shallow or deep?"]
+    m: ".copy() makes everything independent."
+
+  wp_dict_keys:
+    c: [python_language]
+    d: core
+    t: conceptual
+    f: "data types and mutability"
+    q: "Which objects can be dictionary keys in Python, and why not a list?"
+    a: "A key must be hashable: its hash stays the same for its whole life, and it can be compared with ==. Strings, numbers and tuples of such values are fine. The dictionary uses the hash to find the place. If a list were a key and then changed, it couldn't be found again, so lists have no hash and you get TypeError: unhashable type."
+    k: ["!A key must be hashable", "The hash decides where it's stored", "A list can change, so it has no hash"]
+    h: ["What would happen if a key changed after it was stored?"]
+    fu: ["What do you need to define so your own class works well as a key?"]
+    m: "Only strings can be keys."
+
+  wp_set_lookup:
+    c: [python_language]
+    d: easy
+    t: optimisation
+    f: "data types and mutability"
+    q: "A script checks for each of 100,000 emails whether it is in a list of 50,000, and takes minutes. What is the simplest improvement?"
+    a: "Turn the list into a set once, before the loop. in on a list goes through the items one after another, up to 50,000 comparisons for each email. A set uses the hash, so a check takes about the same short time however large it is. Clean the emails the same way on both sides, for example with strip and lower."
+    k: ["!in on a list looks at every item", "in on a set takes constant time on average", "Build the set once, outside the loop"]
+    h: ["How many comparisons does in need on a list?"]
+    fu: ["When would a list still be the right choice?"]
+    m: "Sorting the list makes in faster."
+
+  wp_join_strings:
+    c: [python_language]
+    d: easy
+    t: optimisation
+    f: "data types and mutability"
+    q: "Why is \"\".join(parts) better than adding strings with += in a long loop?"
+    a: "Strings can't change, so each += may build a new string and copy everything so far, and the time can grow with the square of the length. join works out the total length once and copies each part once. CPython sometimes makes += faster by a trick, but you can't rely on it. Collect the parts in a list and join them at the end."
+    k: ["!Strings are immutable, so += copies", "join copies each part once", "Collect in a list, then join"]
+    h: ["What must happen to the old text on each +=?"]
+    fu: ["What error do you get if one of the parts is a number?"]
+    m: "+= changes the string in place."
+
+  wp_float_money:
+    c: [python_language]
+    d: easy
+    t: debugging
+    f: "data types and mutability"
+    q: "0.1 + 0.2 == 0.3 is False in Python. Why, and what do you do in a billing program?"
+    a: "A float is stored in binary, and 0.1 has no exact binary form, so the sum is 0.30000000000000004. Every language with these floats does the same. For money, count whole paise as int, or use Decimal made from strings: Decimal(\"0.1\"). For measurements, compare with math.isclose."
+    k: ["!Floats are binary and can't hold 0.1 exactly", "For money use int paise or Decimal from strings", "For other values use math.isclose"]
+    h: ["Can 0.1 be written exactly in binary?"]
+    fu: ["Why is Decimal(0.1) not good enough?"]
+    m: "It's a bug in Python that rounding fixes."
+
+  wp_slicing:
+    c: [python_language]
+    d: intro
+    t: practical
+    f: "data types and mutability"
+    q: "What do s[1:4], s[-1], s[::-1] and s[:] give you?"
+    a: "s[1:4] gives the items at positions 1, 2 and 3; the end isn't included. s[-1] is the last item. s[::-1] is a copy in reverse. s[:] is a copy of a whole list, one level deep. A slice past the end gives what there is, without an error, while a single index past the end raises IndexError."
+    k: ["!The end position isn't included", "Negative numbers count from the end", "A slice doesn't fail when it goes too far"]
+    h: ["Is position 4 part of s[1:4]?"]
+    fu: ["How do you get every second item?"]
+    m: "s[1:4] includes position 4."
+
+  wp_remove_loop:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "data types and mutability"
+    q: "You loop over a list and remove the negative numbers, but some of them stay. Why?"
+    a: "The loop goes by position. When you remove an item, all after it move one place left, and the next step skips the one that took its place. So two negatives in a row leave one behind. Build a new list: [n for n in nums if n >= 0]. To change the same list, assign to nums[:]."
+    k: ["!Removing shifts the later items left", "The loop then skips one", "Build a new list with a comprehension"]
+    h: ["What happens to the positions after a remove?"]
+    fu: ["What happens if you delete a key while looping over a dictionary?"]
+    m: "remove only deletes the first negative number, whatever you do."
+
+  wp_falsy_zero:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "data types and mutability"
+    q: "A function has if not quantity: raise ValueError(\"missing\"), and it refuses an order of 0. Which rule is behind this, and how do you fix it?"
+    a: "Python treats 0, 0.0, an empty string, an empty list, an empty dictionary and None all as false. So not quantity is true for 0, just as for a missing value. If you mean missing, say so: if quantity is None. The short form is fine when empty and missing really mean the same."
+    k: ["!0, empty collections and None are all false", "not x can't tell 0 from missing", "Test with is None"]
+    h: ["Which other values count as false?"]
+    fu: ["What does x or 10 give when x is 0?"]
+    m: "if not x checks only for None."
+
+  wp_sort_none:
+    c: [python_language]
+    d: easy
+    t: debugging
+    f: "data types and mutability"
+    q: "names = names.sort() leaves names as None. Why?"
+    a: "list.sort sorts the list in place and returns None, to show that it changed the original. So the assignment throws the list away. Write names.sort() on its own, or names = sorted(names), which returns a new list and leaves the old one alone. sorted also works on any iterable, such as a set or a generator."
+    k: ["!sort changes the list and returns None", "sorted returns a new list", "sorted works on any iterable"]
+    h: ["What does a method return when it changes the object itself?"]
+    fu: ["Which other list methods return None?"]
+    m: "sort returns None when the list is empty."
+
+  wp_sort_key:
+    c: [python_language]
+    d: easy
+    t: coding
+    f: "data types and mutability"
+    q: "How do you sort a list of students by marks, highest first, and by name for equal marks?"
+    a: "Use a key that returns a tuple: sorted(students, key=lambda s: (-s.marks, s.name)). Python compares the first part, and the second only when the first is equal; the minus turns the order round for numbers. The sort is also stable, so you can sort by name first and then by marks with reverse=True, which works for things you can't negate."
+    k: ["!The key returns a tuple", "A minus gives the highest first", "The sort is stable, so sorting twice works as well"]
+    h: ["What does Python compare when the first parts are equal?"]
+    fu: ["How would you sort by a text field in reverse and a number upwards?"]
+    m: "You have to write your own compare function."
+
+  wp_count_words:
+    c: [python_language]
+    d: core
+    t: coding
+    f: "data types and mutability"
+    q: "How would you count how often each word appears in a text, and get the ten most frequent?"
+    a: "Use collections.Counter: Counter(text.lower().split()).most_common(10). It's a dictionary where a missing key counts as 0. By hand, use a dictionary with counts[w] = counts.get(w, 0) + 1, or a defaultdict(int). Punctuation sticks to words after split, so clean it, with re.findall(r\"\\w+\", text) for example. It goes through the text once."
+    k: ["!Counter with most_common", "By hand: get with 0, or defaultdict", "Deal with capitals and punctuation"]
+    h: ["Which class in collections counts things?"]
+    fu: ["What does reading counts[\"x\"] do on a defaultdict when x is missing?"]
+    m: "Call text.count(word) for each word."
+
+  wp_bytes_text:
+    c: [python_language]
+    d: core
+    t: conceptual
+    f: "data types and mutability"
+    q: "What is the difference between str and bytes in Python, and where do people go wrong with them?"
+    a: "str is text made of characters. bytes is raw data, as it comes from a file or the network. encode turns text into bytes, decode turns bytes into text, and both need the right encoding, usually UTF-8. Mistakes: mixing the two gives a TypeError, and opening a file without an encoding uses the machine's own, which can differ on Windows. Pass encoding=\"utf-8\"."
+    k: ["!str is text and bytes is raw data", "encode and decode with the right encoding", "Name the encoding when opening a file"]
+    h: ["What does a network connection really send?"]
+    fu: ["Why can len() differ between a string and its bytes?"]
+    m: "bytes is only an older name for str."
+
+  wp_args_passing:
+    c: [python_language]
+    d: core
+    t: conceptual
+    f: "data types and mutability"
+    q: "A function changes a list you pass in, but not a number you pass in. How does Python pass arguments?"
+    a: "It passes the object itself, and the parameter is a new name for it. A list can change, so append inside the function is seen outside. A number can't change; n += 1 only makes the local name point to a new number. In the same way, items = [] inside the function doesn't touch the caller's list. If you don't want side effects, copy first."
+    k: ["!The parameter is a new name for the same object", "Changing a list is seen outside", "Assigning to the name isn't"]
+    h: ["What does n += 1 do to the name n?"]
+    fu: ["How would you return a changed list without touching the original?"]
+    m: "Lists are passed by reference and numbers by value."
+
+  wp_tuple_plus:
+    c: [python_language]
+    d: hard
+    t: debugging
+    f: "data types and mutability"
+    q: "t = ([1],) and then t[0] += [2] raises a TypeError, and yet t is now ([1, 2],). How can both happen?"
+    a: "+= does two things. First it extends the list in place, which works, because a list can change. Then it tries to store the result back into t[0], and a tuple doesn't allow that, so the error comes after the change. t[0].extend([2]) does only the first part and works. It's best not to put lists in tuples."
+    k: ["!The list is extended in place first", "Then the assignment to the tuple fails", "extend changes the list with no assignment"]
+    h: ["Which two steps are hidden in +=?"]
+    fu: ["Can this tuple be a dictionary key?"]
+    m: "The error means nothing was changed."
+
+  wp_big_int:
+    c: [python_language]
+    d: intro
+    t: conceptual
+    f: "data types and mutability"
+    q: "What happens in Python when a whole number gets very large, compared with Java or C?"
+    a: "A Python int grows as needed, so 2 ** 1000 is exact and never overflows. In Java or C an int has 32 bits and a larger result doesn't fit. The price is speed and memory for each number. It isn't true everywhere in Python: NumPy arrays use fixed sizes, such as int64, and those do wrap round."
+    k: ["!Python ints grow without a limit but memory", "Java and C ints have a fixed size", "NumPy integers can overflow"]
+    h: ["How many bits does an int have in Java?"]
+    fu: ["What does 7 // 2 give, and what does -7 // 2 give?"]
+    m: "Python switches to float for large numbers."
+
+  wp_comp_limit:
+    c: [python_language]
+    d: easy
+    t: tradeoff
+    f: "comprehensions and generators"
+    q: "When does a list comprehension make code better, and when should you write a normal loop?"
+    a: "It's good for one clear step: take a list, perhaps filter it, and build a new one. It's shorter and usually a bit faster. Write a loop when there are several conditions, more than two levels, errors to handle, or when you only want an effect such as printing. If you have to read it twice, it's too much. Clear names help more than fewer lines."
+    k: ["!Good for one simple change and filter", "Use a loop for several steps or side effects", "Readability decides"]
+    h: ["What if you need a try inside it?"]
+    fu: ["Where does the if go when you want to replace values, not filter them?"]
+    m: "A comprehension is always better because it's one line."
+
+  wp_yield_func:
+    c: [python_language]
+    d: core
+    t: conceptual
+    f: "comprehensions and generators"
+    q: "What happens when you call a function that contains yield?"
+    a: "The body doesn't run yet; you get a generator. Each next(), or each round of a for loop, runs it to the next yield, hands out that value and pauses with all local variables kept. When the function ends, StopIteration tells the loop to stop. So values are made one at a time, and only when somebody asks for them."
+    k: ["!Calling it returns a generator and runs nothing", "Each next runs to the next yield and pauses", "The local variables are kept"]
+    h: ["Would a print on the first line show up right away?"]
+    fu: ["What happens to a return value in a generator?"]
+    m: "yield returns a value and ends the function."
+
+  wp_gen_empty:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "comprehensions and generators"
+    q: "You compute sum(values) and then max(values) on the same generator, and max says the sequence is empty. Why?"
+    a: "A generator can be used only once. sum took all its values, so nothing was left for max, and it raised ValueError. If the data fits in memory, make a list first. If it's too large, compute both in one loop, or create the generator again by calling the function a second time. map, filter and zip behave the same way."
+    k: ["!A generator is used up after one pass", "Make a list, or do both in one pass", "map, filter and zip are the same"]
+    h: ["What is left after sum has finished?"]
+    fu: ["How can a function find out that it was given a generator?"]
+    m: "max doesn't work with generators."
+
+  wp_large_file:
+    c: [python_language]
+    d: core
+    t: practical
+    f: "comprehensions and generators"
+    q: "You need to count the errors in a 20 GB log file on a laptop with 8 GB of memory. How do you do it in Python?"
+    a: "Open the file and loop over it: for line in f reads one line at a time, so memory stays small. Then sum(1 for line in f if \"ERROR\" in line). Don't use read() or readlines(), which load everything. Set the encoding, and errors=\"replace\" for damaged characters. If it's slow, split the file and use several processes."
+    k: ["!Loop over the file, one line at a time", "Don't use read or readlines", "A generator keeps the memory small"]
+    h: ["How much of the file must be in memory at once?"]
+    fu: ["What if the file has no line breaks?"]
+    m: "Use readlines and then delete the list."
+
+  wp_zip_enum:
+    c: [python_language]
+    d: intro
+    t: practical
+    f: "comprehensions and generators"
+    q: "What do enumerate and zip do, and what do they replace?"
+    a: "enumerate gives the position together with each item: for i, name in enumerate(names, start=1). It replaces a counter, or range(len(names)). zip walks through several lists side by side: for name, mark in zip(names, marks). It stops at the shortest, which can hide missing data; since Python 3.10, strict=True raises an error if the lengths differ."
+    k: ["!enumerate gives position and item", "zip goes through several lists together", "zip stops at the shortest unless strict is set"]
+    h: ["How would you number a list without a counter of your own?"]
+    fu: ["How do you turn two lists into a dictionary?"]
+    m: "zip fills the shorter list with None."
+
+  wp_iterator_protocol:
+    c: [python_language]
+    d: hard
+    t: conceptual
+    f: "comprehensions and generators"
+    q: "What makes an object work in a for loop, and what is the difference between an iterable and an iterator?"
+    a: "An iterable has __iter__, which returns an iterator. An iterator has __next__, which gives the next item or raises StopIteration at the end, and its own __iter__ returns itself. A list is an iterable: each loop gets a fresh iterator, so you can loop twice. A file or a generator is its own iterator, so it's used up after one pass."
+    k: ["!An iterable gives an iterator through __iter__", "An iterator gives items with __next__ and ends with StopIteration", "An iterator can be used only once"]
+    h: ["Which method does the for loop call first?"]
+    fu: ["How would you write a class you can loop over many times?"]
+    m: "Every iterable is also an iterator."
+
+  wp_gen_pipeline:
+    c: [python_language]
+    d: hard
+    t: design
+    f: "comprehensions and generators"
+    q: "How would you build a program from generators that reads orders from a large file, drops the invalid ones and writes them to a database in groups of 500?"
+    a: "Use small generators, each feeding the next: read_rows yields lines, parse yields orders, valid yields only the good ones and logs the rest. A last step collects 500 with itertools.islice and writes them in one transaction. Only one group is in memory at a time, and each step can be tested with a short list. Don't forget the last group, which has fewer than 500."
+    k: ["!Each step takes an iterable and yields results", "Write in groups of 500", "Little memory, and each step is easy to test"]
+    h: ["What does each step need to know about the others?"]
+    fu: ["What happens when the program stops in the middle?"]
+    m: "Read all orders into a list, then go over it three times."
+
+  wp_dict_flip:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "comprehensions and generators"
+    q: "You turn a dictionary round with {v: k for k, v in data.items()} and it has fewer entries than before. What happened?"
+    a: "Values can repeat, but keys can't. When two keys have the same value, the later one replaces the earlier one without a warning. If every key matters, collect them in lists: use defaultdict(list) and append each key under its value. It also fails with a TypeError if a value isn't hashable, such as a list."
+    k: ["!Repeated values become the same key", "The last one wins, silently", "Collect the keys in lists instead"]
+    h: ["Can two entries have the same key?"]
+    fu: ["How would you check that all values are different?"]
+    m: "A dictionary comprehension stops at the first repeated key."
+
+  wp_args_kwargs:
+    c: [python_language]
+    d: easy
+    t: conceptual
+    f: "functions and decorators"
+    q: "What do *args and **kwargs do in a function definition, and what do the stars do in a call?"
+    a: "In a definition, *args collects extra positional arguments in a tuple, and **kwargs collects extra named ones in a dictionary. In a call they do the opposite: f(*values) spreads a list into arguments, and f(**options) spreads a dictionary into named ones. They're useful for wrappers that pass everything on. In a normal function, clear names tell the reader more."
+    k: ["!*args is a tuple of extra positional arguments", "**kwargs is a dictionary of extra named ones", "In a call the stars spread them out"]
+    h: ["Which type does kwargs have inside the function?"]
+    fu: ["What is a lone * in a parameter list for?"]
+    m: "args and kwargs are special words, and the stars are decoration."
+
+  wp_lambda_loop:
+    c: [python_language]
+    d: hard
+    t: debugging
+    f: "functions and decorators"
+    q: "You make three buttons in a loop, each with command=lambda: open_page(i), and all of them open the last page. Why?"
+    a: "The lambda doesn't store the value of i, it looks i up when it's called. By then the loop has finished and i has its last value. Keep the value when you create the function: lambda i=i: open_page(i), or use functools.partial(open_page, i). The same happens with any function defined in a loop."
+    k: ["!The function looks the variable up when it's called", "After the loop it has the last value", "Keep it with a default argument or partial"]
+    h: ["When is i read: when the lambda is made, or when it's clicked?"]
+    fu: ["Does the same happen inside a list comprehension?"]
+    m: "Each lambda keeps the value it saw when it was created."
+
+  wp_unbound_local:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "functions and decorators"
+    q: "A function reads a global counter fine until you add counter += 1 at its end. Now the first line raises UnboundLocalError. Why?"
+    a: "An assignment anywhere in a function makes that name local for the whole function. So the read on the first line looks for a local counter that has no value yet. global counter would fix it, but it's better to pass the value in and return the new one, or keep it in an object. For an outer function's variable, the word is nonlocal."
+    k: ["!An assignment makes the name local in the whole function", "The read then comes before it has a value", "Pass it in and return it, or use global"]
+    h: ["Does Python decide what is local line by line, or for the whole function?"]
+    fu: ["Why does counter.append(1) not cause this?"]
+    m: "Global variables can't be read inside functions."
+
+  wp_cache_func:
+    c: [python_language]
+    d: core
+    t: optimisation
+    f: "functions and decorators"
+    q: "When does @functools.lru_cache help, and when can it hurt?"
+    a: "It stores results by argument, so a slow function that gives the same answer for the same input runs once for each. A recursive Fibonacci goes from hours to instant. It hurts when the answer can change, such as a price from a database, because you keep getting the old one. Arguments must be hashable, so no lists. On a method, it keeps the objects alive."
+    k: ["!It remembers results for the same arguments", "Only for functions whose answer doesn't change", "The arguments must be hashable"]
+    h: ["What if the answer is different tomorrow?"]
+    fu: ["What does maxsize=None mean for memory?"]
+    m: "It makes any function faster."
+
+  wp_decorator_param:
+    c: [python_language]
+    d: hard
+    t: coding
+    f: "functions and decorators"
+    q: "How would you write a decorator @retry(times=3) that calls a function again when it fails?"
+    a: "It needs three levels. retry(times) returns the decorator, the decorator takes the function and returns a wrapper, and the wrapper calls it in a loop, catching the error and raising it again after the last try. Use functools.wraps to keep the name. Catch only errors worth trying again, such as a timeout, wait a little longer each time, and only repeat calls that are safe to repeat."
+    k: ["!Three levels: the arguments, the function, the call", "Raise the last error when all tries fail", "Catch only chosen errors and wait between tries"]
+    h: ["What does Python call first: retry(times=3), or the decorator?"]
+    fu: ["Why is it dangerous to retry a payment?"]
+    m: "Two levels are enough, because the wrapper gets times."
+
+  wp_with_block:
+    c: [python_language]
+    d: core
+    t: coding
+    f: "functions and decorators"
+    q: "What does the with statement do, and how do you make your own?"
+    a: "with calls __enter__ at the start and __exit__ at the end, even after an exception, so files get closed and locks released. The easy way to write one is contextlib.contextmanager on a generator: set up, yield the value, and clean up in a finally block after it. Without the finally, an error in the block would skip the cleaning up."
+    k: ["!__enter__ at the start, __exit__ always at the end", "contextmanager with a yield is the short way", "Clean up in finally"]
+    h: ["What must happen even when the block fails?"]
+    fu: ["What does it mean if __exit__ returns True?"]
+    m: "with catches all exceptions for you."
+
+  wp_bare_except:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "functions and decorators"
+    q: "You find try: ... except: pass in a script that sometimes gives wrong results. What are the dangers?"
+    a: "It hides every error, even a misspelt name, and the program goes on with missing data. A bare except also catches KeyboardInterrupt and SystemExit, so Ctrl+C doesn't stop it. Catch the exact error you expect, keep the try block short, and log what happened. If you can't do anything useful about it, let it fail."
+    k: ["!It hides bugs, and the wrong data goes on", "It even catches Ctrl+C", "Catch the exact exception and log it"]
+    h: ["Would you find out about a typing mistake in that block?"]
+    fu: ["How do you raise a new error and keep the original one?"]
+    m: "except: pass only skips errors that don't matter."
+
+  wp_try_else:
+    c: [python_language]
+    d: easy
+    t: conceptual
+    f: "functions and decorators"
+    q: "In try, except, else and finally, when does each part run?"
+    a: "try runs first. except runs if a matching error was raised in it. else runs only when there was no error; it's the place for code that shouldn't be covered by the except. finally always runs at the end, even after a return, for cleaning up. A return inside finally would hide the error, so don't put one there."
+    k: ["!except runs on a matching error", "else runs when there was none", "finally always runs"]
+    h: ["Which part runs only on success?"]
+    fu: ["Why not just put the code from else inside the try?"]
+    m: "else runs when no except matched the error."
+
+  wp_class_attr:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "functions and decorators"
+    q: "class Cart has items = [] at the top of the class, and every customer sees everyone's items. Why?"
+    a: "A name set in the class body belongs to the class, and all objects share it. self.items.append changes that one list. Create it for each object in __init__: self.items = []. A shared constant in the class is fine. A number seems to work, because self.count += 1 creates a new one on the object."
+    k: ["!Names in the class body are shared", "append changes the shared list", "Set it in __init__ with self"]
+    h: ["How many lists are there for ten carts?"]
+    fu: ["Why does a dataclass refuse items: list = []?"]
+    m: "Each object gets its own copy of class variables."
+
+  wp_property_use:
+    c: [python_language]
+    d: core
+    t: design
+    f: "functions and decorators"
+    q: "When do you use @property in Python instead of a get method?"
+    a: "Start with a plain attribute. If you later need a check or a calculation, turn it into a property, and account.balance still works, so no caller has to change. A setter can refuse a wrong value. Don't hide slow work such as a database query behind it, because it looks like a simple read. That's why Python code rarely has getters and setters."
+    k: ["!Begin with a plain attribute", "A property adds a check without changing the callers", "Not for slow work"]
+    h: ["Do the callers have to change their code?"]
+    fu: ["How do you make an attribute that can only be read?"]
+    m: "Every attribute should have a property."
+
+  wp_dataclass_use:
+    c: [python_language]
+    d: easy
+    t: tradeoff
+    f: "functions and decorators"
+    q: "What does @dataclass do for you, and when would you choose something else?"
+    a: "From the fields and their types it writes __init__, __repr__ and __eq__. frozen=True stops fields from being changed, and order=True adds comparisons. For a list, use field(default_factory=list). It doesn't check that the types are right; use a library such as Pydantic for data from outside. For two or three fixed values, a NamedTuple may be enough."
+    k: ["!It writes __init__, __repr__ and __eq__", "Use default_factory for lists", "It doesn't check types"]
+    h: ["Which methods would you otherwise write by hand?"]
+    fu: ["What does frozen=True change about using it as a key?"]
+    m: "A dataclass raises an error when a type is wrong."
+
+  wp_static_class:
+    c: [python_language]
+    d: easy
+    t: conceptual
+    f: "functions and decorators"
+    q: "What is the difference between an instance method, a class method and a static method in Python?"
+    a: "An instance method gets the object as self. A class method gets the class as cls; it's often used for another way of creating an object, such as Date.from_string, and works for subclasses too. A static method gets neither, and is an ordinary function that lives in the class because it belongs there. If it doesn't need the class at all, a function in the module is just as good."
+    k: ["!An instance method gets self", "A class method gets cls and often creates objects", "A static method gets neither"]
+    h: ["Which one would you use for a second way to build an object?"]
+    fu: ["What does cls refer to when a subclass calls it?"]
+    m: "Static methods are faster, so prefer them."
+
+  wp_super_mro:
+    c: [python_language]
+    d: hard
+    t: conceptual
+    f: "functions and decorators"
+    q: "With class D(B, C), where B and C both extend A, what does super() in B call when you have a D object?"
+    a: "It calls C, not A. Python works out one order for the class, the MRO, here D, B, C, A, and super means the next class in the order of the actual object. So each __init__ runs once, as long as all of them call super and accept the arguments they pass on. D.__mro__ shows the order."
+    k: ["!super means the next in the MRO, not simply the parent", "For D the order is D, B, C, A", "Each class must call super too"]
+    h: ["In which order does Python look through the classes?"]
+    fu: ["What happens if B calls A.__init__ directly?"]
+    m: "super() always calls the class written in the brackets."
+
+  wp_type_hints:
+    c: [python_language]
+    d: core
+    t: tradeoff
+    f: "functions and decorators"
+    q: "Do type hints make Python check types, and are they worth writing?"
+    a: "Python ignores them while running: a function marked int accepts a string. The check comes from tools such as mypy or Pyright, run in the editor or in CI, and a few libraries like Pydantic read them. They're worth it for code that lives long or is shared, because they catch None mistakes and explain what a function takes. For a small script, they matter less."
+    k: ["!They aren't enforced at run time", "mypy or Pyright checks them", "Most useful in larger, shared code"]
+    h: ["What happens if you pass a string to a function marked int?"]
+    fu: ["How do you write that a value may be None?"]
+    m: "Python raises a TypeError when a hint is wrong."
+
+  wp_asyncio_choose:
+    c: [python_language]
+    d: core
+    t: tradeoff
+    f: "the GIL and concurrency"
+    q: "When is asyncio a better choice than threads, and when is it not?"
+    a: "It suits thousands of tasks that mostly wait, such as network calls, because one thread switches between them at each await, and a task costs very little. It needs libraries that support it. Threads are easier when your libraries block, or for a few dozen calls. Neither makes calculations faster in standard Python; use processes for that."
+    k: ["!Good for very many tasks that wait", "It needs async libraries", "Not for heavy calculation"]
+    h: ["What is the program doing while it waits for a reply?"]
+    fu: ["What are the dangers threads have that asyncio mostly avoids?"]
+    m: "asyncio runs code on all cores."
+
+  wp_async_blocked:
+    c: [python_language]
+    d: hard
+    t: debugging
+    f: "the GIL and concurrency"
+    q: "An async web service freezes for all users whenever one of them asks for a report. The handler calls requests.get and time.sleep. What is wrong?"
+    a: "Both calls block, and there's only one thread running all the tasks. While it waits in requests.get, no other task gets a turn. Use an async client such as httpx.AsyncClient with await, and asyncio.sleep. For a library that only blocks, use await asyncio.to_thread(func). Long calculations have the same effect and belong in another process."
+    k: ["!A blocking call stops the event loop for everyone", "Use async versions with await", "Or move it out with to_thread"]
+    h: ["How many threads are serving all the users?"]
+    fu: ["How would asyncio's debug mode help you find it?"]
+    m: "async def makes everything inside it run in the background."
+
+  wp_multiproc:
+    c: [python_language]
+    d: core
+    t: practical
+    f: "the GIL and concurrency"
+    q: "You want to resize 10,000 pictures using all eight cores. How do you do it in Python, and what do you watch out for?"
+    a: "Use ProcessPoolExecutor and map the function over the file names. Each process has its own interpreter, so they really run at the same time. Send names, not whole pictures, because everything passed between processes is pickled and copied. The function must be defined at the top of a module, not a lambda, and on Windows the start needs if __name__ == \"__main__\". A chunksize helps with many small tasks."
+    k: ["!A process pool uses all the cores", "Pass small things, because data is pickled", "A top-level function and the main guard"]
+    h: ["What stops threads from using all eight cores?"]
+    fu: ["What happens to the results if one picture is broken?"]
+    m: "Start 10,000 processes, one for each picture."
+
+  wp_gil_race:
+    c: [python_language]
+    d: hard
+    t: debugging
+    f: "the GIL and concurrency"
+    q: "Python has the GIL, so is count += 1 safe from several threads?"
+    a: "No. The GIL lets only one thread run bytecode at a time, but count += 1 is several steps: read, add, write back. The interpreter may switch threads in between, and then an update is lost. Newer versions switch less often, so a test can pass, but nothing promises it. Use a threading.Lock around it, or give each thread its own count and add them at the end. queue.Queue is safe for passing work between threads."
+    k: ["!+= is several steps, and a switch can come between", "An update can be lost", "Protect it with a Lock"]
+    h: ["Is it one step, or read, add and write?"]
+    fu: ["Is list.append safe from several threads?"]
+    m: "The GIL makes all Python code thread-safe."
+
+  wp_threads_download:
+    c: [python_language]
+    d: easy
+    t: practical
+    f: "the GIL and concurrency"
+    q: "Downloading 200 files one after another takes ten minutes. Why do threads help here, although Python has the GIL?"
+    a: "Most of the time is spent waiting for the network, and Python lets go of the GIL while it waits, so other threads can go on. Use ThreadPoolExecutor with 10 or 20 workers and map or submit. Set a timeout, look at each result so errors aren't lost, and don't use so many that the server blocks you."
+    k: ["!The program mostly waits", "The GIL is released while waiting", "A pool with a limited number of threads"]
+    h: ["What is the processor doing during a download?"]
+    fu: ["When you call submit, where does an exception show up?"]
+    m: "Threads don't help in Python because of the GIL."
+
+  wp_gather_fail:
+    c: [python_language]
+    d: hard
+    t: debugging
+    f: "the GIL and concurrency"
+    q: "Three requests run with asyncio.gather and one fails. What happens to the other two, and how would you handle it?"
+    a: "By default the first error is raised to you at once, while the other two keep running in the background with their results lost. With return_exceptions=True you get a list of results and exceptions, and check each. If one failure should stop them all, use asyncio.TaskGroup from Python 3.11, which cancels the rest and waits for them. Add a timeout as well."
+    k: ["!The error is raised, and the others keep running", "return_exceptions=True gives you both", "TaskGroup cancels the rest"]
+    h: ["Does gather cancel the others on its own?"]
+    fu: ["How do you limit how many run at the same time?"]
+    m: "gather waits for all three and leaves the failed one out."
+
+  wp_main_guard:
+    c: [python_language]
+    d: easy
+    t: conceptual
+    f: "packaging and virtual environments"
+    q: "What is if __name__ == \"__main__\": for?"
+    a: "When you run a file directly, Python sets its __name__ to \"__main__\". When it's imported, __name__ is the module's name. So code under this line runs only when the file is started, and not when somebody imports a function from it, for example in a test. Without it, an import could start the whole program. Put the work in a main() function and call it there."
+    k: ["!__name__ is \"__main__\" only when run directly", "An import doesn't run that block", "It lets you import functions without starting the program"]
+    h: ["What would happen when a test imports the file?"]
+    fu: ["Why does multiprocessing on Windows need it?"]
+    m: "Python needs it to know where the program starts."
+
+  wp_circular_import:
+    c: [python_language]
+    d: core
+    t: debugging
+    f: "packaging and virtual environments"
+    q: "models.py imports services.py, services.py imports models.py, and you get \"cannot import name ... from partially initialized module\". What is going on?"
+    a: "Python runs a module from the top when it's first imported. models starts, stops to import services, and services asks for a name from models that hasn't been defined yet. The best solution is to move what both need into a third module. An import inside the function also works, because it runs later. For type hints only, import under TYPE_CHECKING."
+    k: ["!One module is only half loaded when the other needs it", "Move the shared part into a third module", "An import inside the function delays it"]
+    h: ["How far had models.py got when services.py asked for the name?"]
+    fu: ["Why does import models sometimes work where from models import User doesn't?"]
+    m: "Python can't have two files that use each other's functions."
+
+  wp_shadow_file:
+    c: [python_language]
+    d: easy
+    t: debugging
+    f: "packaging and virtual environments"
+    q: "You save a test script as random.py, and now import random fails with \"module has no attribute randint\". Why?"
+    a: "Python looks for modules first in the folder of the script you run, so it finds your random.py before the standard one. Your file has no randint. Rename it, and delete the __pycache__ folder if something old remains. print(random.__file__) shows which file was loaded. Names such as email.py, json.py and test.py cause the same trouble."
+    k: ["!Your file hides the standard module", "The script's own folder is searched first", "Rename the file"]
+    h: ["Which folder does Python search first?"]
+    fu: ["How do you see the full list of folders searched?"]
+    m: "The random module has to be installed with pip."
+
+  wp_pip_wrong_place:
+    c: [python_language]
+    d: easy
+    t: debugging
+    f: "packaging and virtual environments"
+    q: "pip install requests says it is already installed, yet your program says ModuleNotFoundError. What do you check?"
+    a: "Very likely pip and your program use different Pythons. Compare where pip belongs, with pip --version, and which Python runs the program, with sys.executable. Install with python -m pip install requests, using the same python that runs it. In an editor, choose the right interpreter. One virtual environment for each project avoids most of this."
+    k: ["!pip and python belong to different installations", "Compare pip --version with sys.executable", "Use python -m pip in the right environment"]
+    h: ["Is there only one Python on the machine?"]
+    fu: ["What does activating a virtual environment really change?"]
+    m: "Restart the computer and install it again."
+
+  wp_profile_code:
+    c: [python_language]
+    d: core
+    t: practical
+    f: "packaging and virtual environments"
+    q: "A Python script takes ten minutes. How do you find out what to improve?"
+    a: "Measure before changing anything. python -m cProfile -s cumtime script.py lists the functions by time; py-spy can look at a program that's already running. Usually a few places take most of the time: a query inside a loop, in on a long list, or work done twice. Fix the largest one, measure again, and use timeit for small pieces. Only then think of NumPy or more processes."
+    k: ["!Measure with a profiler first", "Fix the largest part, then measure again", "Typical: queries in a loop, or lookups in a list"]
+    h: ["How do you know which function is slow?"]
+    fu: ["What is the difference between tottime and cumtime?"]
+    m: "Rewrite the script in C."
+
+  wp_logging_print:
+    c: [python_language]
+    d: core
+    t: tradeoff
+    f: "packaging and virtual environments"
+    q: "Why use the logging module instead of print in a service?"
+    a: "A log line can carry a time, a level and the place it came from. You can show only warnings in production and details while testing, without changing the code, and send them to a file or a central system. logger.exception adds the stack trace. print has none of that and goes to standard output. Never log passwords or tokens. For a small script, print is fine."
+    k: ["!Levels, times and the source of each line", "Change what is shown without changing code", "exception() adds the stack trace"]
+    h: ["How would you hide the details in production?"]
+    fu: ["Why write logger.info(\"id %s\", id) instead of an f-string?"]
+    m: "logging is only print with colours."

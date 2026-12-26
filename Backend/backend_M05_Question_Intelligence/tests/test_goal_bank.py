@@ -120,7 +120,8 @@ def test_the_topics_of_questions_already_asked(client):
 #: The topics sales and software postings ask for by name, and the fewest questions each may hold.
 WIDE = {
     "docker", "kafka", "git", "aws", "redis", "sql_queries", "mysql", "http_and_rest",
-    "testing_and_debugging", "cpp_language", "stakeholder_communication",
+    "testing_and_debugging", "cpp_language", "java_language", "python_language",
+    "stakeholder_communication",
     "negotiation_and_persuasion", "ownership_and_accountability", "teamwork_and_collaboration",
     "selling_and_business_development", "lead_generation", "client_relationships",
 }
@@ -131,3 +132,11 @@ def test_the_wide_topics_hold_fifty_questions_each(client):
     held = client.get("/v1/bank/coverage").json()["concepts"]
     short = {t: held[f"concept:{t}"]["total"] for t in WIDE if held[f"concept:{t}"]["total"] < 50}
     assert short == {}
+
+
+@pytest.mark.parametrize("track", ["oop_verbal", "os_verbal"])
+def test_a_whole_subject_jobs_ask_for_holds_fifty(client, track):
+    """"OOPs" or "operating systems" on a posting is every topic under it, counted together."""
+    held = client.get("/v1/bank/coverage").json()["concepts"]
+    tracks = {t["round_type"]: t for t in client.get("/v1/bank/tracks").json()["tracks"]}
+    assert sum(held[c]["total"] for c in tracks[track]["concept_ids"]) >= 50
