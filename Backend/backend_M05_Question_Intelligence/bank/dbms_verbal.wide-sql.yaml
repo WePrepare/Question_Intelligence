@@ -1,0 +1,612 @@
+# =============================================================================
+#  WIDE BANK: SQL (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dbms_verbal
+provenance: generated
+items:
+  ws_where_having:
+    c: [sql_queries]
+    d: intro
+    t: conceptual
+    f: "grouping and aggregates"
+    q: "What is the difference between WHERE and HAVING?"
+    a: "WHERE filters rows before they are grouped, and HAVING filters the groups afterwards, so only HAVING can use results such as COUNT(*) greater than 5. If a condition is about single rows, put it in WHERE, because fewer rows then need grouping, and an index can help."
+    k: ["!WHERE filters rows before grouping", "HAVING filters groups after", "Row conditions belong in WHERE for speed"]
+    h: ["Can you know a group's count before the rows are grouped?"]
+    fu: ["Can a query have HAVING without GROUP BY?"]
+    m: "HAVING is just another word for WHERE."
+
+  ws_inner_left:
+    c: [sql_queries]
+    d: intro
+    t: conceptual
+    f: "joins"
+    q: "What is the difference between an INNER JOIN and a LEFT JOIN?"
+    a: "An inner join returns only rows with a match in both tables. A left join returns every row of the left table, and fills the right table's columns with NULL where nothing matches. To list all students with their marks, including those without any, you need a left join from students."
+    k: ["!Inner join keeps only matching rows", "Left join keeps all rows of the left table", "Missing right-hand values become NULL"]
+    h: ["What should happen to a student who has no marks yet?"]
+    fu: ["How do you find only the students without marks?"]
+    m: "A left join returns more rows because it is less strict about conditions."
+
+  ws_left_join_where:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "joins"
+    q: "You wrote customers LEFT JOIN orders with WHERE orders.status = 'paid', but customers without orders are missing. Why?"
+    a: "For customers without orders the order columns are NULL, and NULL = 'paid' isn't true, so WHERE removes them. The left join turned into an inner one. Move the condition into the ON part, so it decides which orders match, and customers without a paid order still stay in the result."
+    k: ["!The unmatched rows have NULL in status", "WHERE removes them after the join", "Put the condition in ON"]
+    h: ["What is the value of status for a customer with no orders?"]
+    fu: ["In which case would you want the condition in WHERE?"]
+    m: "ON and WHERE always give the same result."
+
+  ws_count_star_col:
+    c: [sql_queries]
+    d: easy
+    t: conceptual
+    f: "NULLs and correctness"
+    q: "What is the difference between COUNT(*), COUNT(email) and COUNT(DISTINCT email)?"
+    a: "COUNT(*) counts rows. COUNT(email) counts rows where email is not NULL. COUNT(DISTINCT email) counts different emails that aren't NULL. With five rows, one without email and two sharing the same one, the results are 5, 4 and 3."
+    k: ["!COUNT(*) counts all rows", "COUNT(column) skips NULL", "DISTINCT counts different values"]
+    h: ["Does a row without an email count in each case?"]
+    fu: ["What does COUNT(*) return for a customer with no orders after a left join?"]
+    m: "COUNT(email) is a faster way to count all rows."
+
+  ws_null_compare:
+    c: [sql_queries]
+    d: easy
+    t: debugging
+    f: "NULLs and correctness"
+    q: "WHERE manager_id = NULL returns nothing, although some rows have no manager. Why, and what is right?"
+    a: "NULL means unknown, and comparing anything with unknown gives unknown, not true, so no row passes. Use IS NULL, or IS NOT NULL for the opposite. The same idea explains why manager_id <> 5 leaves out rows without a manager."
+    k: ["!A comparison with NULL is never true", "Use IS NULL", "Not equal also leaves out NULL rows"]
+    h: ["Is an unknown value equal to another unknown value?"]
+    fu: ["How would you also include the rows without a manager in a not equal test?"]
+    m: "NULL is the same as zero or an empty text."
+
+  ws_not_in_null:
+    c: [sql_queries]
+    d: hard
+    t: debugging
+    f: "NULLs and correctness"
+    q: "SELECT ... WHERE id NOT IN (SELECT manager_id FROM staff) returns no rows, though you can see some that should match. What happened?"
+    a: "The subquery contains a NULL. NOT IN means different from every value, and different from NULL is unknown, so the whole condition is never true. Use NOT EXISTS with a matching condition, which isn't affected, or remove NULLs in the subquery. NOT EXISTS is the safer habit."
+    k: ["!One NULL in the list makes NOT IN never true", "Use NOT EXISTS", "Or filter out NULL in the subquery"]
+    h: ["What is in manager_id for the top boss?"]
+    fu: ["Does plain IN have the same problem?"]
+    m: "The subquery must be returning the wrong type."
+    s: ["Explains it with three-valued logic"]
+
+  ws_second_highest:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "subqueries and window functions"
+    q: "Write a query for the second highest salary. What if two people share the highest?"
+    a: "SELECT MAX(salary) FROM staff WHERE salary < (SELECT MAX(salary) FROM staff) gives the second different value, whatever number of people share the top. With DENSE_RANK() OVER (ORDER BY salary DESC) you filter on rank 2, which also gives the people. ORDER BY with OFFSET 1 is wrong with ties unless you use DISTINCT."
+    k: ["!Handles ties at the top", "Uses a subquery with MAX, or DENSE_RANK", "Knows that OFFSET 1 without DISTINCT fails with ties"]
+    h: ["If two people earn the most, what is the second highest salary?"]
+    fu: ["Change it to the third highest in each department."]
+    m: "ORDER BY salary DESC LIMIT 1 OFFSET 1 always works."
+
+  ws_rank_funcs:
+    c: [sql_queries]
+    d: core
+    t: conceptual
+    f: "subqueries and window functions"
+    q: "What is the difference between ROW_NUMBER, RANK and DENSE_RANK?"
+    a: "They differ on ties. For scores 90, 90 and 80, ROW_NUMBER gives 1, 2, 3 and picks an order between equal rows, RANK gives 1, 1, 3 and leaves a gap, and DENSE_RANK gives 1, 1, 2 with no gap. Use ROW_NUMBER to keep exactly one row for each group, and DENSE_RANK for the top values."
+    k: ["!ROW_NUMBER gives every row its own number", "RANK leaves gaps after ties", "DENSE_RANK leaves no gaps"]
+    h: ["What place does the 80 get after two people with 90?"]
+    fu: ["How do you make ROW_NUMBER give the same order every time?"]
+    m: "They always give the same result."
+
+  ws_latest_per_group:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "subqueries and window functions"
+    q: "Each customer has many orders. Write a query that returns the newest order of each customer."
+    a: "Number the orders for each customer with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) in a subquery and keep number 1. The id settles two orders at the same time. Grouping by customer with MAX(created_at) gives the date but not the other columns, unless you join back. An index on customer and date helps."
+    k: ["!ROW_NUMBER partitioned by customer, newest first", "Keep the rows with number 1", "Settle ties with a second column"]
+    h: ["Which rows would you number together?"]
+    fu: ["How would you include customers who have no orders?"]
+    m: "SELECT * with GROUP BY customer_id gives the newest order."
+
+  ws_group_by_error:
+    c: [sql_queries]
+    d: easy
+    t: debugging
+    f: "grouping and aggregates"
+    q: "SELECT department, name, COUNT(*) FROM staff GROUP BY department gives an error in PostgreSQL. Why?"
+    a: "A department has many names, and the database can't know which one to show in the single row for that department. Every selected column must be in GROUP BY or inside an aggregate. Decide what you want: remove name, use MIN(name), collect names with STRING_AGG, or use a window function to keep each person with the count."
+    k: ["!name has several values in each group", "Selected columns must be grouped or aggregated", "Choose what you really want to show"]
+    h: ["How many names belong to one result row?"]
+    fu: ["What does MySQL do with this when its strict mode is off?"]
+    m: "You always have to add every column to GROUP BY, whatever you need."
+
+  ws_join_duplicates:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "joins"
+    q: "You join orders to order_items and to payments and sum the payments, but the total is far too high. Why?"
+    a: "An order with three items and two payments gives six rows after both joins, so every payment is counted three times. Add up payments for each order in a subquery first, and items in another, then join the results, which have one row for each order. DISTINCT inside SUM hides the problem and is wrong when two payments are equal."
+    k: ["!Joining two one-to-many tables multiplies rows", "Aggregate each in a subquery before joining", "DISTINCT is not a safe repair"]
+    h: ["How many rows does one order become after both joins?"]
+    fu: ["How would you check for this before trusting a total?"]
+    m: "SUM has a rounding error."
+    s: ["Counts rows before and after the join"]
+
+  ws_self_join:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "joins"
+    q: "A staff table has id, name and manager_id. Write a query that lists each person with their manager's name."
+    a: "Join the table to itself under two names: SELECT s.name, m.name AS manager FROM staff s LEFT JOIN staff m ON m.id = s.manager_id. The left join keeps people without a manager, such as the head of the company. For the entire chain of managers you need a recursive query."
+    k: ["!Join the table to itself with two aliases", "Match manager_id to id", "LEFT JOIN keeps those with no manager"]
+    h: ["In which table is the manager's name?"]
+    fu: ["How would you find everyone who earns more than their manager?"]
+    m: "You need a second table for managers."
+
+  ws_union_all:
+    c: [sql_queries]
+    d: easy
+    t: conceptual
+    f: "filtering and sorting"
+    q: "What is the difference between UNION and UNION ALL, and which is faster?"
+    a: "Both put the results of two queries under each other. UNION removes duplicate rows, which takes extra sorting or hashing. UNION ALL keeps everything and is faster. Use UNION ALL when duplicates can't happen or matter, for example when joining this year's orders with last year's. The columns must match in number and type."
+    k: ["!UNION removes duplicates, UNION ALL keeps them", "UNION ALL is faster", "Columns must match in number and type"]
+    h: ["What work must be done to find repeated rows?"]
+    fu: ["How do you sort the combined result?"]
+    m: "UNION joins the columns of two tables side by side."
+
+  ws_distinct_smell:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "joins"
+    q: "A query returns repeated customers, and a teammate adds DISTINCT. Why might that be the wrong fix?"
+    a: "The repeats usually come from a join to a table with several rows for each customer. DISTINCT hides that, costs a sort, and wrong sums stay wrong. If you only want customers who have orders, use EXISTS, which never repeats rows. Ask first why a row appears twice, then decide."
+    k: ["!The join makes several rows for each customer", "DISTINCT hides the cause and costs time", "Use EXISTS to test for a match"]
+    h: ["Which joined table has several rows for one customer?"]
+    fu: ["When is DISTINCT the right answer?"]
+    m: "DISTINCT makes the query correct."
+
+  ws_exists_in:
+    c: [sql_queries]
+    d: core
+    t: tradeoff
+    f: "subqueries and window functions"
+    q: "When would you use EXISTS and when IN?"
+    a: "EXISTS asks if at least one matching row is there, and can stop at the first. IN compares with a list of values. Modern databases often run both the same way, so write what reads best: IN for a short list, EXISTS when the test uses several columns. For the negative use NOT EXISTS, because NOT IN goes wrong with NULL."
+    k: ["!EXISTS stops at the first match", "IN compares with a list", "NOT EXISTS is safe with NULL, NOT IN isn't"]
+    h: ["Do you need the values, or only whether there is one?"]
+    fu: ["Does it matter what you select inside EXISTS?"]
+    m: "IN is always slower than EXISTS."
+
+  ws_delete_truncate:
+    c: [sql_queries]
+    d: easy
+    t: conceptual
+    f: "changing data"
+    q: "What is the difference between DELETE, TRUNCATE and DROP?"
+    a: "DELETE removes chosen rows, can have a WHERE, and runs triggers. TRUNCATE empties the entire table quickly without going row by row, and normally resets counters. DROP removes the table itself with its structure. In a transaction DELETE can be undone; for TRUNCATE and DROP that depends on the database: PostgreSQL can, MySQL commits at once."
+    k: ["!DELETE removes chosen rows", "TRUNCATE empties the table fast", "DROP removes the table as well", "Undoing depends on the database"]
+    h: ["Which one still leaves you with an empty table?"]
+    fu: ["Why can TRUNCATE fail when another table refers to it?"]
+    m: "TRUNCATE and DELETE without WHERE are exactly the same."
+
+  ws_update_no_where:
+    c: [sql_queries]
+    d: easy
+    t: scenario
+    f: "changing data"
+    q: "You ran an UPDATE and forgot the WHERE. Every row changed. What do you do, and how do you avoid it?"
+    a: "If the transaction is still open, ROLLBACK. If it's committed, stop writes to that table, and get the old values from a backup, a point-in-time restore to another server, or an audit table, then correct only the damaged column. Next time run a SELECT with the same WHERE first, work inside a transaction, and check the number of rows before you commit."
+    k: ["!ROLLBACK if still possible", "Restore the old values from a copy, not over the live database", "Test with SELECT and check the row count in a transaction"]
+    h: ["Was the change committed already?"]
+    fu: ["Why not simply restore last night's backup over production?"]
+    m: "There is an undo command for committed changes."
+
+  ws_upsert:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "changing data"
+    q: "Insert a row for a user's settings, or update it if it already exists. How do you do that safely?"
+    a: "Use a single statement backed by a unique key: INSERT ... ON CONFLICT (user_id) DO UPDATE in PostgreSQL and SQLite, or ON DUPLICATE KEY UPDATE in MySQL. Checking with SELECT and then inserting has a gap in which another request can insert the same row, so one fails or you get two."
+    k: ["!One upsert statement", "It needs a unique key", "SELECT then INSERT has a race"]
+    h: ["What can happen between your check and your insert?"]
+    fu: ["How do you keep the original creation time in the update part?"]
+    m: "SELECT first is safe if the server is fast."
+
+  ws_txn_transfer:
+    c: [sql_queries]
+    d: core
+    t: conceptual
+    f: "changing data"
+    q: "Why must moving money between two accounts be done in one transaction?"
+    a: "It takes two updates: subtract from one, add to the other. If the server stops in between, money disappears. In a transaction both happen or neither does. You also have to stop two transfers from spending the same balance: lock the row, or update with the condition balance >= amount, and check that a row was changed."
+    k: ["!Both updates happen or none", "A crash in between would lose money", "Guard against two transfers at once with a lock or condition"]
+    h: ["What if the power fails after the first update?"]
+    fu: ["How do you avoid a deadlock when two people send money to each other?"]
+    m: "A transaction only makes the queries faster."
+
+  ws_isolation_lost:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "changing data"
+    q: "Two admins open the same product, both change it, and the first one's change is gone. What is it called and how do you prevent it?"
+    a: "It's a lost update: both read the old row, and the second save overwrites the first. Add a version number: save with WHERE id = ? AND version = ?, and if no row changes, tell the second person to load it again. Or lock the row with SELECT FOR UPDATE when the time between is short. Saving only changed fields also helps."
+    k: ["!A lost update", "A version check in the UPDATE finds it", "Or lock the row for short work"]
+    h: ["What does the second person's form still contain?"]
+    fu: ["Why is a lock a bad idea while a person is typing?"]
+    m: "Transactions always prevent it by themselves."
+
+  ws_index_why:
+    c: [sql_queries]
+    d: core
+    t: conceptual
+    f: "query performance"
+    q: "How does an index make a query faster, and what does it cost?"
+    a: "An index is a sorted structure, usually a B-tree, so the database finds matching rows in a few steps in place of reading the entire table. It helps with filters, joins and sorting on those columns. It takes space, and every insert, update or delete has to maintain it, so index what your queries need, not every column."
+    k: ["!A sorted structure to find rows quickly", "Helps filters, joins and sorting", "Costs space and slows writes"]
+    h: ["How do you find a name in a phone book?"]
+    fu: ["Why might the database ignore an index on a column with only two values?"]
+    m: "More indexes always make the database faster."
+
+  ws_composite_index:
+    c: [sql_queries]
+    d: hard
+    t: conceptual
+    f: "query performance"
+    q: "You have an index on (country, city). Which of these can use it well: filtering by country, by city, or by both?"
+    a: "Country alone and both together work, because the index is sorted by country first and by city inside each country. City alone doesn't fit, since the same city's rows are spread over all countries. So the order of columns matters: put those tested for equality first, and the range or sort column after."
+    k: ["!Country, and country with city, use it", "City alone doesn't, because of the order", "Equality columns first, then range or sort"]
+    h: ["In a phone book sorted by surname, can you look up by first name?"]
+    fu: ["Which index suits WHERE status = 'open' ORDER BY created_at?"]
+    m: "A composite index works for any of its columns alone."
+
+  ws_function_index:
+    c: [sql_queries]
+    d: core
+    t: optimisation
+    f: "query performance"
+    q: "WHERE YEAR(order_date) = 2026 is slow even though order_date has an index. How do you rewrite it?"
+    a: "The function is applied to each row, so the sorted index can't be used. Compare the plain column with a range: order_date >= '2026-01-01' AND order_date < '2027-01-01'. That also handles times on the last day properly. If you can't avoid a function, such as LOWER(email), make an index on that expression."
+    k: ["!A function on the column stops index use", "Rewrite as a range from start to before the next year", "Or index the expression"]
+    h: ["Is the index sorted by date or by year?"]
+    fu: ["Why is BETWEEN with 31 December risky here?"]
+    m: "The index must be rebuilt."
+
+  ws_like_prefix:
+    c: [sql_queries]
+    d: core
+    t: optimisation
+    f: "query performance"
+    q: "Why is LIKE 'ram%' fast and LIKE '%ram%' slow on an indexed name column?"
+    a: "The index is sorted from the first letter, so everything that starts with ram is together and quick to find. With a percent sign in front, the match can be anywhere, so every entry has to be read. For real search use a full-text or trigram index, or a search engine. The column's sort order rules can also matter for the first form."
+    k: ["!A prefix is one stretch of the sorted index", "A leading wildcard has to read everything", "Use a full-text or trigram index"]
+    h: ["Can you find all words that contain ram in a dictionary quickly?"]
+    fu: ["How would you find names that end in ram?"]
+    m: "LIKE never uses an index."
+
+  ws_explain_read:
+    c: [sql_queries]
+    d: hard
+    t: debugging
+    f: "query performance"
+    q: "You run EXPLAIN on a slow query. What do you look for first?"
+    a: "Whether it reads an entire large table where few rows are needed, and where the time goes. Compare the estimated rows with the real ones, from EXPLAIN ANALYZE: a big difference means old statistics or a condition the planner can't judge, and leads to a bad join method. Then see sorts that go to disk and loops that run thousands of times. Change one thing and measure again."
+    k: ["!Full scans where few rows are needed", "Estimated against actual rows", "Expensive sorts or repeated loops", "Measure after each change"]
+    h: ["Which step reads far more rows than it passes on?"]
+    fu: ["Is a full scan always bad?"]
+    m: "The query is fine if an index is used somewhere."
+
+  ws_n_plus_one:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "query performance"
+    q: "A page listing 50 orders runs 51 queries. What is this called, and how do you fix it?"
+    a: "The N plus one problem: one query loads the orders, and then one more runs for each order's customer. Load the customers together, with a join or a second query using IN with all the ids. Most ORMs can do this if you tell them to load the relation at the start. Log the number of queries for a page to notice it early."
+    k: ["!One query for the list and one for each row", "Use a join or one IN query", "Tell the ORM to load relations in advance"]
+    h: ["Could one query fetch all 50 customers?"]
+    fu: ["When is a second IN query better than a join?"]
+    m: "The database needs more memory."
+
+  ws_pagination:
+    c: [sql_queries]
+    d: hard
+    t: optimisation
+    f: "query performance"
+    q: "Page 5,000 of a list uses LIMIT 20 OFFSET 100000 and is slow. Why, and what is better?"
+    a: "The database has to walk through 100,000 rows and throw them away before it returns 20. Use keyset pagination: remember the last row's sort values, and ask for rows after them, with a condition on (created_at, id) and an index on both. It is quick at any depth, and new rows don't shift the pages. You lose jumping to a page number."
+    k: ["!OFFSET reads and drops all earlier rows", "Keyset pagination continues after the last row", "Needs a unique order and an index", "No jump to page N"]
+    h: ["How many rows does the database read to skip 100,000?"]
+    fu: ["Why add the id to the condition?"]
+    m: "LIMIT 20 means only 20 rows are ever read."
+
+  ws_select_star:
+    c: [sql_queries]
+    d: core
+    t: tradeoff
+    f: "query performance"
+    q: "Why do many teams avoid SELECT * in application code?"
+    a: "It fetches columns nobody needs, which costs time and memory, above all with large text. It prevents an index from answering the query alone. And when someone adds or removes a column, code that relies on positions breaks, or a secret column goes out in an API answer. It's fine for looking around by hand."
+    k: ["!Fetches data that isn't needed", "An index can't cover the query", "New columns can break or leak"]
+    h: ["What happens when somebody adds a photo column?"]
+    fu: ["What is a covering index?"]
+    m: "SELECT * is faster, because the database doesn't have to choose columns."
+
+  ws_running_total:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "subqueries and window functions"
+    q: "Write a query that shows each day's sales and the running total so far."
+    a: "SELECT day, amount, SUM(amount) OVER (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total FROM sales. The window keeps every row, unlike GROUP BY. Giving the frame as ROWS matters when a day appears twice, because the default frame counts equal days together. PARTITION BY shop starts again for each shop."
+    k: ["!SUM as a window function ordered by day", "Rows are kept, not grouped", "Knows the frame matters with equal days"]
+    h: ["Which function adds up the rows before this one without merging them?"]
+    fu: ["How would you show a seven-day average?"]
+    m: "You need a loop in the application."
+
+  ws_lag_change:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "subqueries and window functions"
+    q: "How do you show how much each month's sales changed compared with the month before?"
+    a: "Use LAG(total) OVER (ORDER BY month) to get the earlier value in the same row, and subtract. For a percentage, divide by it with NULLIF(..., 0), to avoid dividing by zero. The first month has no earlier one, so it is NULL. If a month has no sales at all, its row is missing, so join to a list of months first."
+    k: ["!LAG brings the previous row's value", "Handle the first month and division by zero", "Missing months need a calendar list"]
+    h: ["How can a row see the one before it?"]
+    fu: ["How do you compare with the same month last year?"]
+    m: "You have to join the table to itself, as there is no other way."
+
+  ws_case_pivot:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "grouping and aggregates"
+    q: "Orders have a status: open, paid or cancelled. Show for each city one row with the number of each status."
+    a: "Group by city and count with a condition for each column: SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open, and so on. PostgreSQL can also write COUNT(*) FILTER (WHERE status = 'open'). All three come from one pass over the table, which is quicker than three subqueries."
+    k: ["!GROUP BY city", "Conditional sums with CASE, one for each status", "One pass over the table"]
+    h: ["How would you count only some of the rows in a group?"]
+    fu: ["What if new statuses appear every month?"]
+    m: "You need three queries and must join them."
+
+  ws_duplicates_find:
+    c: [sql_queries]
+    d: easy
+    t: coding
+    f: "grouping and aggregates"
+    q: "How do you find emails that appear more than once in a users table, and then keep only the oldest account?"
+    a: "Find them with GROUP BY email HAVING COUNT(*) > 1. To clean up, number the rows for each email by id with ROW_NUMBER and delete those above 1, inside a transaction, after looking at them with a SELECT. First move their orders to the account you keep. Then add a unique constraint so it can't happen again."
+    k: ["!GROUP BY email with HAVING COUNT(*) > 1", "Keep one per email with ROW_NUMBER or MIN(id)", "Add a unique constraint after"]
+    h: ["Which clause filters groups by their size?"]
+    fu: ["What about Asha@x.com and asha@x.com?"]
+    m: "SELECT DISTINCT email removes the duplicates from the table."
+
+  ws_avg_null:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "NULLs and correctness"
+    q: "The average rating looks too good, because products without a rating have NULL. What does AVG do with them, and what should you do?"
+    a: "AVG skips NULL, in the sum and in the count, so it is the average of those that were rated. If no rating should count as zero, use AVG(COALESCE(rating, 0)); but that means something else, so ask what the reader needs. Showing the average together with how many ratings there are is usually the most honest."
+    k: ["!AVG ignores NULL", "COALESCE to zero changes the meaning", "Show the number of ratings as well"]
+    h: ["Is no rating the same as a rating of zero?"]
+    fu: ["What does SUM return when all values are NULL?"]
+    m: "AVG counts NULL as zero."
+
+  ws_order_nondeterministic:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "filtering and sorting"
+    q: "A query with LIMIT 10 but no ORDER BY returned different rows today than yesterday. Is that a bug?"
+    a: "No. Without ORDER BY the database may return rows in any order, and it changes with the plan, new data or parallel reading. If the order matters, sort by something unique; sorting only by date still leaves equal dates in any order, so add the id. Otherwise pages can repeat or miss rows."
+    k: ["!Without ORDER BY the order isn't guaranteed", "Sort by something unique", "Ties need a second column"]
+    h: ["Did you tell the database which ten you want?"]
+    fu: ["Why did it look sorted by id for months?"]
+    m: "Rows always come back in the order they were inserted."
+
+  ws_between_dates:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "filtering and sorting"
+    q: "WHERE created_at BETWEEN '2026-12-01' AND '2026-12-31' misses orders from the afternoon of the 31st. Why?"
+    a: "A date without a time means midnight at the start of that day, so anything later on the 31st is after the end. Use a half-open range: created_at >= '2026-12-01' AND created_at < '2027-01-01'. It works for every month length. Also check the time zone: a sale at 1 am in India is the day before in UTC."
+    k: ["!The end date means midnight at its start", "Use from the first day up to before the next month", "Mind the time zone"]
+    h: ["What time is it at the end of that range?"]
+    fu: ["How do you group sales by Indian days if times are stored in UTC?"]
+    m: "BETWEEN leaves out both ends."
+
+  ws_injection:
+    c: [sql_queries]
+    d: core
+    t: conceptual
+    f: "filtering and sorting"
+    q: "How does SQL injection work, and how do you prevent it?"
+    a: "If user text is joined into the query, someone can type characters that end the text and add their own SQL, for example to skip a password check or read other tables. Use parameters, so the database gets the query and the values apart and never runs a value as code. Names of columns can't be parameters, so choose those from a fixed list. Limit the app user's rights as well."
+    k: ["!User text becomes part of the SQL", "Use parameters, not joined strings", "Choose column names from an allowed list"]
+    h: ["How does the database know which part is data?"]
+    fu: ["Does using an ORM make you safe in every case?"]
+    m: "Removing quote characters from the input is enough."
+
+  ws_cte_recursive:
+    c: [sql_queries]
+    d: hard
+    t: coding
+    f: "subqueries and window functions"
+    q: "A category table has id, name and parent_id. How do you get all categories under Electronics, at any depth?"
+    a: "Use a recursive common table expression. The first part selects Electronics, and the second joins the table to the result so far, on parent_id = id, and repeats until nothing new comes. Add a depth column to indent, and stop at a sensible depth or check the path, so that a loop in the data can't run for ever."
+    k: ["!WITH RECURSIVE with a start row and a repeating part", "Joins children to rows already found", "Guards against cycles"]
+    h: ["How do you find children, then their children, without knowing how deep it goes?"]
+    fu: ["How would you show the full path for each category?"]
+    m: "You need one join for each level, and must know how many there are."
+
+  ws_cross_join:
+    c: [sql_queries]
+    d: hard
+    t: coding
+    f: "joins"
+    q: "You need a report with a row for every shop and every day, including days with no sales. How do you build it?"
+    a: "Make every pair first: a CROSS JOIN of the shops with a list of days, from a calendar table or a series. Then LEFT JOIN the sales on shop and day, and use COALESCE(SUM(amount), 0). Starting from the sales table can't work, since days without sales aren't in it. Keep the date range small, because the pairs multiply."
+    k: ["!CROSS JOIN shops with a list of days", "LEFT JOIN the sales", "COALESCE shows zero where there are none"]
+    h: ["Where could a day without sales come from?"]
+    fu: ["What else is a calendar table useful for?"]
+    m: "A left join from sales gives the missing days."
+
+  ws_normal_view:
+    c: [sql_queries]
+    d: core
+    t: tradeoff
+    f: "query performance"
+    q: "What is the difference between a view and a materialised view, and when do you use the second?"
+    a: "A view is a saved query that runs each time you use it, so it's always current but not faster. A materialised view stores the result, so reading is quick, but it's as old as its last refresh. Use it for heavy reports that may be some minutes old. Plan the refresh, and whether readers are blocked while it runs."
+    k: ["!A view runs its query every time", "A materialised view stores results and has to be refreshed", "Trades fresh data for speed"]
+    h: ["Which one still shows yesterday's numbers?"]
+    fu: ["MySQL has no materialised views. What would you do there?"]
+    m: "A view makes a slow query fast."
+
+  ws_fk_purpose:
+    c: [sql_queries]
+    d: easy
+    t: conceptual
+    f: "changing data"
+    q: "What does a foreign key do for you, and what can happen when you delete a parent row?"
+    a: "It makes sure that a value, such as orders.customer_id, exists in the parent table, so there are no orders for unknown customers. On deleting a customer, the database can refuse, delete the orders too with CASCADE, or set the column to NULL. Choose on purpose: cascade is handy for order lines and dangerous for invoices. Index the column as well."
+    k: ["!Guarantees the referenced row exists", "On delete it can restrict, cascade or set NULL", "Choose by what the data means"]
+    h: ["Can you have an order for a customer who doesn't exist?"]
+    fu: ["Why is deleting a customer slow without an index on orders.customer_id?"]
+    m: "A foreign key is only there to make joins possible."
+
+  ws_char_types:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "NULLs and correctness"
+    q: "Prices are stored as FLOAT, and the total of an invoice is off by one paisa. What is wrong?"
+    a: "FLOAT stores numbers in binary, and values such as 0.1 have no exact form, so small errors add up. Use DECIMAL with fixed places, or whole paise as integers. Round once, at a place agreed with finance, not in each step. Comparing floats with equals also fails now and then for the same reason."
+    k: ["!FLOAT can't store most decimals exactly", "Use DECIMAL or integer paise", "Decide where to round"]
+    h: ["Is one tenth exact in binary?"]
+    fu: ["How would you change the column on a live table?"]
+    m: "The database adds numbers wrongly."
+
+  ws_consecutive:
+    c: [sql_queries]
+    d: hard
+    t: coding
+    f: "subqueries and window functions"
+    q: "Find students who practised on at least three days in a row. How would you approach it?"
+    a: "Take each student's different days and number them in order with ROW_NUMBER. Subtract that number, in days, from the date: days in a row give the same result, so it works as a name for the streak. Group by student and that value, and keep groups with a count of three or more. Remove repeated days first, or the trick fails."
+    k: ["!Different days per student, numbered in order", "Date minus the number is equal within a streak", "Group by it and keep a count of 3 or more"]
+    h: ["What stays the same when both the date and the number go up by one?"]
+    fu: ["How do you find the longest streak for each student?"]
+    m: "Join the table to itself 365 times."
+    s: ["Removes duplicate days first"]
+
+  ws_slow_count:
+    c: [sql_queries]
+    d: hard
+    t: optimisation
+    f: "query performance"
+    q: "A dashboard runs SELECT COUNT(*) on a table with 200 million rows every five seconds. What would you change?"
+    a: "It has to read a whole index each time, because row visibility differs between transactions. Ask if the exact number is needed: the planner's estimate is free. If it is, keep a counter in a summary table, updated in the background, or cache the count for a minute. Counting only new rows since the last total also works if old rows don't change."
+    k: ["!An exact count reads a lot every time", "Use an estimate if that is enough", "Or a stored or cached count"]
+    h: ["Would anyone notice if the number were a minute old?"]
+    fu: ["Why is a trigger that updates one counter row a problem with many writes?"]
+    m: "COUNT(1) is faster than COUNT(*)."
+
+  ws_deadlock:
+    c: [sql_queries]
+    d: hard
+    t: debugging
+    f: "changing data"
+    q: "Two transactions stopped each other and the database killed one with a deadlock error. How does that happen, and what do you do?"
+    a: "Each holds a row that the other one needs, such as A locks order 1 then 2, and B locks 2 then 1. The database ends one so the other can go on. Lock rows always in the same order, keep transactions short, and index the columns in the conditions so fewer rows are locked. The app has to try the ended transaction again."
+    k: ["!Each waits for a lock the other holds", "Lock in a fixed order and keep transactions short", "Retry the one that was ended"]
+    h: ["In what order did each one take its rows?"]
+    fu: ["How is a deadlock different from a long wait for a lock?"]
+    m: "Deadlocks mean the database is damaged."
+
+  ws_many_to_many:
+    c: [sql_queries]
+    d: easy
+    t: design
+    f: "joins"
+    q: "Students can take many courses, and a course has many students. How do you store that and list a student's courses?"
+    a: "Use a third table, enrolments, with student_id and course_id, both foreign keys and together unique. Facts about the pair, such as the date or grade, belong there. To list the courses, join enrolments to courses where student_id is the one you want. A column with comma-separated ids can't be checked or joined properly."
+    k: ["!A linking table with both ids", "The pair is unique", "Facts about the pair live there"]
+    h: ["Where would you put the grade?"]
+    fu: ["Which indexes does that table need for both directions?"]
+    m: "Store the list of course ids in one text column."
+
+  ws_top_n_dept:
+    c: [sql_queries]
+    d: core
+    t: coding
+    f: "subqueries and window functions"
+    q: "Show the three best-paid people in each department. What do you do about equal salaries?"
+    a: "Number the rows inside each department: DENSE_RANK() OVER (PARTITION BY department ORDER BY salary DESC) in a subquery, then keep ranks up to 3. DENSE_RANK keeps everybody with one of the three highest salaries, so there may be more than three people. ROW_NUMBER gives exactly three and cuts ties by chance, unless you add a rule. Ask which is meant."
+    k: ["!A ranking window partitioned by department", "Filter the rank in an outer query", "Chooses how ties are treated"]
+    h: ["How does each department get its own numbering?"]
+    fu: ["Why can't the rank be used in WHERE of the same query?"]
+    m: "ORDER BY salary DESC LIMIT 3 gives three in each department."
+
+  ws_exec_order_alias:
+    c: [sql_queries]
+    d: core
+    t: debugging
+    f: "filtering and sorting"
+    q: "You calculate price * quantity AS total and use WHERE total > 100, but the database says the column doesn't exist. Why?"
+    a: "WHERE is worked out before SELECT, so the name total isn't there yet. Repeat the expression in WHERE, or put the query in a subquery or common table expression and filter outside. ORDER BY comes after SELECT, so the alias works there. Some databases also allow it in GROUP BY or HAVING, but not all."
+    k: ["!WHERE is evaluated before SELECT", "Repeat the expression or filter outside a subquery", "ORDER BY can use the alias"]
+    h: ["In which step is the name total created?"]
+    fu: ["Which of GROUP BY, HAVING and ORDER BY come before SELECT?"]
+    m: "Aliases can be used anywhere in a query."
+
+  ws_anti_join:
+    c: [sql_queries]
+    d: easy
+    t: coding
+    f: "joins"
+    q: "List all products that have never been ordered."
+    a: "SELECT p.* FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items i WHERE i.product_id = p.id). A LEFT JOIN with WHERE i.product_id IS NULL gives the same. NOT IN works only if product_id is never NULL. An index on order_items.product_id keeps it quick, since each product is looked up there."
+    k: ["!NOT EXISTS, or LEFT JOIN with IS NULL", "NOT IN fails when there are NULLs", "An index on the item's product id"]
+    h: ["How do you say that no matching row exists?"]
+    fu: ["Change it to products not ordered in the last 90 days."]
+    m: "An inner join shows the products without orders."
+
+  ws_median:
+    c: [sql_queries]
+    d: hard
+    t: coding
+    f: "subqueries and window functions"
+    q: "How would you calculate the median salary in SQL, and why might you prefer it to the average?"
+    a: "PostgreSQL has PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary). Without it, number the rows in order, count them, and average the middle one or two. A few very high salaries pull the average up, while the median stays with the typical person. For an even count the median is between the two middle values."
+    k: ["!A percentile function or numbered rows with the middle one or two", "Handles odd and even counts", "The median isn't pulled by extreme values"]
+    h: ["If you line everyone up by salary, who stands in the middle?"]
+    fu: ["How do you get the median for each department?"]
+    m: "The median and the average are always close."
+
+  ws_batch_delete:
+    c: [sql_queries]
+    d: hard
+    t: practical
+    f: "changing data"
+    q: "You must delete 50 million old rows from a table that is in use. How do you do it safely?"
+    a: "Not in one statement: it would hold locks for long, fill the log and put replicas behind. Delete in small groups, some thousand by primary key, commit each, and pause a little between. Make sure the condition uses an index. Watch replica lag, and be able to stop and go on. If most rows go, copying those to keep into a new table, or dropping partitions, is quicker."
+    k: ["!Small batches with a commit each", "An indexed condition and a pause, watching replicas", "A new table or partitions if most rows go"]
+    h: ["What do other users wait for during one huge delete?"]
+    fu: ["Does the table get smaller on disk afterwards?"]
+    m: "One DELETE is quickest, so users notice it least."

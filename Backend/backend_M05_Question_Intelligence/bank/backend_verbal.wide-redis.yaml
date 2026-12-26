@@ -1,0 +1,601 @@
+# =============================================================================
+#  WIDE BANK: Redis (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: backend_verbal
+provenance: generated
+items:
+  wr_single_thread:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "data structures"
+    q: "Redis runs commands on one thread. How can it still handle so many requests?"
+    a: "The data is in memory, so each command takes microseconds, and one thread needs no locks. It uses an event loop to watch thousands of connections, so waiting on the network blocks nobody. The limit is usually the network, not the CPU. The weak side is that one slow command, such as KEYS on a big database, holds up everyone."
+    k: ["!Commands work in memory and take microseconds", "One event loop serves many connections without locks", "A slow command blocks everyone"]
+    h: ["What takes most of the time in a normal database query?"]
+    fu: ["How do newer versions use several threads?"]
+    m: "Redis can only serve one client at a time."
+
+  wr_keys_cmd:
+    c: [redis]
+    d: easy
+    t: debugging
+    f: "data structures"
+    q: "A developer ran KEYS * on the production Redis and the site froze for some seconds. Why, and what should they use?"
+    a: "KEYS looks at every key in one go, and since commands run one at a time, everybody waits until it ends. Use SCAN, which returns a few at a time with a cursor, so other commands run in between. It may return a key twice, so the code must cope. Better still, keep a set of the keys you'll need to list."
+    k: ["!KEYS goes through all keys and blocks the server", "SCAN works in small steps", "SCAN can return duplicates"]
+    h: ["What are the other clients doing while that command runs?"]
+    fu: ["How would you stop people from running it at all?"]
+    m: "KEYS is slow only for the person who runs it."
+
+  wr_strings_counter:
+    c: [redis]
+    d: intro
+    t: practical
+    f: "data structures"
+    q: "You want to count page views in Redis from several web servers. Which command do you use, and why is it safe?"
+    a: "INCR on a key for the page. It reads, adds one and writes as a single step, so two servers can't overwrite each other. Doing GET, adding in the code and SET would lose counts when two overlap. For counts for each day, put the date in the key and give it an expiry."
+    k: ["!INCR adds one in a single atomic step", "GET then SET can lose updates", "A date in the key and an expiry for daily counts"]
+    h: ["What if two servers read the same number at the same time?"]
+    fu: ["How would you get these counts into your main database?"]
+    m: "You need a lock around every increment."
+
+  wr_hash_use:
+    c: [redis]
+    d: easy
+    t: conceptual
+    f: "data structures"
+    q: "How would you store a user's profile with ten fields in Redis: a JSON string or a hash?"
+    a: "A hash lets you read or change one field with HGET and HSET, without loading the rest, and small hashes use little memory. A JSON string is good when you always need the whole thing, or when it is nested. With a string, two writers who each change a different field can overwrite each other. An expiry normally covers the whole key."
+    k: ["!A hash can read and change single fields", "A JSON string suits whole or nested objects", "Two writers can overwrite each other with a string"]
+    h: ["How often do you change only one field?"]
+    fu: ["How do you increase a number inside a hash?"]
+    m: "A hash needs a table schema, like SQL."
+
+  wr_list_queue:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "Redis as a cache lock and queue"
+    q: "How would you build a simple job queue with a Redis list, and what can go wrong?"
+    a: "Producers LPUSH jobs and workers wait with BRPOP, so there is no busy checking. The danger is that a job is gone from Redis once a worker takes it, so a crash loses it. LMOVE or BLMOVE puts it in a processing list at the same time, and another process returns old ones. For more than that, streams or a real queue are better."
+    k: ["!LPUSH and blocking BRPOP", "A crash after taking a job loses it", "LMOVE to a processing list, or streams, keeps it"]
+    h: ["Where is the job after the worker has taken it?"]
+    fu: ["How do you notice a job that was never finished?"]
+    m: "A Redis list keeps the job until the worker says it is done."
+
+  wr_streams:
+    c: [redis]
+    d: hard
+    t: conceptual
+    f: "data structures"
+    q: "What do Redis streams offer that lists and publish-subscribe don't?"
+    a: "A stream is a log that keeps entries after they are read. With a consumer group the entries are shared among workers, each must be acknowledged, and those from a crashed worker can be claimed by another. A list forgets an item once it is taken, and publish-subscribe forgets messages nobody was there to hear. Trim streams, or they grow for ever."
+    k: ["!Entries stay after reading", "Consumer groups with acknowledgement and claiming", "Must be trimmed to a length or age"]
+    h: ["Which of the three can tell you that a message was never finished?"]
+    fu: ["When would you still move to Kafka?"]
+    m: "Streams are only for video data."
+
+  wr_pubsub:
+    c: [redis]
+    d: core
+    t: debugging
+    f: "Redis as a cache lock and queue"
+    q: "You send notifications with Redis publish-subscribe, and users who reconnect after a minute miss some. Why?"
+    a: "Publish-subscribe keeps nothing: a message goes to whoever is connected at that moment. If a server was reconnecting, it is lost. Store notifications in a database or a stream first, then use publish-subscribe only to say there is something new. When a user reconnects, load everything after the last one they saw."
+    k: ["!Messages are not stored", "Someone who is not connected misses them", "Store them and use publish-subscribe as a signal"]
+    h: ["Where is the message while the user is offline?"]
+    fu: ["How does the client tell you which one it saw last?"]
+    m: "Redis delivers missed messages when the client is back."
+
+  wr_sorted_set:
+    c: [redis]
+    d: core
+    t: practical
+    f: "data structures"
+    q: "You need the top ten players and any player's rank, with scores that change all the time. How do you do it in Redis?"
+    a: "A sorted set, with the player id as member and points as score. ZINCRBY changes a score, ZREVRANGE from 0 to 9 with scores gives the top ten, and ZREVRANK gives a player's place, counted from zero. All take logarithmic time, so millions of players are fine. For equal scores Redis sorts by member name, so choose a rule for ties."
+    k: ["!A sorted set with the points as the score", "Top ten by reverse range, place by reverse rank", "Knows the cost is logarithmic or thinks about ties"]
+    h: ["Which structure keeps its members in order of a number?"]
+    fu: ["How would you make a leaderboard for each week?"]
+    m: "You need to sort all players each time the page is opened."
+
+  wr_hyperloglog:
+    c: [redis]
+    d: hard
+    t: tradeoff
+    f: "data structures"
+    q: "You want to know how many different visitors a page had each day, with millions of visits. What are your options in Redis?"
+    a: "A set of visitor ids is exact, but takes memory for every id. A HyperLogLog uses at most about 12 kilobytes for any count with an error of about 0.8 percent, and can be merged over days, but can't tell who visited. If ids are small whole numbers, a bitmap is exact and compact. Choose by whether a small error is fine."
+    k: ["!A set is exact but large", "HyperLogLog uses about 12 KB with a small error", "It can't list the members"]
+    h: ["Do you need the exact number and the names, or only about how many?"]
+    fu: ["How do you get the number for a whole month?"]
+    m: "HyperLogLog stores all ids in compressed form."
+
+  wr_bitmap_geo:
+    c: [redis]
+    d: hard
+    t: conceptual
+    f: "data structures"
+    q: "What is a Redis bitmap good for? Give an example and a limit."
+    a: "It uses the bits of a string as yes or no flags, such as one bit for each user number who was active today. A million users fit in about 122 kilobytes, BITCOUNT counts them, and BITOP finds who came on all seven days. The limit is that ids must be small numbers close together, since one huge id makes the string huge."
+    k: ["!One bit for each user number", "Counting and combining days is quick and small", "Needs small, dense numbers as ids"]
+    h: ["How much space does a yes or no need?"]
+    fu: ["What happens if the id is 4 billion?"]
+    m: "A bitmap is a way to store images in Redis."
+
+  wr_ttl_basics:
+    c: [redis]
+    d: intro
+    t: conceptual
+    f: "expiry and eviction"
+    q: "How do you make a key in Redis disappear after ten minutes, and what resets that time?"
+    a: "Set it with SET key value EX 600, or use EXPIRE on an existing key. A plain SET later removes the expiry, unless you add KEEPTTL, while commands that change the value in place, such as INCR or HSET, leave it. TTL shows what is left: minus one means no expiry and minus two means no key."
+    k: ["!Set an expiry with EX or EXPIRE", "A plain SET removes it", "INCR and HSET keep it"]
+    h: ["What does a new SET do with the old key's timer?"]
+    fu: ["When exactly does Redis free the memory of an expired key?"]
+    m: "The time starts again every time the key is read."
+
+  wr_ttl_lost:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "expiry and eviction"
+    q: "Your cache keys should live for an hour, but some never expire and memory grows. Where do you look?"
+    a: "Find keys with a TTL of minus one. Usually some code sets the value again without the expiry, or runs SET and then EXPIRE as two commands, and a crash between them leaves the key for ever. Use one command, SET with EX. As a safety net, set a memory limit with an eviction policy that also covers keys without an expiry."
+    k: ["!A plain SET drops the expiry", "SET and EXPIRE as two steps can fail in between", "Use SET with EX in one command"]
+    h: ["What if the program stops between two commands?"]
+    fu: ["How do you find those keys without stopping the server?"]
+    m: "Redis has a default expiry for all keys."
+
+  wr_eviction:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "expiry and eviction"
+    q: "What happens when Redis reaches its memory limit?"
+    a: "It depends on maxmemory-policy. With noeviction, the default, writes that need memory fail with an error while reads still work. allkeys-lru removes keys not used recently, allkeys-lfu those used least often, and the volatile kinds only touch keys that have an expiry. For a pure cache use allkeys-lru or lfu; for data you can't lose use noeviction and an alert."
+    k: ["!The policy decides", "noeviction refuses writes", "LRU or LFU remove keys, for a cache"]
+    h: ["Is it better to lose an old key or to refuse a new one?"]
+    fu: ["Why should a cache and a queue not share one Redis?"]
+    m: "Redis moves old keys to disk when memory is full."
+
+  wr_volatile_trap:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "expiry and eviction"
+    q: "Redis has the policy volatile-lru, memory is full, and writes fail although millions of old keys exist. Why?"
+    a: "volatile-lru can only remove keys that have an expiry. If the old keys have none, there is nothing it may remove, so it acts like noeviction and gives out-of-memory errors. Give those keys an expiry, or switch to allkeys-lru if everything in there can be rebuilt. Check first that nothing important is stored in it."
+    k: ["!volatile policies only remove keys with an expiry", "With none, writes fail", "Add expiries or use an allkeys policy"]
+    h: ["Which keys is this policy allowed to touch?"]
+    fu: ["How would you see how many keys have an expiry?"]
+    m: "LRU removes the oldest keys whatever their settings."
+
+  wr_expire_how:
+    c: [redis]
+    d: hard
+    t: conceptual
+    f: "expiry and eviction"
+    q: "Does Redis delete a key at the exact moment its time is up?"
+    a: "Not exactly. A key past its time is never returned: when someone asks for it, Redis sees that and deletes it. In addition a background job picks samples of keys with an expiry many times a second and removes the dead ones. So expired keys nobody reads can hold memory for a short time, and many keys ending in the same second cause extra work."
+    k: ["!An expired key is removed when it is accessed", "A background job samples and removes others", "Memory may be held for a while"]
+    h: ["What would it cost to have a timer for every key?"]
+    fu: ["Why add a random amount to expiry times?"]
+    m: "Each key has its own timer that fires at the right moment."
+
+  wr_stampede:
+    c: [redis]
+    d: core
+    t: scenario
+    f: "Redis as a cache lock and queue"
+    q: "A popular cached page expires, and a thousand requests hit the database at once. How do you prevent it?"
+    a: "This is a cache stampede. Let one request rebuild it, holding a short lock, while the others wait a little or get the old value. Or refresh in the background before it ends. Add a random amount to expiry times, so many keys don't end together. For very popular items, keep the old copy for some extra time and serve it while the new one is made."
+    k: ["!Many requests rebuild the same value together", "One rebuilds with a lock and others get the old value", "Random expiry or early refresh"]
+    h: ["Do all thousand need to do the same query?"]
+    fu: ["What if the request holding the lock crashes?"]
+    m: "A longer expiry time removes the problem."
+
+  wr_cache_aside:
+    c: [redis]
+    d: easy
+    t: conceptual
+    f: "Redis as a cache lock and queue"
+    q: "Explain the cache-aside pattern with Redis."
+    a: "The app asks Redis first. If the value is there, it uses it; if not, it reads the database, stores the result in Redis with an expiry, and returns it. When data changes, the app writes to the database and deletes the cached key. It is simple, and works without Redis, only slower. Values can be old for a short time."
+    k: ["!Look in the cache, then the database, then store it", "Delete the key when the data changes", "Set an expiry, and accept short staleness"]
+    h: ["Who puts the value in the cache?"]
+    fu: ["Why delete the key in place of updating it?"]
+    m: "Redis fetches missing values from the database itself."
+
+  wr_invalidate_order:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "Redis as a cache lock and queue"
+    q: "After an update, the cache sometimes shows the old value until it expires. The code deletes the key and then writes to the database. What is the problem?"
+    a: "Between the delete and the write, another request can miss the cache, read the old row and store it again. Write to the database first and then delete the key. A small gap remains, when a slow reader stores an old value after the delete, so keep an expiry, or delete again after a moment. For strict needs, read from the database."
+    k: ["!A reader can store the old value between the two steps", "Write the database first, then delete the key", "An expiry limits what is left"]
+    h: ["What can happen between the two commands?"]
+    fu: ["Why is it hard to make this perfect without a transaction over both?"]
+    m: "Deleting first is safer, since the cache is clean."
+    s: ["Walks through the interleaving"]
+
+  wr_negative_cache:
+    c: [redis]
+    d: core
+    t: scenario
+    f: "Redis as a cache lock and queue"
+    q: "Attackers ask for product ids that don't exist, so every request misses the cache and reaches the database. What can you do?"
+    a: "Cache the answer not found too, for a short time, so the same id doesn't reach the database again. Check the format of ids first and limit the rate for each client. If they use a new random id each time, a Bloom filter of existing ids can say certainly not here without a query. Delete the not-found entry when such a product is created."
+    k: ["!Cache missing results for a short time", "Validate and limit the rate", "A Bloom filter for random ids"]
+    h: ["What does your cache store when the database finds nothing?"]
+    fu: ["What can a Bloom filter get wrong, and is that a problem here?"]
+    m: "A bigger cache solves it."
+
+  wr_rate_limit:
+    c: [redis]
+    d: core
+    t: coding
+    f: "Redis as a cache lock and queue"
+    q: "Describe how you would limit each user to 100 requests a minute with Redis."
+    a: "Use a key with the user and the current minute, run INCR, and set an expiry of a minute when the result is one. Over 100, refuse with 429. Put both commands in a Lua script or transaction so a crash can't leave a key without expiry. This allows a burst at the edge of two minutes; a sliding window with a sorted set, or a token bucket, is smoother."
+    k: ["!INCR on a key for user and minute with an expiry", "Make both steps atomic", "Knows the burst at the edge of the window"]
+    h: ["What should happen to the count when the minute is over?"]
+    fu: ["How would the user know when to try again?"]
+    m: "Count requests in the web server's memory, because it's the same."
+
+  wr_lua:
+    c: [redis]
+    d: hard
+    t: conceptual
+    f: "data structures"
+    q: "What are Lua scripts in Redis for, and what is their risk?"
+    a: "A script runs several commands as one step, with nothing in between, so you can check a value and change it safely, such as take one item only if stock is left. It also saves round trips. The risk is that everybody waits while it runs, so keep it short. In a cluster all its keys must be in the same slot."
+    k: ["!Several commands run as one atomic step", "Good for check and then change", "Long scripts block the server"]
+    h: ["How do you check stock and lower it without another client in between?"]
+    fu: ["What happens to the changes already made if the script fails halfway?"]
+    m: "A script runs in the background while others continue."
+
+  wr_multi_exec:
+    c: [redis]
+    d: hard
+    t: conceptual
+    f: "data structures"
+    q: "Does MULTI and EXEC in Redis give you the same thing as a transaction in SQL?"
+    a: "Not fully. The commands are queued and run together without others in between. But there is no rollback: if one fails while running, such as INCR on text, the others still take effect. You also can't use a result inside the block. WATCH adds a check: if a watched key changed, EXEC does nothing and you try again."
+    k: ["!Commands run together without interruption", "No rollback when one fails at run time", "WATCH makes it fail if a key changed"]
+    h: ["What happens to the first command if the second one fails?"]
+    fu: ["When would you use a Lua script in place of it?"]
+    m: "If one command fails, Redis undoes the others."
+
+  wr_lock_token:
+    c: [redis]
+    d: hard
+    t: coding
+    f: "Redis as a cache lock and queue"
+    q: "How do you write a safe lock in Redis so that a slow worker doesn't release somebody else's lock?"
+    a: "Take it with SET key token NX PX 30000, where the token is random and yours. Release it with a small script that deletes the key only if the value is still your token. Otherwise, if your lock ran out and another worker has it, a plain DEL would remove theirs. For work that must never overlap, also use a fencing number that the storage checks."
+    k: ["!SET with NX and an expiry, with a random token", "Release only if the token matches, in one step", "The lock can still run out during slow work"]
+    h: ["How do you know the lock is still yours when you finish?"]
+    fu: ["Why isn't checking the token and then deleting in two commands enough?"]
+    m: "DEL is safe, because only the owner calls it."
+
+  wr_rdb_aof:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "persistence"
+    q: "What are the two ways Redis saves data to disk, and what do you lose with each?"
+    a: "RDB takes a snapshot from time to time: the file is small and starts quickly, but a crash loses everything since the last one. AOF writes each change to a log, and with fsync every second you lose about one second at most; the file is bigger and slower to load. Many use both. For a pure cache you can turn both off."
+    k: ["!RDB snapshots lose changes since the last one", "AOF logs changes and loses about a second", "They can be combined, or off for a cache"]
+    h: ["How old may the data be after a crash?"]
+    fu: ["What does the setting appendfsync always cost?"]
+    m: "Redis loses everything on restart, because it is in memory."
+
+  wr_fork_memory:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "persistence"
+    q: "When Redis takes a snapshot, its memory use suddenly rises and sometimes the system kills it. Why?"
+    a: "Redis forks, and the child writes the snapshot while the parent goes on working. They share memory pages until one is changed, and then it is copied. With many writes during the snapshot, a lot of pages are copied, up to double the memory in the worst case. Leave free memory, allow overcommit in the system, and take snapshots on a replica or at quiet times."
+    k: ["!The snapshot is made by a forked child", "Changed pages are copied, so memory grows", "Leave memory free or snapshot on a replica"]
+    h: ["What has to happen to a page that changes while the child still needs the old one?"]
+    fu: ["Why does turning off huge pages help?"]
+    m: "The snapshot is first built completely in memory."
+
+  wr_as_database:
+    c: [redis]
+    d: core
+    t: tradeoff
+    f: "persistence"
+    q: "A teammate wants Redis as the only database for user accounts, because it is fast. What do you tell them?"
+    a: "Accounts have to survive crashes and be searched in different ways. Redis can save to disk, but usually loses the last second, all data has to fit in memory, and there are no joins, constraints or free queries. Use PostgreSQL or MySQL for accounts, and Redis for sessions and copies. If speed is the worry, measure first: an indexed lookup takes about a millisecond."
+    k: ["!Data could be lost in a crash", "All data must fit in memory", "No constraints or rich queries", "Use it beside a main database"]
+    h: ["What does it cost you to lose the last second of sign-ups?"]
+    fu: ["For which data would Redis alone be fine?"]
+    m: "Redis can't store anything on disk."
+
+  wr_replica_lag:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "persistence"
+    q: "You read from a Redis replica right after writing to the master and get the old value. Why?"
+    a: "Replication is asynchronous: the master answers the client first and sends the change afterwards. Read what you just wrote from the master, or accept a short delay on replicas. WAIT can hold until some replicas have the write, which makes loss less likely but doesn't make Redis strongly consistent."
+    k: ["!Replication is asynchronous", "Read your own writes from the master", "WAIT reduces the risk but isn't a guarantee"]
+    h: ["When does the client get its answer, before or after the replica has the data?"]
+    fu: ["Which data could be lost if the master dies at that moment?"]
+    m: "Replicas always have the same data as the master."
+
+  wr_sentinel_cluster:
+    c: [redis]
+    d: core
+    t: conceptual
+    f: "persistence"
+    q: "What is the difference between Redis Sentinel and Redis Cluster?"
+    a: "Sentinel watches one master with its replicas and makes a replica the new master if it fails, so it is about staying up; all data still has to fit on one machine. Cluster splits the keys over several masters in 16,384 slots, each with replicas, so it also scales memory and writes. Commands with several keys then need them in the same slot."
+    k: ["!Sentinel gives failover for one data set", "Cluster splits data over several masters by slot", "In a cluster, multi-key commands need the same slot"]
+    h: ["Is your problem a dead server or too much data?"]
+    fu: ["What does a hash tag in a key name do?"]
+    m: "Sentinel splits the data over several servers."
+
+  wr_hash_slot:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "persistence"
+    q: "After you moved to Redis Cluster, an MGET over a user's keys fails with a CROSSSLOT error. What does it mean, and how do you fix it?"
+    a: "Cluster decides where a key lives from a hash of its name, and the keys in one command were in different slots. Put the common part in braces, such as user:{42}:name and user:{42}:cart, so only that part is hashed and they share a slot. Don't use one tag for everything, or one server gets all the load."
+    k: ["!Keys in one command must be in the same slot", "Braces choose the part that is hashed", "Too broad a tag makes a hot spot"]
+    h: ["What part of the name decides the server?"]
+    fu: ["What can you do if the keys really can't share a slot?"]
+    m: "The cluster is broken and has to be rebuilt."
+
+  wr_big_key:
+    c: [redis]
+    d: core
+    t: debugging
+    f: "data structures"
+    q: "Redis has short pauses, and you suspect one very large key. How do you find it and what do you do?"
+    a: "Run redis-cli with --bigkeys or MEMORY USAGE to find it, and SLOWLOG to see slow commands. A hash or list with millions of items makes HGETALL or DEL slow for everybody. Split it into smaller keys, read in parts with HSCAN, and remove it with UNLINK, which frees memory in the background."
+    k: ["!Find it with bigkeys, memory usage or the slow log", "Split it and read in parts", "UNLINK in place of DEL"]
+    h: ["What does the server do while it frees ten million items?"]
+    fu: ["Why does a large key also hurt a cluster?"]
+    m: "The size of a key doesn't matter, because Redis is in memory."
+
+  wr_hot_key:
+    c: [redis]
+    d: hard
+    t: scenario
+    f: "Redis as a cache lock and queue"
+    q: "One product page is on television, and its Redis key gets 200,000 reads a second, more than one server can give. What do you do?"
+    a: "In a cluster all those reads go to one server, so more servers don't help. Keep a copy in the web servers' own memory for a second or two, which takes away nearly all reads. Or store several copies under different names and choose one at random, or read from replicas. Updates must reach all copies, so accept a short delay."
+    k: ["!One key lives on one server", "A short local cache in each web server", "Several copies or replicas, with slightly old data"]
+    h: ["How often does that page change?"]
+    fu: ["How would you notice a hot key before users do?"]
+    m: "Adding nodes to the cluster spreads the load of that key."
+    s: ["Sees why scaling out doesn't help"]
+
+  wr_pipeline:
+    c: [redis]
+    d: core
+    t: optimisation
+    f: "data structures"
+    q: "Your script sets 100,000 keys one at a time and takes a minute, though Redis is almost idle. What do you change?"
+    a: "Most time goes on the network: each command waits for its answer before the next is sent. Use pipelining, which sends many commands at once and reads the answers together, in groups of perhaps a thousand. MSET also helps for simple values. Pipelining isn't atomic: other clients' commands can run in between."
+    k: ["!Each command waits for a round trip", "Pipelining sends many at once", "Use groups, and know it isn't atomic"]
+    h: ["How long is one trip to the server and back, times 100,000?"]
+    fu: ["Why not send all 100,000 in one pipeline?"]
+    m: "Redis needs more CPU to go faster."
+
+  wr_conn_pool:
+    c: [redis]
+    d: easy
+    t: practical
+    f: "data structures"
+    q: "Why should a web app use a connection pool for Redis?"
+    a: "Opening a connection takes several round trips, more with TLS, and Redis limits how many clients it accepts. A pool opens some connections once and lends them out, so each request is quicker and a busy moment can't open thousands. Set a maximum size and a timeout, and always give connections back, also after an error."
+    k: ["!Opening a connection is slow", "The pool reuses and limits connections", "Return them even after an error"]
+    h: ["What happens before the first command on a new connection?"]
+    fu: ["What do users see if the pool is too small?"]
+    m: "Redis commands are so fast that connections cost nothing."
+
+  wr_session_store:
+    c: [redis]
+    d: core
+    t: design
+    f: "Redis as a cache lock and queue"
+    q: "Design a session store in Redis for a site with several web servers. What do you store, and how does a session end?"
+    a: "Give each session a long random id in a secure cookie, and store the user id and a few fields under that id with an expiry, renewed when used. Signing out deletes the key. Keep a set of session ids for each user so you can end them all after a password change. Don't store passwords, and decide what happens when Redis is down."
+    k: ["!Random id in a secure cookie", "Expiry that is renewed, delete on sign-out", "A list of sessions per user to end them all"]
+    h: ["How would you sign a user out on every device?"]
+    fu: ["What do your users see if Redis restarts without saved data?"]
+    m: "Keep the user id in the cookie, so Redis isn't needed."
+
+  wr_redis_down:
+    c: [redis]
+    d: core
+    t: scenario
+    f: "Redis as a cache lock and queue"
+    q: "Redis is only a cache in your system, and it goes down. What should your app do?"
+    a: "Go on, slower. Set short timeouts so requests don't hang, treat an error as a cache miss, and use a circuit breaker so not every request waits. The danger is that the database now gets all the traffic, so limit it, serve simpler pages, or keep a small cache in memory. Test this by switching Redis off on purpose."
+    k: ["!Treat errors as a miss, with short timeouts", "Protect the database from the full load", "Test it by turning Redis off"]
+    h: ["Can the page still be built without the cache?"]
+    fu: ["What happens when Redis comes back empty?"]
+    m: "If the cache is down, the site must show an error page."
+
+  wr_memcached:
+    c: [redis]
+    d: core
+    t: tradeoff
+    f: "Redis as a cache lock and queue"
+    q: "When would you use Memcached in place of Redis?"
+    a: "When you only need a simple cache of small values, because it uses several threads and is very simple. Redis has more: structures, expiry on every type, saving to disk, replication, scripts. Most teams choose Redis, because they later need one of those, and running one system is easier than two. Speed is about the same for simple reads."
+    k: ["!Memcached is a simple, multi-threaded cache", "Redis has data structures, persistence and replication", "Simple reads are about as fast in both"]
+    h: ["Do you need anything besides get and set?"]
+    fu: ["Which Redis feature would be hardest to give up?"]
+    m: "Memcached is always slower than Redis."
+
+  wr_memory_reduce:
+    c: [redis]
+    d: hard
+    t: optimisation
+    f: "data structures"
+    q: "Your Redis uses 40 GB, and the bill hurts. How do you reduce it without losing what you need?"
+    a: "Look first: which key patterns use the most, and are they read at all? Add or shorten expiries, shorten long key names when there are millions, store numbers as numbers, and group small values in hashes, which are packed tightly. Compress large texts in the app. Then choose an eviction policy and a smaller limit, and watch the hit rate."
+    k: ["!Measure by key pattern first", "Expiries, small hashes and shorter values", "Smaller limit with eviction, watching the hit rate"]
+    h: ["How much of the data was read last week?"]
+    fu: ["What does the hit rate tell you?"]
+    m: "Deleting random keys is the only way."
+
+  wr_hit_rate:
+    c: [redis]
+    d: core
+    t: debugging
+    f: "Redis as a cache lock and queue"
+    q: "Your cache hit rate is only 20 percent. What could be the reasons?"
+    a: "The key may contain something that changes every time, such as a timestamp or parameters in another order, so the same question gets a new key. The expiry may be too short, or memory too small, so keys are removed early. Or the data is simply read once by each user, and caching doesn't help. Look at real keys and at the evicted keys count."
+    k: ["!Keys that differ for the same question", "Expiry too short or keys evicted", "The data may not be read more than once"]
+    h: ["Do two equal requests make the same key?"]
+    fu: ["When is a 20 percent hit rate still worth it?"]
+    m: "A low hit rate means Redis is slow."
+
+  wr_security:
+    c: [redis]
+    d: hard
+    t: practical
+    f: "persistence"
+    q: "Someone started Redis on a cloud server with default settings and opened its port to the internet. What can happen, and how do you secure it?"
+    a: "Bots find open Redis servers in minutes and can read or wipe the data, or write files that give them control of the machine. Close the port with the firewall and bind to a private address. Then set a password or users with ACLs, use TLS, and switch off dangerous commands for the app's user. Treat that server as compromised: rebuild it and change the secrets it held."
+    k: ["!Anyone can read, delete or take over", "Private network, passwords or ACLs, TLS", "Treat the server as compromised"]
+    h: ["Who can reach that port at this moment?"]
+    fu: ["What does protected mode do?"]
+    m: "Redis has a password by default."
+
+  wr_geo:
+    c: [redis]
+    d: easy
+    t: practical
+    f: "data structures"
+    q: "A food app must find restaurants within 2 km of a user. How can Redis help?"
+    a: "Add each restaurant with GEOADD, using longitude, latitude and its id. GEOSEARCH then returns those within a radius, sorted by distance. Underneath it is a sorted set, so it is quick and entries can be removed with ZREM. Details such as the menu stay in the main database. For complicated shapes or filters, PostGIS or a search engine is better."
+    k: ["!GEOADD stores the places", "GEOSEARCH finds those within a radius by distance", "Details stay in the main database"]
+    h: ["Which data does Redis need to answer who is near?"]
+    fu: ["How do you also filter by open now?"]
+    m: "You have to calculate the distance to every restaurant yourself."
+
+  wr_set_ops:
+    c: [redis]
+    d: easy
+    t: practical
+    f: "data structures"
+    q: "How would you show the friends two users have in common, using Redis?"
+    a: "Keep a set of friend ids for each user, with SADD, and use SINTER on the two sets to get the ids in both. SINTERCARD gives only the number, and SISMEMBER checks one friendship. Very large sets make SINTER slow for everyone, so limit it, or work it out in advance for people with huge lists."
+    k: ["!One set of friend ids per user", "SINTER gives the common ones", "Take care with very large sets"]
+    h: ["Which operation finds what is in both groups?"]
+    fu: ["How would you suggest new friends with set commands?"]
+    m: "You have to load both lists in the app and compare them."
+
+  wr_delay_queue:
+    c: [redis]
+    d: hard
+    t: coding
+    f: "data structures"
+    q: "Describe how you could use Redis to send reminders at a certain time."
+    a: "Put each reminder in a sorted set with the time to send as its score. A worker asks every second for entries with a score up to now, takes them, and sends. Taking must be one step, such as ZPOPMIN after a check or a script, so two workers don't both send. Keep the reminder in the database as well, since Redis may lose the last second."
+    k: ["!A sorted set with the due time as score", "Fetch those that are due, and take them atomically", "Keep a durable copy"]
+    h: ["Which structure can answer what is due before now?"]
+    fu: ["What if the worker crashes after taking but before sending?"]
+    m: "Set an expiry, since Redis calls your code when a key ends."
+
+  wr_cache_what:
+    c: [redis]
+    d: core
+    t: scenario
+    f: "Redis as a cache lock and queue"
+    q: "Which things in an online shop would you cache in Redis, and which not?"
+    a: "Cache what is read often and changes seldom, or may be a little old: product pages, categories, search results, a signed-in session. Don't trust a cache for stock at the moment of payment, or for prices on the final bill, where an old value costs money: check the database there. Measure what is slow first, because each cached thing must also be cleared correctly."
+    k: ["!Read often, changes seldom, may be slightly old", "Not for stock or price at payment", "Every cached value needs a plan to clear it"]
+    h: ["What happens if the value is one minute old?"]
+    fu: ["How would you cache a page that shows the user's name?"]
+    m: "Cache everything, since more caching is always better."
+
+  wr_setnx_once:
+    c: [redis]
+    d: easy
+    t: coding
+    f: "Redis as a cache lock and queue"
+    q: "A button is sometimes clicked twice, and the order is made twice. How could Redis stop the second one?"
+    a: "The page sends a unique id with the form. The server runs SET with that id, NX and an expiry: only the first request succeeds, and the second gets the saved result or a friendly message. If making the order fails, delete the key so the user can try again. A unique constraint in the database is still the final guard."
+    k: ["!SET with NX lets only the first request through", "An expiry and clean-up after failure", "A unique constraint in the database as the last guard"]
+    h: ["What do the two requests have in common?"]
+    fu: ["What should the second click see while the first is still running?"]
+    m: "Disabling the button in the page is enough."
+
+  wr_keyspace_names:
+    c: [redis]
+    d: easy
+    t: design
+    f: "data structures"
+    q: "How would you name keys in a Redis shared by three services?"
+    a: "Use a clear pattern with parts, such as service, type and id: billing:invoice:812. It avoids two services using the same name, lets you search and measure by prefix, and makes access rules by pattern possible. Add a version to the name when the format changes, so old and new code don't read each other's values. Avoid very long names when there are millions."
+    k: ["!A pattern with service, type and id", "Prevents clashes and allows rules by prefix", "A version for format changes"]
+    h: ["What happens if two services both use a key called user:1?"]
+    fu: ["Would you use the numbered databases to separate services?"]
+    m: "Names don't matter, because Redis stores a hash of them."
+
+  wr_deploy_format:
+    c: [redis]
+    d: hard
+    t: debugging
+    f: "Redis as a cache lock and queue"
+    q: "Right after a release, some requests fail while reading cached objects, and an hour later it stops. What happened?"
+    a: "The new code expects a different format from what the old code cached. During the release both versions run and read each other's values, and it stops when old entries expire. Put a version in the key, or make the reader treat a value it can't read as a miss. Test reading old values before releasing."
+    k: ["!Old and new code share cached values of different formats", "A version in the key separates them", "Treat unreadable values as a miss"]
+    h: ["Who wrote the value that the new code is reading?"]
+    fu: ["Why did it repair itself after an hour?"]
+    m: "Redis was damaged by the release."
+    s: ["Explains why it stopped by itself"]
+
+  wr_persist_restart:
+    c: [redis]
+    d: core
+    t: scenario
+    f: "persistence"
+    q: "Your Redis restarted after a power cut, and it took eight minutes before it answered. Why, and what can you change?"
+    a: "It was loading its data from disk into memory. An AOF that replays many commands is slower to load than a snapshot; the mixed format, which starts with a snapshot, is much quicker. Keep less data in one instance, rewrite the AOF regularly, and have a replica that takes over, so nobody waits for the load. If it's only a cache, starting empty may be better."
+    k: ["!It reloads the data into memory at start", "A snapshot loads faster than a long AOF", "A replica that takes over avoids the wait"]
+    h: ["Where does the data come from after a restart?"]
+    fu: ["What does the app see while Redis is loading?"]
+    m: "Redis answers from disk while it loads."
+
+  wr_watch_stock:
+    c: [redis]
+    d: hard
+    t: coding
+    f: "data structures"
+    q: "Two customers buy the last ticket at the same moment. Show how Redis can make sure only one gets it."
+    a: "Reading the number, checking it in the app and writing it back lets both succeed. Use one atomic step: DECR and look at the result, and if it is below zero, add one back and refuse. Or a short Lua script that lowers the number only if it is above zero. Or WATCH the key and try again if it changed. The final order still belongs in the database."
+    k: ["!Read, check and write in separate steps allows both", "Use DECR and check the result, or a script", "Or WATCH with a retry"]
+    h: ["How many separate steps does your check need?"]
+    fu: ["A buyer gets the ticket but never pays. What then?"]
+    m: "Redis is single-threaded, so GET and then SET is safe."
+    s: ["Sees that single-threaded commands don't make a sequence atomic"]
+
+  wr_slowlog:
+    c: [redis]
+    d: easy
+    t: debugging
+    f: "data structures"
+    q: "Users say the app is slow at times, and someone blames Redis. How do you check whether it's true?"
+    a: "Look at SLOWLOG for commands that took long, INFO for memory, clients and evictions, and the latency from the app's side. If Redis answers in under a millisecond but the app waits, the cause is the network, the connection pool or too many round trips. Compare the times of slow requests with snapshots and large commands."
+    k: ["!SLOWLOG shows slow commands", "Compare server time with the time seen by the app", "Check memory, evictions, clients or snapshots"]
+    h: ["Does the slow log include time on the network?"]
+    fu: ["One request makes 300 Redis calls. What do you change?"]
+    m: "Redis is in memory, so it can never be the cause."

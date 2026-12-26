@@ -333,6 +333,30 @@ def bank_coverage() -> dict:
     return {"questions": sum(e["total"] for e in concepts.values()), "concepts": concepts}
 
 
+class QuestionsAsked(BaseModel):
+    question_ids: list[uuid.UUID] = Field(max_length=50_000)
+
+
+@router.post("/bank/topics")
+def bank_topics(asked: QuestionsAsked) -> dict:
+    """The topic each of these questions is on, and how many questions each of those topics
+    holds (2026-12-26). M06 knows which questions its students were asked and not what they are
+    about; with this it can tell staff which topics somebody has run out of. A question the
+    bank no longer asks is left out of both."""
+    names = ontology_module.load().concepts
+    wanted = set(asked.question_ids)
+    active = [q for q in bank_module.load().questions if q.status.value == "active"]
+    questions = {str(q.id): q.primary_concept for q in active if q.id in wanted}
+    touched = set(questions.values())
+    topics: dict[str, dict] = {}
+    for question in active:
+        concept_id = question.primary_concept
+        if concept_id in touched:
+            name = names[concept_id].name if concept_id in names else concept_id
+            topics.setdefault(concept_id, {"name": name, "questions": 0})["questions"] += 1
+    return {"questions": questions, "topics": topics}
+
+
 @router.get("/bank/tracks")
 def bank_tracks() -> dict:
     """The interview tracks a student can pick (2026-10-07): one per round type

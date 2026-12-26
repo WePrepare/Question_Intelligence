@@ -51,7 +51,7 @@ items:
     c: [testing_and_debugging]
     d: intro
     t: conceptual
-    f: "kinds of tests"
+    f: what to test
     q: "What are unit, integration and end-to-end tests, and why do teams usually write many more of the first kind than the last?"
     a: "A unit test checks one small piece, like a function or class, in isolation, often with dependencies replaced by fakes. An integration test checks that several pieces work together, such as a service with its real database. An end-to-end test drives the whole system the way a user would, through the interface. Unit tests are fast, precise about what broke and cheap to maintain, while end-to-end tests are slow, flaky and hard to diagnose, though they catch problems at the seams. So teams follow a pyramid: many unit tests, fewer integration tests, and a few end-to-end tests for critical user journeys."
     k: ["!Defines unit, integration and end-to-end tests correctly", "!Explains unit tests are fast and pinpoint failures", "Explains end-to-end tests are slow and flaky but catch seam problems", "Describes the test pyramid"]

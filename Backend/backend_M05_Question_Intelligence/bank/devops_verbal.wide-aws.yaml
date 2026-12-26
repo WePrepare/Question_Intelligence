@@ -1,0 +1,591 @@
+# =============================================================================
+#  WIDE BANK: Amazon Web Services (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: devops_verbal
+provenance: generated
+items:
+  wa_region_az:
+    c: [aws]
+    d: intro
+    t: conceptual
+    f: "networking in a VPC"
+    q: "What is the difference between an AWS Region and an Availability Zone?"
+    a: "A Region is a geographic area, such as Mumbai, and is separate from the others. Inside it are several Availability Zones: groups of data centres with their own power and network, close enough for fast links. Running in two zones protects you from one of them failing. You choose a Region for distance to users, law, price and the services it offers."
+    k: ["!A Region is a geographic area with several zones", "Zones have separate power and networking", "Running in several zones survives one failing"]
+    h: ["Which of the two would a fire in one building affect?"]
+    fu: ["When is running in a second Region worth the cost?"]
+    m: "An Availability Zone is the same as a data centre in another country."
+
+  wa_shared_resp:
+    c: [aws]
+    d: easy
+    t: conceptual
+    f: "IAM"
+    q: "What does the shared responsibility model mean when you run a web app on AWS?"
+    a: "AWS secures the cloud itself: buildings, hardware and the managed services' own software. You secure what you put in it: your code, your data, who has access, firewall rules, and on a virtual machine the operating system updates too. The more managed the service, the more AWS takes over, but access rights and data always stay with you."
+    k: ["!AWS secures the infrastructure", "You secure your data, access and configuration", "The split depends on how managed the service is"]
+    h: ["Who installs the security updates on an EC2 instance?"]
+    fu: ["Who is at fault if a public bucket leaks data?"]
+    m: "AWS is responsible for everything that runs on AWS."
+
+  wa_ec2_types:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "compute choices"
+    q: "How do you choose an EC2 instance type for a web server?"
+    a: "First find what limits the app: CPU, memory, disk or network. General purpose types balance them, compute types have more CPU for each gigabyte of memory, and memory types the reverse. Burstable types are cheap for low average load, but slow down when their CPU credits run out. Start small, measure, and change it, since resizing takes only a restart."
+    k: ["!Match the family to what limits the app", "Burstable types slow down without CPU credits", "Measure and resize"]
+    h: ["Does your app run out of CPU or of memory first?"]
+    fu: ["How would you notice that a burstable instance has no credits left?"]
+    m: "A bigger instance always makes the app faster."
+
+  wa_burst_credits:
+    c: [aws]
+    d: hard
+    t: debugging
+    f: "compute choices"
+    q: "Your app on a small t-type instance is fast in the morning and very slow each afternoon, with CPU stuck at a low percentage. Why?"
+    a: "Burstable instances earn CPU credits while quiet and spend them above a baseline. By the afternoon the credits are used up, so the CPU is held at the baseline, such as 20 percent. CloudWatch shows the credit balance at zero. Turn on unlimited mode and pay for the extra, move to a non-burstable type, or cut the CPU work."
+    k: ["!CPU credits ran out and the CPU is held at its baseline", "The credit balance in CloudWatch shows it", "Unlimited mode or a different instance type"]
+    h: ["What does a t-type instance save up while it is quiet?"]
+    fu: ["Why might the slow time move to the morning as you gain users?"]
+    m: "AWS slows down old instances."
+
+  wa_autoscale:
+    c: [aws]
+    d: core
+    t: design
+    f: "compute choices"
+    q: "Traffic to your site is ten times higher in the evening. How would you handle it on AWS with virtual machines?"
+    a: "Put the instances in an Auto Scaling group behind a load balancer, over two or more zones. Scale on something that follows load, such as average CPU or requests for each instance, and add a scheduled increase because the evening is predictable. The app must keep no state on the instance: sessions go to a shared store and files to S3."
+    k: ["!An Auto Scaling group behind a load balancer", "Scale on a load metric, plus a schedule for known peaks", "Instances must be stateless"]
+    h: ["What must be true of a server that can be removed at any time?"]
+    fu: ["New instances take five minutes to be ready. What do you do?"]
+    m: "Auto Scaling makes a single instance bigger."
+
+  wa_spot:
+    c: [aws]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "What are Spot Instances, and which work would you put on them?"
+    a: "They are spare EC2 capacity at a big discount that AWS can take back with two minutes' notice. They suit work that can stop and continue, such as batch jobs, build machines, or some of the workers behind a queue. Don't put a single database or the only web server on them. Mix instance types and zones so not all disappear together."
+    k: ["!Cheap spare capacity", "Can be taken back with two minutes' notice", "For work that can be interrupted, not for the only copy"]
+    h: ["What happens to your job if the machine disappears in two minutes?"]
+    fu: ["How should a worker react to the two-minute warning?"]
+    m: "Spot Instances are slower than normal ones."
+
+  wa_lambda_cold:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "compute choices"
+    q: "What is a cold start in AWS Lambda, and how do you reduce it?"
+    a: "When no warm copy of your function is free, Lambda has to start one: load the code, start the runtime and run your setup code. That adds from tens of milliseconds to seconds. Keep the package small, do setup outside the handler so it is reused, give more memory, which also gives more CPU, and use provisioned concurrency if the delay matters."
+    k: ["!A new environment must be created and set up", "Smaller packages and setup outside the handler help", "Provisioned concurrency keeps some ready"]
+    h: ["What must happen before your handler's first line runs?"]
+    fu: ["Why does more memory make a cold start shorter?"]
+    m: "Cold starts happen on every request."
+
+  wa_lambda_limits:
+    c: [aws]
+    d: core
+    t: scenario
+    f: "compute choices"
+    q: "A colleague wants to use Lambda to convert two-hour videos. Is that a good idea?"
+    a: "Not in one function, because Lambda runs for at most 15 minutes and has limits on memory and temporary disk. A managed video service or a container job on Fargate or Batch fits better. Lambda can still start the job when a file arrives in S3 and handle its result. If you must use it, cut the video into pieces and process them side by side."
+    k: ["!Lambda stops after 15 minutes", "A container job or video service suits long work", "Lambda can start the job"]
+    h: ["How long may one Lambda run?"]
+    fu: ["How would you know that the long job has finished?"]
+    m: "Lambda has no limits because it is serverless."
+
+  wa_lambda_db:
+    c: [aws]
+    d: hard
+    t: debugging
+    f: "compute choices"
+    q: "When traffic peaks, your Lambda functions make the relational database refuse connections. Why, and what do you do?"
+    a: "Each running copy of the function opens its own connection, so a thousand copies mean a thousand connections, more than the database allows. Put RDS Proxy between them, which shares a small pool, create the connection outside the handler so it is reused, and limit the function's concurrency. A queue in front also smooths the peak."
+    k: ["!Each concurrent function holds its own connection", "RDS Proxy shares connections", "Reuse the connection and limit concurrency"]
+    h: ["How many copies of the function are running at the peak?"]
+    fu: ["What would DynamoDB change about this problem?"]
+    m: "The database needs a bigger disk."
+    s: ["Links concurrency to connections"]
+
+  wa_fargate:
+    c: [aws]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "ECS can run containers on EC2 or on Fargate. How do you choose?"
+    a: "On Fargate you say how much CPU and memory each container needs, and AWS runs the machines, so there is nothing to patch. On EC2 you manage the instances but pay less at steady high use, and can use GPUs or special types. For a small team or uneven load I would start with Fargate and compare costs when use becomes large and steady."
+    k: ["!Fargate has no servers to manage", "EC2 gives control and lower cost at steady high use", "Choose by team size and load"]
+    h: ["Who updates the operating system in each case?"]
+    fu: ["What makes Fargate dearer for a service that always runs?"]
+    m: "Fargate is a different kind of container from Docker."
+
+  wa_s3_what:
+    c: [aws]
+    d: intro
+    t: conceptual
+    f: "storage choices"
+    q: "What is Amazon S3, and how is it different from a disk attached to a server?"
+    a: "S3 stores objects, which are whole files with a key and metadata, in buckets, and you reach them over HTTPS from anywhere allowed. It has no practical size limit and keeps copies in several zones. A disk such as EBS is attached to a server and lets programs change parts of a file. S3 replaces the whole object, so don't run a database on it."
+    k: ["!Object storage reached over HTTPS", "Copies are kept in several zones and size is practically unlimited", "A block disk allows small changes, S3 replaces whole objects"]
+    h: ["Could you change one byte in the middle of an object?"]
+    fu: ["What are folders in S3 really?"]
+    m: "S3 is a hard disk you can mount and use like any other."
+
+  wa_s3_classes:
+    c: [aws]
+    d: core
+    t: optimisation
+    f: "storage choices"
+    q: "Your S3 bill keeps growing. How do you reduce it without deleting files anyone needs?"
+    a: "See which buckets and prefixes cost most, and why: storage, requests or data transfer. Move files that are rarely read to a cheaper class with lifecycle rules, or use Intelligent-Tiering when you can't predict it. Expire temporary files, old versions and unfinished multipart uploads. Cold classes have charges for reading and a minimum time, so don't move small or busy files."
+    k: ["!Find what drives the cost", "Lifecycle rules move or expire objects", "Remove old versions and unfinished uploads", "Cold classes charge for reads"]
+    h: ["Which files has nobody opened in three months?"]
+    fu: ["How can versioning double your storage without anyone noticing?"]
+    m: "Moving everything to Glacier is always the cheapest."
+
+  wa_s3_public:
+    c: [aws]
+    d: hard
+    t: scenario
+    f: "storage choices"
+    q: "A security scan finds that one of your S3 buckets is public. What do you do?"
+    a: "Turn on Block Public Access for the bucket now, unless it is meant to be public, such as website files. Then find out what was in it, who could read it and, from access logs or CloudTrail data events if they were on, whether anyone did. Remove the policy or ACL that opened it, turn the block on for the whole account, and tell the right people if personal data was exposed."
+    k: ["!Block public access at once", "Find what was exposed and whether it was read", "Fix the cause and block it for the account", "Report if personal data was involved"]
+    h: ["What should you stop first, before you investigate?"]
+    fu: ["How would you serve website files without a public bucket?"]
+    m: "A long random bucket name keeps the files private."
+    s: ["Contains it first, then investigates"]
+
+  wa_presigned:
+    c: [aws]
+    d: core
+    t: practical
+    f: "storage choices"
+    q: "Students upload resumes to S3 from the browser. How do you let them, without giving the browser AWS keys?"
+    a: "The server checks the student, then creates a presigned URL for one key, one method and a few minutes, and the browser uploads straight to S3 with it. The file never passes through your server. Limit size and type with a presigned POST policy, choose the key on the server, and check the file after it arrives."
+    k: ["!The server signs a short-lived URL for one object", "The browser uploads straight to S3", "The server picks the key and limits size and type"]
+    h: ["How can someone get a permission that works once, for a few minutes?"]
+    fu: ["What if somebody shares the URL within those minutes?"]
+    m: "Put the access key in the frontend, but hidden."
+
+  wa_ebs_efs:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "storage choices"
+    q: "Three web servers must read and write the same folder of files. Would you use EBS, EFS or S3?"
+    a: "An EBS volume normally belongs to one instance in one zone, so it doesn't fit. EFS is a network file system that many instances in several zones can mount, so the code can stay as it is, at a higher price and with more delay. If the app can be changed, S3 is usually cheaper and scales better, using its API instead of file paths."
+    k: ["!EBS is normally for one instance in one zone", "EFS can be mounted by many", "S3 is cheaper if the code can use its API"]
+    h: ["Which of the three can be opened by several servers at once?"]
+    fu: ["Why is EBS still the right choice for a database?"]
+    m: "All three are the same storage with different prices."
+
+  wa_rds_vs_self:
+    c: [aws]
+    d: core
+    t: tradeoff
+    f: "managed services"
+    q: "Why would you use RDS when you could install PostgreSQL on an EC2 instance?"
+    a: "RDS handles backups, recovery to a point in time, updates, a standby in another zone and monitoring. On EC2 all that is your job, but you get full control, any extension, and a lower price on paper. For most teams the hours saved are worth more. I would run it myself only if I need something RDS doesn't allow and have people for it."
+    k: ["!RDS manages backups, patching and failover", "Your own server gives control and any extension", "Count the team's time, not only the bill"]
+    h: ["Who restores the database at three in the morning?"]
+    fu: ["What can't you do on RDS that you can on your own server?"]
+    m: "RDS is a different database from PostgreSQL."
+
+  wa_multi_az_replica:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "managed services"
+    q: "What is the difference between an RDS Multi-AZ standby and a read replica?"
+    a: "A Multi-AZ standby is for staying up: it is copied synchronously and takes over if the main one fails, and in the classic setup you can't read from it. A read replica is for scaling reads: it is copied asynchronously, so it can be slightly behind, and has its own address. Many systems use both."
+    k: ["!The standby is for failover, copied synchronously", "A replica is for reading, copied asynchronously and may lag", "They solve different problems"]
+    h: ["Which one helps when reads are slow, and which one when a zone fails?"]
+    fu: ["What breaks if a user saves something and then reads from the replica?"]
+    m: "A Multi-AZ standby shares the read traffic."
+
+  wa_dynamo_design:
+    c: [aws]
+    d: hard
+    t: design
+    f: "managed services"
+    q: "When is DynamoDB a good choice, and what do you have to know before you design the table?"
+    a: "It suits large scale, simple lookups by key and steady low delay, without servers to manage. Before designing you need the list of ways you will read the data, because the partition key and sort key are chosen for those questions, and joins or free searches aren't available. The partition key must spread load well. For reports and changing questions a relational database is better."
+    k: ["!Good for key lookups at scale", "Design starts from the access patterns", "The partition key must spread the load", "Not for joins or free queries"]
+    h: ["Can you decide the queries later, as in SQL?"]
+    fu: ["What happens if one customer makes up half of the traffic?"]
+    m: "DynamoDB is a faster replacement for any SQL database."
+
+  wa_sqs_sns:
+    c: [aws]
+    d: easy
+    t: conceptual
+    f: "managed services"
+    q: "What is the difference between SQS and SNS, and why are they often used together?"
+    a: "SQS is a queue: messages wait until one worker takes each. SNS sends every message at once to all who subscribed. Together, SNS copies an event into several queues, one for each service, so every service gets it and handles it at its own pace, even if it was down for a while."
+    k: ["!SQS is a queue where one worker handles a message", "SNS sends to all subscribers", "SNS to several SQS queues gives each service its own copy"]
+    h: ["Should one service handle the event, or all of them?"]
+    fu: ["What would EventBridge add?"]
+    m: "SNS stores messages until someone reads them."
+
+  wa_sqs_visibility:
+    c: [aws]
+    d: core
+    t: debugging
+    f: "managed services"
+    q: "Two workers sometimes process the same SQS message. The code looks right. What setting would you check?"
+    a: "The visibility timeout. When a worker takes a message, it is hidden for that time, and if the work takes longer it shows up again and another worker takes it. Set it well above the normal time, or extend it while working. Standard queues can also deliver twice on their own, so the handler must be safe to repeat."
+    k: ["!A message returns if work takes longer than the visibility timeout", "Raise or extend the timeout", "Processing must be safe to repeat anyway"]
+    h: ["What makes a taken message visible again?"]
+    fu: ["What is a dead-letter queue for?"]
+    m: "SQS deletes a message when a worker receives it."
+    s: ["Also makes the handler idempotent"]
+
+  wa_vpc_subnets:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "networking in a VPC"
+    q: "What makes a subnet public or private in a VPC?"
+    a: "Its route table. A public subnet has a route to an internet gateway, so an instance with a public address can be reached and can reach out. A private one has no such route; it can go out through a NAT gateway if you add one, but nobody can start a connection from outside. Load balancers go in public ones, and apps and databases in private ones."
+    k: ["!A public subnet has a route to an internet gateway", "A private one goes out only through NAT", "Apps and databases belong in private subnets"]
+    h: ["What do you look at to tell if a subnet is public?"]
+    fu: ["An instance in a public subnet can't reach the internet. What is missing?"]
+    m: "A subnet is public because of its name or its address range."
+
+  wa_sg_nacl:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "networking in a VPC"
+    q: "How do security groups and network ACLs differ?"
+    a: "A security group is attached to an instance or other resource, has only allow rules, and remembers connections, so replies are allowed by themselves. A network ACL applies to a whole subnet, can also deny, goes by rule number, and doesn't remember, so replies need their own rule. Most teams use security groups and keep ACLs for blocking a range."
+    k: ["!A security group is on the resource and stateful, with only allow rules", "An ACL is on the subnet and stateless, with allow and deny", "Security groups are the usual tool"]
+    h: ["Which one remembers that you started the conversation?"]
+    fu: ["How do you allow only your app servers to reach the database?"]
+    m: "Security groups can have deny rules."
+
+  wa_nat_cost:
+    c: [aws]
+    d: hard
+    t: optimisation
+    f: "networking in a VPC"
+    q: "Your monthly bill has a large line for NAT gateway data. Where does it come from and how do you lower it?"
+    a: "Instances in private subnets send all outside traffic through the NAT gateway, which charges by the hour and for each gigabyte. Often most of it goes to S3 or DynamoDB, and a gateway endpoint for those is free and skips the NAT. Interface endpoints help for other services. Use flow logs to find the biggest senders, and avoid sending traffic between zones for nothing."
+    k: ["!NAT charges for every gigabyte", "Traffic to S3 or DynamoDB can use a gateway endpoint", "Flow logs show who sends it"]
+    h: ["Where are your private servers sending so much data?"]
+    fu: ["What is the trade-off between one NAT gateway and one in each zone?"]
+    m: "Traffic to S3 from a VPC never leaves the VPC by default."
+
+  wa_cant_connect:
+    c: [aws]
+    d: easy
+    t: debugging
+    f: "networking in a VPC"
+    q: "You started an EC2 web server but the browser times out. What do you check, in order?"
+    a: "A timeout usually means the network, not the app. Check that the security group allows port 80 or 443 from your address, that the instance has a public address and its subnet a route to an internet gateway, and that the ACL doesn't block it. Then on the instance check the web server is running and listens on all addresses. A refused connection points to the app instead."
+    k: ["!The security group allows the port", "Public address and route to an internet gateway", "The server is running and listening on that port"]
+    h: ["What is the difference between a timeout and connection refused?"]
+    fu: ["How would you see if packets reach the instance?"]
+    m: "A timeout means the instance is too small."
+
+  wa_alb_nlb:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "networking in a VPC"
+    q: "When would you use an Application Load Balancer and when a Network Load Balancer?"
+    a: "An Application Load Balancer understands HTTP, so it can route by path or host, end TLS, and check health with a request. It fits websites and APIs. A Network Load Balancer works with TCP and UDP connections, handles very high rates with little delay, and can give fixed addresses. Use it for other protocols or when clients need a fixed IP."
+    k: ["!An ALB routes HTTP by path or host", "An NLB handles TCP or UDP with low delay and fixed addresses", "Choose by protocol and need"]
+    h: ["Does the balancer need to read the URL?"]
+    fu: ["Which one would you use for WebSockets?"]
+    m: "An NLB is a newer version of the ALB."
+
+  wa_iam_basics:
+    c: [aws]
+    d: intro
+    t: conceptual
+    f: "IAM"
+    q: "What are users, roles and policies in AWS IAM?"
+    a: "A policy is a document that says which actions are allowed on which resources. A user is a lasting identity with its own password or keys. A role has permissions too, but anyone allowed to can take it on for a while and gets temporary credentials. People and programs should prefer roles, because there are no long-lived keys to leak."
+    k: ["!A policy lists allowed or denied actions", "A user has lasting credentials", "A role gives temporary credentials to whoever may assume it"]
+    h: ["Which of these has a password that never expires by itself?"]
+    fu: ["How does an EC2 instance get its permissions?"]
+    m: "A role is a group of users."
+
+  wa_policy_eval:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "IAM"
+    q: "One policy allows a user to delete objects in a bucket and another denies it. What happens, and what is the rule?"
+    a: "The delete is refused. In IAM everything is denied by default, an allow opens it, and an explicit deny anywhere wins over any allow. That includes bucket policies and organisation rules. It is useful for guard rails, such as nobody may delete the audit logs, whatever other rights they have."
+    k: ["!An explicit deny always wins", "Without an allow, access is denied by default", "Useful for guard rails"]
+    h: ["What happens if no policy mentions the action at all?"]
+    fu: ["An admin gets access denied. Which policies would you check?"]
+    m: "The most recent policy wins."
+
+  wa_least_priv:
+    c: [aws]
+    d: core
+    t: practical
+    f: "IAM"
+    q: "A developer asks for administrator access because the permissions errors are annoying. What do you do?"
+    a: "Find out what they are trying to do and give a role with those actions on those resources. In a test account the rights can be wider, with a boundary around the dangerous parts. Use the access records to trim permissions nobody used. If full access is needed in an emergency, make it temporary and logged. Make the process quick, or people will look for ways around it."
+    k: ["!Give the actions needed, on the needed resources", "Wider rights in a separate test account", "Emergency access is temporary and logged"]
+    h: ["What is the smallest permission that lets them finish the task?"]
+    fu: ["How do you find out which permissions an app really uses?"]
+    m: "Trusted developers can safely have admin rights in production."
+
+  wa_leaked_key:
+    c: [aws]
+    d: hard
+    t: scenario
+    f: "IAM"
+    q: "An access key of your AWS account was pushed to GitHub, and you see large instances starting in other regions. What do you do?"
+    a: "Make the key inactive at once, and end sessions made with it. Stop and remove what the attacker started, in every region, after noting details. In CloudTrail look at what the key did, above all new users, roles or keys they made to come back. Then replace secrets it could read, contact AWS support about the bill, and move the program to a role so no key exists."
+    k: ["!Deactivate the key first", "Look for new users, keys and resources in all regions", "Read CloudTrail for what was done", "Replace long-lived keys with roles"]
+    h: ["What is the first thing that stops new damage?"]
+    fu: ["Why is deleting the instances alone not enough?"]
+    m: "Removing the key from GitHub solves it."
+    s: ["Checks for ways back in"]
+
+  wa_cloudwatch_trail:
+    c: [aws]
+    d: easy
+    t: conceptual
+    f: "managed services"
+    q: "What is the difference between CloudWatch and CloudTrail?"
+    a: "CloudWatch is about how systems are doing: metrics, logs and alarms, such as CPU over 80 percent. CloudTrail is about who did what in the account: each API call with its time, identity and address. If the site is slow you open CloudWatch; if a security group changed overnight you open CloudTrail."
+    k: ["!CloudWatch has metrics, logs and alarms", "CloudTrail records API calls and who made them", "One is for health, the other for audit"]
+    h: ["Someone deleted a bucket. Which one tells you who?"]
+    fu: ["Which CloudWatch alarms would you set for a small web app?"]
+    m: "CloudTrail shows the app's log messages."
+
+  wa_cost_surprise:
+    c: [aws]
+    d: core
+    t: scenario
+    f: "managed services"
+    q: "Your student project got an unexpected AWS bill. How do you find the reason, and how do you stop it happening again?"
+    a: "Open Cost Explorer and group by service, then by region and usage type, to see what grew and when. Usual causes are forgotten instances or databases, NAT gateways, unattached disks and addresses, and data going out. Remove what isn't needed, set a budget with alerts well below your limit, tag resources with a project and delete test setups at the end of the day."
+    k: ["!Cost Explorer by service, region and usage type", "Look for forgotten resources", "Budget alerts, tags and clean-up"]
+    h: ["Which service and which day did the cost begin?"]
+    fu: ["Does a budget alert stop the spending?"]
+    m: "Stopping an instance means nothing about it costs money any more."
+
+  wa_iac:
+    c: [aws, infrastructure_as_code]
+    d: core
+    t: conceptual
+    f: "managed services"
+    q: "Why describe AWS resources in CloudFormation, CDK or Terraform when the console is easier to click?"
+    a: "Code can be reviewed, repeated and undone. You can build the same setup for testing and production, see what a change will do before it happens, and find out later who changed what. Clicking leaves nothing behind, so nobody knows why a setting is there. The console is fine for learning, but changes made there drift away from the code."
+    k: ["!Repeatable and reviewable setups", "You can preview changes and see history", "Manual changes cause drift"]
+    h: ["How would you build exactly the same environment a second time?"]
+    fu: ["What is drift, and how do you find it?"]
+    m: "Infrastructure code is only useful for very large companies."
+
+  wa_cloudfront:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "networking in a VPC"
+    q: "What does CloudFront do for a website, and what must you be careful about?"
+    a: "It keeps copies of files at places near the users, so pages load faster, your server gets fewer requests, and it can handle TLS and block some attacks. Be careful with caching: give files names that change with their content, set the right cache times, and never cache a page with one user's data for others. Include the needed headers or cookies in the cache key only where they matter."
+    k: ["!Caches content close to users", "Fewer requests and less load on the origin", "Take care with cache times and personal pages"]
+    h: ["How far does a request from Chennai travel if your server is in the US?"]
+    fu: ["You released a new version but users still see the old. What do you do?"]
+    m: "CloudFront replaces the web server."
+
+  wa_serverless_api:
+    c: [aws]
+    d: hard
+    t: design
+    f: "managed services"
+    q: "Design a small API on AWS for a college app that has 200 users a day and almost no traffic at night. Keep it cheap."
+    a: "API Gateway or a function URL in front of Lambda, with DynamoDB for data and S3 with CloudFront for the web pages. All of them cost almost nothing when nobody uses them, and there are no servers to update. Add Cognito or your own sign-in, logs with an end date, and a budget alert. If queries are relational, a small RDS instance costs a fixed amount each month."
+    k: ["!Lambda behind an HTTP front, with a pay-per-use database", "Static files on S3 and CloudFront", "Costs follow use, with a budget alert", "Names when a relational database is worth its fixed cost"]
+    h: ["Which services cost nothing while everyone sleeps?"]
+    fu: ["What would you change at 200,000 users a day?"]
+    m: "Serverless is always cheaper than a server."
+
+  wa_secrets:
+    c: [aws]
+    d: core
+    t: practical
+    f: "IAM"
+    q: "Where should an app on AWS keep its database password?"
+    a: "In Secrets Manager or as a secure parameter in Parameter Store, encrypted with KMS. The app reads it when it starts, using its role, so nothing is in code or in the image. Secrets Manager can also change the password on a schedule. For some databases you can avoid a password altogether with IAM authentication. Log who reads it."
+    k: ["!In Secrets Manager or Parameter Store, encrypted", "Read at run time through the app's role", "Rotation or IAM authentication"]
+    h: ["Who should be able to read the password, and how do they prove who they are?"]
+    fu: ["What happens to running apps when the password is rotated?"]
+    m: "Environment variables in the source code are safe if the repository is private."
+
+  wa_backup_restore:
+    c: [aws]
+    d: core
+    t: practical
+    f: "storage choices"
+    q: "You have automatic backups of your RDS database. How do you know you could really recover?"
+    a: "Only by restoring one. On a schedule, restore the newest backup to a new instance, start the app against it, check row counts and a few known records, and note how long it took. That time is your real recovery time. Also keep a copy in another account, so one stolen login can't delete both the data and the backups."
+    k: ["!Test by actually restoring", "Check the data and measure the time", "Keep a copy that the same login can't delete"]
+    h: ["When did somebody last use one of those backups?"]
+    fu: ["What do recovery time and recovery point mean?"]
+    m: "If the backup job says success, recovery will work."
+    s: ["Treats an untested backup as unproven"]
+
+  wa_az_failure:
+    c: [aws]
+    d: hard
+    t: scenario
+    f: "networking in a VPC"
+    q: "One Availability Zone fails for two hours. What would happen to an app that you designed, and what must be in place?"
+    a: "The load balancer stops sending traffic to that zone, and the Auto Scaling group starts new instances in the others. The database moves to its standby in another zone, with a minute or two of errors. For this you need two or more zones, a Multi-AZ database, sessions kept outside the instances, and enough capacity in the zones that remain, because everyone else wants new machines too."
+    k: ["!Instances in several zones behind a load balancer", "A database standby in another zone", "State outside the instances", "Enough spare capacity"]
+    h: ["Which parts of the app live in one zone only?"]
+    fu: ["How would you test this before it happens?"]
+    m: "AWS moves your instances to another zone by itself."
+
+  wa_deploy_strategy:
+    c: [aws, ci_cd]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "How would you release a new version of a service on ECS with no downtime?"
+    a: "With a rolling update, ECS starts new tasks, waits until the load balancer says they are healthy, and then stops old ones. It is simple, but both versions run together for a while. Blue-green starts a full second set and switches traffic, so going back is quick, at double the cost for that time. In both cases database changes must work with both versions."
+    k: ["!Rolling update replaces tasks after health checks", "Blue-green switches traffic and allows a fast return", "Both versions must work with the database"]
+    h: ["Will the old and the new version run at the same time?"]
+    fu: ["What would stop a bad release automatically?"]
+    m: "Downtime can't be avoided when releasing."
+
+  wa_tag_why:
+    c: [aws]
+    d: easy
+    t: practical
+    f: "managed services"
+    q: "Why do companies insist on tags for AWS resources, and which would you use?"
+    a: "Tags say who owns a resource, which project and environment it belongs to and which budget pays. Without them nobody dares to delete anything, and the bill can't be split. I would use owner, project, environment and an end date for tests, and check them automatically when resources are made. Never put secrets or personal data in tags."
+    k: ["!They show owner, project and environment", "Costs can be split and clean-up is safe", "Enforce them automatically"]
+    h: ["You find an instance nobody knows. How would you find its owner?"]
+    fu: ["How do you deal with resources that were created before the rule?"]
+    m: "Tags are only for making the console look tidy."
+
+  wa_eks_need:
+    c: [aws]
+    d: hard
+    t: tradeoff
+    f: "compute choices"
+    q: "Your manager wants to move three small services from ECS to EKS, because Kubernetes is popular. What do you say?"
+    a: "I would ask what problem it solves. EKS brings a big ecosystem and is easier to move between clouds, but adds a control plane fee, upgrades several times a year, and much to learn. Three small services on ECS probably have no trouble that Kubernetes fixes. I would name the signs that would change my mind, such as many teams, needing its tools, or running in several clouds."
+    k: ["!Asks which problem it solves", "EKS adds cost, upgrades and learning", "Names what would justify it"]
+    h: ["What can't you do today?"]
+    fu: ["What would you estimate for the move itself?"]
+    m: "Kubernetes is always more scalable than ECS."
+    s: ["Argues from need, not from fashion"]
+
+  wa_event_s3:
+    c: [aws]
+    d: core
+    t: design
+    f: "managed services"
+    q: "When a student uploads a resume to S3, it must be scanned, read and saved. How would you connect the steps?"
+    a: "The upload creates an event that goes to an SQS queue, and workers, such as Lambda functions, take it from there. The queue keeps messages if a step is down, retries, and moves bad ones to a dead-letter queue. For several steps with states, use Step Functions, which shows where each file is. Each step must be safe to run twice."
+    k: ["!The S3 event goes through a queue to workers", "Retries and a dead-letter queue for failures", "Step Functions for several steps", "Steps can safely repeat"]
+    h: ["What if the reader is down at the moment of the upload?"]
+    fu: ["How does the student find out that it is finished?"]
+    m: "Lambda should check the bucket every second."
+
+  wa_data_transfer:
+    c: [aws]
+    d: hard
+    t: conceptual
+    f: "networking in a VPC"
+    q: "Which kinds of data transfer cost money on AWS, and how does that shape a design?"
+    a: "Data coming in is free. Data going out to the internet costs, as does data between regions, and a little between zones. So use CloudFront for public files, compress responses, keep chatty services in the same zone where you can live with that, and use endpoints for S3. Zone traffic is the price of being safe, so cut waste there, not the second zone."
+    k: ["!Going out to the internet and between regions costs", "Traffic between zones also costs a little", "CDN, compression and endpoints reduce it"]
+    h: ["Is a download or an upload charged?"]
+    fu: ["Why is data from S3 to CloudFront cheaper than to the internet?"]
+    m: "All traffic inside AWS is free."
+
+  wa_ssm_ssh:
+    c: [aws]
+    d: core
+    t: practical
+    f: "IAM"
+    q: "How would you give developers a shell on private EC2 instances without opening SSH to the internet?"
+    a: "Use Systems Manager Session Manager. The agent on the instance connects out to AWS, so no port has to be open, there are no SSH keys to share, access is decided by IAM, and sessions can be logged. The older way is a bastion host, which is one more server to protect. The best is needing no shell at all, because logs and deployments are automated."
+    k: ["!Session Manager needs no open port", "IAM controls access and sessions can be logged", "No shared SSH keys"]
+    h: ["Who opens the connection: you or the instance?"]
+    fu: ["What does the instance need for Session Manager to work?"]
+    m: "Opening port 22 to everyone is fine if you use keys."
+
+  wa_health_checks:
+    c: [aws]
+    d: core
+    t: debugging
+    f: "compute choices"
+    q: "Your load balancer says all targets are unhealthy, though the app opens fine when you connect to the instance. What could be wrong?"
+    a: "The health check may use the wrong path or port, expect status 200 while the app sends a redirect to login, or the instance's security group may not allow the load balancer. The app may also be too slow to start for the check's time limits. Compare what the check asks for with a curl from inside, and read the reason shown on the target."
+    k: ["!Check the path, port and expected status", "The security group must allow the load balancer", "Allow enough start-up time"]
+    h: ["Does the load balancer ask for the same page as you?"]
+    fu: ["Should the health check page test the database?"]
+    m: "The load balancer must be replaced."
+
+  wa_choose_region:
+    c: [aws]
+    d: easy
+    t: scenario
+    f: "networking in a VPC"
+    q: "You are launching an app for students in India. How do you choose the AWS Region?"
+    a: "Mumbai or Hyderabad are closest, so pages answer faster, and personal data stays in the country if a rule or a college asks for that. Then check that the services you need exist there and compare prices, which differ by region. Measure the delay from real phones. A CDN helps with files, but every API call still travels to the Region."
+    k: ["!Close to the users", "Rules about where data is kept", "Services available and price"]
+    h: ["How far does each click travel?"]
+    fu: ["What would make you add a second Region?"]
+    m: "The Region doesn't matter because the cloud is everywhere."
+
+  wa_kms:
+    c: [aws]
+    d: core
+    t: conceptual
+    f: "IAM"
+    q: "What does encrypting an S3 bucket with a KMS key protect you from, and what not?"
+    a: "The data is unreadable without the right to use the key, so somebody needs both the file permission and the key permission, and every use of the key is recorded. It doesn't help if your app or a user with both rights is compromised, or if you share files on purpose. S3 now encrypts new objects by default; your own key adds control and an audit trail."
+    k: ["!Reading needs permission for the key as well", "Key use is logged", "It doesn't protect against someone who has both rights"]
+    h: ["Who can still read the file?"]
+    fu: ["What happens to the data if the key is deleted?"]
+    m: "Encrypted data can't be leaked."
+
+  wa_root_user:
+    c: [aws]
+    d: intro
+    t: practical
+    f: "IAM"
+    q: "You just opened an AWS account. What do you do with the root user before you build anything?"
+    a: "Give it a strong password and multi-factor authentication, make sure it has no access keys, and then don't use it for daily work. Make an identity with fewer rights for yourself, and set a budget alert. The root user can do everything, including closing the account, and normal policies can't limit it, so it's only for the few tasks that need it."
+    k: ["!Turn on multi-factor authentication", "No access keys for root", "Use another identity for daily work", "Set a budget alert"]
+    h: ["What could someone do with that one password?"]
+    fu: ["Which tasks still need the root user?"]
+    m: "Use root for everything while the project is small."
+
+  wa_step_choice:
+    c: [aws]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "You need to run a script for ten minutes every night. What are your options on AWS, and which would you choose?"
+    a: "A Lambda started by EventBridge Scheduler fits if it surely stays under 15 minutes. A Fargate task on a schedule fits when it may grow or needs more memory or a container. A small instance with cron costs money all day and has to be patched. I'd choose Lambda if there's a good margin, or else Fargate, with an alarm when a run fails or doesn't happen."
+    k: ["!Lambda with a schedule, if well under 15 minutes", "A scheduled container task for longer work", "An alarm when it fails or doesn't run"]
+    h: ["What happens in a year, when it takes 20 minutes?"]
+    fu: ["How do you notice that it didn't run at all?"]
+    m: "A server with cron is cheapest, because cron is free."

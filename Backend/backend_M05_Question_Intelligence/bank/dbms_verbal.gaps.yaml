@@ -26,7 +26,7 @@ items:
     c: [sql_queries]
     d: intro
     t: conceptual
-    f: "logical order of a SELECT"
+    f: filtering and sorting
     q: "A SELECT query is written as SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY. In what order does the database logically process those clauses, and why does it matter?"
     a: "Logically it starts with FROM and any joins to build the rows, then WHERE filters individual rows, then GROUP BY forms groups, then HAVING filters groups, then SELECT computes the output columns, and finally ORDER BY sorts and LIMIT cuts. This explains common errors: you cannot use a column alias defined in SELECT inside WHERE, because WHERE runs before SELECT, and you cannot filter on an aggregate like a sum in WHERE, because groups do not exist yet, so that belongs in HAVING. ORDER BY can use the alias because it runs last."
     k: ["!Gives the order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY", "!Explains why a SELECT alias cannot be used in WHERE", "Explains why aggregates are filtered in HAVING rather than WHERE", "Notes ORDER BY runs after SELECT"]

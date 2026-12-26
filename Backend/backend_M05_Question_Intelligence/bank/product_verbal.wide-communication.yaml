@@ -1,0 +1,599 @@
+# =============================================================================
+#  WIDE BANK: Communication at work (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  wq_explain_project_nontech:
+    c: [stakeholder_communication]
+    d: intro
+    t: conceptual
+    f: "explaining technical work simply"
+    q: "Explain your final project to someone who has never studied computers, in under a minute."
+    a: "I'd begin with the problem they know: students forget what the teacher said. Our app listens to the lesson and gives you a one-page summary the same evening. Then one example of a page, and what we found: 30 students used it, and 22 said they revised more. No names of tools. I'd finish with a question, such as would this have helped you, to see whether it was clear."
+    k: ["!Starts from a problem the listener knows", "Uses no technical words", "Gives one example or result"]
+    h: ["What would your grandmother want to know about it?"]
+    fu: ["Now explain the same project to an engineer."]
+    m: "Begin with the technology you used, because it's the impressive part."
+    s: ["Short, with one concrete example"]
+
+  wq_listen_first:
+    c: [stakeholder_communication]
+    d: easy
+    t: behavioural
+    f: "knowing what each audience needs"
+    q: "Tell me about a time you misunderstood what somebody wanted. What did you change?"
+    a: "A senior asked for a report on attendance, and I spent a day on ten charts. They wanted one number for a meeting. Now I repeat the request in my own words before starting, ask what it's for and by when, and show a rough version early. It takes two minutes and has saved me many hours since."
+    k: ["!A real misunderstanding, told honestly", "Now checks by repeating the request", "Asks about the purpose or shows an early draft"]
+    h: ["What could you have asked at the beginning?"]
+    fu: ["What do you do when the person is too busy to answer?"]
+    m: "The other person should have explained it better."
+
+  wq_status_two_audiences:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "The same delay has to be explained to your technical lead and to the client. How do the two messages differ?"
+    a: "The facts are the same, but not the details. The lead gets the cause, what I've tried, and which decision I need. The client gets what it means for them: the date moves from Friday to Tuesday, the report part is still on time, and I'll confirm on Monday. No blame and no internal names. If the two ever hear different facts, both stop trusting me."
+    k: ["!The same facts for both", "Technical cause and options for the lead", "Effect, new date and next step for the client"]
+    h: ["What will each of them do with your message?"]
+    fu: ["The client asks for the technical reason. What do you say?"]
+    m: "Tell the client less, so that they don't notice."
+
+  wq_email_subject:
+    c: [stakeholder_communication]
+    d: intro
+    t: practical
+    f: "written updates"
+    q: "You need a decision from a busy manager by email. How do you write it?"
+    a: "The subject says what I need and when: Decision by Thursday: which venue for 200 students. The first line repeats the question with my suggestion and the reason. Then two options with cost and one drawback each, in a few lines. Background goes at the end or in a link. They should be able to answer A from their phone in ten seconds."
+    k: ["!The request and date in the subject or first line", "Options with a recommendation", "Short, with background at the end"]
+    h: ["What can they read on the phone's lock screen?"]
+    fu: ["They don't answer by Wednesday evening. What do you do?"]
+    m: "Explain the full history first, so they understand the question."
+
+  wq_bad_news_first:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "On Monday you realise that you won't finish by Friday. When and how do you tell your manager?"
+    a: "On Monday. Early, they can still move people, cut something or warn others; on Thursday they can only be annoyed. I say what's done, what isn't, why, and what I propose: the main part on Friday and the export on Tuesday, or somebody helps with testing. I don't wait until I'm completely sure, and I say how sure I am."
+    k: ["!Tells them at once, not at the deadline", "Says what's done and what's missing", "Brings a proposal"]
+    h: ["What can they still do today that they can't do on Thursday?"]
+    fu: ["What if you were wrong, and could have finished?"]
+    m: "Work harder, and tell them only if it really fails."
+
+  wq_admit_unknown:
+    c: [stakeholder_communication]
+    d: intro
+    t: scenario
+    f: "explaining technical work simply"
+    q: "In a meeting someone asks you a question, and you don't know the answer. What do you say?"
+    a: "I don't know, but I'll find out and tell you by four o'clock. If I have a part of it, I say which part I'm sure of. Then I really do it by four. Guessing is worse: people make plans with it, and when it turns out wrong they doubt everything else I said."
+    k: ["!Says plainly that they don't know", "Promises when they'll answer", "Doesn't guess, or marks a guess clearly"]
+    h: ["What happens later if you make up an answer?"]
+    fu: ["What if it's something that you should have known?"]
+    m: "Say something that sounds right, so you look prepared."
+
+  wq_simplify_analogy:
+    c: [stakeholder_communication]
+    d: core
+    t: practical
+    f: "explaining technical work simply"
+    q: "Explain what a database index is to a shop owner. How do you check that they understood?"
+    a: "I'd say: imagine 5,000 bills in a pile. To find one, you look through all of them. If you keep a list sorted by customer name with the page number, you find it in seconds, but you have to add a line to the list for each new bill. That list is the index. Then I'd ask: when would you not bother with a list? If they say when I have ten bills, they understood."
+    k: ["!Uses a picture from the listener's world", "Shows the benefit and the cost", "Checks with a question, not with did you understand"]
+    h: ["Where in a shop do you look things up?"]
+    fu: ["Where does your picture stop being true?"]
+    m: "Use the correct technical definition, only more slowly."
+
+  wq_meeting_silent:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "You're explaining something to a group, and all nod, but nobody asks anything. How do you find out whether they followed?"
+    a: "Nodding is polite, not proof. I'd ask something they can only answer if they followed, such as what would you do first with this tomorrow. Or I'd let one of them sum it up, saying that I want to test my explanation, not them. I also say which part people usually find hard, so it's easy to ask about it."
+    k: ["!Doesn't take nodding as understanding", "Asks a question that needs understanding", "Makes it easy and safe to ask"]
+    h: ["What would they answer if you only asked is that clear?"]
+    fu: ["One person clearly didn't follow, but the others did. What do you do?"]
+    m: "No questions means it was clear."
+
+  wq_disagree_senior:
+    c: [stakeholder_communication]
+    d: hard
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "In a meeting, your manager says something about your work that isn't correct, in front of a client. What do you do?"
+    a: "If it could cause harm, such as a wrong date, I correct it at once and politely: one small addition, the test ends on the 14th. If it's a detail, I wait and tell the manager alone right after, so they can correct it. I don't make them look bad in front of a client, and I don't let a client leave with a wrong fact that matters."
+    k: ["!Weighs how much harm the mistake can do", "Corrects important facts politely at once", "Small things in private afterwards"]
+    h: ["What would the client do with the wrong information?"]
+    fu: ["What if the manager is angry with you afterwards?"]
+    m: "Never correct a manager."
+
+  wq_written_vs_call:
+    c: [stakeholder_communication]
+    d: easy
+    t: tradeoff
+    f: "written updates"
+    q: "How do you decide whether to write a message, call or meet?"
+    a: "Writing suits facts, decisions that people must find again, and those in other time zones. I call when it's urgent or when we've written back and forth three times and still don't agree. I meet for bad news, feelings or criticism. After a call I write two lines about what was decided, since each person remembers it differently."
+    k: ["!Writing for facts and records", "A call when urgent or stuck", "In person for sensitive matters", "Writes down the result afterwards"]
+    h: ["Will anybody need to look this up in a month?"]
+    fu: ["When is a long meeting better replaced by a message?"]
+    m: "Messages are always better, because they disturb nobody."
+
+  wq_long_email_cut:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "written updates"
+    q: "A colleague asks you to look at an email of 600 words to a client. What do you change?"
+    a: "I ask what the client should do after reading it, and put that first. Then I take out what the client doesn't need, such as our internal steps, and turn three questions hidden in the text into a numbered list. I replace our short forms with normal words. It's perhaps 150 words then. I show my version as a suggestion, since it's their client."
+    k: ["!The wanted action comes first", "Cuts what the reader doesn't need", "Makes questions easy to find and answer"]
+    h: ["If the client reads only two lines, which should they be?"]
+    fu: ["When does a client need the long version?"]
+    m: "A long email shows that you took the client seriously."
+
+  wq_angry_message:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "written updates"
+    q: "You receive a rude message about your work late in the evening. What do you do?"
+    a: "I don't answer at once. I read it again in the morning and look for the fact in it, since rude people can be right. Then I answer the fact, short and friendly: you're right that two rows are missing, I'll send the corrected file by noon. If the tone goes on, I talk to the person alone, not in the group. A call often calms things faster than text."
+    k: ["!Waits before replying", "Answers the fact, not the tone", "Raises the tone privately if it continues"]
+    h: ["What will you think about your quick reply tomorrow?"]
+    fu: ["What if the message was sent to the whole team?"]
+    m: "Answer in the same tone, or they'll do it again."
+
+  wq_presentation_time:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "Your talk was planned for 20 minutes, and you're told you have five. What do you say?"
+    a: "The one thing that they need to decide or remember, the best proof for it, and what I'd like from them. I don't talk faster through all slides. I'd say: I have the details here if you want them, and today only the main point matters. I prepare that short form before each talk, as it happens often, and it shows whether I know what my point is."
+    k: ["!Gives the main message and the request", "One strong proof, no rushing through slides", "Offers details afterwards"]
+    h: ["If they remember one sentence tomorrow, which one?"]
+    fu: ["Which part would you cut first, and why?"]
+    m: "Speak faster, so everything still gets said."
+
+  wq_numbers_story:
+    c: [stakeholder_communication]
+    d: core
+    t: practical
+    f: "explaining technical work simply"
+    q: "You found that the app's loading time fell from 4 seconds to 1.5. How do you tell this to the sales team?"
+    a: "I'd say what it means to them: pages now open before customers get impatient, so in a demo you no longer have to talk while it loads. Then the number, from 4 to 1.5 seconds, and what it was measured on. If I know that more people finish signing up, I say this first. I don't promise higher sales, because I haven't measured that."
+    k: ["!Says what it means for the listener", "Gives the number with a comparison", "Doesn't claim more than was measured"]
+    h: ["What does a salesperson do with 1.5 seconds?"]
+    fu: ["How would you say the same to an engineer?"]
+    m: "Show them the graph with all the measurements."
+
+  wq_cross_language:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "You work with someone whose English is weaker than yours, or stronger. How do you make sure you understand each other?"
+    a: "I use short sentences and common words, and no idioms. I put important things in writing, with numbers and dates, and I use a drawing or an example. I ask them to tell me the plan as they see it. If mine is the weaker English, I say so without shame and ask people to repeat. What counts is that both know what will happen next."
+    k: ["!Short sentences and common words", "Writes down numbers and dates", "Checks the shared plan, without shame on either side"]
+    h: ["Which words would a dictionary not help with?"]
+    fu: ["What do you do on a phone call when you miss half of a sentence?"]
+    m: "Speak louder and slower."
+
+  wq_handover:
+    c: [stakeholder_communication]
+    d: core
+    t: practical
+    f: "written updates"
+    q: "You're going on leave for a week, and a teammate takes over your work. What do you write for them?"
+    a: "What's in progress and its state, what must happen this week with dates, who to ask about what, where files are, and what could go wrong with what to do then. Also what they can leave until I'm back. One page, and we go through it together for 15 minutes before I go, since their questions show what I forgot."
+    k: ["!State of each task with dates", "Contacts, places of files and known risks", "Goes through it together before leaving"]
+    h: ["What would you ask if you had to take over tomorrow?"]
+    fu: ["On the third day something happens that isn't in the note. How do they handle it?"]
+    m: "Tell them to call you if something comes up."
+
+  wq_feedback_ask:
+    c: [stakeholder_communication]
+    d: easy
+    t: behavioural
+    f: "knowing what each audience needs"
+    q: "Tell me about feedback on the way you communicate. What did you do with it?"
+    a: "A teammate told me that I interrupt people when I'm excited. I hadn't noticed. I asked for an example, and it was true. In meetings I now write my thought down and wait until the person has finished. After a month I asked the same teammate, who said it was better, but not when I'm under time pressure. So I still watch for that."
+    k: ["!Specific, real feedback", "What they did differently", "Checked whether it helped"]
+    h: ["What has more than one person told you?"]
+    fu: ["Which feedback did you not agree with, and why?"]
+    m: "I've never had negative feedback about my communication."
+
+  wq_remote_misread:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "written updates"
+    q: "You write ok. to a teammate, and they think that you're angry. How do you prevent such things in written messages?"
+    a: "Text has no voice or face, so short can look cold. I add a few words: ok, thanks, that works for me. For criticism I don't use chat at all. If I notice that something was read wrongly, I say at once what I meant, by voice if possible. In the other direction I assume the good meaning first and ask before I feel offended."
+    k: ["!Text loses tone, so adds a little context", "Sensitive things by voice", "Assumes good intent and asks"]
+    h: ["How would you read that message on a bad day?"]
+    fu: ["When is a very short message exactly right?"]
+    m: "People should not be so sensitive."
+
+  wq_explain_risk:
+    c: [stakeholder_communication]
+    d: hard
+    t: scenario
+    f: "explaining technical work simply"
+    q: "You must explain to a school principal that their student data was at risk for two days. How do you put it?"
+    a: "Plainly, and first what they need: for two days a list with names and phone numbers could be opened by someone with the link; we closed it this morning. We've seen two openings, both from your staff, and marks weren't in it. What we're doing, what I advise you to tell parents, and when you hear from me again. No technical words, no it was only. I say what we don't know yet."
+    k: ["!States what happened and what was affected in plain words", "What's done, and what they should do", "Doesn't make it smaller, and says what's unknown"]
+    h: ["What will the first parent ask the principal?"]
+    fu: ["The principal asks whose fault it was. What do you say?"]
+    m: "Say that everything is safe now, so that nobody panics."
+    s: ["Honest about unknowns"]
+
+  wq_update_no_progress:
+    c: [stakeholder_communication]
+    d: easy
+    t: scenario
+    f: "written updates"
+    q: "Your weekly update is due, and nothing visible was finished this week. What do you write?"
+    a: "The truth, with what I learned: planned to finish the upload, didn't, because the provider's test account doesn't work. I asked them on Tuesday and again today. Meanwhile I did the form checks. I need Meera to call them. New date for the upload: Wednesday, if the account works on Monday. An honest red week is normal; three weeks of nearly done isn't."
+    k: ["!Says honestly that the goal wasn't met", "The reason and what was done about it", "What's needed and a new date"]
+    h: ["What would the reader do differently if they knew?"]
+    fu: ["It's the third week like this. What changes in your message?"]
+    m: "Write that everything is going well, and catch up next week."
+
+  wq_acronyms:
+    c: [stakeholder_communication]
+    d: easy
+    t: debugging
+    f: "explaining technical work simply"
+    q: "After your presentation, a visitor says: I understood nothing, there were too many short forms. What do you do next time?"
+    a: "I'd go through my slides and mark each word that an outsider wouldn't know. Most can be replaced; the two or three that I need I explain once, with an example, and then use. I'd try the talk on a friend from another field and ask them to stop me at each unknown word. Knowing the audience beforehand would have helped, so I'd ask the host who is coming."
+    k: ["!Replaces or explains special words", "Tests it on an outsider", "Finds out who's in the audience"]
+    h: ["Who's in the room, and what do they know?"]
+    fu: ["What if half are experts and half aren't?"]
+    m: "They should have read about the topic before."
+
+  wq_questions_hard:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "explaining technical work simply"
+    q: "During a demo someone asks a question that takes you far away from your point. How do you handle it?"
+    a: "I answer in one sentence if I can. If it needs more, I say: that's a good point and needs five minutes, can we take it at the end, and I write it down where they can see it. Then I really come back to it. If it's the most important person in the room, or everyone wants to know, it's perhaps the real topic, and I follow it."
+    k: ["!A short answer, or parks it visibly", "Comes back to it later", "Notices when it's the real topic"]
+    h: ["Is it only this person's question, or everyone's?"]
+    fu: ["What if there's no time left at the end?"]
+    m: "Ignore it, or you won't finish."
+
+  wq_instructions_clear:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "written updates"
+    q: "Write instructions for new volunteers to register visitors at a college event. What makes them work?"
+    a: "Numbered steps, one action in each, in the order it happens: open the sheet, ask for the name and phone number, give a blue band. What to do when it goes wrong: no internet, use the paper list. Who to call, with a number. A photo of the right screen. I'd watch one person use them without my help, and repair each place where they stop."
+    k: ["!Numbered steps with one action each", "What to do when something fails, and who to call", "Tested with a new person"]
+    h: ["Where will a new person stop and look for you?"]
+    fu: ["How would you change them for people who read Hindi better?"]
+    m: "Explain it to them in the morning; writing isn't needed."
+
+  wq_silence_client:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "You're waiting for test results that you promised a client for today, and they won't come until tomorrow. Do you write today?"
+    a: "Yes, before they ask: the results come tomorrow by noon, because the machine was busy; nothing else moves. Silence makes people imagine the worst, and they notice that I missed the promise. Next time I'd say when I expect it and what it depends on. A short message with a new time costs a minute and keeps their trust."
+    k: ["!Writes before the client asks", "Gives the reason and a new time", "Silence costs trust"]
+    h: ["What does the client think at six in the evening without a message?"]
+    fu: ["Tomorrow at noon there's still nothing. What now?"]
+    m: "Wait until you have the results, so you don't write twice."
+
+  wq_upward_summary:
+    c: [stakeholder_communication]
+    d: hard
+    t: practical
+    f: "knowing what each audience needs"
+    q: "You have a 30-page analysis, and the director has two minutes. What do you tell them?"
+    a: "The answer first: we should stop the evening batch. Why, in two numbers: it costs 40,000 a month and has 9 students. What it means: those students can move to Saturday, and I've asked seven, who agree. What I need: your yes by Friday. The biggest doubt: two may leave. The 30 pages are there for questions. I don't tell the story of how I worked it out."
+    k: ["!The recommendation comes first", "Two or three key facts", "The decision needed, and the main doubt"]
+    h: ["What must they decide?"]
+    fu: ["They ask what happens if we do nothing. What's your answer?"]
+    m: "Give a short overview of all chapters."
+
+  wq_translate_request:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "A client says: the app should feel more modern. How do you turn that into something your team can work on?"
+    a: "I ask for examples: which app feels modern to you, and what did you do in ours when you had this thought? Often it's something definite, such as slow pages or small text. Then I say it back in checkable form: the list opens in one second, and the buttons are as large as in this picture. I agree on one screen first, show it, and only then do the others."
+    k: ["!Asks for examples and the moment behind the wish", "Turns it into something you can check", "Tries it on one part first"]
+    h: ["What did they see just before they said it?"]
+    fu: ["The client says I'll know it when I see it. What then?"]
+    m: "Give it to the designers as the client said it."
+
+  wq_conflict_two_people:
+    c: [stakeholder_communication]
+    d: hard
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "Two people from the client's side ask you for opposite things. What do you do?"
+    a: "I don't choose for them, and I don't tell each what they want to hear. I write to both: Priya needs the form short, and Arun needs eight more fields; we can't do both, and here are two ways with what each costs. Who decides? If they don't answer, I ask the person who pays. Until then I work on parts that don't depend on it, and note the decision."
+    k: ["!Makes the conflict visible to both", "Offers options with their costs", "Gets one decision from the right person, in writing"]
+    h: ["Who's allowed to decide this?"]
+    fu: ["Each tells you privately to ignore the other. How do you answer?"]
+    m: "Do what the more senior person says, and don't tell the other."
+
+  wq_small_talk:
+    c: [stakeholder_communication]
+    d: intro
+    t: behavioural
+    f: "knowing what each audience needs"
+    q: "You're meeting a new client for the first time. How do you begin the conversation?"
+    a: "I look up beforehand what they do, so I don't ask for things that are on their website. I arrive on time, say who I am and what I do in one sentence, and ask something about their work that I'm really curious about. Then I say how long we have and what I'd like to have at the end, and ask what they would like. Then I mostly listen."
+    k: ["!Prepares beforehand", "A short introduction and a real question", "Agrees on the aim and listens"]
+    h: ["What would you like them to do more of: talk or listen?"]
+    fu: ["They only answer yes and no. What do you do?"]
+    m: "Begin with your company's history, so they know who you are."
+
+  wq_confidence_nervous:
+    c: [stakeholder_communication]
+    d: intro
+    t: behavioural
+    f: "explaining technical work simply"
+    q: "You get nervous when speaking to groups. What do you do about it?"
+    a: "I practise the first two sentences until they come by themselves, as the beginning is the worst. I speak it aloud twice to a friend, not only in my head. I arrive early and talk to one or two people in the room. When I lose the thread, I stop, look at my note, and go on; nobody minds three seconds. I also speak whenever I can, because it gets easier only by doing it."
+    k: ["!Practises aloud, above all the beginning", "Has a plan for losing the thread", "Seeks practice"]
+    h: ["What exactly happens in the first minute?"]
+    fu: ["Tell me about a talk that went badly. What did you learn?"]
+    m: "Some people are born speakers, and others can't learn it."
+
+  wq_visual_or_text:
+    c: [stakeholder_communication]
+    d: core
+    t: tradeoff
+    f: "explaining technical work simply"
+    q: "When do you use a chart, a table or a sentence to share a result?"
+    a: "One number needs a sentence: sales rose by a fifth. A chart is for a pattern, such as growth over 12 months or a comparison of five shops, with the message as its title. A table is for people who look up exact values. I ask what the reader should see in five seconds. If the chart needs a paragraph to explain it, it's the wrong chart."
+    k: ["!A sentence for one number", "A chart for a pattern, a table for exact values", "The title says the message"]
+    h: ["What should they see at first glance?"]
+    fu: ["What is misleading about an axis that doesn't start at zero?"]
+    m: "A chart always looks more professional."
+
+  wq_criticise_kindly:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "You have to tell a colleague that their report has serious mistakes, one hour before it goes to the client. How?"
+    a: "Alone and at once: the totals on page 3 don't match the table, and the client will notice; can we look at it together now? I name the exact places, not the person. I say what's fine and needn't be touched, as time is short, and offer to do one part. Why it happened can wait until after it's sent. If we can't repair it, we send it later, with a message to the client."
+    k: ["!In private, at once, with exact places", "Offers help and sets priorities", "Leaves the why for later, and delays if needed"]
+    h: ["What do they need from you in this hour?"]
+    fu: ["They say it's fine and nobody will notice. What do you do?"]
+    m: "Correct it yourself and tell the manager later."
+
+  wq_decision_record:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "written updates"
+    q: "After a long meeting, people remember different decisions. How do you prevent this?"
+    a: "In the last five minutes I read out what we decided, who does what, and by when, and let people correct it. Then I send those few lines the same day, not a full record of who said what. Open questions get their own line, with a name. If nobody objects by tomorrow, it stands. In the next meeting we begin with that list."
+    k: ["!Repeats decisions aloud before the end", "Sends who, what and when on the same day", "Lists open points with an owner"]
+    h: ["What will people need to look up next week?"]
+    fu: ["Somebody says later: I never agreed to this. What do you do?"]
+    m: "Everybody should take their own notes."
+
+  wq_rumour:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "Your team hears a rumour that the project will be stopped, and people ask you. You don't know. What do you say?"
+    a: "What I know and what I don't: I've heard it as well, I have no information, and I'll ask Kavita today and tell you what she says, even if it's nothing yet. I don't say don't worry, since I can't promise it. And I don't add my own guess, as it becomes the next rumour. Until then I say what we go on with."
+    k: ["!Separates known from unknown", "Asks the right person and reports back", "No false comfort and no guesses"]
+    h: ["What will they do with your guess?"]
+    fu: ["You find out it's true but were asked not to say so. What now?"]
+    m: "Tell them that it's surely not true, to keep the mood up."
+
+  wq_phone_voicemail:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "knowing what each audience needs"
+    q: "You call a parent about their child's admission and reach only voicemail. What do you leave as a message?"
+    a: "Slowly, in 20 seconds: Good morning, this is Rohan from Bright Academy, about Anjali's admission. One document is missing, the marks card; nothing is wrong. Please call me on, and then the number twice, until 6 today, or send a photo on WhatsApp. Thank you. Name, reason, what to do, and until when. I don't leave private details such as marks on a machine."
+    k: ["!Name, reason and the action needed", "The number, said slowly, and a time", "No private details"]
+    h: ["What would worry a parent if you left it out?"]
+    fu: ["They don't call back. What's your next step?"]
+    m: "Say please call back, it's important, and no more."
+
+  wq_inclusive_meeting:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "In your team's calls, two people talk all the time and three say nothing. You lead the call. What do you change?"
+    a: "I send the question beforehand, so people who think before speaking can prepare. In the call I ask by name, kindly and with something definite: Neha, you tested this, what did you see? I begin with the quiet ones, and tell the two talkers privately that I'll do that. Some people prefer to write, so I open the notes for comments. Silence can mean disagreement, so I ask about it."
+    k: ["!Shares questions in advance", "Invites the quiet ones directly and kindly", "Speaks privately with those who dominate", "Gives another way, such as writing"]
+    h: ["What does a quiet person need before they speak?"]
+    fu: ["One of them says privately: I don't like being asked in front of all. What do you do?"]
+    m: "People who have something to say will say it."
+
+  wq_one_message_three_channels:
+    c: [stakeholder_communication]
+    d: core
+    t: practical
+    f: "written updates"
+    q: "The exam date moved, and 400 students must know it. How do you make sure the message arrives?"
+    a: "One clear sentence with old and new date: the maths exam is on 14 March, not 12 March; time and room stay the same. I send it by email, on the WhatsApp groups and on the notice board with the same words, so nobody finds two versions. I remove or correct the old one. Then I ask three students at random what the date is, and send a reminder the day before."
+    k: ["!One clear sentence with old and new", "The same words on several channels, and the old one removed", "Checks that it arrived"]
+    h: ["Where do those 400 people really look?"]
+    fu: ["How do you handle a student who came on the wrong day?"]
+    m: "An email to everyone is enough; reading it is their job."
+
+  wq_technical_no:
+    c: [stakeholder_communication]
+    d: hard
+    t: scenario
+    f: "explaining technical work simply"
+    q: "The sales team has promised a client a feature that isn't possible by the date. You have to explain this to the client with them. How do you do it?"
+    a: "First I talk with sales alone, so we speak with one voice and nobody is blamed in front of the client. To the client: that part won't be ready by the 1st; what you get on the 1st is this, which covers your main need, and the rest comes on the 20th. I ask what they need it for, because there's often a simple way for the time between. Afterwards we agree with sales on asking us before promising."
+    k: ["!Agrees with sales first, without blame before the client", "Clear about what comes when", "Looks for a way to cover the real need", "Fixes how promises are made"]
+    h: ["What does the client need on the 1st, really?"]
+    fu: ["The client says: but your colleague promised. What do you say?"]
+    m: "Tell the client that it was the sales team's mistake."
+
+  wq_read_room:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "While you explain your plan, you notice the client crossing their arms and looking at the clock. What do you do?"
+    a: "I stop and ask, without making it awkward: I've talked for a while, is this what matters to you today, or shall we look at something else? Perhaps they're short of time, or don't agree, or it's something that has nothing to do with me. Asking is better than guessing. If time is short, I give the main point and offer to send the rest."
+    k: ["!Notices and stops talking", "Asks openly what they need", "Adapts to time or doubts"]
+    h: ["When did they last say something?"]
+    fu: ["They say it's fine, but nothing changes. What next?"]
+    m: "Go on, because you have to finish your points."
+
+  wq_writing_error:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "written updates"
+    q: "You sent an email to 200 people with a wrong date. What do you do?"
+    a: "I send a correction within minutes, with the subject Correction: the workshop is on 9 May, not 6 May. One sentence of apology, the right date, and nothing else, so nobody has to search. I correct the date everywhere else it stands. Next time I let one person read a message to many people, and check the day of the week against the date."
+    k: ["!Corrects quickly and clearly in the subject", "Short, with the right fact", "Prevents it with a second reader"]
+    h: ["What does someone see who reads only the subject?"]
+    fu: ["Twenty people have already booked trains for the 6th. What now?"]
+    m: "Don't mention it, and hope that people notice."
+
+  wq_teach_peer:
+    c: [stakeholder_communication]
+    d: intro
+    t: behavioural
+    f: "explaining technical work simply"
+    q: "Tell me about a time you explained something difficult to a classmate. How did you know that it had worked?"
+    a: "My friend couldn't follow recursion. I had explained it twice with code, and it didn't help. Then I used Russian dolls: open one, find a smaller one, and stop when there's none inside. I asked them to write the function for a sum by themselves, without me. The first try had no end condition, which we found together. A week later they explained it to someone else, and then I knew."
+    k: ["!Changed the way of explaining when it failed", "Used an example or picture", "Checked by letting the other do it"]
+    h: ["What could they do afterwards that they couldn't do before?"]
+    fu: ["What did you learn about recursion yourself?"]
+    m: "They said that they had understood, so it worked."
+
+  wq_interview_followup:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "written updates"
+    q: "Write what you'd send after a job interview the same day. What belongs in it?"
+    a: "Four or five lines: thanks for the time, one thing from our talk that made me more interested, such as the work with schools, the link I promised, and a friendly close. If I gave a poor answer, one sentence with the better one. No long repeat of my resume, and no pressure about the result. The name is spelled right, and I read it once more before sending."
+    k: ["!Short thanks with something specific", "Sends what was promised", "No pressure and no mistakes"]
+    h: ["What would make the reader remember which candidate you were?"]
+    fu: ["You hear nothing for ten days. What do you write?"]
+    m: "Send the same standard text to all companies."
+
+  wq_say_no_colleague:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "A colleague asks for help, but you have a deadline today. How do you say no without harming the relationship?"
+    a: "Quickly and honestly: I can't today, I have to finish the client's file by five. I can look at it tomorrow at ten, or Imran knows this part well. If it takes two minutes, I do it at once. What I don't do is say yes and then not do it, since that hurts them more than a clear no. If it's more urgent than mine, we ask the manager which goes first."
+    k: ["!A clear and quick no with a reason", "Offers another time or person", "Doesn't promise what they can't do"]
+    h: ["What would you prefer to hear if you were asking?"]
+    fu: ["They ask you for help every day. What do you change?"]
+    m: "Always say yes, because that's what a team player does."
+
+  wq_email_tone_formal:
+    c: [stakeholder_communication]
+    d: easy
+    t: tradeoff
+    f: "written updates"
+    q: "How does your writing change between a professor, a teammate and a customer?"
+    a: "The care is the same, the form differs. To the professor: a full greeting, the course and the question in clear sentences. To the teammate: one direct line in chat. To the customer: friendly and complete, without our internal words, since they may forward it. In all three I say what I need and by when. If I'm unsure, I begin more formally, and follow how the other person writes."
+    k: ["!Fits form to the reader", "Always clear about the need and the date", "Starts more formally when unsure"]
+    h: ["Who might read it after them?"]
+    fu: ["The customer writes to you with emojis. What do you do?"]
+    m: "Being formal is always safest, also with teammates."
+
+  wq_summarise_article:
+    c: [stakeholder_communication]
+    d: easy
+    t: practical
+    f: "explaining technical work simply"
+    q: "You read a long article, and your team should know what matters in it. What do you write to them?"
+    a: "Three lines: what it says, whether I believe it and why, and what it means for us. For example: they halved support calls with a help video; it's their own data from one month; we could try it for the refund page, as that's where most of our calls come from. Then the link. If it means nothing for us, I don't send it, because everybody's attention is limited."
+    k: ["!The main point in their own words", "How far to trust it", "What it means for the team"]
+    h: ["Why should a teammate read your three lines?"]
+    fu: ["How do you deal with a teammate who sends ten links a day?"]
+    m: "Send the link with the words interesting read."
+
+  wq_why_should_care:
+    c: [stakeholder_communication]
+    d: core
+    t: debugging
+    f: "knowing what each audience needs"
+    q: "You sent a careful message about a new process to 50 people, and nobody follows it. What was probably wrong with the message?"
+    a: "It probably said what we want, not why it helps them, and hid the step in the middle of a long text. People have twenty such messages a day. I'd write again: from Monday, send bills by the form; you'll get your money in 5 days and not 30. Then the link. I'd also ask three people what stopped them, as the process itself may be the problem and not the message."
+    k: ["!It lacked the benefit for the reader", "The action was hard to find", "Asks a few people what stopped them"]
+    h: ["What did the reader gain by doing it?"]
+    fu: ["What if the change is only a burden for them?"]
+    m: "People are lazy, so send reminders every day."
+
+  wq_bad_line_call:
+    c: [stakeholder_communication]
+    d: easy
+    t: scenario
+    f: "knowing what each audience needs"
+    q: "On a phone call with a client the line is so bad that you only understand half. What do you do?"
+    a: "I say it at once: the line is poor and I don't want to miss anything; may I call back in a minute, or would you like a message? Pretending is the worst choice, as I'd do the wrong thing later. After the call I send what I understood in three points and ask them to correct it. For addresses and numbers I read them back digit by digit."
+    k: ["!Says it openly and offers another way", "Doesn't pretend to have understood", "Confirms in writing afterwards"]
+    h: ["What happens tomorrow if you guess wrong today?"]
+    fu: ["The client is in a hurry and says you know what I mean. What do you do?"]
+    m: "Say yes and hope that the rest becomes clear."
+
+  wq_demo_fails:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "bad news early"
+    q: "Your live demo breaks in front of the client. What do you say in the next thirty seconds?"
+    a: "Calmly: that shouldn't happen, and I'll look into it after this. Then I go on with what I prepared for it, such as a short recording or screenshots, so their time isn't lost. I don't search for the error while ten people watch, and I don't blame the network if I don't know. The same day I write what it was and when they can try it themselves."
+    k: ["!Stays calm and honest", "Has a recording or pictures ready", "Doesn't repair it live, and reports back the same day"]
+    h: ["What do the ten people in the room need from you now?"]
+    fu: ["The client asks: does this happen often?"]
+    m: "Restart it again and again until it works."
+
+  wq_over_explain:
+    c: [stakeholder_communication]
+    d: easy
+    t: debugging
+    f: "explaining technical work simply"
+    q: "A manager tells you that your answers are too long. Why does this happen, and how do you change it?"
+    a: "Often I explain my way of thinking when the person asked for the result. Or I'm unsure, and talk to fill the silence. I now answer in one sentence first, then stop. If they want more, they ask. For a yes or no question, the first word is yes or no. I practise with a friend who counts the seconds. It felt rude at first, but people were grateful."
+    k: ["!Gives the answer first, then stops", "Knows why it gets long", "Practises it"]
+    h: ["What's the first word of your answer to is it ready?"]
+    fu: ["When is a long answer right?"]
+    m: "Long answers show how much you know."
+
+  wq_bilingual_crowd:
+    c: [stakeholder_communication]
+    d: core
+    t: scenario
+    f: "explaining technical work simply"
+    q: "You're presenting to parents, half of whom speak English and half Tamil. How do you handle it?"
+    a: "I find out beforehand who's coming. Slides with pictures and few words, in both languages. I'd speak the more understood one, with a colleague summing up in the other after each part, so it's planned as double the time and I cut the content in half. Important facts, such as dates and fees, go on a sheet in both. I ask for questions in either language, and make sure that both groups get turns."
+    k: ["!Plans for both languages in advance", "Fewer points, with summaries in the second language", "Key facts in writing in both"]
+    h: ["Which facts must every parent take home?"]
+    fu: ["What if there's nobody who can translate?"]
+    m: "Speak English, since most people understand it somehow."
