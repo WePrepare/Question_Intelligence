@@ -82,7 +82,7 @@ def test_editing_or_rejecting_takes_it_back_out():
 
 def test_shipped_approvals_reach_the_evaluator_with_an_item(client, monkeypatch, fresh_bank):
     """What the students' levels actually depend on: the package M13 is given."""
-    monkeypatch.setenv(review_module.LOG_ENV, str(review_module.DEFAULT_LOG))
+    monkeypatch.setenv(review_module.LOG_ENV, str(review_module.SHIPPED_LOG))
     loaded = fresh_bank()
     approved = [q for q in loaded.questions if q.scored_use_approved]
     assert len(approved) > 1000

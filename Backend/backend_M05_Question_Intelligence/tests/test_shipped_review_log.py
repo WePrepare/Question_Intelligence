@@ -1,7 +1,8 @@
 """The review log that ships with the bank (FR-5.6, review.py).
 
 On 2026-12-06 the team's review of the whole bank was recorded: one `approve`
-per item, written by ReviewStore.decide, so every item is scored. The log is
+per item, written by ReviewStore.decide, so every item is scored. On 2026-12-26
+the owner approved the 1,141 added that day, recorded the same way. The log is
 the source of truth and is replayed at every boot. These tests keep it honest:
 every decision is a well-formed approval of an item that exists, and each one
 takes effect when the bank loads.
@@ -16,7 +17,7 @@ import pytest
 from backend_M05_Question_Intelligence import bank as bank_module
 from backend_M05_Question_Intelligence import review
 
-SHIPPED = review.DEFAULT_LOG
+SHIPPED = review.SHIPPED_LOG
 
 
 def records() -> list[dict]:
