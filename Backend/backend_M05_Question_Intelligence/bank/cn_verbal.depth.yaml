@@ -39,7 +39,7 @@ items:
     c: [http_and_rest]
     d: core
     t: design
-    f: "resource and status-code design"
+    f: designing resources
     q: "Design the REST endpoints for a college library app: searching books, borrowing a book and returning it. Which methods, paths and status codes would you use?"
     a: "Model resources as nouns. GET /books with query parameters such as title, author and page searches and paginates; GET /books/{id} fetches one book, returning 404 if it does not exist. Borrowing creates a loan: POST /loans with the book id returns 201 Created and the new loan's location, or 409 Conflict if no copy is available. Returning updates that loan, PATCH /loans/{id} setting a return date, or a POST to /loans/{id}/return if you prefer an explicit action. GET /users/{id}/loans lists a student's loans. Missing authentication returns 401, and reading someone else's loan returns 403. Keep verbs out of paths and make retries safe with idempotency keys."
     k: ["!Uses noun resources such as books and loans rather than verbs in paths", "!Creates a loan with POST returning 201, and uses GET for search with pagination", "!Uses suitable error codes such as 404, 409 for an unavailable book, 401 and 403", "Mentions modelling a return as an update to the loan, or safe retries"]

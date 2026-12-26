@@ -1,0 +1,633 @@
+# =============================================================================
+#  WIDE BANK: Client relationships and referrals (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  wy_trust_what:
+    c: [client_relationships]
+    d: intro
+    t: conceptual
+    f: "building trust"
+    q: "How does a client come to trust you, and how is this trust lost?"
+    a: "It grows from small things: I do what I said, on the day I said, and I tell them bad news before they find it. I know what matters to them and don't have to ask twice. It's lost fastest when I hide something, and slowly when I'm always a little late. After a mistake it can even grow, if I deal with it openly. Nice words and presents don't replace any of this."
+    k: ["!Keeps promises, also small ones", "Honest about bad news", "Lost by hiding things or being unreliable"]
+    h: ["When did you last trust a company more after a mistake?"]
+    fu: ["How would you notice that a client trusts you less than before?"]
+    m: "By being friendly and always available."
+
+  wy_first_week_client:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "building trust"
+    q: "You take over a client from a colleague. What do you do in the first week?"
+    a: "I read what was agreed and what went wrong, and ask the colleague what isn't written down anywhere. Then a short talk with the client, together with the colleague if possible: what's going well, what bothers you, what must never happen? I don't promise great changes. I do one small thing that they've waited for. I write down who's who, how they like to be contacted, and which dates are important this year."
+    k: ["!Knows the history and the open points", "Listens to the client before changing something", "A small early success, and notes on people and dates"]
+    h: ["What would annoy them if they had to explain it again?"]
+    fu: ["The client says: the one before you was much better. What do you say?"]
+    m: "Introduce yourself, and say that everything will be better now."
+
+  wy_expectations:
+    c: [client_relationships]
+    d: core
+    t: conceptual
+    f: "building trust"
+    q: "What does it mean to manage a client's expectations? Give an example."
+    a: "That what they expect and what they'll get are the same, before the work begins. For example: the website is ready on 1 March. This includes five pages and one round of changes; photos come from you by 10 February, or it gets later. If I say nothing, they imagine more. Being disappointed comes from the difference, not from the work. When something changes, I bring the two together again at once."
+    k: ["!Agrees clearly on what's included and what isn't", "States what's needed from the client", "Adjusts at once when something changes"]
+    h: ["What will the client imagine if you leave it open?"]
+    fu: ["They say afterwards: I thought that was included. What do you do?"]
+    m: "Promise little, so that they're pleasantly surprised."
+
+  wy_small_client:
+    c: [client_relationships]
+    d: easy
+    t: tradeoff
+    f: "building trust"
+    q: "One client pays ten times as much as another. Do you treat them differently?"
+    a: "In time yes, in respect no. The large one gets more talks and a fixed person, since more depends on it. But a promise to the small one counts just as much, and they also get an answer within a day. I tell each openly what they can expect. Small clients sometimes grow, change to a large company and take us with them. And they talk to others about how we treated them."
+    k: ["!More time for the large one, the same respect and reliability for both", "Openly says what each can expect", "Small ones can become important"]
+    h: ["Which promise would you break to the small one but not to the large?"]
+    fu: ["Both have an urgent problem at the same moment. What do you do?"]
+    m: "The large client always comes first."
+
+  wy_say_no_client:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A good client asks for something that's against your company's rules. How do you refuse without losing them?"
+    a: "I say no clearly and early, and not we'll see. I give the reason if I may: we can't send you other customers' data, and we'd not send yours to anyone either. Then I look for what's behind it: do you want to compare yourself with others? I can make you an average without names. People accept a no better if they see that it also protects them, and that I've thought about their problem."
+    k: ["!A clear no with a reason", "Looks for the need behind it, and another way", "Stays friendly and firm"]
+    h: ["What do they really want to achieve with it?"]
+    fu: ["They say: other companies do this for us. What do you answer?"]
+    m: "Say that you'll ask, and hope that they forget it."
+
+  wy_regular_contact:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "keeping customers"
+    q: "How do you keep in touch with a client for whom everything's going well?"
+    a: "I call every six weeks or so, with a reason: how did the exam week go with the new timetable? Not only when the contract ends, as then they know what I want. I tell them something useful, such as how another school solved the same thing. I ask one question: what would you change if you could? Quiet clients aren't always happy, some are already looking around. I note what I hear."
+    k: ["!Contact without a sales reason", "Something useful for them", "Asks for small discontent, as quiet isn't the same as happy"]
+    h: ["When did you last call them without wanting anything?"]
+    fu: ["They say: everything's fine, no need to call. What do you do?"]
+    m: "If all's well, better not to disturb them."
+
+  wy_churn_signs:
+    c: [client_relationships]
+    d: core
+    t: debugging
+    f: "keeping customers"
+    q: "Which signs tell you that a client may be about to leave?"
+    a: "They use it less, answer later, send someone more junior to the talks, ask about the end of the contract or for all their data. A new boss, or saving money, is a sign too. Even that they no longer complain, if they always did. If I see two of these, I call and ask openly: I have the feeling that something has changed; what is it? A month before the end it's usually too late."
+    k: ["!Less use, slower answers and changed people", "Questions about the contract or data", "Speaks about it early and openly"]
+    h: ["What would you do yourself before you change provider?"]
+    fu: ["They really have an offer from somebody else. How do you react?"]
+    m: "They tell you when they're unhappy."
+
+  wy_leaving_client:
+    c: [client_relationships]
+    d: hard
+    t: scenario
+    f: "keeping customers"
+    q: "A client tells you that they're cancelling. What do you do in the talk?"
+    a: "First I listen and ask for the real reason, without defending us. If it's something that we can put right, I say what I could do by when, and ask whether it would change anything. If not, I make it easy for them: how they get their data, what happens to the last bill. I don't press and don't make them feel guilty. After three months I ask how it's going. Some come back because leaving was easy."
+    k: ["!Asks for the real reason", "A definite offer only if it solves it", "A clean, friendly end that leaves the door open"]
+    h: ["Is this decision already final?"]
+    fu: ["The reason is a colleague of yours. What do you do with that?"]
+    m: "Offer half the price for three months."
+
+  wy_renewal:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "keeping customers"
+    q: "The contract of a school ends in three months. How do you prepare the talk about renewing it?"
+    a: "I put together what they've had from it, in their terms: 400 pupils used it, on average twice a week, and the maths department the most. Also what didn't go well, and what we did about it. I ask those who use it, not only the head. I find out when the money is decided. Then I go there three months before, not three weeks, with one suggestion for next year. If it isn't used much, I speak about it first."
+    k: ["!Shows the benefit with their numbers, and is honest about problems", "Speaks with users and deciders", "Early enough for the budget"]
+    h: ["What will the head have to justify?"]
+    fu: ["Usage is poor. Do you mention it yourself?"]
+    m: "Send the new contract two weeks before the end."
+
+  wy_angry_client:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "handling a complaint"
+    q: "A client calls and shouts because their event page isn't working. What do you do in the first two minutes?"
+    a: "I let them finish and don't say calm down. Then: that's bad, today of all days, and I'll take care of it now. I ask only what I need: which page, what do you see? I say what happens next: I'll call back in 20 minutes, even if it isn't solved yet. Then I do exactly this. An explanation of how it happened can wait. The shouting isn't about me, it's about their event."
+    k: ["!Lets them speak, and takes it seriously", "Only the necessary questions", "A definite next contact, which is kept"]
+    h: ["What are they afraid of right now?"]
+    fu: ["They insult you personally. Where's your limit?"]
+    m: "Explain that it isn't your fault."
+
+  wy_complaint_wrong:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "handling a complaint"
+    q: "A client complains, but the mistake was their own. How do you tell them?"
+    a: "First I solve the problem, as this is what they need. Then I describe what happened without blame: the file was uploaded in the old format, and so the names were missing; I've converted it. For next time I send a picture of where to choose it. If five clients make the same mistake, it's our page that's unclear. I don't leave it out completely, since otherwise they believe that our product is broken."
+    k: ["!Solves it first", "Says the cause as a fact, without accusing", "Helps to avoid it, and asks if the product is unclear"]
+    h: ["How would you like to be told that it was you?"]
+    fu: ["They insist that it was your fault. What do you do?"]
+    m: "Show them clearly that they were wrong."
+
+  wy_refund_request:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "handling a complaint"
+    q: "A client wants their money back, but by the rules they no longer have a right to it. What do you do?"
+    a: "I ask what happened. If they couldn't use it because of us, the rule isn't the point. If they simply changed their mind, I explain the rule kindly and show where it stood when they bought it. Then I see what I can do: a break, passing it on to a friend, a part of it back. If I believe that an exception is right, I ask my lead with the reason. I note it, so that others get the same treatment."
+    k: ["!Asks for the reason, and separates own fault from a change of mind", "Explains the rule and offers alternatives", "Exceptions with reason and fairness to others"]
+    h: ["Would you think the rule fair in their place?"]
+    fu: ["They threaten with a bad review. Does this change anything?"]
+    m: "Rules are rules, so no."
+
+  wy_bad_review:
+    c: [client_relationships]
+    d: easy
+    t: scenario
+    f: "handling a complaint"
+    q: "A client has written an angry public review with one star. How do you answer it?"
+    a: "Quickly, politely and in public, for the many who read it: I'm sorry that you waited two hours, that isn't how it should be. I'd like to put it right; please call me at this number, I'm Leena. No details about the client, no argument about who's right, and no copied text. Then we sort it out in private. If it's solved, they may add to it if they like. If it's a real mistake, we repair it for all."
+    k: ["!Answers publicly, shortly and with respect", "No private details and no argument", "Settles it privately, and repairs the cause"]
+    h: ["Who reads your answer besides this client?"]
+    fu: ["The review contains something that isn't true. What do you write?"]
+    m: "Ask friends for five-star reviews, so it goes down."
+
+  wy_ref_why:
+    c: [client_relationships]
+    d: intro
+    t: conceptual
+    f: "growing an account and referrals"
+    q: "Why do satisfied clients often not recommend you by themselves, and what can you do about it?"
+    a: "They're simply busy and don't think of it, or they don't know whom it would suit. Some fear that it may fall back on them. So I ask, at a good moment and definitely: do you know another school that has trouble with its timetable? I make it easy, such as a short text that they can pass on. And I tell them what happens then: a ten-minute talk, no pressure. Then their good name is safe."
+    k: ["!They don't think of it, or are unsure whom it suits", "Asks definitely at a good moment", "Makes it easy and protects their name"]
+    h: ["When did you last recommend something, and what made you do it?"]
+    fu: ["Somebody says that they never recommend anything on principle. What do you do?"]
+    m: "If they're happy, they'll do it by themselves."
+
+  wy_ref_reward:
+    c: [client_relationships]
+    d: hard
+    t: tradeoff
+    f: "growing an account and referrals"
+    q: "Should you pay clients for recommending you?"
+    a: "A small thanks is fine, if it's open: both get a free month. Then the friend knows why it was said. A high payment makes people recommend to those whom it doesn't suit, and friendships feel used. For schools or officials I wouldn't pay anyone privately at all, as this can be bribery. Often it's enough to say thank you, and tell them how it went. I'd try with and without, and see who stays longer."
+    k: ["!Small and open to both sides is fine", "High rewards bring unsuitable customers", "Never private payments to those who decide for an institution"]
+    h: ["Would the friend still trust the advice if they knew about the reward?"]
+    fu: ["A client asks for 10 percent for each customer whom they bring. What do you say?"]
+    m: "The higher the reward, the more recommendations."
+
+  wy_ref_thank:
+    c: [client_relationships]
+    d: easy
+    t: scenario
+    f: "growing an account and referrals"
+    q: "A client recommended you to a friend, and it went badly for the friend. What do you do?"
+    a: "I put it right with the friend first. Then I tell the client before they hear it from the friend: you recommended us to Suresh, and we didn't do it well; this is what happened and what we're doing. I'm sorry, as you put your name to it. They lose face with a friend, and that's worse than money. I'd ask nothing from them for some time, and tell them when Suresh is happy again."
+    k: ["!Solves the friend's problem", "Tells the one who recommended, at once and honestly", "Understands that their good name suffered"]
+    h: ["How would you feel in front of your friend?"]
+    fu: ["The friend doesn't want to have anything to do with you. What now?"]
+    m: "The friend is another customer, so it doesn't concern the first."
+
+  wy_grow_account:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "growing an account and referrals"
+    q: "One department of a company uses your product. How do you bring it to others there without being annoying?"
+    a: "First this department has to be really happy, with a number that shows it. Then I ask my contact who else has the same problem, and whether they'd introduce me. I tell the others what their own colleagues say, and don't start from the beginning. I ask for their needs, as they may be different. I go only where it helps. If my contact would rather keep it for themselves, I ask why before I go past them."
+    k: ["!Starts from proven success", "Introduction through the contact", "Checks the needs of the others, and passes over nobody"]
+    h: ["Who in this company has the same trouble?"]
+    fu: ["The other department already uses a competitor. What do you do?"]
+    m: "Write to all departments at the same time."
+
+  wy_key_person_left:
+    c: [client_relationships]
+    d: hard
+    t: scenario
+    f: "keeping customers"
+    q: "Your contact at an important client leaves the company. What do you do?"
+    a: "On the day I hear it, I thank them and ask who takes over and what's important to that person. If possible the old one introduces me. I don't expect the new one to like us because the old one did: I ask what they want to achieve, and show briefly what we've done, and what's open. It would have been better to know two or three people there. I keep in touch with the old contact, who may need us at the new company."
+    k: ["!Introduction by the old contact", "Begins anew by listening to the new one", "Knows several people, and keeps in touch"]
+    h: ["What does the new person want to show in their first 100 days?"]
+    fu: ["The new one brings along their own provider. What can you do?"]
+    m: "Wait until the new person gets in touch."
+
+  wy_scope_creep:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A client keeps asking for little extras that aren't in the contract. How do you handle it?"
+    a: "The first two I do gladly, and say that they're extra. From the third I speak about it kindly: these are good ideas, but together they're three days more. Shall we put them in place of something, or shall I make you an offer? I keep a list that both can see. If I say nothing, I get angry, and they think it's included. If they're really small things that make them happy, I do count them as care for the client, but on purpose."
+    k: ["!Friendly, but makes it visible early", "Exchange or an extra offer", "Decides on purpose what's given free"]
+    h: ["Does the client know that it's extra?"]
+    fu: ["They say: it's only a small thing. What do you answer?"]
+    m: "Do everything, or they'll leave."
+
+  wy_late_payer:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A client whom you like hasn't paid for two months. What do you do?"
+    a: "I call, not only the automatic reminder: I've noticed that November is still open; is there a problem with the bill, or something else? Often it's lying on the wrong desk. If they're short of money, we agree on parts with dates, in writing. If nothing comes, I tell them what happens then, and we do it. Liking them and wanting to be paid isn't a contradiction. I involve our accounts early, so we don't say different things."
+    k: ["!Asks personally and without reproach", "A written plan if money is short", "Clear consequences, agreed inside the company"]
+    h: ["Do you know why it hasn't been paid?"]
+    fu: ["They promise it each week. When do you stop working for them?"]
+    m: "Wait, so that you don't harm the relationship."
+
+  wy_gift_culture:
+    c: [client_relationships]
+    d: easy
+    t: tradeoff
+    f: "building trust"
+    q: "It's Diwali. Do you give your clients something, and what do you pay attention to?"
+    a: "A card by hand or some sweets are a nice sign, the same for all of a similar size. I look at whether they may accept it, since many companies and all public offices have limits. Nothing expensive, and nothing in the weeks in which they decide about us. I also think of the people who really do the work with us, and not only the boss. If someone doesn't celebrate Diwali, a new year's greeting suits better."
+    k: ["!Small, and without influence on a decision", "Looks at the rules of the receiver", "Thinks of who gets it, and of their customs"]
+    h: ["Would they have to hide it from their boss?"]
+    fu: ["A client sends you a new phone. What do you do?"]
+    m: "The more important the client, the more expensive the present."
+
+  wy_measure_relation:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "keeping customers"
+    q: "How would you find out honestly how satisfied your clients are?"
+    a: "I'd ask one question often: how likely would you recommend us, and why this number? The why is worth more than the number. And I look at what they do: do they use it, do they stay, do they send others? People are polite when the one who looks after them asks, so somebody else should ask now and then. I call those with a low number within two days. If nobody answers the survey, that's an answer as well."
+    k: ["!Asks for a number and the reason", "Compares it with behaviour", "A neutral person asks, and low ratings get a quick call"]
+    h: ["What would they say about you if you weren't there?"]
+    fu: ["All give you nine out of ten, but a fifth leave each year. What's going on?"]
+    m: "If nobody complains, they're satisfied."
+
+  wy_bad_news_client:
+    c: [client_relationships]
+    d: hard
+    t: scenario
+    f: "building trust"
+    q: "You have to tell a client of many years that the price rises by 15 percent. How do you do it?"
+    a: "Personally, and early enough for them to look around: three months before. I say the number at the beginning and the reason honestly: we pay our teachers more, and haven't changed the price for three years. I show what they get. If they can't, we look for a smaller package, or do it in two steps. I don't send it in the small print of a bill. I first ask for a list of who's hit hardest, and call these myself."
+    k: ["!In person, early, and the number at once", "An honest reason", "Options for those who can't pay it"]
+    h: ["How would they hear it in the worst case?"]
+    fu: ["They say: then we'll leave. What do you answer?"]
+    m: "Put it in the next bill, and explain it if they ask."
+
+  wy_client_vs_team:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A client is rude to a colleague of yours again and again. You look after this client. What do you do?"
+    a: "I stand by my colleague, and tell them so. Then I talk to the client, calmly: we'd like to help you well, and this only works if we speak with each other respectfully; yesterday's call wasn't all right. Most are surprised and it gets better. If not, I go to my lead, and we decide whether we still want this client. I don't simply pass them to another colleague. A client who pays doesn't buy the right to insult people."
+    k: ["!Supports the colleague", "Speaks with the client clearly and factually", "Sets a limit together with the lead"]
+    h: ["What does your colleague learn if you say nothing?"]
+    fu: ["It's your largest client. Does your answer change?"]
+    m: "The client is king, so your colleague has to stand it."
+
+  wy_over_dependence:
+    c: [client_relationships]
+    d: hard
+    t: conceptual
+    f: "growing an account and referrals"
+    q: "Two thirds of your company's income come from one client. What does this mean for the relationship?"
+    a: "It's dangerous for us: if they leave or press the price, we've no choice, and they notice it. We begin to say yes to everything. I'd look after them very well, and use the good time to win others, so that in two years it's perhaps a third. I'd find out early how things are going at their company. Being honest gets harder when you're afraid, and just this honesty is what they need from us."
+    k: ["!Risk and a weak position", "Builds up other clients in good times", "Stays honest in spite of the dependence"]
+    h: ["What happens on Monday if they cancel today?"]
+    fu: ["They ask you to work for nobody else. What do you say?"]
+    m: "It's a sign of a very good relationship."
+
+  wy_listen_note:
+    c: [client_relationships]
+    d: easy
+    t: practical
+    f: "building trust"
+    q: "A client mentions by the way that their daughter has her board exams in March. What do you do with it?"
+    a: "I remember it, and in March I ask how it went, or don't call in that week. It isn't a trick: I'm interested. I write only a word about it, and nothing that they wouldn't like to read, such as details about health. People notice whether someone listens or only waits for the order. But if I'm not interested, I leave it, since false warmth is easily felt."
+    k: ["!Listens and comes back to it at the right time", "Careful with private notes", "Real interest, not a trick"]
+    h: ["Would you be glad or uneasy if someone remembered this?"]
+    fu: ["A colleague writes down everything private about clients. What do you think of it?"]
+    m: "Use it to sell a course for the daughter."
+
+  wy_client_wrong_idea:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A client wants something that you believe will harm them. They pay for it. What do you do?"
+    a: "I tell them clearly once, with a reason and an example: if we send a message each day, I expect many to unsubscribe; at another school a third did so. I'd suggest two a week. If they still want it, it's their decision, as long as it harms nobody else, and I suggest looking at the numbers after two weeks. I note that I advised against it. If it were dishonest towards others, I wouldn't do it."
+    k: ["!Advises openly, with a reason and an alternative", "Accepts their decision and suggests a check", "Refuses if others are harmed"]
+    h: ["What do they pay you for: hands or advice?"]
+    fu: ["It goes wrong, and they blame you. What do you say?"]
+    m: "Whoever pays decides, so do it without comment."
+
+  wy_kickoff:
+    c: [client_relationships]
+    d: core
+    t: design
+    f: "building trust"
+    q: "What do you clear up in the first meeting with a new client, before any work begins?"
+    a: "What should be different in the end, and how we'd see that. Who decides, and who's the contact on each side. What they have to deliver, and by when. How often we talk, and in which way. What happens when something changes. And I ask: what went wrong with the last provider? This tells me what to look after most. In the evening I send it on one page, and they confirm it."
+    k: ["!Aim and how it's measured", "People, deliveries, dates and way of contact", "Handling changes and past experience, in writing"]
+    h: ["What do clients and providers argue about later?"]
+    fu: ["They say: we don't need all this, just begin. What do you do?"]
+    m: "Mainly get to know each other; the rest will come."
+
+  wy_silent_client:
+    c: [client_relationships]
+    d: core
+    t: debugging
+    f: "keeping customers"
+    q: "A client hasn't answered your last four messages. What could be the reason, and what do you do?"
+    a: "They may be busy or ill, the messages may land in spam, they may not know what to answer, or they're unhappy. I look at my messages: was there a clear question? Then I try another way: a call, or the second contact there. I ask something that can be answered with one word: shall we go on with version A? If work depends on it, I say until when I wait and what happens then. I don't sound offended."
+    k: ["!Thinks of several reasons, also of own part", "Another way and a simple question", "A friendly date with a consequence"]
+    h: ["Can they answer your message in five seconds?"]
+    fu: ["It turns out that they're unhappy about something. How do you begin the talk?"]
+    m: "They aren't interested, so stop writing."
+
+  wy_handover_client:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "keeping customers"
+    q: "You're leaving your job. How do you hand over your clients so that nobody's lost?"
+    a: "I tell each one myself, not by an automatic mail, and introduce the new person in a joint call. For the new one I write a page about each: what they need, what's promised, what's difficult, how they like to be spoken to. I finish what I can, or say honestly what stays open. I don't take the list to my next job, as it belongs to the company. In the last week I ask the new person what's still unclear."
+    k: ["!Personal notice and a joint introduction", "Written notes with promises and open points", "Doesn't take data along"]
+    h: ["What do you know about these clients that's written nowhere?"]
+    fu: ["A client says: I'll come with you to your new company. What do you answer?"]
+    m: "Your successor will find everything in the system."
+
+  wy_success_story:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "growing an account and referrals"
+    q: "You'd like to use a client's success as an example for others. How do you go about it?"
+    a: "I ask them first, and say where it'll be seen. I write it in their words: the problem, what they did, the result with a number that they've checked. They read it before it's published and may take out what they like. I don't make it nicer: if it took six months, it says six months. If they don't want their name in it, a school in Nagpur is enough. They get something from it too, such as attention."
+    k: ["!Asks for permission and has it checked", "Problem, way and real numbers", "Name only if they agree"]
+    h: ["What would the client's boss say about it?"]
+    fu: ["The result isn't as good any more. Do you still use the story?"]
+    m: "If it's true, you can publish it without asking."
+
+  wy_repeat_mistake:
+    c: [client_relationships]
+    d: hard
+    t: scenario
+    f: "handling a complaint"
+    q: "The same mistake has happened to a client for the third time. A sorry isn't enough any more. What do you do?"
+    a: "I say it before they do: it's the third time, and I understand that you don't believe a sorry any more. Then I show what's really different: until now one person checked it by hand; from today the system stops it, and I look at it myself for four weeks. I tell them how they can see that it works. Something in return for the trouble is right. And inside I ask why the first two repairs weren't enough."
+    k: ["!Names the repetition openly", "Shows a real change that can be checked", "Something in return, and looks for the cause"]
+    h: ["What was different after the second time?"]
+    fu: ["It happens a fourth time. What do you say?"]
+    m: "Apologise even more clearly, and promise that it won't happen again."
+
+  wy_cross_team:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "handling a complaint"
+    q: "A client is waiting for something that another department has to do, and it's late. How do you deal with it?"
+    a: "To the client I'm the company: I don't say that's the other department's fault. I find out what's holding it up and when it's realistic, and tell them this date and not a hope. Inside I explain what depends on it: they've a fair on the 14th. Perhaps a part is enough for now. I stay with it until it's done, although I can't do it myself. Afterwards I suggest how such dates are agreed on beforehand."
+    k: ["!Stands for the whole company", "A realistic date in place of hope", "Makes the urgency clear inside, and stays with it"]
+    h: ["Does the client care which department it is?"]
+    fu: ["The department says: we don't have time this month. What next?"]
+    m: "Give the client the number of the other department."
+
+  wy_client_meeting_prep:
+    c: [client_relationships]
+    d: easy
+    t: practical
+    f: "keeping customers"
+    q: "How do you prepare for the yearly talk with a client?"
+    a: "I look at what we agreed on last year, and what came of it. I ask the colleagues who work with them what's going well and what isn't. I think about what's changing for them, such as new rules or more pupils. I have two suggestions, and one question that I really want to know. I send the points a few days before and ask for theirs. The talk should be about their next year and not about our past one."
+    k: ["!Compares promises with results", "Collects what colleagues know", "Looks ahead with suggestions, and asks for their topics"]
+    h: ["What will be on their mind next year?"]
+    fu: ["In the talk they bring up something bad that you didn't know about. How do you react?"]
+    m: "Prepare a presentation about your company's new products."
+
+  wy_honest_limit:
+    c: [client_relationships]
+    d: core
+    t: tradeoff
+    f: "building trust"
+    q: "A client asks for something that you could do, but another company would do better. What do you say?"
+    a: "I tell them, and name the other company if I know it. I lose one order and stay the one whom they ask. If I do it badly, I lose both. I say what we can take over around it, so it's not too much work for them. Of course I look at whether we want to learn it: then I say that it's new for us and what this means for the price and the time. They decide with all the facts."
+    k: ["!Honest advice before the short-term order", "Names a better choice", "If they do it anyway, openly says that it's new to them"]
+    h: ["Whom will they call when they next need advice?"]
+    fu: ["Your boss is angry about the lost order. How do you explain it?"]
+    m: "Accept it, and learn it on the way."
+
+  wy_personal_boundary:
+    c: [client_relationships]
+    d: hard
+    t: tradeoff
+    f: "building trust"
+    q: "A client writes to you at eleven at night and at the weekend, and expects an answer. How do you deal with it?"
+    a: "I look first at whether there's really an emergency; for that there should be a number that somebody answers. For everything else I say when I'm there: I read messages until six, and you'll have an answer by ten the next morning. Then I keep to it, as each answer at midnight teaches them that it works. Most accept it if it's reliable. If they need more, that's a different service with a price, and a second person."
+    k: ["!Separates emergencies from normal matters", "Clear times that are kept", "More availability as an agreed service"]
+    h: ["What do they learn if you answer at midnight?"]
+    fu: ["Your colleague always answers at night. What does this mean for you?"]
+    m: "Always be available, because that's good service."
+
+  wy_ref_ask_script:
+    c: [client_relationships]
+    d: easy
+    t: coding
+    f: "growing an account and referrals"
+    q: "Write what you'd say to a happy client to ask for a recommendation."
+    a: "I'm glad that the attendance now takes ten minutes and not an hour. May I ask you something? Do you know another principal who struggles with it? If you like, I'll write three lines that you can pass on, and they can call me if they want to. If nobody comes to mind, that's all right too. It begins with their success, asks for one definite person, and leaves the first step to that person."
+    k: ["!Begins with a definite success", "Asks for a definite kind of person", "Easy to pass on, and without pressure"]
+    h: ["What did they last praise?"]
+    fu: ["They name three people at once. What do you do next?"]
+    m: "Please give me the numbers of all your friends."
+
+  wy_value_invisible:
+    c: [client_relationships]
+    d: core
+    t: debugging
+    f: "keeping customers"
+    q: "Your work prevents problems, so the client sees nothing and asks what they're paying for. What do you do?"
+    a: "I make it visible in their language, once a month, on half a page: 14 faults were found and repaired before anyone noticed; last year such a failure cost you a day. The fault that didn't happen is the result, but nobody sees it unless I say it. I don't exaggerate and count every small thing as a rescue. If there was really nothing to do for months, we should talk about a smaller package."
+    k: ["!Shows prevented harm, with examples and numbers", "Regular and short, without exaggeration", "Honest if less would be enough"]
+    h: ["What would have happened without you?"]
+    fu: ["They want to cancel for a year to try it. What do you say?"]
+    m: "Explain that they don't understand the technology."
+
+  wy_multi_client_day:
+    c: [client_relationships]
+    d: easy
+    t: practical
+    f: "handling a complaint"
+    q: "Three clients call on the same morning with something urgent. How do you order it, and what do you tell each?"
+    a: "I ask each: what can't you do at the moment, and until when do you need it? The one whose exam begins at eleven comes first, and the one whose logo looks wrong last. Each gets an honest time from me at once: I'll be with you at two. If I can't keep it, I call before two. If it's too much, I ask a colleague for help right away. In the evening I check with all three whether it's solved."
+    k: ["!Orders by the effect and deadline", "A definite time for each, and notice if it changes", "Gets help, and checks at the end"]
+    h: ["For whom does it hurt most in the next hour?"]
+    fu: ["The least urgent one is the loudest. What do you do?"]
+    m: "In the order in which they called."
+
+  wy_rebuild_relation:
+    c: [client_relationships]
+    d: hard
+    t: behavioural
+    f: "handling a complaint"
+    q: "Tell me about a relationship with a customer, teacher or partner that had gone wrong and that you repaired."
+    a: "Our club had left the hall dirty, and the caretaker didn't give us the key any more. I went there without an excuse and asked what had bothered them. It wasn't only the dirt: nobody had ever said thank you or told them when we'd be finished. We cleaned up, and I gave them a list with our dates and my number. For a year I called after each evening. In the end they left us the hall for a whole weekend."
+    k: ["!Took responsibility and asked for the real reason", "Changed something definite, over some time", "The relationship became better than before"]
+    h: ["What had bothered the other person that you didn't know?"]
+    fu: ["How long did it take until you noticed a change?"]
+    m: "We apologised, and then it was fine again."
+
+  wy_data_request:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "building trust"
+    q: "A client asks what your company does with the data of their pupils. You don't know exactly. What do you say?"
+    a: "That it's an important question and that I won't guess: I'll ask the person responsible and send you the answer in writing by tomorrow evening. Then they get which data, what for, where it's kept, who sees it, how long, and how it's deleted. If I find something that isn't good, I pass that on inside at once. They trust us with children's names, so our data is safe isn't an answer."
+    k: ["!Doesn't guess, and promises an answer with a date", "Complete and in writing", "Passes on problems inside"]
+    h: ["Whose data is it, and who has to answer for it?"]
+    fu: ["You find out that old data was never deleted. What do you do?"]
+    m: "Say that everything is encrypted and safe."
+
+  wy_loyal_new_offer:
+    c: [client_relationships]
+    d: core
+    t: tradeoff
+    f: "growing an account and referrals"
+    q: "New customers get a discount that your loyal clients don't get. One of them finds out. What do you do?"
+    a: "I understand the anger: they've been with us for four years and pay more. I don't say that's only for new customers, as they know that already. I ask my lead what's possible for them, such as the same price for the next year, or something that new ones don't get. And I tell the team that this offer punishes the loyal ones. The best would be to think of them before one of them finds out."
+    k: ["!Takes the anger seriously", "Finds something fair for them", "Addresses the wrong signal inside"]
+    h: ["What would you think of a company that treats you like this?"]
+    fu: ["A hundred loyal clients call because of it. What now?"]
+    m: "Explain that this is usual everywhere."
+
+  wy_onboarding_client:
+    c: [client_relationships]
+    d: core
+    t: design
+    f: "keeping customers"
+    q: "A school has just signed. What should happen in its first 30 days, so that it's still with you after a year?"
+    a: "Within two days somebody calls, whom they'll keep as their contact. In the first week we set it up with one class, not with all, and with their real names. In the second week I sit beside a teacher and see where they get stuck. By day 30 there should be one result that they can show the head. I agree on this result at the start. If nobody has logged in by day ten, I don't wait but go there."
+    k: ["!One fixed contact, quickly", "Begins small, and watches real use", "A first visible result by an agreed date"]
+    h: ["What must they have achieved so that they don't regret it?"]
+    fu: ["The person who was to set it up is on leave. What do you do?"]
+    m: "Send the instructions and the password, and wait for questions."
+
+  wy_different_clients:
+    c: [client_relationships]
+    d: core
+    t: conceptual
+    f: "building trust"
+    q: "One client wants every detail in writing, and another only wants a quick call. How do you adapt?"
+    a: "I ask at the beginning: how would you like to hear from me, how often, and what do you want to know? The first gets a table each Friday, and the second five minutes on the phone. For the second I still write down in two lines what was decided, since we'll need it. I note it for the colleague who stands in for me. What stays the same for both is that I'm on time and tell them bad news early."
+    k: ["!Asks what they prefer", "Fits form and detail to them", "Decisions are always written down, reliability is the same"]
+    h: ["How did they write to you the first time?"]
+    fu: ["The quick caller later says that something was agreed differently. What helps you?"]
+    m: "Treat all the same, so it's fair."
+
+  wy_crisis_day:
+    c: [client_relationships]
+    d: hard
+    t: scenario
+    f: "handling a complaint"
+    q: "Your service has been down since the morning for all clients, and you don't know yet when it'll work again. How do you inform them?"
+    a: "At once, before they ask: since 9:10 nobody can log in; we're working on it, and your data is safe, if this is certain. Next news at eleven. At eleven I write even if there's nothing new. I call those who have an exam or event today, and look for a way for them on paper. Everybody in the team says the same. When it works again, they hear it, and within a few days they get an honest page on the cause."
+    k: ["!Early and at fixed times, even without news", "First looks after those hit hardest", "Only what's certain, and an explanation afterwards"]
+    h: ["Who can't wait until this afternoon?"]
+    fu: ["At noon a client asks for money back. What do you say?"]
+    m: "Wait until you know the cause, so that you don't say anything wrong."
+
+  wy_win_back:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "keeping customers"
+    q: "A client who left a year ago looks at your website again. How do you get in touch?"
+    a: "I look at why they left. If this has been solved, I say it: you left because the reports were too slow; this now takes seconds. May I show it to you for ten minutes? If it hasn't, I'm honest about it. I don't write we've seen that you were on our website, since that feels like being watched. I ask how they've been doing since then, and listen. If they come back, we begin as with a new client."
+    k: ["!Begins with the reason for leaving", "Honest about what's changed", "Respectful, without a feeling of being watched"]
+    h: ["What would you have to hear to go back to a company that you left?"]
+    fu: ["They'd like to have their old price from three years ago. What do you do?"]
+    m: "Send them the offer for new customers."
+
+  wy_advocate:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "growing an account and referrals"
+    q: "What makes a satisfied client into one who actively speaks for you?"
+    a: "Mostly a moment in which we did more than we had to when it mattered, and that they were taken seriously. I can ask them for their opinion before we change something, and show them later what came of it. Invite them to speak about their own work at an event, so that they gain too. I don't ask for something each month. If they once say no, it has no effect on how we treat them."
+    k: ["!A special experience when it mattered", "Involves them, and shows the effect of their opinion", "They gain something too, without pressure"]
+    h: ["What do people love to tell others about?"]
+    fu: ["Your most loyal supporter becomes critical in public. What do you do?"]
+    m: "Give them presents, so they speak well of you."
+
+  wy_account_plan:
+    c: [client_relationships]
+    d: hard
+    t: design
+    f: "growing an account and referrals"
+    q: "You look after 40 clients. How do you decide whom to spend your time on this quarter?"
+    a: "I look at two things: how much depends on it, and what can change. Who's in danger of leaving, who could grow, who renews soon? This gives perhaps ten for whom I plan something definite. The other 30 get a good normal rhythm, such as a call in the quarter, and quick answers. I block a morning for the ten, as otherwise the loudest take my week. After three months I look at whether I was right."
+    k: ["!Orders by danger, chance and dates", "Definite plans for a few, a fixed rhythm for the rest", "Protects the time, and checks the choice"]
+    h: ["For whom would an hour from you make the greatest difference?"]
+    fu: ["One of the 30 leaves without notice. What do you learn from it?"]
+    m: "The same time for all 40."
+
+  wy_over_promise_colleague:
+    c: [client_relationships]
+    d: core
+    t: scenario
+    f: "handling a complaint"
+    q: "A client says: your colleague promised me free training. You know nothing about it. What do you do?"
+    a: "I don't say that can't be right. I say: I don't have this in my notes; I'll ask today and call you by five. I ask the colleague what exactly was said. If it was promised, we keep it, even if it was a mistake, or find something of the same value together with my lead. If it was misunderstood, I explain it and offer something. After that we agree that promises are written into the system on the same day."
+    k: ["!Doesn't accuse the client of lying", "Clears it up inside quickly", "Keeps promises or finds a fair solution, and prevents it"]
+    h: ["How does it feel for the client if you doubt them?"]
+    fu: ["The colleague says that they never said it. Whom do you believe?"]
+    m: "If it isn't in the contract, it doesn't count."
+
+  wy_feedback_loop:
+    c: [client_relationships]
+    d: core
+    t: practical
+    f: "keeping customers"
+    q: "A client made a suggestion that your company won't carry out. How do you tell them?"
+    a: "I tell them, as most companies simply never answer. I say thank you, what we discussed, and why not: only two of 60 schools need it, and it would take us two months. Is there a simpler way for you, such as an export to Excel? If I notice that they need it badly, I say honestly that another product may suit better. When we do something that somebody suggested, I tell exactly this person first."
+    k: ["!Gives an answer with an honest reason", "Looks for a simpler way", "Tells people when their suggestion was carried out"]
+    h: ["How often have you made a suggestion and never heard anything?"]
+    fu: ["Three more clients ask for the same thing. What do you do?"]
+    m: "Say that it's on the list."
+
+  wy_friend_or_client:
+    c: [client_relationships]
+    d: hard
+    t: tradeoff
+    f: "building trust"
+    q: "You've become friends with a client. What becomes difficult?"
+    a: "Bad news, prices and refusing something get harder, and others may think that they get special treatment. I keep the two apart: for the contract I speak as I do with everyone, and write it down as well. If a decision benefits them, such as a discount, somebody else makes it. I tell my lead about the friendship. I'm glad about it, but if I notice that I hold something back, I give the client to a colleague."
+    k: ["!Conflicts over price, criticism and favours", "Keeps agreements in writing, and lets others decide on advantages", "Open about it inside"]
+    h: ["What would you no longer dare to say?"]
+    fu: ["Your friend asks you for confidential information about your prices. What do you do?"]
+    m: "That's only an advantage, since friends don't cancel."
+
+  wy_nps_trap:
+    c: [client_relationships]
+    d: hard
+    t: debugging
+    f: "keeping customers"
+    q: "Your team's bonus depends on client ratings, and colleagues ask clients to give a ten. What's the problem?"
+    a: "Then the number shows how well we ask, not how happy they are. Problems disappear from view until the clients leave. Clients feel used, and those who are unhappy are perhaps not asked at all. I'd suggest that someone else asks, at random, and that the reasons are read, not only the number. The bonus could depend on whether problems are solved and clients stay. I wouldn't ask anyone for a ten myself."
+    k: ["!The measure loses its meaning", "Unhappy clients become invisible", "Neutral asking, and better aims"]
+    h: ["What do you learn from ten ratings that were all asked for?"]
+    fu: ["Your bonus is lower because you don't do it. What do you do?"]
+    m: "Good ratings are good for all, so there isn't a problem."

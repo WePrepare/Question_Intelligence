@@ -1,0 +1,608 @@
+# =============================================================================
+#  WIDE BANK: Apache Kafka (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  wk_what_for:
+    c: [kafka]
+    d: intro
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What is Apache Kafka used for, and how is it different from a simple message queue?"
+    a: "Kafka is a distributed log: producers append events to topics, and many consumers read them at their own pace. In a simple queue a message usually disappears once one worker takes it. In Kafka it stays for a set time, so several teams can read the same events and even re-read old ones. It suits event streams, activity tracking and moving data between systems."
+    k: ["!Producers append events to topics that consumers read independently", "Events stay after being read, for a set time", "Several consumer groups can read the same data"]
+    h: ["What happens to a message after somebody reads it?"]
+    fu: ["When would a simple queue be the better choice?"]
+    m: "Kafka deletes a message as soon as a consumer reads it."
+
+  wk_partition_why:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What does Kafka gain by splitting a topic into several partitions, and what does it give up?"
+    a: "Partitions let one topic spread over several brokers and be read by several consumers at the same time, so they set how far the topic can scale. Each partition is an ordered log with its own offsets. The price is that Kafka keeps order only inside a partition, not across the whole topic."
+    k: ["!Partitions spread load across brokers", "They set the limit on parallel consumers in a group", "Order holds only within one partition"]
+    h: ["What would happen if all events of a busy topic had to live on one machine?"]
+    fu: ["You need every event of the topic in order. What does that cost you?"]
+    m: "Kafka guarantees order across the whole topic."
+
+  wk_key_order:
+    c: [kafka]
+    d: core
+    t: scenario
+    f: "topics partitions and offsets"
+    q: "Order events for one customer must be processed in the order they happened. How do you make sure of that in Kafka?"
+    a: "Send them with the customer id as the key. Kafka hashes the key to choose a partition, so all events of that customer land in the same partition and keep their order. The consumer must then process that partition in order too, not hand events to parallel threads. Adding partitions later changes where keys go, so plan the number early."
+    k: ["!Use the customer id as the message key", "The same key goes to the same partition, where order is kept", "The consumer must not break the order itself"]
+    h: ["How does Kafka decide which partition an event goes to?"]
+    fu: ["What goes wrong for these customers when you add partitions later?"]
+    m: "Kafka sorts events by timestamp for you."
+    s: ["Knows order also depends on the consumer"]
+
+  wk_no_key:
+    c: [kafka]
+    d: easy
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What happens to a message that is sent without a key?"
+    a: "The producer spreads such messages over the partitions. Modern clients fill a batch for one partition and then move to another, which gives good batching and an even spread over time. There is no order between them, so send a key whenever related events have to stay together."
+    k: ["!The producer spreads them over partitions", "Modern clients stick to one partition per batch", "Related messages have no guaranteed order"]
+    h: ["If there is nothing to hash, how might a partition be picked?"]
+    fu: ["Why is filling one batch at a time faster than one message to each partition?"]
+    m: "A message without a key is rejected."
+
+  wk_hot_partition:
+    c: [kafka]
+    d: hard
+    t: debugging
+    f: "topics partitions and offsets"
+    q: "One partition of your topic has ten times the traffic of the others and its consumer falls behind. What is the cause, and what can you do?"
+    a: "The key is skewed: a few values, such as one big customer, carry most events, and they all hash to one partition. Adding partitions does not help, because that key still goes to one. Options are a finer key such as customer plus order id if order per customer is not needed, splitting only the heavy keys, or making that consumer process faster."
+    k: ["!A skewed key sends most events to one partition", "More partitions do not split a single key", "Use a finer key or split heavy keys, weighing the order you lose"]
+    h: ["What do all the events in that partition have in common?"]
+    fu: ["What do you give up when you split one customer's events?"]
+    m: "Adding more consumers to the group fixes it."
+    s: ["Sees that more partitions won't help"]
+
+  wk_how_many_partitions:
+    c: [kafka]
+    d: hard
+    t: design
+    f: "topics partitions and offsets"
+    q: "You are creating a topic that will carry 60 MB per second. How do you decide the number of partitions?"
+    a: "Measure what one partition can take from a producer and what one consumer can process, then divide the target by the smaller number and add room for growth. If a consumer handles 5 MB per second, 60 needs 12, so perhaps 18 to 24. Too many cost file handles, slower failover and smaller batches, and adding later breaks key order, so choose with some headroom."
+    k: ["!Divides the target rate by measured rate per partition or consumer", "Adds headroom, because adding later disturbs keys", "Knows that too many partitions also cost"]
+    h: ["How much can one consumer process each second?"]
+    fu: ["What gets worse when a cluster has very many partitions?"]
+    m: "One partition per server is the right number."
+
+  wk_offset_what:
+    c: [kafka]
+    d: intro
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What is an offset in Kafka, and who keeps track of it?"
+    a: "An offset is the position of a record inside one partition, a number that only grows. The consumer group records how far it has read by committing offsets, which Kafka stores in an internal topic. After a restart the group goes on from the last committed offset. Kafka does not mark single messages as read."
+    k: ["!The position of a record within a partition", "The group commits how far it has read", "Reading restarts from the committed offset"]
+    h: ["How does a consumer know where to continue after a restart?"]
+    fu: ["What happens if you commit an offset before processing the record?"]
+    m: "An offset is unique across the whole topic."
+
+  wk_replication_factor:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What does a replication factor of three mean, and what is the leader's job?"
+    a: "Every partition has three copies on different brokers. One is the leader, which takes all writes and by default all reads, and the others follow by copying from it. If the leader's broker dies, an in-sync follower becomes the leader, so two brokers can be lost without losing data that all copies had."
+    k: ["!Three copies of each partition on different brokers", "The leader takes the writes and followers copy it", "An in-sync follower takes over on failure"]
+    h: ["Where would you like the copies to be if one machine dies?"]
+    fu: ["Can the replication factor be larger than the number of brokers?"]
+    m: "Replication factor three makes writes three times as fast."
+
+  wk_isr_min:
+    c: [kafka]
+    d: hard
+    t: conceptual
+    f: "delivery semantics"
+    q: "A producer uses acks=all, but you still lost messages when a broker died. How could min.insync.replicas be involved?"
+    a: "acks=all waits for the replicas that are in sync at that moment. If the followers had fallen behind and only the leader was in sync, all meant one copy, and it died with the data. Set min.insync.replicas to two with replication factor three: then a write is refused when fewer than two copies are in sync, so you get an error in place of silent loss."
+    k: ["!acks=all only counts the replicas in sync at that time", "With one in-sync replica, that is a single copy", "min.insync.replicas of 2 refuses such writes"]
+    h: ["How many copies does all mean if two followers have fallen behind?"]
+    fu: ["What do you lose when you set min.insync.replicas equal to the replication factor?"]
+    m: "acks=all always waits for every replica."
+    s: ["Trades availability against loss, in words"]
+
+  wk_acks_levels:
+    c: [kafka]
+    d: core
+    t: tradeoff
+    f: "delivery semantics"
+    q: "Compare acks=0, acks=1 and acks=all for a Kafka producer."
+    a: "With 0 the producer does not wait, so it is fastest and can lose messages unnoticed. With 1 the leader has written it, and it is lost if the leader dies before followers copy it. With all, the in-sync replicas have it, which is the safest and adds some latency. Use 0 for metrics you can lose, all for payments or orders."
+    k: ["!0 does not wait for any broker", "1 waits for the leader only", "all waits for the in-sync replicas", "Chooses by what losing a message costs"]
+    h: ["Who has the message when the producer is told it succeeded?"]
+    fu: ["How much slower is acks=all in practice, and why less than people expect?"]
+    m: "acks=1 means the message is stored safely on all brokers."
+
+  wk_group_basic:
+    c: [kafka]
+    d: intro
+    t: conceptual
+    f: "consumer groups"
+    q: "What is a consumer group?"
+    a: "It is a set of consumers that share the work of reading a topic. Kafka gives each partition to exactly one consumer in the group, so the group processes each record once between them. Another group reading the same topic gets all the records as well, with its own offsets."
+    k: ["!Consumers that share the partitions of a topic", "Each partition goes to one consumer in the group", "Different groups each get all the records"]
+    h: ["How do two copies of the same service avoid doing the same work twice?"]
+    fu: ["You want two services to both see every event. How do you set their groups?"]
+    m: "Every consumer in a group receives every message."
+
+  wk_same_group_bug:
+    c: [kafka]
+    d: easy
+    t: debugging
+    f: "consumer groups"
+    q: "A new analytics service starts reading your orders topic, and now the billing service gets only half of the orders. What did they do wrong?"
+    a: "They used the same group id, so Kafka treats both services as one group and splits the partitions between them. Each service sees only its partitions. Give the analytics service its own group id, and check the billing service for orders it missed, which can be re-read by resetting its offsets."
+    k: ["!Both services share one group id", "Kafka splits partitions within a group", "Use a separate group id, and recover the missed orders"]
+    h: ["What decides which consumers share the work?"]
+    fu: ["How would billing get the orders it missed?"]
+    m: "The topic needs more partitions."
+    s: ["Remembers to recover the missed data"]
+
+  wk_rebalance:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "consumer groups"
+    q: "What is a rebalance in a consumer group, and why can it hurt?"
+    a: "When a consumer joins, leaves or is thought dead, or the partitions change, Kafka shares out the partitions again. With the older eager method every consumer stops during it, and work not yet committed is done again by the new owner. Cooperative assignment moves only the partitions that must move, and static membership avoids a rebalance on a quick restart."
+    k: ["!Partitions are shared out again when membership changes", "Consumption can pause and uncommitted work is repeated", "Cooperative assignment or static membership reduce the harm"]
+    h: ["What must happen to a dead consumer's partitions?"]
+    fu: ["How does a deployment of ten consumers one by one cause many rebalances?"]
+    m: "A rebalance moves data between brokers."
+
+  wk_max_poll:
+    c: [kafka]
+    d: hard
+    t: debugging
+    f: "consumer groups"
+    q: "Your consumer keeps being removed from its group although the process is healthy. Each batch calls a slow API. What is going on?"
+    a: "Kafka expects the consumer to call poll again within max.poll.interval.ms, five minutes by default. A slow batch takes longer, so the group thinks it is stuck, gives its partitions away and the batch is processed again. Fetch fewer records per poll, raise the interval, or hand the work to other threads and pause the partitions while committing carefully."
+    k: ["!The time between polls exceeded max.poll.interval.ms", "The partitions are given away and the batch is repeated", "Fewer records per poll or a longer interval"]
+    h: ["How does Kafka notice a consumer that is alive but stuck?"]
+    fu: ["Why do heartbeats not prevent this?"]
+    m: "The network between consumer and broker must be failing."
+    s: ["Separates heartbeat from poll interval"]
+
+  wk_lag:
+    c: [kafka]
+    d: core
+    t: debugging
+    f: "consumer groups"
+    q: "What is consumer lag, and what do you do when it keeps growing?"
+    a: "Lag is how many records lie between the newest offset and the group's committed one. If it grows, consumers are slower than producers. First see whether it is one partition or all: one points to a skewed key or a stuck record, all points to capacity. Then speed up processing, for example by batching database writes, or add consumers up to the number of partitions."
+    k: ["!Lag is newest offset minus committed offset", "Check whether one partition or all are behind", "Speed up processing or add consumers up to the partition count"]
+    h: ["Which two positions would you compare?"]
+    fu: ["You have 8 partitions and 8 consumers and still lag. What next?"]
+    m: "Lag means the broker is slow."
+
+  wk_commit_when:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "delivery semantics"
+    q: "When should a consumer commit its offset: before or after processing, and what does each choice risk?"
+    a: "Committing before processing risks loss: if it crashes in between, the record is skipped, which is at most once. Committing after processing risks a repeat: a crash before the commit means the record is processed again, which is at least once. Most systems commit after, and make processing safe to repeat."
+    k: ["!Before processing risks losing records", "After processing risks repeating them", "Commit after, with processing that can be repeated safely"]
+    h: ["What happens if the process dies between the two steps?"]
+    fu: ["How can automatic commits lose a record?"]
+    m: "Committing after processing means each record is processed exactly once."
+
+  wk_auto_commit:
+    c: [kafka]
+    d: hard
+    t: debugging
+    f: "delivery semantics"
+    q: "Your consumer uses automatic offset commits and hands records to a thread pool. After a crash some records were never processed. Why?"
+    a: "Automatic commit happens on a timer inside poll and covers every record already returned, whether or not the threads have finished them. The crash lost the unfinished work, but its offsets were already committed. Turn automatic commit off, track which records are done, and commit only up to the lowest offset where everything before it is finished."
+    k: ["!Auto commit covers records returned, not records finished", "Work still in threads is lost in a crash", "Commit manually after the work is done"]
+    h: ["Does Kafka know what your threads are still doing?"]
+    fu: ["With threads finishing out of order, which offset is safe to commit?"]
+    m: "Automatic commit waits until your code finishes with a record."
+
+  wk_idempotent_producer:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "delivery semantics"
+    q: "What problem does an idempotent producer solve in Kafka?"
+    a: "When a producer sends and gets no answer, it retries, and without protection the record could be written twice. An idempotent producer has an id and numbers its batches per partition, so the broker recognises a retry and drops the copy. It also keeps order during retries. It does not protect against your application sending the same event twice."
+    k: ["!Retries can write the same record twice", "Producer id and sequence numbers let the broker drop copies", "It does not cover duplicates made by the application"]
+    h: ["What does the producer do if the answer never arrives?"]
+    fu: ["Your service restarts and sends the event again. Is it caught?"]
+    m: "An idempotent producer guarantees that consumers process each message once."
+
+  wk_dedupe_consumer:
+    c: [kafka]
+    d: core
+    t: design
+    f: "delivery semantics"
+    q: "A payment event may be delivered twice. Design the consumer so the customer is charged only once."
+    a: "Give each event a unique id and keep processed ids in the same database as the result. In one transaction, insert the id under a unique constraint and record the charge; if the insert fails, it is a repeat and is skipped. For an outside payment provider, pass the same id as an idempotency key. Then commit the offset."
+    k: ["!Each event has a unique id", "The id and the result are saved in one transaction", "An outside provider gets the same id as an idempotency key"]
+    h: ["How can the consumer recognise an event it has already handled?"]
+    fu: ["How long do you need to keep the processed ids?"]
+    m: "Turning on exactly-once in Kafka is enough for an outside payment API."
+    s: ["Puts id and effect in one transaction"]
+
+  wk_transactions:
+    c: [kafka]
+    d: hard
+    t: conceptual
+    f: "delivery semantics"
+    q: "What do Kafka transactions add, and where do they stop helping?"
+    a: "They let a producer write to several partitions and commit its consumer offsets as one unit, so a job that reads from Kafka and writes to Kafka has its results either all visible or not at all. Consumers must read only committed records. They do not include a database or an API call, which need idempotent writes or an outbox instead."
+    k: ["!Writes to several partitions and offsets commit together", "Consumers must use read_committed", "Systems outside Kafka are not covered"]
+    h: ["Which steps are Kafka's own, and which are somebody else's?"]
+    fu: ["What does an unfinished transaction do to read_committed consumers?"]
+    m: "Kafka transactions also roll back your database."
+
+  wk_outbox:
+    c: [kafka]
+    d: hard
+    t: design
+    f: "delivery semantics"
+    q: "A service saves an order in its database and then publishes an event to Kafka. Sometimes the order exists but the event was never sent. How do you fix it?"
+    a: "The two writes are not atomic, so a crash in between loses the event. Use the outbox pattern: in the same database transaction save the order and a row in an outbox table. A separate process, or change data capture, reads the outbox and publishes, retrying until it succeeds. The event may be sent twice, so consumers must handle repeats."
+    k: ["!The two writes are not one atomic step", "Save the event in an outbox table in the same transaction", "A relay publishes it, so consumers must handle repeats"]
+    h: ["What if the service dies right after the database commit?"]
+    fu: ["Why not publish to Kafka first and save afterwards?"]
+    m: "Wrapping both calls in a try-catch makes them atomic."
+    s: ["Names the dual write problem"]
+
+  wk_retention:
+    c: [kafka]
+    d: intro
+    t: conceptual
+    f: "retention and compaction"
+    q: "How long does Kafka keep messages, and what decides it?"
+    a: "By default seven days, and it can be set per topic by time or by size. When the limit passes, Kafka deletes whole old segments, whether anyone read them or not. So a consumer that is down for longer than the retention loses data, and the setting should be longer than your worst outage."
+    k: ["!Kept for a set time or size, seven days by default", "Deleted whether or not they were read", "Retention must be longer than the longest outage"]
+    h: ["Does reading a message change how long it stays?"]
+    fu: ["What does a consumer do when its offset no longer exists?"]
+    m: "Messages are kept until every consumer has read them."
+
+  wk_offset_reset:
+    c: [kafka]
+    d: core
+    t: debugging
+    f: "retention and compaction"
+    q: "A consumer was off for ten days. When it returns it skips straight to new messages, and a week of data is missing. What happened?"
+    a: "Retention had deleted the records at its committed offset, so the offset was no longer valid. The setting auto.offset.reset decides what to do then: latest jumps to the newest records, earliest goes to the oldest still kept. It was on latest. Use earliest for data that matters, keep retention longer than outages, and alert on lag before it reaches that age."
+    k: ["!The committed offset was deleted by retention", "auto.offset.reset set to latest skipped to the end", "Use earliest, longer retention and lag alerts"]
+    h: ["What should a consumer do if its bookmark points to a page that is gone?"]
+    fu: ["Does auto.offset.reset matter on a normal restart?"]
+    m: "auto.offset.reset is applied at every restart."
+
+  wk_compaction:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "retention and compaction"
+    q: "What is log compaction, and when would you use it in place of deletion by time?"
+    a: "A compacted topic keeps at least the latest record for each key and removes older ones in the background. It suits topics that describe current state, such as a user's latest profile or a product's price, so a new consumer can rebuild the full state by reading the topic. Plain time-based deletion suits events where the history has an end date."
+    k: ["!Keeps at least the latest record per key", "Suits current-state data that consumers rebuild", "Runs in the background, so older records may linger"]
+    h: ["For a user's current address, which old records do you need?"]
+    fu: ["How do you delete a key from a compacted topic?"]
+    m: "Compaction compresses the messages to save space."
+
+  wk_tombstone:
+    c: [kafka]
+    d: hard
+    t: practical
+    f: "retention and compaction"
+    q: "A user asks for their data to be deleted, and their profile is in a compacted Kafka topic. How do you remove it?"
+    a: "Write a record with the user's key and a null value, called a tombstone. Compaction then removes older records of that key, and later the tombstone itself, after a delay that lets consumers see it. It is not immediate, so check the compaction lag settings. The same data in time-based topics, backups or downstream stores needs its own plan, such as encrypting per user and deleting the key."
+    k: ["!Write a null value for that key", "Compaction removes the older records later, not at once", "Copies in other topics and stores need handling too"]
+    h: ["How would you tell Kafka that a key has no value any more?"]
+    fu: ["Why is the tombstone itself kept for a while?"]
+    m: "You can delete a single message from a topic by its offset."
+    s: ["Thinks of downstream copies"]
+
+  wk_segments:
+    c: [kafka]
+    d: hard
+    t: conceptual
+    f: "retention and compaction"
+    q: "You set retention to one hour on a quiet topic, but messages from yesterday are still there. Why?"
+    a: "Kafka deletes whole segment files, and never the active one that is still being written. On a quiet topic the active segment may not roll over for days, since the default is by one gigabyte or seven days. Lower segment.ms or the segment size for that topic, knowing that many small files cost something too."
+    k: ["!Deletion works on whole closed segments", "The active segment is never deleted", "Set a smaller segment time or size"]
+    h: ["What unit does Kafka delete: a message or a file?"]
+    fu: ["Is retention a promise to delete by a time or to keep until a time?"]
+    m: "Kafka deletes each message exactly when its time is up."
+
+  wk_why_fast:
+    c: [kafka]
+    d: hard
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "Kafka writes everything to disk, yet it is fast. How?"
+    a: "It appends to the end of files, and sequential writes are quick even on slow disks. It leans on the operating system's page cache, so recent reads come from memory, sends file data to the network without copying it through the application, and batches and compresses records from producer to consumer. So most of the cost is spread over many records."
+    k: ["!Sequential appends in place of random writes", "Page cache and zero-copy sending", "Batching and compression across the whole path"]
+    h: ["Is jumping around a disk the same speed as writing at the end?"]
+    fu: ["What happens to latency when a consumer reads very old data?"]
+    m: "Kafka keeps all messages in memory."
+
+  wk_batching:
+    c: [kafka]
+    d: core
+    t: optimisation
+    f: "topics partitions and offsets"
+    q: "Your producer sends many tiny messages and throughput is poor. Which settings do you look at?"
+    a: "Raise linger.ms so the producer waits a few milliseconds to fill a batch, raise batch.size so more fits, and turn on compression such as lz4 or zstd, which works better on bigger batches. Check that the code does not wait for each send to finish before the next one. The cost is a little added latency."
+    k: ["!linger.ms and batch.size make bigger batches", "Compression works better on batches", "Do not wait for every send, and accept slight latency"]
+    h: ["What if ten messages travelled in one request?"]
+    fu: ["How would you check that batches really got bigger?"]
+    m: "Setting linger.ms to zero gives the best throughput."
+
+  wk_schema:
+    c: [kafka]
+    d: core
+    t: design
+    f: "topics partitions and offsets"
+    q: "Several teams read your topic, and you need to add a field to the message. How do you do it without breaking them?"
+    a: "Use a schema, in Avro, Protobuf or JSON Schema, kept in a schema registry with a compatibility rule. Adding an optional field with a default is safe for readers who don't know it. Removing or renaming a field, or changing its type, breaks readers, so add the new one, move everyone over, and remove the old one later or start a new topic."
+    k: ["!A schema registry checks compatibility", "Adding an optional field with a default is safe", "Renames and removals need a gradual move or a new topic"]
+    h: ["What does an old consumer do with a field it has never heard of?"]
+    fu: ["Who upgrades first under backward compatibility, readers or writers?"]
+    m: "JSON needs no schema, so any change is safe."
+
+  wk_poison:
+    c: [kafka]
+    d: core
+    t: debugging
+    f: "delivery semantics"
+    q: "One malformed message makes your consumer throw, restart, and throw again for hours. How do you handle it?"
+    a: "The offset is never committed, so the same record is read each time and blocks the partition. Catch errors for a single record, retry a few times if the cause may pass, then write the record with the error to a dead letter topic, commit and go on. Alert on that topic and have a way to replay it once fixed."
+    k: ["!The bad record blocks its partition because its offset is never committed", "Send it to a dead letter topic after limited retries", "Alert on it and be able to replay"]
+    h: ["Why does a restart not help?"]
+    fu: ["What do you do if order matters for the records after it?"]
+    m: "Kafka skips messages that fail several times."
+    s: ["Separates passing errors from permanent ones"]
+
+  wk_retry_topic:
+    c: [kafka]
+    d: hard
+    t: design
+    f: "delivery semantics"
+    q: "A downstream service is down for ten minutes. How should your Kafka consumer behave, and when is a retry topic better than waiting?"
+    a: "If every record needs that service, pausing and retrying with growing delays is right, because moving on would only fail everything; keep polling while paused so the group does not drop you. A retry topic suits failures that hit only some records, so the rest can flow. It breaks order for those keys, so use it only where order is not needed."
+    k: ["!Pause and back off when everything depends on the service", "Keep polling while paused to stay in the group", "A retry topic suits single failures but breaks order"]
+    h: ["Would the next record succeed if this one failed?"]
+    fu: ["How do you make a retry wait five minutes in Kafka?"]
+    m: "Failed messages should go to the dead letter topic at once."
+
+  wk_vs_rabbit:
+    c: [kafka, message_queues]
+    d: core
+    t: tradeoff
+    f: "topics partitions and offsets"
+    q: "When would you choose RabbitMQ or a cloud queue over Kafka?"
+    a: "For background jobs where each task is done once by one worker, and you want per-message acknowledgement, delays, priorities and flexible routing. Those are simple in a queue and awkward in Kafka. Kafka is better for high-volume streams, several independent readers, order by key and replay. Kafka is also more to run, so a small team may prefer a managed queue."
+    k: ["!Queues suit per-task work with acknowledgement, delay and priority", "Kafka suits streams, several readers and replay", "Counts the cost of running it"]
+    h: ["Do you need to read the same event again next week?"]
+    fu: ["Can Kafka retry one failed message without blocking others?"]
+    m: "Kafka is always the better choice because it is faster."
+
+  wk_connect:
+    c: [kafka]
+    d: easy
+    t: practical
+    f: "topics partitions and offsets"
+    q: "You need to copy changes from a PostgreSQL table into Kafka and then into a search index. Would you write that code yourself?"
+    a: "Usually not. Kafka Connect runs ready-made connectors: a source connector such as Debezium reads the database's change log, and a sink connector writes to the index. It handles offsets, retries, scaling and restarts. I would write my own code only when the change needs real business logic, which could also be a stream processing job in between."
+    k: ["!Kafka Connect with a source and a sink connector", "It handles offsets, retries and scaling", "Own code only for real business logic"]
+    h: ["How many teams have had to copy a table into Kafka before you?"]
+    fu: ["Why read the database's log in place of polling the table?"]
+    m: "Kafka reads databases directly without any connector."
+
+  wk_streams_what:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What does a stream processing library such as Kafka Streams give you over a plain consumer?"
+    a: "It gives operations over events: filter, map, join, group and count over time windows. It keeps local state for those, backs it up to a changelog topic so it survives a crash, and spreads the work over instances by partition. A plain consumer is enough for handling events one by one; use the library when results depend on many events."
+    k: ["!Joins, aggregates and time windows over streams", "Local state backed up in a changelog topic", "A plain consumer is enough for one event at a time"]
+    h: ["Could a plain consumer count clicks per user in the last ten minutes?"]
+    fu: ["What happens to the local state when an instance dies?"]
+    m: "Kafka Streams needs its own cluster, separate from your app."
+
+  wk_event_time:
+    c: [kafka, stream_processing]
+    d: hard
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "You count orders per hour from Kafka, but phones that were offline send their orders late. Which hour do they count in, and what do you decide?"
+    a: "Use event time, the time the order was placed, not when it arrived, or the late ones land in the wrong hour. Then you decide how long to wait: windows stay open for a grace period, results are updated when late orders come, and anything later still is dropped or handled apart. A longer grace gives more correct counts and slower final results."
+    k: ["!Uses the time the event happened, not arrival", "A grace period keeps the window open for late events", "Trades correctness against how soon results are final"]
+    h: ["Which clock should decide the hour?"]
+    fu: ["What do you do with an order that is two days late?"]
+    m: "The arrival time is close enough, so it doesn't matter."
+
+  wk_monitoring:
+    c: [kafka]
+    d: core
+    t: practical
+    f: "consumer groups"
+    q: "You run Kafka in production. Which four or five numbers would you watch, and why?"
+    a: "Consumer lag per group, because it shows whether readers keep up. Under-replicated partitions, because they mean less safety. Offline partitions, because those cannot be used at all. Disk use on brokers against retention, because a full disk stops a broker. And request latency and errors for producers. I would alert on lag in time, not only in records."
+    k: ["!Consumer lag", "Under-replicated or offline partitions", "Broker disk use", "Producer errors or latency"]
+    h: ["Which number says that students will see old data?"]
+    fu: ["Why is lag in seconds more useful than lag in messages?"]
+    m: "If the brokers are up, everything is fine."
+
+  wk_under_replicated:
+    c: [kafka]
+    d: hard
+    t: debugging
+    f: "topics partitions and offsets"
+    q: "An alert says 40 partitions are under-replicated. What does that mean, and how do you investigate?"
+    a: "Some followers are not in sync, so there are fewer safe copies than planned. Look at which broker holds the missing copies: usually it is one that is down, restarting, out of disk or overloaded. If all brokers are up, check the network and disk speed. Nothing is lost yet, but another failure could cost data or, with a minimum of in-sync replicas, stop writes."
+    k: ["!Followers are missing or behind, so there are fewer copies", "Find the broker they have in common", "The risk is the next failure, not loss already"]
+    h: ["What do those 40 partitions have in common?"]
+    fu: ["Should you restart another broker for maintenance now?"]
+    m: "Under-replicated means that messages are already lost."
+
+  wk_broker_down:
+    c: [kafka]
+    d: core
+    t: scenario
+    f: "topics partitions and offsets"
+    q: "One of three brokers goes down. Your topics have replication factor three and min.insync.replicas two. What do producers and consumers notice?"
+    a: "Partitions led by that broker get a new leader within seconds, so clients see a short pause and retry. With two copies left in sync, writes with acks=all still work. Consumers carry on. If a second broker went down and min.insync.replicas is two, such writes would be refused, while existing data could still be read."
+    k: ["!New leaders are elected and clients retry briefly", "Two in-sync copies are enough, so writes continue", "A second failure would stop acks=all writes"]
+    h: ["How many copies are left, and how many are needed?"]
+    fu: ["What changes if min.insync.replicas were three?"]
+    m: "The topic is unavailable until the broker returns."
+
+  wk_kraft:
+    c: [kafka]
+    d: hard
+    t: conceptual
+    f: "topics partitions and offsets"
+    q: "What was ZooKeeper's job in Kafka, and what replaced it?"
+    a: "ZooKeeper kept the cluster's metadata: which brokers are alive, topic settings and who the controller is. In newer versions Kafka does this itself with KRaft, a group of controllers that agree through a Raft log. That is one system less to run, faster controller failover, and room for more partitions. Kafka 4 works without ZooKeeper only."
+    k: ["!ZooKeeper held cluster metadata and controller election", "KRaft moves that into Kafka's own controllers", "Fewer systems to run and faster failover"]
+    h: ["Something must remember which broker leads each partition. What?"]
+    fu: ["Why must there be an odd number of controllers?"]
+    m: "Kafka stores the messages in ZooKeeper."
+
+  wk_security:
+    c: [kafka]
+    d: core
+    t: practical
+    f: "topics partitions and offsets"
+    q: "How would you secure a Kafka cluster that several teams share?"
+    a: "Encrypt traffic with TLS, make each client prove who it is with certificates or SASL, and use access rules so each team can read and write only its topics and groups. Add quotas so one client cannot use up the cluster. Keep brokers off the public internet, and avoid putting personal data in topics that do not need it."
+    k: ["!Encryption in transit", "Authentication for each client", "Access rules per topic and group", "Quotas or network limits"]
+    h: ["Which two questions are who are you and what may you do?"]
+    fu: ["A team asks for access to all topics to save time. What do you say?"]
+    m: "Being inside the company network is security enough."
+
+  wk_big_messages:
+    c: [kafka]
+    d: core
+    t: tradeoff
+    f: "topics partitions and offsets"
+    q: "A teammate wants to send 20 MB video files through Kafka. What do you advise?"
+    a: "Don't. Kafka is tuned for small records, with a default limit around one megabyte; big ones use memory, slow replication and block other messages. Store the file in object storage and send an event with its address, size and checksum. The consumer fetches the file when it needs it, and the file's lifetime has to be longer than the topic's retention."
+    k: ["!Kafka is made for small records, about 1 MB by default", "Store the file elsewhere and send a reference", "Keep the file at least as long as the event"]
+    h: ["What does the consumer really need to know at once?"]
+    fu: ["What if the file is deleted before the consumer gets to it?"]
+    m: "Raising the message size limit is all that is needed."
+
+  wk_replay:
+    c: [kafka]
+    d: core
+    t: scenario
+    f: "consumer groups"
+    q: "A bug in your consumer wrote wrong totals for the last two days. The events are still in Kafka. How do you repair the data?"
+    a: "Fix the bug, then re-read. Stop the group, reset its offsets to the time before the bug, and process again, as long as writing is idempotent, or clear the wrong rows first. A safer way is a new group that writes into a new table, compare, then switch over. Check that no side effects, such as emails, are sent again."
+    k: ["!Reset offsets to before the bug, with the group stopped", "Processing must be safe to repeat, or write to a new table", "Avoid repeating side effects such as emails"]
+    h: ["What does Kafka let you do that a normal queue would not?"]
+    fu: ["How do you find the offset for a certain time?"]
+    m: "Once offsets are committed, the messages can't be read again."
+    s: ["Protects against repeated side effects"]
+
+  wk_fetch_settings:
+    c: [kafka]
+    d: core
+    t: tradeoff
+    f: "consumer groups"
+    q: "A consumer asks the broker for new records all the time and mostly gets only a few back. Which settings help, and what do you pay for it?"
+    a: "fetch.min.bytes tells the broker to wait until enough data has come together, and fetch.max.wait.ms sets how long it waits at most. Larger fetches mean fewer requests and less work for the broker and the consumer, but each record can arrive later by up to that wait. For a dashboard that needs fresh data I keep the wait short; for a nightly load I raise both."
+    k: ["!fetch.min.bytes collects more data for each request", "fetch.max.wait.ms limits the wait", "Fewer requests in exchange for some delay"]
+    h: ["What could the broker do instead of answering at once with three records?"]
+    fu: ["How is this related to linger.ms on the producer?"]
+    m: "More consumers are needed when there are too many requests."
+
+  wk_topic_design:
+    c: [kafka]
+    d: core
+    t: design
+    f: "topics partitions and offsets"
+    q: "You are designing topics for an online shop. Would you use one topic for all events or one for each kind?"
+    a: "Usually one topic for each kind of thing, such as orders and payments, so readers take only what they need and each has its own retention, access and partitions. Events about one order that must stay in order, such as created, paid and cancelled, can share a topic with the order id as key. Very many tiny topics are costly to run."
+    k: ["!Separate topics by subject, for access, retention and scale", "Events that must stay in order share a topic and key", "Avoid thousands of tiny topics"]
+    h: ["Which events must be read in order relative to each other?"]
+    fu: ["How would you name the topics so other teams understand them?"]
+    m: "One topic for everything is simplest, because consumers can filter."
+
+  wk_exactly_once_words:
+    c: [kafka]
+    d: core
+    t: conceptual
+    f: "delivery semantics"
+    q: "A colleague says our pipeline is exactly once because we turned the setting on. What do you ask them?"
+    a: "What happens at the edges. Kafka's setting covers reading from Kafka and writing back to Kafka. If the job also writes to a database, sends an email or calls an API, a retry can repeat that. I would ask how those effects are made safe to repeat. In practice you aim for at-least-once delivery with an effect that happens once."
+    k: ["!The setting covers Kafka to Kafka only", "Effects on outside systems can repeat", "Aim for at-least-once delivery with idempotent effects"]
+    h: ["Can Kafka take back an email?"]
+    fu: ["How would you test that a crash in the middle does no harm?"]
+    m: "Exactly once means that no message is ever sent twice over the network."
+
+  wk_test_consumer:
+    c: [kafka]
+    d: core
+    t: practical
+    f: "consumer groups"
+    q: "How do you test a Kafka consumer without a shared cluster?"
+    a: "Keep the business logic in a function that takes a record and test that alone. For the Kafka part, run a real broker in a container during the test, publish records, and check the result, including a repeated record, a malformed one and a restart in the middle. Client mocks help for quick cases but hide settings and rebalance behaviour."
+    k: ["!Logic is separate from Kafka code and tested alone", "Integration tests use a real broker in a container", "Covers repeats, bad records and restarts"]
+    h: ["Which part of the code does not need Kafka at all?"]
+    fu: ["Why is waiting with a fixed sleep in such a test a bad idea?"]
+    m: "A mocked client proves the consumer works in production."
+
+  wk_multi_region:
+    c: [kafka]
+    d: hard
+    t: design
+    f: "topics partitions and offsets"
+    q: "Your company runs in two regions and wants Kafka to survive the loss of one. What are the choices?"
+    a: "One stretched cluster over nearby zones gives synchronous copies, but needs low latency between sites. Two clusters with asynchronous mirroring work over long distances, but the latest events may be lost and offsets differ, so consumers must translate them and handle repeats. Which one depends on how much data you may lose and how long you may be down."
+    k: ["!A stretched cluster needs low latency", "Mirrored clusters can lose the latest events", "The choice follows from allowed loss and downtime"]
+    h: ["How long does a write take to reach the other region?"]
+    fu: ["How does a consumer find its place on the second cluster?"]
+    m: "Replication factor three already protects against losing a region."
+    s: ["Starts from allowed loss and downtime"]
+
+  wk_compress_choice:
+    c: [kafka]
+    d: core
+    t: optimisation
+    f: "retention and compaction"
+    q: "Your Kafka disks are filling up faster than planned. What can you change, and in which order?"
+    a: "First see which topics use the space. Turn on producer compression, which often shrinks JSON several times and also saves network. Then set retention by what each topic's readers need, since many keep seven days for no reason. Trim large fields, or use a compact format such as Avro. After that add disks, or move old segments to cheap storage with tiered storage."
+    k: ["!Finds the topics that use the space", "Compression at the producer", "Retention matched to real need", "Smaller format or tiered storage"]
+    h: ["Who decided on seven days for that topic?"]
+    fu: ["Why is compressing in the producer better than in the broker?"]
+    m: "Reducing the replication factor to one is the easiest saving."
+
+  wk_push_pull:
+    c: [kafka]
+    d: hard
+    t: tradeoff
+    f: "consumer groups"
+    q: "Kafka consumers pull records; some queues push them. What are the advantages and costs of pulling?"
+    a: "A consumer that pulls takes only what it can handle, so a slow one falls behind without being flooded, and it can fetch big batches or go back to old offsets. The cost is asking when there is nothing, which Kafka softens with long polling: the broker waits for data or a time limit before it answers. Push can give lower latency when consumers are never overloaded."
+    k: ["!Each consumer sets its own pace", "Pulling allows batching and re-reading", "Long polling avoids empty requests"]
+    h: ["Who decides the speed: the sender or the reader?"]
+    fu: ["Which settings control how long the broker waits?"]
+    m: "Pulling means Kafka is always slower than a push system."

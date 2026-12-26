@@ -1,0 +1,590 @@
+# =============================================================================
+#  WIDE BANK: Git (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: systems_verbal
+provenance: generated
+items:
+  wg_what_commit:
+    c: [git]
+    d: intro
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What does a Git commit actually contain?"
+    a: "A commit points to a snapshot of the whole project at that moment, plus its parent commit or commits, the author, the time and the message. Its id is a hash of all that, so changing anything gives a different commit. Git stores unchanged files only once, so a snapshot is cheap."
+    k: ["!A snapshot of the project, not only a diff", "It points to its parent commits", "The id is a hash of its contents"]
+    h: ["What would Git need to know to restore your project exactly?"]
+    fu: ["Why does amending a commit change its id?"]
+    m: "A commit stores only the lines that changed."
+
+  wg_staging:
+    c: [git]
+    d: intro
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is the staging area in Git, and why is it useful?"
+    a: "It is the list of changes that will go into the next commit, between your working files and the history. It lets you commit part of your work, such as the bug fix without the debug prints, so each commit does one thing. You add to it with git add and check it with git diff --staged."
+    k: ["!It holds what the next commit will contain", "It lets you commit part of your changes", "git add puts changes there"]
+    h: ["You fixed a bug and also changed the formatting. How do you commit only the fix?"]
+    fu: ["How do you stage only some lines of a file?"]
+    m: "git add saves the change to the repository's history."
+
+  wg_branch_what:
+    c: [git]
+    d: intro
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is a branch in Git, technically?"
+    a: "It is a movable name that points to one commit. When you commit on a branch, the name moves to the new commit. That is why creating a branch is instant and costs almost nothing: no files are copied. HEAD tells Git which branch you are on."
+    k: ["!A pointer to a commit", "It moves forward when you commit", "Creating one copies no files"]
+    h: ["How much does Git write to disk when you create a branch?"]
+    fu: ["What is a detached HEAD?"]
+    m: "A branch is a full copy of the project's files."
+
+  wg_fetch_pull:
+    c: [git]
+    d: easy
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is the difference between git fetch and git pull?"
+    a: "git fetch downloads new commits from the remote and updates the remote-tracking branches, without touching your own branch or files. git pull does a fetch and then merges or rebases the result into your current branch. Fetching first lets you look at what changed before you bring it in."
+    k: ["!fetch downloads without changing your branch", "pull is fetch plus merge or rebase", "Fetch lets you look first"]
+    h: ["Which of the two can cause a conflict?"]
+    fu: ["How do you see what others added before you merge it?"]
+    m: "git fetch updates your working files."
+
+  wg_fast_forward:
+    c: [git]
+    d: core
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is a fast-forward merge, and why might a team turn it off?"
+    a: "If your branch has not moved since the feature started, Git can just move the name forward to the feature's last commit, with no merge commit. Some teams use --no-ff so a merge commit always records that these commits came in as one feature, which makes it simple to see or revert as a unit. The cost is a busier history."
+    k: ["!The branch name just moves forward, no merge commit", "Possible only if the target has not diverged", "No-ff keeps the feature visible as a unit"]
+    h: ["If nobody else committed meanwhile, is there anything to combine?"]
+    fu: ["How do you revert a feature that was merged as a fast-forward?"]
+    m: "A fast-forward merge skips checking for conflicts and may lose work."
+
+  wg_squash:
+    c: [git]
+    d: core
+    t: tradeoff
+    f: "commits branches and merges"
+    q: "Your team is deciding between squash merging and keeping all commits of a pull request. What are the trade-offs?"
+    a: "Squashing gives one commit for each change, so the main history reads cleanly, every commit is a tested state, and reverting is simple. You lose the steps inside, which hurts when a big change needs to be bisected or explained. With small pull requests squash is usually fine; for large ones keep well-made commits, or split the work."
+    k: ["!Squash gives one clean, revertible commit per change", "The inner steps are lost for bisect and blame", "It suits small pull requests"]
+    h: ["What do you want to read in the history a year from now?"]
+    fu: ["What happens to a second branch that was built on the squashed one?"]
+    m: "Squashing makes the repository run faster."
+
+  wg_merge_commit_revert:
+    c: [git]
+    d: hard
+    t: practical
+    f: "undoing safely"
+    q: "A merged feature broke production. You revert the merge commit, and a week later the fixed branch won't bring its old changes back when merged again. Why?"
+    a: "Git sees that the old commits are already in the history, so merging again brings only the new ones, and the revert still cancels the old. You have to revert the revert first, then merge the fix. To revert a merge at first you also had to say which parent is the main line, with -m 1."
+    k: ["!The old commits already count as merged", "The revert still cancels them", "Revert the revert, then merge the fix"]
+    h: ["From Git's point of view, were those commits ever removed?"]
+    fu: ["What does -m 1 mean when you revert a merge?"]
+    m: "Merging the branch again brings everything back."
+    s: ["Understands merges by history, not by content"]
+
+  wg_reset_modes:
+    c: [git]
+    d: core
+    t: conceptual
+    f: "undoing safely"
+    q: "Explain git reset --soft, --mixed and --hard."
+    a: "All three move the branch to another commit. Soft leaves the staging area and your files, so the undone changes are ready to commit again. Mixed, the default, clears the staging area but keeps your files. Hard also overwrites your files, so uncommitted work is lost. Use hard only when you are sure nothing there is needed."
+    k: ["!All move the branch pointer", "soft keeps staged changes, mixed unstages them", "hard also throws away changes in files"]
+    h: ["Which of the three can destroy work you never committed?"]
+    fu: ["How could you get a commit back after a hard reset?"]
+    m: "git reset only affects the staging area."
+
+  wg_reflog:
+    c: [git]
+    d: core
+    t: debugging
+    f: "undoing safely"
+    q: "You ran git reset --hard and three commits disappeared. How do you get them back?"
+    a: "They are not gone yet: Git keeps unreachable commits for some weeks. git reflog lists where HEAD has been, so find the entry before the reset and make a branch there, or reset back to it. Changes that were never committed cannot be found this way, so commit or stash before a hard reset."
+    k: ["!git reflog shows earlier positions of HEAD", "Create a branch at the lost commit or reset to it", "Uncommitted changes can't be recovered this way"]
+    h: ["Does Git remember where your branch pointed five minutes ago?"]
+    fu: ["Is the reflog shared with your teammates?"]
+    m: "Commits removed by reset are deleted at once."
+
+  wg_revert_vs_reset:
+    c: [git]
+    d: easy
+    t: conceptual
+    f: "undoing safely"
+    q: "When do you use git revert and when git reset?"
+    a: "Revert adds a new commit that undoes an old one, so history stays and it is safe on a branch others use. Reset moves the branch back as if the commits never happened, which rewrites history, so keep it for local commits nobody else has. On a shared main branch, always revert."
+    k: ["!revert adds a new commit that undoes", "reset rewrites history", "Use revert on shared branches"]
+    h: ["Has anyone else already pulled that commit?"]
+    fu: ["What does a teammate see if you reset and force-push main?"]
+    m: "They do the same thing."
+
+  wg_amend:
+    c: [git]
+    d: easy
+    t: practical
+    f: "undoing safely"
+    q: "You just committed and notice a typo in the message and a missing file. How do you fix it, and when should you not?"
+    a: "Stage the missing file and run git commit --amend, which replaces the last commit with a new one that has the file and a new message. Don't do it if the commit is already pushed to a branch others use, because its id changes and their history would no longer match. Then add a small new commit instead."
+    k: ["!git commit --amend after staging the file", "It creates a new commit with a new id", "Not for commits others already have"]
+    h: ["Does amending edit the old commit or replace it?"]
+    fu: ["You pushed to your own feature branch. Is amending fine there?"]
+    m: "Amend edits the commit in place and keeps its id."
+
+  wg_force_lease:
+    c: [git]
+    d: core
+    t: conceptual
+    f: "rebase versus merge"
+    q: "Why is git push --force-with-lease safer than git push --force?"
+    a: "A plain force overwrites the remote branch whatever is on it, including a teammate's commit you have not seen. With lease, Git first checks that the remote branch is still where you last saw it and refuses if it moved. After a background fetch it can be fooled, so it is still best kept for your own branches."
+    k: ["!force overwrites whatever is there", "with-lease refuses if the remote moved since you last saw it", "Still best only on your own branches"]
+    h: ["What if a teammate pushed five minutes ago?"]
+    fu: ["How can an automatic fetch in your editor weaken the protection?"]
+    m: "force-with-lease asks your teammates for permission."
+
+  wg_golden_rule:
+    c: [git]
+    d: core
+    t: conceptual
+    f: "rebase versus merge"
+    q: "What is the usual rule about when not to rebase, and what goes wrong if you break it?"
+    a: "Don't rebase commits that others have already based work on. Rebase makes new commits with new ids, so the teammate still has the old ones. When they pull, Git sees two versions of the same work, and they get repeated commits and conflicts. Rebase your own local or feature branch freely; for shared branches merge."
+    k: ["!Don't rebase commits others have", "Rebase makes new commits with new ids", "Teammates end up with duplicates and conflicts"]
+    h: ["Are the rebased commits the same commits?"]
+    fu: ["How does a teammate recover if you did it anyway?"]
+    m: "Rebasing moves the same commits to another place."
+
+  wg_interactive:
+    c: [git]
+    d: easy
+    t: practical
+    f: "rebase versus merge"
+    q: "Before opening a pull request you have ten commits such as fix, fix again and typo. How do you clean them up?"
+    a: "Use an interactive rebase onto the main branch. It lists your commits, and you can squash small fixes into the commit they belong to, reword messages, reorder or drop. The aim is a few commits that each make sense on their own. It rewrites history, so do it before others build on the branch, and run the tests again after."
+    k: ["!Interactive rebase to squash, reword or reorder", "Aim for commits that each make sense", "Do it before others use the branch"]
+    h: ["Which commits would a reviewer want to read?"]
+    fu: ["What does a fixup commit save you?"]
+    m: "You must delete the branch and start again."
+
+  wg_rebase_conflict:
+    c: [git]
+    d: hard
+    t: debugging
+    f: "rebase versus merge"
+    q: "During a rebase you resolve the same conflict again and again, once for each commit. Why, and what can you do?"
+    a: "Rebase replays your commits one at a time, so each commit that touches those lines can conflict. A merge would show it once. You can squash your commits first and then rebase, turn on rerere so Git remembers how you solved it, or abort and merge instead. A long-lived branch causes this, so update it more often."
+    k: ["!Rebase applies each commit separately", "Squash first, use rerere, or merge instead", "Update the branch more often"]
+    h: ["How many times are your changes applied in a rebase, and in a merge?"]
+    fu: ["What does git rebase --abort do?"]
+    m: "A rebase conflict means the repository is damaged."
+
+  wg_ours_theirs:
+    c: [git]
+    d: hard
+    t: conceptual
+    f: "resolving conflicts"
+    q: "During a rebase, ours and theirs seem to be swapped. Can you explain why?"
+    a: "In a merge, ours is the branch you are on and theirs is the one coming in. In a rebase, Git first goes to the branch you are rebasing onto and then applies your commits to it. So ours is that base branch, and theirs is your own commit. Mixing them up can throw away your work, so look at the result before continuing."
+    k: ["!In a merge, ours is your current branch", "In a rebase, ours is the branch you rebase onto", "So your own commits are theirs"]
+    h: ["During a rebase, which branch does Git stand on when it applies your commit?"]
+    fu: ["How would you check that no change was lost after resolving?"]
+    m: "Ours always means my changes."
+
+  wg_semantic_conflict:
+    c: [git]
+    d: core
+    t: scenario
+    f: "resolving conflicts"
+    q: "Git merged two branches with no conflict, but the program no longer compiles. How can that happen?"
+    a: "Git compares lines of text, not meaning. One branch renamed a function and the other added a new call to the old name in a different place, so no lines overlapped. Only building and testing the merged result finds this. Run the checks on the merge itself, for example with a merge queue, not only on each branch."
+    k: ["!Git checks overlapping lines, not meaning", "Changes in different places can still clash", "Build and test the merged result"]
+    h: ["Does Git know what your code means?"]
+    fu: ["What is a merge queue, and how does it help here?"]
+    m: "No conflict means the merge is correct."
+    s: ["Tests the merged result"]
+
+  wg_avoid_conflicts:
+    c: [git]
+    d: easy
+    t: practical
+    f: "resolving conflicts"
+    q: "Your team keeps running into merge conflicts. What would you change in how you work?"
+    a: "Make smaller pull requests and merge them within a day or two, and bring main into your branch often. Agree on an automatic formatter so nobody fights over spacing. Split files that everyone edits, and tell others before a big rename or move. Conflicts can't be avoided completely, but they get small."
+    k: ["!Small, short-lived branches", "Update from main often", "Shared formatter, and warn before large moves"]
+    h: ["What makes two branches drift apart?"]
+    fu: ["How do you handle a big rename that touches 200 files?"]
+    m: "Conflicts happen because Git is used wrongly."
+
+  wg_lockfile_conflict:
+    c: [git]
+    d: core
+    t: practical
+    f: "resolving conflicts"
+    q: "You get a conflict in package-lock.json with hundreds of lines. How do you solve it?"
+    a: "Don't edit it by hand. Resolve package.json first, take one side of the lock file, and run the install command so the package manager writes a correct one. Then run the tests and commit it. The same idea holds for any generated file: solve the source and generate again."
+    k: ["!Don't merge a generated file by hand", "Resolve package.json, then regenerate the lock file", "Run the tests before committing"]
+    h: ["Who writes that file, a person or a tool?"]
+    fu: ["Why should the lock file be in the repository at all?"]
+    m: "Delete the lock file, since it is not needed."
+
+  wg_binary_conflict:
+    c: [git]
+    d: core
+    t: scenario
+    f: "resolving conflicts"
+    q: "Two people changed the same design file, which is binary. Git can't merge it. What do you do now, and how do you avoid it next time?"
+    a: "Pick one version for now, keep the other under a different name, and have the authors put the changes together in the design tool. To avoid it, agree on who edits the file, or use Git LFS with file locking, or keep such files in a tool made for them. Git LFS also stops the repository from growing."
+    k: ["!Choose one side and save the other copy", "Combine by hand in the right tool", "Prevent it with locking or agreed ownership"]
+    h: ["Can Git combine two pictures line by line?"]
+    fu: ["What does Git LFS store in the repository?"]
+    m: "Git merges binary files automatically if you use rebase."
+
+  wg_gitflow_when:
+    c: [git]
+    d: hard
+    t: tradeoff
+    f: "branching strategies"
+    q: "When does a branching model with long-lived release branches make more sense than trunk-based development?"
+    a: "When you support several released versions at once, such as a mobile app or software installed at customers, and must patch an old one without shipping new features. For a web service with one live version, trunk-based work with short branches and feature flags is usually faster and has fewer painful merges. So the release model decides, not taste."
+    k: ["!Release branches suit several supported versions", "Trunk-based suits one live version with frequent releases", "The way you release decides"]
+    h: ["How many versions of your product are in use today?"]
+    fu: ["How do you bring a fix from a release branch back to main?"]
+    m: "Git Flow is the professional way for every project."
+
+  wg_feature_flag:
+    c: [git]
+    d: core
+    t: design
+    f: "branching strategies"
+    q: "A feature will take five weeks. How do you work on it without keeping a branch open for five weeks?"
+    a: "Merge it in small pieces that do no harm: first the data model, then the logic, all behind a feature flag that is off for users. Each piece is reviewed and tested in main, so there is no giant merge at the end. Turn it on for the team first, then for a few users, and remove the flag when it is stable."
+    k: ["!Merge small safe pieces to main", "Hide unfinished work behind a flag", "Turn it on gradually and remove the flag later"]
+    h: ["What if the code is in main but nobody can see it?"]
+    fu: ["What goes wrong when old flags are never removed?"]
+    m: "Unfinished code can never be merged to main."
+
+  wg_hotfix:
+    c: [git]
+    d: core
+    t: scenario
+    f: "branching strategies"
+    q: "Production is broken, and main already has unfinished work that can't ship. How do you release a fix?"
+    a: "Branch from the tag of the version that is live, make the smallest fix with a test, release it from there, and then bring the same fix into main by merging or cherry-picking so it isn't lost in the next release. Afterwards ask why main could not be shipped, since keeping it always releasable avoids this."
+    k: ["!Branch from the released tag, not from main", "Release the small fix", "Bring the fix back to main"]
+    h: ["Which commit is running in production right now?"]
+    fu: ["What happens if you forget to bring the fix to main?"]
+    m: "Fix it on main and release everything."
+
+  wg_cherry_pick:
+    c: [git]
+    d: core
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What does git cherry-pick do, and what is its danger?"
+    a: "It copies the change of one commit onto your current branch as a new commit with a new id. It is handy for taking one fix to a release branch. The danger is the same change now exists twice, which can cause conflicts or confusion when the branches meet, and the change may depend on earlier commits you did not take."
+    k: ["!Applies one commit's change as a new commit", "Useful for moving a single fix", "Duplicates can cause conflicts, and it may need earlier commits"]
+    h: ["Is the copied commit the same commit?"]
+    fu: ["What does the -x option add to the message?"]
+    m: "Cherry-pick moves the commit from one branch to the other."
+
+  wg_stash:
+    c: [git]
+    d: easy
+    t: practical
+    f: "commits branches and merges"
+    q: "You are in the middle of a change when someone asks for an urgent fix on another branch. What do you do with your unfinished work?"
+    a: "Put it away with git stash and a message, adding -u if there are new files, switch branch, make the fix, then come back and run git stash pop. Or commit it on your branch as work in progress and amend later, which is harder to lose. A separate worktree lets you keep both open side by side."
+    k: ["!Stash the changes, with -u for new files", "Return and pop the stash", "A temporary commit or worktree is an alternative"]
+    h: ["Can you switch branches with half-finished changes?"]
+    fu: ["What happens to the stash if popping it causes a conflict?"]
+    m: "git stash uploads your changes to the server."
+
+  wg_worktree:
+    c: [git]
+    d: hard
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is a Git worktree, and when is it better than cloning the repository twice?"
+    a: "A worktree is a second working folder linked to the same repository, with a different branch checked out. You can run tests on one branch while editing another. It shares the history and objects, so it is quick to make, uses little space, and a commit in one is at once visible in the other. The same branch can't be open in two at once."
+    k: ["!A second folder on another branch, sharing one repository", "No second download, and commits are shared", "A branch can be checked out in only one"]
+    h: ["How could you have two branches open at the same time?"]
+    fu: ["What would you clean up when you finish with one?"]
+    m: "A worktree is the same as a branch."
+
+  wg_bisect:
+    c: [git]
+    d: core
+    t: practical
+    f: "undoing safely"
+    q: "A bug appeared somewhere in the last 500 commits. How do you find the commit that caused it?"
+    a: "Use git bisect. Mark a good old commit and a bad new one, and Git checks out the middle for you to test. Each answer halves what is left, so 500 commits take about nine tests. With a script that passes or fails you can run it automatically. It needs commits that build, which is one reason to keep them small and working."
+    k: ["!git bisect does a binary search between good and bad", "About nine steps for 500 commits", "A script can automate it"]
+    h: ["How would you find a word in a dictionary without reading every page?"]
+    fu: ["What do you do when the middle commit doesn't compile?"]
+    m: "You have to read all 500 diffs."
+
+  wg_blame:
+    c: [git]
+    d: easy
+    t: practical
+    f: "commits branches and merges"
+    q: "You find a strange line of code and want to know why it is there. How does Git help?"
+    a: "git blame shows the last commit that changed the line, and git show opens that commit with its message and the other changes made with it. The pull request or ticket named there often gives the reason. If the last change was only formatting, look further back, for example with git log -L for those lines. It is for understanding, not for blaming."
+    k: ["!git blame gives the commit that last changed the line", "Read that commit's message and its pull request", "Go further back when the last change was formatting"]
+    h: ["Who changed this line last, and what did they write about it?"]
+    fu: ["Which option ignores changes that are only whitespace?"]
+    m: "Blame shows who originally wrote the file."
+
+  wg_good_message:
+    c: [git]
+    d: easy
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What makes a good commit message?"
+    a: "A short first line that says what the change does, such as Reject orders with no items, then a blank line and a few lines on why it was needed and what to know about it. The diff already shows how. Someone reading it in a year, during a bug hunt, should understand the reason without asking you."
+    k: ["!A short summary of what it does", "The reason, not a repeat of the diff", "Useful to someone reading it much later"]
+    h: ["What can the reader not see from the code change itself?"]
+    fu: ["How big should one commit be?"]
+    m: "The message doesn't matter, because the diff shows everything."
+
+  wg_secret_pushed:
+    c: [git]
+    d: hard
+    t: scenario
+    f: "undoing safely"
+    q: "You pushed an API key to a public repository two minutes ago. What do you do first, and what after?"
+    a: "First revoke the key, because bots find such keys within minutes and removing the commit does not help. Create a new one and store it outside the repository. Then clean the history with a tool such as git filter-repo if needed, tell the team because everyone must fetch again, and check logs for misuse. Add a secret scanner before commits so it doesn't happen again."
+    k: ["!Revoke the key first", "Removing the commit doesn't make the key safe", "Then clean the history, check for misuse and add scanning"]
+    h: ["Who might already have a copy?"]
+    fu: ["Why does a new commit that deletes the key not help?"]
+    m: "Deleting the file and pushing again removes the key."
+    s: ["Rotates before cleaning"]
+
+  wg_gitignore_tracked:
+    c: [git]
+    d: easy
+    t: debugging
+    f: "commits branches and merges"
+    q: "You added config.env to .gitignore, but Git still shows changes in it. Why?"
+    a: ".gitignore only affects files Git doesn't track yet, and this one was committed earlier. Run git rm --cached on it and commit: the file stays on your disk but Git stops following it. If it held secrets, they are still in the history, so change them."
+    k: ["!.gitignore doesn't affect files already tracked", "git rm --cached stops tracking and keeps the file", "Secrets in the history must be changed"]
+    h: ["Was the file ever committed before?"]
+    fu: ["What happens to the file on a teammate's machine when they pull?"]
+    m: ".gitignore removes files from the repository."
+
+  wg_large_repo:
+    c: [git]
+    d: hard
+    t: optimisation
+    f: "commits branches and merges"
+    q: "Cloning your repository takes ten minutes because somebody once committed large files. What can you do?"
+    a: "Deleting them in a new commit doesn't help, since the history still has them. For quick relief use a shallow or partial clone, which is good for build machines. For a real fix, rewrite the history with git filter-repo, agree on a day for everyone to clone again, and move large files to Git LFS or storage. Block large files in a check afterwards."
+    k: ["!Old versions stay in the history after deletion", "Shallow or partial clones give quick relief", "Rewrite history together and move files to LFS"]
+    h: ["Where are the files if they are not in the latest version?"]
+    fu: ["Why does everybody have to clone again after a rewrite?"]
+    m: "Deleting the files in the newest commit makes the clone fast."
+
+  wg_pr_size:
+    c: [git]
+    d: core
+    t: tradeoff
+    f: "branching strategies"
+    q: "A teammate opens a pull request with 3,000 changed lines. What do you suggest?"
+    a: "Nobody can review that well, so bugs slip through and it waits for days. Suggest splitting it into steps that can each be merged: renames or moves alone, then the refactoring, then the new behaviour. If it can't be split now, ask for a guided walk through it and focus on the risky parts. For the future agree on small ones early."
+    k: ["!Large reviews miss bugs and take long", "Split by steps, with mechanical changes separate", "If not possible, walk through it with the author"]
+    h: ["How carefully would you read line 2,500?"]
+    fu: ["How do stacked pull requests help, and what do they cost?"]
+    m: "Big pull requests save time because there is only one review."
+
+  wg_protected_branch:
+    c: [git]
+    d: easy
+    t: practical
+    f: "branching strategies"
+    q: "Which rules would you put on the main branch of a team repository?"
+    a: "No direct pushes and no force pushes; changes come through a pull request with at least one review and passing checks. The branch must be up to date, or go through a merge queue, so the merged result is what was tested. Keep a way for urgent fixes that leaves a record. Too many rules make people look for ways around them."
+    k: ["!Changes only by reviewed pull request", "Checks must pass and force pushes are blocked", "Keep a recorded path for emergencies"]
+    h: ["What accident would hurt the team most?"]
+    fu: ["Should administrators be able to skip the rules?"]
+    m: "A small team doesn't need any rules on main."
+
+  wg_fork_vs_branch:
+    c: [git]
+    d: easy
+    t: conceptual
+    f: "commits branches and merges"
+    q: "You want to change a public project that you have no write access to. Do you need a fork or a branch?"
+    a: "A branch lives inside the same repository, so you need permission to push there. A fork is your own copy of the whole repository on the server, and you open a pull request from it. Forks suit open source projects where you have no write access; inside a team, branches are simpler."
+    k: ["!A branch is inside one repository", "A fork is your own server-side copy", "Forks are for when you lack write access"]
+    h: ["Can you push a branch to a project you don't belong to?"]
+    fu: ["How do you keep your fork up to date with the original?"]
+    m: "A fork and a clone are the same thing."
+
+  wg_origin_upstream:
+    c: [git]
+    d: easy
+    t: practical
+    f: "commits branches and merges"
+    q: "You contribute to an open source project from a fork. What are origin and upstream, and how do you stay up to date?"
+    a: "By custom, origin is your fork and upstream is the original project, added with git remote add. Fetch upstream, then merge or rebase your branch on upstream's main, and push to origin. The names have no special power; Git only sets origin when you clone."
+    k: ["!origin is your fork and upstream the original", "Fetch from upstream and update your branch", "Push to origin and open the pull request"]
+    h: ["Which of the two are you allowed to push to?"]
+    fu: ["Why keep your fork's main branch free of your own commits?"]
+    m: "upstream is a built-in Git keyword."
+
+  wg_tag:
+    c: [git]
+    d: easy
+    t: conceptual
+    f: "branching strategies"
+    q: "What do you use a tag for, and why isn't a branch enough for it?"
+    a: "Both are names for a commit, but a branch moves with new commits and a tag stays. Tags mark releases, such as v2.3.0, so you can always find and rebuild exactly that version. An annotated tag also stores who made it, when and a message, and can be signed. Tags are not pushed unless you ask."
+    k: ["!A tag stays on one commit, a branch moves", "Tags mark releases", "Annotated tags hold a message and author"]
+    h: ["Which name should still point at the same commit next year?"]
+    fu: ["What does version 2.3.0 tell you under semantic versioning?"]
+    m: "Tags move forward when you add commits."
+
+  wg_submodule:
+    c: [git]
+    d: hard
+    t: tradeoff
+    f: "branching strategies"
+    q: "A project uses Git submodules for a shared library. What problems does that bring, and what are the alternatives?"
+    a: "A submodule pins an exact commit of another repository, which is precise. But people forget to update or initialise it, clones come without its files, and a change over both needs two commits in order. Alternatives are publishing the library as a versioned package, which is usually cleaner, or keeping both in one repository."
+    k: ["!It pins a commit of another repository", "Easy to forget updating, and changes need two commits", "A published package or a single repository are alternatives"]
+    h: ["What must a new teammate do after cloning?"]
+    fu: ["When is pinning an exact commit a real advantage?"]
+    m: "A submodule always follows the newest version."
+
+  wg_monorepo:
+    c: [git]
+    d: hard
+    t: tradeoff
+    f: "branching strategies"
+    q: "Would you keep a web app, a mobile app and their shared library in one repository or three?"
+    a: "One repository lets you change the library and both apps in a single commit, test them together and share tools. It needs builds that run only what changed, and clear owners. Three give each team its own pace and access, but a shared change becomes several pull requests and versions to line up. With one small team I would start with one."
+    k: ["!One repository gives atomic changes across projects", "It needs selective builds and ownership", "Several give independence but costly shared changes"]
+    h: ["How often does one change touch all three?"]
+    fu: ["How would you avoid running all tests for a change to the text of a button?"]
+    m: "A monorepo means everything is deployed together."
+
+  wg_merge_base:
+    c: [git]
+    d: hard
+    t: conceptual
+    f: "commits branches and merges"
+    q: "When Git merges two branches, which three versions of a file does it compare, and why does it need the third?"
+    a: "It compares your version, theirs, and the merge base, the last common commit. With the base it can tell who changed a line: if only one side differs from the base, that side wins; if both changed it differently, that is a conflict. With just two versions it couldn't know whether a line was added on one side or deleted on the other."
+    k: ["!Ours, theirs and the common ancestor", "The base shows which side changed", "Both changed differently means conflict"]
+    h: ["If a line is in yours but not in theirs, was it added or deleted?"]
+    fu: ["How do criss-cross merges make this harder?"]
+    m: "Git compares only the two newest versions."
+    s: ["Explains why the base is needed"]
+
+  wg_detached_head:
+    c: [git]
+    d: core
+    t: debugging
+    f: "commits branches and merges"
+    q: "You checked out an old commit, made a new commit there, switched back to main, and now can't find your commit. What happened?"
+    a: "Checking out a commit instead of a branch gives a detached HEAD, so your new commit belonged to no branch. When you left, nothing pointed at it. It is still there: Git printed its id when you switched, and git reflog has it. Make a branch at that id. Next time create a branch before committing."
+    k: ["!In a detached HEAD, commits belong to no branch", "The commit is still in the reflog", "Create a branch at that commit"]
+    h: ["Which name moved forward when you committed?"]
+    fu: ["How long do you have before Git cleans it up?"]
+    m: "The commit was deleted when you switched branches."
+
+  wg_diff_dots:
+    c: [git]
+    d: hard
+    t: conceptual
+    f: "commits branches and merges"
+    q: "What is the difference between git diff main..feature and git diff main...feature?"
+    a: "With two dots Git compares the two tips directly, so work that others added to main shows up as if the feature removed it. With three dots it compares the feature with the commit where it left main, so you see only what the feature changed. Pull requests show the three-dot view."
+    k: ["!Two dots compare the two tips", "Three dots compare with the common ancestor", "Pull requests use the three-dot view"]
+    h: ["If main moved on, whose changes appear in each view?"]
+    fu: ["What do two and three dots mean in git log?"]
+    m: "The number of dots makes no difference."
+
+  wg_hooks:
+    c: [git]
+    d: core
+    t: practical
+    f: "branching strategies"
+    q: "What can Git hooks do for a team, and why shouldn't you rely on them alone?"
+    a: "Hooks run scripts at moments such as before a commit or push: formatting, quick tests, a scan for secrets. They give fast feedback. But they live on each person's machine, aren't cloned with the repository, and can be skipped with a flag, so the same checks must run on the server for every pull request."
+    k: ["!Scripts that run on events such as pre-commit", "They give fast local feedback", "They can be skipped or missing, so CI must check too"]
+    h: ["What stops a teammate from skipping the hook?"]
+    fu: ["Which checks are too slow for a pre-commit hook?"]
+    m: "A hook in the repository runs for everybody automatically."
+
+  wg_line_endings:
+    c: [git]
+    d: core
+    t: debugging
+    f: "resolving conflicts"
+    q: "A teammate on Windows changed one word, but the diff shows the entire file changed. What happened, and how do you prevent it?"
+    a: "The line endings changed: Windows uses carriage return plus line feed, and Linux only line feed, so every line differs. Add a .gitattributes file with text=auto so Git stores line feeds for everyone, and convert the existing files once in their own commit. Set the editor to match. Viewing the diff without whitespace shows the real change."
+    k: ["!Line endings differ between systems", ".gitattributes makes them the same for all", "Convert once in a separate commit"]
+    h: ["What invisible characters end each line?"]
+    fu: ["Why is .gitattributes better than each person's own Git setting?"]
+    m: "The teammate rewrote the whole file."
+
+  wg_undo_file:
+    c: [git]
+    d: easy
+    t: practical
+    f: "undoing safely"
+    q: "You changed three files and want to throw away the changes in one of them. How?"
+    a: "git restore followed by the file name brings back the last committed version; if it was already staged, first use git restore --staged. The change is lost for good, since it was never committed, so look at git diff before you do it, or stash just that file if you are unsure."
+    k: ["!git restore for that file", "Use --staged first if it was staged", "Uncommitted changes are lost for good"]
+    h: ["Which command works on a file and not on the whole branch?"]
+    fu: ["How do you bring back a file as it was three commits ago?"]
+    m: "git reset --hard with the file name does it."
+
+  wg_lost_teammate_work:
+    c: [git]
+    d: core
+    t: behavioural
+    f: "undoing safely"
+    q: "You force-pushed and overwrote a teammate's two commits. What do you do in the next ten minutes?"
+    a: "Tell them at once and ask them not to pull or reset. Their commits are still on their machine, in their reflog or branch, or on the server, so we find the old id, push it back to a branch and merge both. I say plainly that it was my push. Then we protect the branch and I use force-with-lease on my own branches only."
+    k: ["!Tell the teammate immediately and own it", "Recover the commits from their copy or the reflog", "Prevent it with protection or force-with-lease"]
+    h: ["Where might a copy of those commits still be?"]
+    fu: ["What if the teammate has already left for the day?"]
+    m: "If the push went through, the commits are gone."
+    s: ["Honest and quick, then prevents a repeat"]
+
+  wg_review_etiquette:
+    c: [git]
+    d: core
+    t: behavioural
+    f: "branching strategies"
+    q: "A reviewer leaves twelve comments on your pull request, and you disagree with three. How do you handle it?"
+    a: "I fix the ones I agree with and answer each comment, so nothing is left open. For the three, I explain my reason with an example or a measurement and ask what they are worried about. If we still differ after a round or two, a short call is quicker, and a team rule decides matters of style. I thank them, since they gave my code their time."
+    k: ["!Answers every comment and fixes what is right", "Explains disagreement with reasons, not feelings", "Moves to a call or team rule when stuck"]
+    h: ["What does the reviewer need to see to change their mind?"]
+    fu: ["What do you do if the reviewer's comment is only about taste?"]
+    m: "Accept everything so it gets merged faster."
+
+  wg_signed:
+    c: [git]
+    d: hard
+    t: conceptual
+    f: "commits branches and merges"
+    q: "Anyone can set any name and email in Git. How can a team know who really made a commit?"
+    a: "The name on a commit is only text. Signing it with a GPG or SSH key lets the server check it against the key on the person's account and show it as verified. A team can require signed commits on protected branches. The server's own record of who pushed is separate and also useful. Keys need care: lose one and you must revoke it."
+    k: ["!The author field is only text and proves nothing", "Signed commits are checked against a known key", "Branch rules can require signatures"]
+    h: ["Who stops you from writing somebody else's name in the settings?"]
+    fu: ["What happens to old signed commits when a key is revoked?"]
+    m: "GitHub checks that the email on a commit is really yours."

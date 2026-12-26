@@ -1,0 +1,609 @@
+# =============================================================================
+#  WIDE BANK: Unit tests and debugging (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: systems_verbal
+provenance: generated
+items:
+  wu_what_unit:
+    c: [testing_and_debugging]
+    d: intro
+    t: conceptual
+    f: "what to test"
+    q: "What is a unit test, and what makes it different from trying the program by hand?"
+    a: "A unit test is a small program that runs one piece of your code with known input and checks the result by itself. It takes milliseconds and can run at every change, so it tells you at once when something that worked is broken. Trying by hand is slow, gets skipped, and nobody remembers every case next month."
+    k: ["!Runs one small piece with known input", "Checks the result automatically", "Can be repeated at every change"]
+    h: ["Who checks the result: you or the computer?"]
+    fu: ["What can a person notice by hand that a unit test can't?"]
+    m: "Unit tests prove that the program has no bugs."
+
+  wu_aaa:
+    c: [testing_and_debugging]
+    d: easy
+    t: conceptual
+    f: "writing a good unit test"
+    q: "What does arrange, act, assert mean in a test?"
+    a: "Three parts: prepare the data and objects, call the one thing you're testing, then check the result. Keeping them apart makes a test easy to read, and shows when it does too much. If you see act and assert several times, it's probably several tests. A reader should understand it without looking at the code it tests."
+    k: ["!Prepare, call, then check", "One action in each test", "Easy to read for others"]
+    h: ["Which part of the test is the thing you really want to know?"]
+    fu: ["What do you do when the first part gets forty lines long?"]
+    m: "It's a tool you install to write tests."
+
+  wu_test_name:
+    c: [testing_and_debugging]
+    d: easy
+    t: conceptual
+    f: "writing a good unit test"
+    q: "What is a good name for a test? Compare test1 with something better."
+    a: "The name says the situation and what should happen, such as refuses_a_booking_when_the_room_is_full. When it fails in the pipeline, that line alone tells you what's broken. test1 or test_booking make you open the code first. A list of good names also reads as a description of what the program does."
+    k: ["!States the situation and expected result", "Understandable from the failure list alone", "Serves as documentation"]
+    h: ["What do you see first when a test fails at night?"]
+    fu: ["What if you can't find a short name for it?"]
+    m: "Names don't matter, because the computer runs them all."
+
+  wu_which_cases:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "what to test"
+    q: "You have a function that gives a discount for orders of 1,000 rupees or more. Which values do you test?"
+    a: "The values around the limit: 999, 1,000 and 1,001, since mistakes such as greater than in place of greater or equal live there. Then one normal small and large order, zero, and what must be refused, such as a negative number. If the discount has a maximum, also around that. Fifty random values in the middle add almost nothing."
+    k: ["!The values just below, at and above the limit", "Zero and invalid input", "Few normal cases are enough"]
+    h: ["Where would a mistake between > and >= show?"]
+    fu: ["How would you write these six cases without copying the test six times?"]
+    m: "Testing one normal value is enough."
+
+  wu_coverage:
+    c: [testing_and_debugging]
+    d: core
+    t: tradeoff
+    f: "keeping a suite healthy"
+    q: "Your manager wants 100 percent test coverage. What do you say?"
+    a: "Coverage shows which lines ran, not whether anything was checked: a test with no check still counts. Low coverage in important code is a useful warning, but chasing the last percent leads to tests of trivial code that only cost time. I'd suggest looking at uncovered parts in risky code such as payments, and not letting coverage fall in changed lines."
+    k: ["!Coverage shows lines that ran, not correct behaviour", "Useful to find untested risky code", "100 percent leads to worthless tests"]
+    h: ["Can a test run a line without checking anything?"]
+    fu: ["What is mutation testing, and what does it tell you that coverage doesn't?"]
+    m: "100 percent coverage means that there are no bugs."
+
+  wu_pyramid:
+    c: [testing_and_debugging]
+    d: core
+    t: conceptual
+    f: "what to test"
+    q: "What does the test pyramid suggest, and why?"
+    a: "Many quick unit tests at the bottom, fewer integration tests in the middle, and a few tests over the entire app at the top. The higher ones are slower, break for more reasons and say less exactly what's wrong, but they check that the parts fit together. If most of the risk is in connecting systems, more in the middle can be right, so it's a guide, not a law."
+    k: ["!Many unit, fewer integration, few end-to-end tests", "Higher ones are slower and less exact", "The balance follows where the risk is"]
+    h: ["Which kind runs in a second, and which takes ten minutes?"]
+    fu: ["What does an upside-down pyramid feel like to a team?"]
+    m: "End-to-end tests are best, so unit tests aren't needed."
+
+  wu_behaviour_not_impl:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "writing a good unit test"
+    q: "You clean up a class without changing what it does, and 30 tests fail. What does that tell you?"
+    a: "The tests check how the code works inside, not what it does: private methods, the order of calls, or mocks for each helper. Then they stop you from improving the code, which is the reverse of their purpose. Rewrite them to use the public functions and check results that someone outside can see. A good test changes only when the behaviour does."
+    k: ["!The tests are tied to the inside of the code", "Check results through the public interface", "A test should fail only when behaviour changes"]
+    h: ["Did anything change for the users of the class?"]
+    fu: ["When is checking that a function was called the right thing?"]
+    m: "You must update the tests after every change; that's normal."
+
+  wu_test_private:
+    c: [testing_and_debugging]
+    d: easy
+    t: tradeoff
+    f: "writing a good unit test"
+    q: "Should you write tests for private methods?"
+    a: "Normally not directly. Test them through the public ones that use them, so you can change the inside freely. If a private method has so many cases that this is painful, it's a sign that it's its own idea: move it to its own class or function, and test it there. Opening it up just for a test weakens the design."
+    k: ["!Test through the public methods", "A complicated private part may belong in its own unit", "Don't make it public only for tests"]
+    h: ["Who calls a private method?"]
+    fu: ["What if it can never be reached through a public method?"]
+    m: "Every method needs its own test, private or not."
+
+  wu_mock_stub:
+    c: [testing_and_debugging]
+    d: core
+    t: conceptual
+    f: "mocks and dependencies"
+    q: "What is the difference between a stub, a mock and a fake?"
+    a: "A stub gives fixed answers, such as a price service that always says 100. A mock also checks how it was used, such as that send was called once with this address. A fake is a simple working version, such as a store that keeps data in a dictionary. I prefer fakes and stubs, and use mocks when the call itself is the result, such as sending an email."
+    k: ["!A stub returns fixed answers", "A mock checks the calls", "A fake is a simple working version"]
+    h: ["Which one would make the test fail if an email was sent twice?"]
+    fu: ["How do you make sure that a fake behaves like the real thing?"]
+    m: "They're three names for the same thing."
+
+  wu_too_many_mocks:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "mocks and dependencies"
+    q: "All unit tests pass, but the feature fails in the real app. The tests mock the database, the API and the clock. What went wrong?"
+    a: "The mocks do what we think the real parts do, and that was wrong: perhaps a field has another name, or the query isn't valid. So the tests only checked our own guess. Add a few integration tests against a real database and a test version of the API, or check the mocks against a real recorded answer. Mock at the edge, and as little as possible."
+    k: ["!Mocks repeat our assumptions", "Integration tests with the real parts find it", "Mock less, and only at the edges"]
+    h: ["Who wrote the answers that the mock gives?"]
+    fu: ["Which parts would you never mock?"]
+    m: "The testing library has a bug."
+
+  wu_inject:
+    c: [testing_and_debugging]
+    d: core
+    t: design
+    f: "mocks and dependencies"
+    q: "A function gets the current time and calls a payment service inside itself. How do you make it testable?"
+    a: "Give those things from outside: pass a clock and a payment client as parameters, or through the constructor. The app passes the real ones, and the test a fixed time and a fake. Even better, split it: one function that only decides, from plain values, and a thin one around it that gets the time and calls the service. The first needs no fakes at all."
+    k: ["!Pass the clock and service in from outside", "Tests use a fixed time and a fake", "Separate deciding from calling"]
+    h: ["What would you like to control in the test?"]
+    fu: ["Is it a bad idea to change the global clock in tests?"]
+    m: "Code that uses the time can't be tested."
+
+  wu_time_test:
+    c: [testing_and_debugging]
+    d: easy
+    t: debugging
+    f: "keeping a suite healthy"
+    q: "A test passes all day but fails between midnight and half past five in India. What do you suspect?"
+    a: "Time zones. The code or the test mixes local time and UTC: in those hours the date in India is already the next day while in UTC it's still the day before. Use one time zone inside, usually UTC, change it only for showing, and give the test a fixed time. Then add a case for exactly these hours, since users hit them as well."
+    k: ["!Local date and UTC date differ in those hours", "Use one time zone inside", "Fix the clock in tests and add that case"]
+    h: ["What date is it in London when it's 2 in the morning in Mumbai?"]
+    fu: ["Which other dates often break programs?"]
+    m: "The build server is overloaded at night."
+
+  wu_flaky:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "keeping a suite healthy"
+    q: "A test fails about one time in twenty, and people just run it again. What is the danger, and what do you do?"
+    a: "People learn to ignore red, and a real bug that appears sometimes gets missed. Common causes are fixed waits, tests that share data or depend on order, random values, real time and the network. Run it a hundred times to reproduce it, then remove the cause, for example by waiting for a condition. If it takes long, take it out of the blocking set, with an owner and a date."
+    k: ["!People stop trusting failures", "Look for timing, shared state, order or network", "Reproduce it by repeating, and fix or set aside with an owner"]
+    h: ["What will the team do when a real bug makes it red?"]
+    fu: ["Could the flaky test be showing a real bug?"]
+    m: "Automatic repeating of failed tests solves the problem."
+
+  wu_shared_state:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "keeping a suite healthy"
+    q: "A test passes alone but fails when the whole set runs. How do you find out why?"
+    a: "Another test leaves something behind: a row in the database, a changed global, a file or a mock not removed. Run it with half of the others, then half of those, until you find the one. Repair it so each test makes its own data and cleans up, for example with a transaction that's rolled back. Running tests in random order finds such cases early."
+    k: ["!Another test changes shared state", "Halve the set to find which one", "Each test makes and removes its own data"]
+    h: ["What is different when the others run first?"]
+    fu: ["Why does running in random order help?"]
+    m: "Fix the order in which tests run."
+
+  wu_slow_suite:
+    c: [testing_and_debugging]
+    d: core
+    t: optimisation
+    f: "keeping a suite healthy"
+    q: "The test suite takes 40 minutes, so people push without running it. How do you make it faster?"
+    a: "Measure which tests are slowest; often a few take most of the time. Usual reasons: real waiting, starting the app for every test, and going through the browser for things a unit test can check. Run them in parallel on several machines, run on each change only what it touches, and the full set before merging. Remove tests that check the same thing again."
+    k: ["!Measure the slowest first", "Replace waits and full starts, and move checks lower", "Run in parallel, and only affected tests first"]
+    h: ["Do 10 percent of the tests take 80 percent of the time?"]
+    fu: ["What must be true of tests before they can run in parallel?"]
+    m: "Buy a faster computer for everyone."
+
+  wu_tdd_cycle:
+    c: [testing_and_debugging]
+    d: intro
+    t: conceptual
+    f: "test-driven development"
+    q: "What are the steps of test-driven development?"
+    a: "Red, green, refactor. Write a small test for the next bit of behaviour and see it fail, write the simplest code that makes it pass, then clean up with the tests as protection. Seeing it fail first matters, because it proves that the test can fail. Then the next small step."
+    k: ["!First a failing test", "Then the simplest code to pass", "Then clean up with the tests passing"]
+    h: ["What do you learn from seeing the test fail first?"]
+    fu: ["What if the test passes at once?"]
+    m: "You write all the tests first and then all the code."
+
+  wu_tdd_when:
+    c: [testing_and_debugging]
+    d: core
+    t: tradeoff
+    f: "test-driven development"
+    q: "When does writing the test first help you, and when is it in the way?"
+    a: "It helps when the rules are clear, such as prices, dates or a parser, and when fixing a bug, since the test shows the bug first. It makes you think as the user of the function. It's in the way when you don't know yet what you want, such as trying a layout or a new library. Then experiment, throw it away, and write it properly with tests."
+    k: ["!Good for clear rules and for bugs", "Makes you design from the caller's side", "Poor when exploring"]
+    h: ["Can you say what the right answer is before you write the code?"]
+    fu: ["How would you use it on code that you didn't write?"]
+    m: "Test-driven development is always faster."
+
+  wu_bug_first_test:
+    c: [testing_and_debugging]
+    d: easy
+    t: practical
+    f: "test-driven development"
+    q: "A user reports a bug. What is the first thing you do in the code?"
+    a: "Make it happen again, and write a test that fails because of it. That proves I understand the bug, shows when it's fixed, and stops it from coming back. Then I make the smallest repair and look for the same mistake in other places. If I can't make it happen, I collect more facts, such as logs, version and exact steps, before I change anything."
+    k: ["!Reproduce it, with a failing test", "Fix it and see the test pass", "Look for the same mistake elsewhere"]
+    h: ["How will you know that you've repaired it?"]
+    fu: ["What do you do when it only happens for one user?"]
+    m: "Change the line that looks wrong and release it."
+
+  wu_bisect_debug:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "finding a bug"
+    q: "A big program gives a wrong number at the end. How do you find where it goes wrong without reading everything?"
+    a: "Cut it in half. Check the value in the middle: if it's right there, the mistake is later, or else earlier. Repeat. Each step removes half, so even a long chain takes a few checks. Use a small input for which you know the right answer. Guessing and changing several things at once makes it slower and can hide the cause."
+    k: ["!Check in the middle and halve the search", "Use a small input with a known answer", "Change one thing at a time"]
+    h: ["Where would you look first if you could look only once?"]
+    fu: ["How is git bisect the same idea?"]
+    m: "Read the code from the first line until you see it."
+
+  wu_read_trace:
+    c: [testing_and_debugging]
+    d: easy
+    t: practical
+    f: "finding a bug"
+    q: "How do you read a stack trace that is 60 lines long?"
+    a: "Start with the message and the type of error: they say what happened. Then find the first line that is in your own code, since the library lines around it are seldom to blame. Look at the values there. If there's a caused by, go to the last one, which is the real reason. Then ask why that value got there, which may be far from where it failed."
+    k: ["!Read the error type and message first", "Find your own code in it", "Follow the last cause", "The failing line may not be the source"]
+    h: ["Which of these 60 lines did you write?"]
+    fu: ["Why might the line that failed not be the line that's wrong?"]
+    m: "The first line of the trace is always the cause."
+
+  wu_heisenbug:
+    c: [testing_and_debugging]
+    d: hard
+    t: debugging
+    f: "finding a bug"
+    q: "A bug disappears as soon as you add a print or use the debugger. What does this suggest?"
+    a: "Timing. The print slows one part, so two things no longer happen at the same moment: a race between threads or requests. In C or C++ it can also be memory that was never set. Don't leave the print in as a repair. Write times to a buffer in memory, make it more likely with many threads or added delays, use a race detector, and read who shares which data."
+    k: ["!The change in timing hides a race", "Or uninitialised memory", "Make it more likely and use a race detector", "Keeping the print isn't a fix"]
+    h: ["What does a print change besides the output?"]
+    fu: ["Where would you add a delay to make it happen more often?"]
+    m: "If it's gone, the bug is fixed."
+
+  wu_works_on_mine:
+    c: [testing_and_debugging]
+    d: easy
+    t: debugging
+    f: "finding a bug"
+    q: "It works on your computer but fails in the build. What do you compare?"
+    a: "Versions of the language and libraries, environment variables and settings, files that you have but never committed, big and small letters in file names, which Windows and Mac forgive and Linux doesn't, time zone and language settings, and the data. A clean clone, or a container like the build's, shows it at once."
+    k: ["!Versions and settings", "Files that weren't committed, and letter case in names", "Try a clean copy or the same container"]
+    h: ["What does the build machine not have that you have?"]
+    fu: ["How would you stop this kind of problem for the whole team?"]
+    m: "The build server is wrong, so run it again."
+
+  wu_prod_debug:
+    c: [testing_and_debugging]
+    d: core
+    t: scenario
+    f: "finding a bug"
+    q: "Users get errors in production, and you can't make it happen on your computer. What do you do?"
+    a: "Stop the harm first: if it began with a release, go back. Then use what is there: error messages, logs by request id, and what is common among those affected, such as browser, country, account type or time. Form an idea, and add a log or number that would prove it. Test with a copy of the data that has personal details removed. Don't try repairs on the live system."
+    k: ["!Reduce the harm first, such as by rolling back", "Find what the affected ones have in common", "Add logs to test an idea", "No experiments on production"]
+    h: ["What changed just before it began?"]
+    fu: ["What do you wish you had logged?"]
+    m: "Add prints in production until you find it."
+
+  wu_rubber_duck:
+    c: [testing_and_debugging]
+    d: intro
+    t: behavioural
+    f: "finding a bug"
+    q: "Tell me what you do when you've been stuck on a bug for two hours."
+    a: "I stop and write down what I know for sure, what I only believe, and what I've tried. Often one belief turns out to be untested. I explain the problem aloud or in a message to a colleague, and half the time I see it while writing. After about an hour without progress I ask, with what I tried, since the team's time matters more than my pride. A short walk helps too."
+    k: ["!Separates facts from beliefs", "Explains it to someone, aloud or in writing", "Asks for help after a set time, with what was tried"]
+    h: ["Which of the things you know have you really checked?"]
+    fu: ["Tell me about a bug where your first belief was wrong."]
+    m: "A good developer never needs to ask."
+
+  wu_legacy_change:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "what to test"
+    q: "You must change a 900-line function with no tests. How do you begin safely?"
+    a: "First write down what it does today: call it with real inputs and save the results as tests, right or wrong. Then find a place where I can cut out the part I need, with small safe moves. Test the new part properly, make the change there, and leave the rest. If a saved result changes, I decide whether that's wanted."
+    k: ["!Record present behaviour in tests first", "Take out the part to change in small steps", "Don't rewrite everything"]
+    h: ["How would you notice that you broke something?"]
+    fu: ["What if the recorded behaviour turns out to be a bug?"]
+    m: "Rewrite the function from the beginning."
+
+  wu_integration_db:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "what to test"
+    q: "How would you test code that writes to a database?"
+    a: "Use a real database of the same kind, started in a container for the tests, since a different one behaves differently with types, locks and constraints. Run the migrations, let each test make its own rows, and undo them with a rollback. Keep the rules in plain functions with unit tests, so only the storing and reading needs the database."
+    k: ["!A real database of the same kind", "Each test has its own data and cleans up", "Business rules tested apart"]
+    h: ["Would a mock notice a mistake in your SQL?"]
+    fu: ["Why is SQLite in tests a risk if production uses PostgreSQL?"]
+    m: "Always mock the database, because real ones are too slow."
+
+  wu_assert_error:
+    c: [testing_and_debugging]
+    d: easy
+    t: coding
+    f: "writing a good unit test"
+    q: "How do you test that a function refuses bad input in the right way?"
+    a: "Call it with the bad input and check that the expected error is raised, with a type and, if it matters, a message, using something like pytest.raises or assertThrows. Check that nothing was saved, as well. The usual mistake is a try and catch in the test that passes when no error comes at all."
+    k: ["!Expect the specific error", "Check that nothing else was changed", "The test has to fail when no error is raised"]
+    h: ["What happens in your test if the function accepts the bad input?"]
+    fu: ["Why is expecting any exception too wide?"]
+    m: "Error cases don't need tests, because they rarely happen."
+
+  wu_param_tests:
+    c: [testing_and_debugging]
+    d: easy
+    t: coding
+    f: "writing a good unit test"
+    q: "You have the same check for twelve different inputs. How do you write this without twelve copies?"
+    a: "Use a parameterised test: one function with a table of inputs and expected results, and the framework runs and reports each row by itself. A plain loop in one test stops at the first failure, so you don't see the others. Give rows a name if the numbers don't explain themselves. If cases need different preparation, they should be separate tests."
+    k: ["!One test with a table of cases", "Each case is reported by itself", "A loop would stop at the first failure"]
+    h: ["What do you want to see when cases 3 and 9 both fail?"]
+    fu: ["When does a table make tests harder to understand?"]
+    m: "Test only two of the twelve to keep it short."
+
+  wu_property_test:
+    c: [testing_and_debugging]
+    d: hard
+    t: conceptual
+    f: "what to test"
+    q: "What is property-based testing? Give an example."
+    a: "You describe a rule that must always hold, and a tool makes hundreds of random inputs to try to break it. For sorting: the result has the same items and each is no larger than the next. For saving and loading: you get back what you saved. When it finds a failure, it makes the input as small as possible. It finds cases you didn't think of, such as empty lists or odd letters."
+    k: ["!State a rule that holds for all input", "The tool makes many inputs and shrinks a failure", "Gives a sensible example, such as save and load"]
+    h: ["What is always true of a sorted list, whatever was in it?"]
+    fu: ["What is hard about finding good properties?"]
+    m: "It means testing the properties of a class."
+
+  wu_snapshot:
+    c: [testing_and_debugging]
+    d: core
+    t: tradeoff
+    f: "keeping a suite healthy"
+    q: "What are snapshot tests good for, and why do teams get tired of them?"
+    a: "They save an output, such as a page's HTML, and fail when it changes. They're quick to write and catch surprises in things that rarely change. But large ones change for harmless reasons, and people accept the new version without reading, so they protect nothing. Keep them small, and check important facts directly, such as that the total is shown."
+    k: ["!They catch unexpected changes cheaply", "Large ones are accepted without reading", "Keep them small and check key facts directly"]
+    h: ["What do people do when 40 snapshots change at once?"]
+    fu: ["When would you delete a snapshot test?"]
+    m: "A snapshot test proves that the output is right."
+
+  wu_test_random:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "writing a good unit test"
+    q: "A function shuffles cards or gives random codes. How do you test something random?"
+    a: "Pass the source of randomness in, and use a fixed seed in the test, so the result is always the same. Also check what's true whatever happens: a shuffled deck still has 52 different cards, and a code has six digits. To see if it's fair, count many results and allow a margin, but keep such a test out of the quick set, as it can fail by chance."
+    k: ["!Give a fixed seed or source from outside", "Check facts that always hold", "Statistical checks need a margin"]
+    h: ["What stays true for each shuffle?"]
+    fu: ["Why must codes for signing in not use a seeded generator?"]
+    m: "Random functions can't be tested."
+
+  wu_async_test:
+    c: [testing_and_debugging]
+    d: core
+    t: debugging
+    f: "keeping a suite healthy"
+    q: "A test for an async function passes even when the code is broken. What is the usual reason?"
+    a: "The test didn't wait. Without await or a returned promise it ends before the check has run, so there's nothing to fail. Await the call, or return the promise. For work that finishes later, wait for a condition with a time limit in place of a fixed sleep. Break the code on purpose once, to see the test go red."
+    k: ["!The test ended before the check ran", "Await or return the promise", "Make it fail once on purpose"]
+    h: ["When does the test function finish, compared with the check?"]
+    fu: ["Which lint rule would catch this?"]
+    m: "Async code can't fail in tests."
+
+  wu_fixtures:
+    c: [testing_and_debugging]
+    d: core
+    t: tradeoff
+    f: "writing a good unit test"
+    q: "Your tests share one large set of sample data, and changing a line breaks 25 of them. What would you do instead?"
+    a: "Let each test make only what it needs, with small builder functions that fill in sensible defaults: make_user(age=17). Then you see in the test what matters, here the age, and changes stay local. Shared data is fine for things that never change, such as a list of countries. Move tests over when you touch them, not all at once."
+    k: ["!Each test makes its own data", "Builders with defaults show what matters", "Share only constant data"]
+    h: ["Can you see in the test why this user is refused?"]
+    fu: ["Doesn't making data for every test make them slow?"]
+    m: "One large set of sample data is easiest to maintain."
+
+  wu_one_assert:
+    c: [testing_and_debugging]
+    d: easy
+    t: tradeoff
+    f: "writing a good unit test"
+    q: "Some people say a test should have only one assert. Do you agree?"
+    a: "The idea behind it is good: one test, one reason to fail. But several checks on the same result, such as the status and the body of one answer, belong together, and splitting them only repeats the preparation. What I avoid is a test that does one thing, checks, does another, and checks again, as the first failure hides the rest."
+    k: ["!One behaviour in each test, not strictly one assert", "Several checks of the same result are fine", "Avoid chains of actions and checks"]
+    h: ["If this test fails, do you know at once what's broken?"]
+    fu: ["What is a soft assertion?"]
+    m: "A test with two asserts is always wrong."
+
+  wu_e2e_select:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "what to test"
+    q: "Which flows of an online shop would you test through the browser, and which not?"
+    a: "The few that cost money or trust if they break: sign in, search, add to basket and pay, perhaps a return. One good path for each, and one important failure, such as a refused card. Rules about discounts, addresses and messages are tested lower down, where it's quick. Find elements by role or text, not by styling, so a new design doesn't break them."
+    k: ["!Only the few most important flows", "Details are tested at lower levels", "Select elements by role or text"]
+    h: ["Which broken page would cost the shop most in one hour?"]
+    fu: ["How do you deal with payment in such a test?"]
+    m: "Test each button of the site through the browser."
+
+  wu_test_ai:
+    c: [testing_and_debugging]
+    d: hard
+    t: design
+    f: "what to test"
+    q: "Your feature uses a language model, and its answers differ each time. How do you test it?"
+    a: "Separate what must always hold from what should be good. Always: valid format, right language, no invented link, a time limit; test this with a saved answer, without calling the model. Quality: keep a set of real questions with what a good answer contains, score a new prompt or model against it, and look at the change. Read some by hand, since scores can mislead."
+    k: ["!Test the code around it with saved answers", "Check fixed rules such as format", "A set of examples with scores for quality", "Read some by hand"]
+    h: ["What must be true of each answer, however it's worded?"]
+    fu: ["What do you do when the new model is better on average but worse for one group?"]
+    m: "You compare the answer with one exact text."
+
+  wu_review_tests:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "writing a good unit test"
+    q: "You review a colleague's pull request with tests. What do you look for in them?"
+    a: "Would they fail if the code were wrong? I imagine a small mistake in the code and ask which test would notice. Do they cover edges and failures, not only the good path? Can I read them? Do they check results rather than inner steps? If something is hard to test, that often points to a design that could be simpler."
+    k: ["!Would they catch a real mistake", "Edges and failures are covered", "Readable and about results"]
+    h: ["If I delete a line of the new code, does anything go red?"]
+    fu: ["What do you say when the tests are longer than the code?"]
+    m: "If the tests pass, there's no need to read them."
+
+  wu_no_time:
+    c: [testing_and_debugging]
+    d: core
+    t: behavioural
+    f: "keeping a suite healthy"
+    q: "Your manager says there is no time for tests before Friday's release. How do you respond?"
+    a: "I'd ask what matters most on Friday and say plainly what the risk is. Then I offer a middle way: tests for the one or two parts where a mistake is expensive, such as payment, a quick check by hand of the rest from a list, and a way to go back quickly. I note what we skipped with a date to do it. If the decision is still no, I respect it, but it's a decision made knowing the risk."
+    k: ["!Explains the risk in plain words", "Offers tests for the riskiest part", "Agrees on when the rest is done"]
+    h: ["Which mistake on Friday would hurt most?"]
+    fu: ["Friday went well without tests. What do you say next time?"]
+    m: "Refuse to release without full tests."
+
+  wu_prod_bug_why:
+    c: [testing_and_debugging]
+    d: core
+    t: behavioural
+    f: "finding a bug"
+    q: "A bug you wrote reached users although all tests passed. What do you do after fixing it?"
+    a: "I ask why nothing noticed: no test for that case, a wrong idea about the input, or a warning nobody saw. I add the missing test, look for the same pattern elsewhere, and tell the team what I learned in a few lines, without excuses. If it was a gap in how we work, such as no test data with long names, I suggest one small change rather than a new rule for everything."
+    k: ["!Finds why it wasn't noticed", "Adds the test and looks for similar cases", "Shares it openly and changes one thing"]
+    h: ["At which point could it have been caught?"]
+    fu: ["How do you talk about it without blaming anyone?"]
+    m: "Bugs are normal, so nothing more is needed."
+
+  wu_log_debug:
+    c: [testing_and_debugging]
+    d: easy
+    t: tradeoff
+    f: "finding a bug"
+    q: "When do you use a debugger and when do you add log lines?"
+    a: "A debugger is best when I can make it happen on my computer and don't know what the values are: I stop and look around. Logs are better for things over time, several services, races, or production, where I can't stop. Good logs stay in the code with a level and an id. Temporary prints have to go before the commit."
+    k: ["!A debugger for local problems you can repeat", "Logs for time, several services and production", "Remove temporary prints"]
+    h: ["Can you stop the program while users are waiting?"]
+    fu: ["What is a conditional breakpoint good for?"]
+    m: "Real developers don't use prints."
+
+  wu_ci_red:
+    c: [testing_and_debugging]
+    d: core
+    t: scenario
+    f: "keeping a suite healthy"
+    q: "The main branch's tests are red on Monday morning, and three people are waiting to merge. What do you do?"
+    a: "Red main blocks everyone, so it comes first. Look at which change made it red. If the repair is a few minutes, make it; if not, take that change back and let its author repair it calmly. Tell the others. Merging more on top makes it harder to find the cause. Afterwards ask how it got in, since checks should run on the merged result."
+    k: ["!Repairing main comes first", "Take the change back if it isn't quick", "No more merges until it's green"]
+    h: ["What happens to the next person's red tests?"]
+    fu: ["How does a red main happen when each branch was green?"]
+    m: "Merge anyway, because it's someone else's failure."
+
+  wu_boundary_empty:
+    c: [testing_and_debugging]
+    d: easy
+    t: practical
+    f: "what to test"
+    q: "Name some inputs that break programs again and again, and that you'd always try."
+    a: "Nothing at all: an empty text, an empty list, null. One item, and very many. Zero, negative and huge numbers. Text with spaces around, quotes, emoji, or in Hindi. A date on 29 February or at the change of year. The same thing twice. And things in an order you didn't expect, such as pressing back in the middle of paying."
+    k: ["!Empty, one and very many", "Zero, negative and very large", "Special letters, unusual dates or duplicates"]
+    h: ["What does your function do with nothing?"]
+    fu: ["Which of these has caught you before?"]
+    m: "Users don't enter strange things, so it isn't needed."
+
+  wu_dead_test:
+    c: [testing_and_debugging]
+    d: easy
+    t: debugging
+    f: "keeping a suite healthy"
+    q: "You find a test marked as skipped two years ago. What do you do with it?"
+    a: "Run it and look at why it was skipped, in the history. If the behaviour still matters, repair it, as something has been unprotected for two years. If the feature is gone, delete the test; it stays in the history. Leaving it is the worst choice, because people believe that part is covered. A rule that a skip needs a reason and an owner prevents this."
+    k: ["!Find out why it was skipped", "Repair it if the behaviour matters, or else delete it", "Skips need a reason and an owner"]
+    h: ["Does anyone still need what it was checking?"]
+    fu: ["How would you list all skipped tests in your project?"]
+    m: "Leave it, since it does no harm."
+
+  wu_perf_test:
+    c: [testing_and_debugging]
+    d: core
+    t: design
+    f: "what to test"
+    q: "How would you test that a page is still fast enough after a change?"
+    a: "Decide a number first, such as 95 percent of requests under 300 milliseconds with 50 users. Run the same load against the old and new version, on the same machine and with realistic amounts of data, several times, since one run can be luck. Compare the slow end, not the average. A quick check of the number of queries on each page finds many problems earlier."
+    k: ["!A target number at a given load", "Compare old and new under the same conditions", "Look at the slowest part, not the average"]
+    h: ["What does fast enough mean in numbers?"]
+    fu: ["Why is the average a poor measure here?"]
+    m: "Open the page once and see if it feels quick."
+
+  wu_secure_test:
+    c: [testing_and_debugging]
+    d: core
+    t: practical
+    f: "what to test"
+    q: "Which tests would you write to be sure one user can't see another's data?"
+    a: "For each endpoint that takes an id: make two users, let the second ask for the first one's thing, and expect 404 or 403. Do the same for changing and deleting, for lists and for search, and for no login. Because new endpoints get forgotten, I'd add a test that goes through all routes and fails if one has no permission check."
+    k: ["!Two users, one asks for the other's data", "Also changing, deleting, lists and no login", "A general check over all routes"]
+    h: ["What does the second user get when they use the first one's id?"]
+    fu: ["Why test this at the API and not in the page?"]
+    m: "If the page hides the button, the data is safe."
+
+  wu_regression_risk:
+    c: [testing_and_debugging]
+    d: core
+    t: tradeoff
+    f: "what to test"
+    q: "You have one hour to test a release by hand. How do you choose what to test?"
+    a: "By risk: what changed, what uses the changed parts, and what would hurt most if it broke. So the changed feature first, with its odd cases, then the main path of the app, such as sign in and pay, then things that broke before. I write down what I did not test, so the person who decides knows it. Going over every page evenly wastes the hour."
+    k: ["!What changed and what depends on it", "What would hurt most", "State what wasn't tested"]
+    h: ["What broke last time?"]
+    fu: ["You find a small bug with five minutes left. What do you do?"]
+    m: "Test every page for one minute each."
+
+  wu_mock_network:
+    c: [testing_and_debugging]
+    d: easy
+    t: practical
+    f: "mocks and dependencies"
+    q: "Your tests call a real weather service on the internet. What problems will you have, and what do you do in place of it?"
+    a: "They'll be slow, fail when the service or network is down, cost money, and give different answers each day. Put the call behind a small client of your own and use saved answers in the tests, including an error, a slow reply and a strange one. Keep one separate check that runs each night against the real service, to notice when its format changes."
+    k: ["!Slow, unreliable and changing results", "Use saved answers through your own client", "A separate regular check against the real one"]
+    h: ["What happens to your tests when their server is down?"]
+    fu: ["How do you test what your code does when the service takes 30 seconds?"]
+    m: "Real calls make the test more trustworthy, so keep them."
+
+  wu_refactor_net:
+    c: [testing_and_debugging]
+    d: core
+    t: conceptual
+    f: "test-driven development"
+    q: "What does refactoring mean, and why do people say you need tests for it?"
+    a: "Refactoring changes the structure of code without changing what it does, to make the next change easier. Without tests you can't know that behaviour stayed the same, so it's only hoping. Work in small steps, run the tests after each, and keep it apart from new features in a separate commit, so a reviewer can see that nothing else changed."
+    k: ["!Structure changes, behaviour doesn't", "Tests show that nothing broke", "Small steps, apart from new features"]
+    h: ["How do you know that the program still does the same?"]
+    fu: ["What do you do if there are no tests in the part you want to clean up?"]
+    m: "Refactoring means adding features to old code."
+
+  wu_double_booking_test:
+    c: [testing_and_debugging]
+    d: hard
+    t: coding
+    f: "keeping a suite healthy"
+    q: "How would you write a test for a bug that only happens when two requests come at the same moment?"
+    a: "Start both with a barrier, so they begin together, against a real database, and check the result: exactly one booking, and one clear refusal. Repeat it many times, since one run can be lucky. Better is to force the order: hold the first one after it has read, let the second finish, and then go on. That makes the failure certain, so it proves the repair."
+    k: ["!Run two at once with a barrier on a real database", "Check that exactly one succeeds", "Force the bad order to make it repeatable"]
+    h: ["At which exact point must the second request slip in?"]
+    fu: ["Where in the code would you put the pause without leaving it in production?"]
+    m: "Bugs of timing can't be tested."
+
+  wu_explain_test_value:
+    c: [testing_and_debugging]
+    d: intro
+    t: tradeoff
+    f: "what to test"
+    q: "A friend says tests double the work, since you write everything twice. What would you answer?"
+    a: "Writing takes longer at first. But without tests I check by hand after every change, and that cost returns each time, while a test is paid once. They also let me change old code without fear, and show others how it's meant to be used. For a small script that I throw away tomorrow, my friend is right. It depends on how long the code will live and what a mistake costs."
+    k: ["!Checking by hand costs time at every change", "Tests make later changes safe", "For throwaway code it may not be worth it"]
+    h: ["How often will this code be changed in the next year?"]
+    fu: ["Which part of your last project most needed tests?"]
+    m: "Tests are only useful in large companies."

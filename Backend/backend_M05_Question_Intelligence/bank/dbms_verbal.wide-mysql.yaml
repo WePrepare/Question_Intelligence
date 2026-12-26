@@ -1,0 +1,600 @@
+# =============================================================================
+#  WIDE BANK: MySQL and schemas in it (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dbms_verbal
+provenance: generated
+items:
+  wm_innodb_myisam:
+    c: [mysql]
+    d: intro
+    t: conceptual
+    f: "InnoDB and clustered indexes"
+    q: "What is a storage engine in MySQL, and why is InnoDB the usual choice?"
+    a: "It is the part that stores rows and indexes. InnoDB supports transactions, locks single rows, checks foreign keys and recovers after a crash. The older MyISAM has none of these, and locks the entire table for a write. InnoDB has been the default since version 5.5, and a new table rarely needs anything else."
+    k: ["!The engine stores and locks the data", "InnoDB has transactions, row locks and crash recovery", "MyISAM locks whole tables"]
+    h: ["What happens to a MyISAM table when the power fails during a write?"]
+    fu: ["How do you see which engine a table uses?"]
+    m: "The storage engine only affects disk space."
+
+  wm_uuid_pk:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "A teammate suggests random UUIDs as primary keys in a MySQL table with heavy inserts. What do you consider?"
+    a: "InnoDB keeps the rows in primary key order, so random keys insert all over the table, split pages and need more memory. And every secondary index stores the key, so 16 or 36 bytes add up. Good sides: ids can be made anywhere and can't be guessed. A time-ordered UUID in BINARY(16), or a number inside with a UUID for the outside, is a good middle way."
+    k: ["!Random keys insert in random places and split pages", "The key is repeated in all secondary indexes", "Ordered UUIDs or a number inside with a public UUID"]
+    h: ["Where in the table does the next row go?"]
+    fu: ["Why is storing a UUID as CHAR(36) worse?"]
+    m: "The primary key type has no effect on speed."
+
+  wm_no_pk:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "InnoDB and clustered indexes"
+    q: "What does InnoDB do if you create a table without a primary key, and why is it a bad idea?"
+    a: "It uses the first unique index without NULLs, or else makes a hidden row number to order the table by. You can't use that number, all such tables share one counter, replication by row gets slow since the replica has to search for each row, and duplicates can't be told apart. Always define a primary key."
+    k: ["!InnoDB makes a hidden key or uses a unique one", "You can't use it in queries", "Replication and removing duplicates suffer"]
+    h: ["By what would the table be sorted?"]
+    fu: ["How do you add a primary key to a large live table?"]
+    m: "A table without a primary key is faster, because there is no index."
+
+  wm_covering:
+    c: [mysql]
+    d: core
+    t: optimisation
+    f: "tuning a slow query"
+    q: "EXPLAIN shows Using index in the Extra column. What does that mean, and why is it good?"
+    a: "All the columns the query needs are in the index itself, so MySQL doesn't have to fetch the row through the primary key. That saves a lookup for each row, which matters when thousands match. In InnoDB the primary key is part of each secondary index, so it's always covered. Don't add many columns only for this, since writes get slower."
+    k: ["!The index holds every needed column", "No extra lookup of the row", "InnoDB includes the primary key in each secondary index"]
+    h: ["Where must MySQL go if the index lacks one selected column?"]
+    fu: ["What is the difference to Using index condition?"]
+    m: "Using index only means that an index exists."
+
+  wm_explain_types:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "tuning a slow query"
+    q: "In MySQL's EXPLAIN, what do the types ALL, range, ref and const tell you?"
+    a: "They say how rows are found. ALL reads the entire table. range reads one part of an index, for between or greater than. ref finds rows with one value in a normal index. const finds at most one row by primary or unique key. Look also at rows, the estimated number read, and at Extra for filesort and temporary."
+    k: ["!ALL is a full table scan", "range reads part of an index, ref an equal value", "const is one row by a unique key", "The estimated rows matter as well"]
+    h: ["Which one reads the most?"]
+    fu: ["When is ALL fine?"]
+    m: "ref is always faster than range."
+
+  wm_filesort:
+    c: [mysql]
+    d: core
+    t: optimisation
+    f: "tuning a slow query"
+    q: "EXPLAIN says Using filesort for a query with WHERE user_id = 7 ORDER BY created_at DESC LIMIT 20. How do you get rid of it?"
+    a: "Filesort means that MySQL sorts the rows itself, in memory or on disk. An index on (user_id, created_at) keeps each user's rows already in date order, so it can read the newest 20 and stop. The name is misleading: it doesn't always use a file. For a user with ten rows it makes no difference."
+    k: ["!MySQL sorts because no index gives the order", "Index on (user_id, created_at)", "It can then stop after 20 rows"]
+    h: ["Which index would have the rows of one user already sorted by date?"]
+    fu: ["What if the query also filters on status?"]
+    m: "Filesort always writes to disk."
+
+  wm_implicit_cast:
+    c: [mysql]
+    d: hard
+    t: debugging
+    f: "tuning a slow query"
+    q: "A query on phone = 9876543210 is slow, though phone is indexed. phone is a VARCHAR. Why?"
+    a: "Comparing text with a number makes MySQL turn every phone value into a number, so the index can't be used. Different texts can also be the same number, such as those with a leading zero. Pass the value as text, in quotes, or bind it as a string in the code. The same happens on joins between columns of different types or collations."
+    k: ["!Text compared with a number is converted for each row", "So the index isn't used", "Pass the value as a string"]
+    h: ["What type is the column, and what type is your value?"]
+    fu: ["What if the column were a number and you passed text?"]
+    m: "The index on a VARCHAR column never works."
+    s: ["Notes that it can also match the wrong rows"]
+
+  wm_slow_log:
+    c: [mysql]
+    d: easy
+    t: practical
+    f: "tuning a slow query"
+    q: "Users say the site is slow, and you use MySQL. How do you find the queries to blame?"
+    a: "Turn on the slow query log with a low limit, such as half a second, and sum it up by query pattern, or look at performance_schema for the total time by statement. A query of 50 milliseconds that runs 10,000 times a minute can matter more than one that takes five seconds once a day. Take the worst by total time and run EXPLAIN on it."
+    k: ["!Slow query log or performance_schema", "Rank by total time, not only the slowest single run", "Then EXPLAIN the worst"]
+    h: ["Is the slowest query also the one that costs most?"]
+    fu: ["What does rows examined compared with rows sent tell you?"]
+    m: "The slowest single query is always the one to fix."
+
+  wm_gap_lock:
+    c: [mysql]
+    d: hard
+    t: conceptual
+    f: "isolation in MySQL"
+    q: "Why can two inserts of different rows block each other in MySQL under REPEATABLE READ?"
+    a: "InnoDB locks not only rows but also gaps between index entries, so that no new row appears in a range that a transaction has locked. If one transaction ran SELECT FOR UPDATE on a range or on a value that doesn't exist, an insert into that gap waits. READ COMMITTED mostly avoids gap locks, at the price of allowing phantoms."
+    k: ["!Next-key locks also lock gaps in the index", "Inserts into a locked gap wait", "READ COMMITTED mostly avoids it"]
+    h: ["What must be stopped so a range gives the same answer twice?"]
+    fu: ["Why does a missing index make the locked range much larger?"]
+    m: "InnoDB locks only the rows a query returns."
+
+  wm_snapshot_read:
+    c: [mysql]
+    d: hard
+    t: conceptual
+    f: "isolation in MySQL"
+    q: "In MySQL, a transaction reads a row twice with plain SELECT and gets the same value, although another one changed it. Then its own UPDATE uses the new value. Explain."
+    a: "Under REPEATABLE READ a plain SELECT reads from a snapshot taken at the first read. But UPDATE and SELECT FOR UPDATE read the newest committed version, since they have to change the current row. So a value you read and then use to calculate can be out of date. Calculate inside the UPDATE, or lock with FOR UPDATE at the first read."
+    k: ["!Plain SELECT reads the snapshot", "UPDATE works on the newest committed row", "Calculate in the UPDATE or use FOR UPDATE"]
+    h: ["Which of the two statements must see the real current row?"]
+    fu: ["What would PostgreSQL do in the same case?"]
+    m: "Repeatable read means nobody else can change the row."
+
+  wm_isolation_choose:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "isolation in MySQL"
+    q: "When would you change MySQL's default isolation level to READ COMMITTED?"
+    a: "When a busy system has many lock waits or deadlocks from gap locks, and the code doesn't need the same answer twice within a transaction. Each statement then sees the newest committed data, and fewer gaps are locked. Row-based replication is needed. Check reports that run several queries and must agree: keep those on REPEATABLE READ."
+    k: ["!Fewer gap locks and deadlocks", "Each statement sees new committed data", "Reports that must agree keep REPEATABLE READ"]
+    h: ["Do your transactions read the same rows twice?"]
+    fu: ["What is a phantom read?"]
+    m: "READ COMMITTED allows reading other people's uncommitted changes."
+
+  wm_deadlock_find:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "isolation in MySQL"
+    q: "MySQL reports a deadlock a few times a day. How do you find the cause?"
+    a: "SHOW ENGINE INNODB STATUS shows the last one, with both statements and the locks they held; turn on innodb_print_all_deadlocks to log every one. Look for two pieces of code that touch the same rows in a different order, or an UPDATE without a useful index, which locks far too many rows. Fix the order or the index, and let the app retry."
+    k: ["!InnoDB status or the deadlock log shows both statements", "Look at the order of locks and missing indexes", "The app should retry"]
+    h: ["Which two statements were waiting for each other?"]
+    fu: ["Is a few deadlocks a day a problem?"]
+    m: "Raising the lock wait timeout removes deadlocks."
+
+  wm_long_txn:
+    c: [mysql]
+    d: hard
+    t: debugging
+    f: "isolation in MySQL"
+    q: "One forgotten open transaction made your MySQL server slower and slower over two days. How?"
+    a: "InnoDB has to keep old versions of rows as long as any transaction may still need them. An open one from two days ago keeps all changes since then in the undo log, so it grows, and reads have to walk through many versions. Find it in information_schema.innodb_trx, end it, and set timeouts. Look for code that waits for an outside service within a transaction."
+    k: ["!Old row versions are kept for the open transaction", "The undo history grows and reads get slower", "Find it in innodb_trx and end it"]
+    h: ["Why can't the database throw away the old versions?"]
+    fu: ["How would you get a warning next time?"]
+    m: "A transaction that does nothing costs nothing."
+
+  wm_binlog:
+    c: [mysql]
+    d: core
+    t: conceptual
+    f: "replication"
+    q: "What is MySQL's binary log, and what is it used for?"
+    a: "It records every change to the data in order. Replicas read it to stay the same as the source, and together with a full backup you can recover to a moment, such as just before a wrong DELETE. Tools for change data capture read it too. Row format, which stores the changed rows, is the safest. Set how long it's kept, or it fills the disk."
+    k: ["!Records changes in order", "Used for replication and point-in-time recovery", "Must be kept long enough, but not for ever"]
+    h: ["How does a replica learn what has changed?"]
+    fu: ["How is it different from InnoDB's redo log?"]
+    m: "The binary log contains the slow queries."
+
+  wm_pitr:
+    c: [mysql]
+    d: hard
+    t: scenario
+    f: "replication"
+    q: "At 14:32 somebody deleted a table in production. You have last night's backup and the binary logs. What are the steps?"
+    a: "Restore the backup to a separate server, then replay the binary log from the backup's position up to just before the DELETE. Check the data, and copy the table back to production, dealing with rows that changed after 14:32. Keep the live system running if you can, and stop the log files from being removed. Then ask why one person could do that."
+    k: ["!Restore to another server, not over production", "Replay the binary log to just before the mistake", "Check it and copy the table back"]
+    h: ["How far does the backup bring you, and what fills the rest?"]
+    fu: ["What about orders made after 14:32 that refer to the table?"]
+    m: "Restoring last night's backup over production is the quickest."
+    s: ["Protects what is still good"]
+
+  wm_replica_read:
+    c: [mysql]
+    d: core
+    t: scenario
+    f: "replication"
+    q: "You add two MySQL replicas for reading. Which queries do you send there, and which not?"
+    a: "Reports, searches and lists that can be some seconds old go to replicas. What a user just saved must be read from the source, or they think it's lost, as must anything that decides on a write, such as checking a balance. Watch the lag and take a replica out when it's too far behind. Replicas don't make writes faster."
+    k: ["!Reads that may be slightly old go to replicas", "Read your own writes and decisions from the source", "Watch the lag, and writes don't scale"]
+    h: ["What does a user expect right after pressing save?"]
+    fu: ["How does the app know a replica is too far behind?"]
+    m: "Replicas share the writes between them."
+
+  wm_semi_sync:
+    c: [mysql]
+    d: hard
+    t: tradeoff
+    f: "replication"
+    q: "What does semi-synchronous replication in MySQL change, and what is its cost?"
+    a: "With normal asynchronous replication the source confirms a commit before any replica has it, so a crash can lose the last changes. Semi-synchronous waits until at least one replica has received the change, so it exists in two places. It costs a network round trip for each commit, and if no replica answers in time it falls back to asynchronous."
+    k: ["!The source waits for at least one replica to receive the change", "Less loss in a crash", "Slower commits, and it can fall back"]
+    h: ["How many machines have the change when the user sees saved?"]
+    fu: ["Received or applied: which one is it, and why does it matter?"]
+    m: "Semi-synchronous means replicas are never behind."
+
+  wm_failover:
+    c: [mysql]
+    d: hard
+    t: scenario
+    f: "replication"
+    q: "The MySQL source server dies. What has to happen to use a replica in its place, and what can go wrong?"
+    a: "Choose the replica with the newest data, let it finish applying what it received, make it writable, point the others and the app to it. Things that go wrong: some last changes are missing, or the old server returns and also accepts writes, so you have two truths. Keep the old one fenced off, use GTIDs to compare positions, and practise it with a tool."
+    k: ["!Promote the most up-to-date replica", "Redirect the app and other replicas", "Stop the old source from accepting writes"]
+    h: ["Which replica is closest to what the source had?"]
+    fu: ["How does the app find the new address?"]
+    m: "Replicas take over automatically in MySQL by default."
+
+  wm_utf8mb4:
+    c: [mysql]
+    d: easy
+    t: debugging
+    f: "InnoDB and clustered indexes"
+    q: "Saving a name with an emoji in MySQL gives the error Incorrect string value. Why?"
+    a: "The column uses MySQL's old utf8, which stores at most three bytes for a character, and emoji need four. Change the table and the connection to utf8mb4, which is real UTF-8 and the default since version 8. Check index lengths on old versions, and make sure the client also says utf8mb4, or the text is damaged on the way."
+    k: ["!MySQL's utf8 has only three bytes for each character", "Use utf8mb4 for the table", "The connection must use it as well"]
+    h: ["How many bytes does an emoji need?"]
+    fu: ["What does the collation decide?"]
+    m: "MySQL can't store emoji."
+
+  wm_online_ddl:
+    c: [mysql]
+    d: hard
+    t: practical
+    f: "InnoDB and clustered indexes"
+    q: "You have to add a column to a MySQL table with 300 million rows that is in use all day. How?"
+    a: "Check first whether your version can do it at once: MySQL 8 adds many columns with ALGORITHM=INSTANT, changing only the description of the table. State the algorithm, so it fails and doesn't quietly copy the table. If a copy is needed, use gh-ost or pt-online-schema-change, which build a new table bit by bit. Watch replica lag, and long transactions that block the last step."
+    k: ["!Try ALGORITHM=INSTANT and state it", "Else an online tool that copies slowly", "Watch lag and locks"]
+    h: ["Does every row have to be rewritten to add an empty column?"]
+    fu: ["Why release code that doesn't use the column yet first?"]
+    m: "ALTER TABLE is always instant."
+
+  wm_schema_types:
+    c: [mysql]
+    d: easy
+    t: design
+    f: "InnoDB and clustered indexes"
+    q: "Which MySQL column types would you choose for a price, a phone number, a yes or no, and a time of creation?"
+    a: "Price as DECIMAL(10,2), since FLOAT isn't exact. Phone as VARCHAR(20), as it may start with a plus or zero and is never calculated with. Yes or no as TINYINT(1) or BOOLEAN, which is the same, NOT NULL with a default. Time as DATETIME or TIMESTAMP in UTC; TIMESTAMP converts time zones, but ends in 2038."
+    k: ["!DECIMAL for money", "VARCHAR for a phone number", "TINYINT or BOOLEAN, not NULL", "DATETIME or TIMESTAMP in UTC"]
+    h: ["Do you ever add two phone numbers together?"]
+    fu: ["What is the difference between DATETIME and TIMESTAMP?"]
+    m: "INT is right for phone numbers, because they're digits."
+
+  wm_schema_shop:
+    c: [mysql]
+    d: core
+    t: design
+    f: "InnoDB and clustered indexes"
+    q: "Design the main MySQL tables for a small online shop: customers, products and orders. What do you look out for?"
+    a: "customers, products, orders with customer_id, and order_items with order_id, product_id, quantity and the price at the time of sale, because the product's price will change. Foreign keys, a unique email, NOT NULL where a value is needed, DECIMAL for money. Index orders by customer and date. Don't delete products that were sold: mark them inactive."
+    k: ["!Order items in their own table", "Keep the price at the time of sale", "Foreign keys, unique email and useful indexes"]
+    h: ["What should an old invoice show after a price change?"]
+    fu: ["How would you store sizes and colours of a product?"]
+    m: "Store the products of an order as text in the orders table."
+
+  wm_varchar_len:
+    c: [mysql]
+    d: core
+    t: conceptual
+    f: "InnoDB and clustered indexes"
+    q: "Does it matter if you declare every text column in MySQL as VARCHAR(255) or TEXT?"
+    a: "Yes, a little. The length is a rule about the data, so VARCHAR(20) for a code catches mistakes. Memory for sorting and temporary tables can depend on the declared length. TEXT can't be indexed fully, only a prefix, and long values are stored outside the row. So choose a length that fits the meaning, and use TEXT for real long text."
+    k: ["!The length is a check on the data", "Large lengths can cost memory in sorts", "TEXT needs a prefix index and may be stored outside the row"]
+    h: ["What stops a 200-letter country code?"]
+    fu: ["Why did people so often write 255?"]
+    m: "The database always uses the full declared length on disk."
+
+  wm_nullable_design:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "Would you allow NULL in the columns of a new table? How do you decide?"
+    a: "NOT NULL by default, and NULL only when unknown or not yet is a real state, such as delivered_at before delivery. NULL makes comparisons and NOT IN tricky, and unique indexes in MySQL allow many NULLs. But don't invent false values such as 1900-01-01 or an empty text to avoid it, since every query must then know the trick."
+    k: ["!NOT NULL by default", "NULL only for a real unknown or not yet", "False placeholder values are worse"]
+    h: ["What would you store in delivered_at while the parcel is on its way?"]
+    fu: ["How many NULLs may a unique column hold in MySQL?"]
+    m: "NULL should never be used in a database."
+
+  wm_enum_lookup:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "For an order's status, would you use MySQL's ENUM type or a separate table?"
+    a: "ENUM is compact and refuses wrong values, but adding one in the middle or renaming needs a table change, and sorting follows the order of definition. A small status table with a foreign key can hold more facts, such as a label, and new values are just rows. For a short fixed list ENUM or a CHECK is fine; if people change it, use a table."
+    k: ["!ENUM is compact and checked, but changing it alters the table", "A lookup table holds more facts and changes easily", "Decide by how often it changes"]
+    h: ["Who adds a new status: a developer or the office?"]
+    fu: ["Why is sorting by an ENUM column surprising?"]
+    m: "ENUM values are stored as text in every row."
+
+  wm_json_column:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "MySQL has a JSON type. When would you use it, and when are normal columns better?"
+    a: "JSON suits data whose shape varies and that you mostly read as a whole, such as settings or an answer from another system. Fields you filter, join or check on should be real columns, with types, constraints and indexes. A generated column can pull one field out of the JSON and index it. Everything in JSON means every program has to check the data itself."
+    k: ["!JSON for varying data read as a whole", "Real columns for what you search, join or check", "A generated column can be indexed"]
+    h: ["Will you ever ask for all rows where this field is 5?"]
+    fu: ["How do you change one field in the JSON without rewriting it all in the app?"]
+    m: "A JSON column makes table design unnecessary."
+
+  wm_soft_delete:
+    c: [mysql]
+    d: core
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "Your team wants to mark rows as deleted with a deleted_at column in place of deleting them. What are the problems?"
+    a: "Every query has to leave those rows out, and one that forgets shows deleted data. A unique email blocks a person from signing up again. Tables and indexes keep growing, and someone's legal right to deletion isn't met. It gives easy undo and history. A view for active rows helps, or moving deleted rows to an archive table."
+    k: ["!Every query has to filter them out", "Unique constraints and growth cause trouble", "Doesn't meet a request to erase personal data", "Easy undo is the gain"]
+    h: ["What happens when the same email signs up again?"]
+    fu: ["How would you make the email unique only among active users in MySQL?"]
+    m: "Soft delete has no downside, because disk is cheap."
+
+  wm_buffer_pool:
+    c: [mysql]
+    d: core
+    t: optimisation
+    f: "tuning a slow query"
+    q: "What is the InnoDB buffer pool, and how large should it be?"
+    a: "It is the memory where InnoDB keeps data and index pages, so most reads don't touch the disk. On a server only for MySQL, 60 to 75 percent of memory is common, leaving room for connections and the system. Check how often pages come from disk: if your busy data fits, it's rare. The default of 128 MB is far too small for production."
+    k: ["!Memory for data and index pages", "Much of the memory on a server only for MySQL", "Check reads from disk against reads from memory"]
+    h: ["Where does MySQL look before reading the disk?"]
+    fu: ["Why is the server slow in the first minutes after a restart?"]
+    m: "The buffer pool stores the results of queries."
+
+  wm_too_many_conn:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "tuning a slow query"
+    q: "The app fails with Too many connections. Is raising max_connections the right answer?"
+    a: "Usually not alone. Each connection takes memory, and thousands of active ones make everything slower. Look at the process list: many sleeping means the app opens and doesn't return them, or its pools are too large when added over all servers. Many running means slow queries hold them. Fix that, set pool sizes that fit together, or put a proxy such as ProxySQL between."
+    k: ["!Look at the process list first", "Leaked or oversized pools, or slow queries, are the usual cause", "Add up the pools over all app servers"]
+    h: ["What are those connections doing: sleeping or working?"]
+    fu: ["You have 20 app servers with a pool of 50 each. What is the total?"]
+    m: "More connections always means more throughput."
+
+  wm_index_too_many:
+    c: [mysql]
+    d: core
+    t: optimisation
+    f: "tuning a slow query"
+    q: "A MySQL table has 14 indexes, and inserts are slow. How do you decide which to drop?"
+    a: "Each insert has to update every index. Look in sys.schema_unused_indexes for those not used since the last restart, and sys.schema_redundant_indexes for those covered by a longer one, such as (a) beside (a, b). Make an index invisible first: if nothing gets slower in a week that includes month end, drop it. Unique ones also guard the data, so keep them."
+    k: ["!Every index slows writes", "Find unused and redundant ones", "Make them invisible before dropping", "Keep unique ones that protect data"]
+    h: ["What else must be written when one row is inserted?"]
+    fu: ["Why should the test cover the end of the month?"]
+    m: "Indexes only affect reading."
+
+  wm_or_condition:
+    c: [mysql]
+    d: hard
+    t: optimisation
+    f: "tuning a slow query"
+    q: "WHERE email = ? OR phone = ? is slow in MySQL, though both columns have indexes. What are the options?"
+    a: "One index can't answer both sides. MySQL may use an index merge, reading both and combining, but often chooses a full scan. Writing it as two queries with UNION lets each use its own index and removes the double row. Check with EXPLAIN whether index merge is used already. An index on (email, phone) doesn't help the phone part."
+    k: ["!A single index can't serve both conditions", "Two queries with UNION, each with its own index", "A combined index doesn't help the second column"]
+    h: ["How would you look it up by hand with two separate lists?"]
+    fu: ["Why UNION and not UNION ALL here?"]
+    m: "A composite index on both columns solves it."
+
+  wm_stats_wrong:
+    c: [mysql]
+    d: hard
+    t: debugging
+    f: "tuning a slow query"
+    q: "A query was quick for months and suddenly takes a minute, with no code change. What do you suspect in MySQL?"
+    a: "The plan changed. As data grew, the statistics now lead the optimiser to another index or join order, or the statistics are out of date. Compare EXPLAIN with a copy that is still quick, run ANALYZE TABLE, and look at the condition's values, as one customer may have most rows. A better index makes the right choice clear; a hint is a last resort."
+    k: ["!The execution plan changed", "Out-of-date statistics or data growth", "ANALYZE TABLE and compare EXPLAIN", "A better index before hints"]
+    h: ["If the query is the same, what else could be different?"]
+    fu: ["Why can the same query be quick for one customer and slow for another?"]
+    m: "The server's disk must be broken."
+
+  wm_bulk_insert:
+    c: [mysql]
+    d: easy
+    t: optimisation
+    f: "InnoDB and clustered indexes"
+    q: "You must load two million rows into MySQL, and inserting one by one would take hours. How do you speed it up?"
+    a: "Use LOAD DATA, or INSERT with many rows in one statement, some thousand at a time, in one transaction for each batch, because each commit waits for the disk. Insert in primary key order. For an empty table, adding secondary indexes afterwards is quicker. Watch the replicas, and be able to continue after a failure without duplicates."
+    k: ["!LOAD DATA or many rows in one INSERT", "One commit for each batch, not each row", "Primary key order, or indexes afterwards"]
+    h: ["What does the server do after every single commit?"]
+    fu: ["Why not put all two million in one transaction?"]
+    m: "Running 100 threads that insert single rows is the best way."
+
+  wm_autoinc_gap:
+    c: [mysql]
+    d: easy
+    t: debugging
+    f: "InnoDB and clustered indexes"
+    q: "The ids in your MySQL table jump from 105 to 109. Did somebody delete rows?"
+    a: "Not necessarily. AUTO_INCREMENT takes a number before the insert finishes, and a rollback or a failed insert doesn't give it back. INSERT ... ON DUPLICATE KEY UPDATE also uses up numbers. So gaps are normal: the numbers are only unique and growing. If the law needs invoice numbers without gaps, make them separately, in the same transaction."
+    k: ["!Failed or rolled back inserts use up numbers", "Gaps are normal", "Make a separate number for gapless invoices"]
+    h: ["When is the number taken: before or after the insert succeeds?"]
+    fu: ["How would you make invoice numbers without gaps?"]
+    m: "A gap proves that rows were deleted."
+
+  wm_partitioning:
+    c: [mysql]
+    d: hard
+    t: tradeoff
+    f: "tuning a slow query"
+    q: "A MySQL log table has two billion rows, and only the last 90 days are needed. How could partitioning help?"
+    a: "Partition by day or month on the date. Then removing old data is dropping a partition, which is instant, while a DELETE of millions of rows takes hours and fills the logs. Queries with the date in the condition read only the partitions they need. The cost: the date has to be part of every unique key, and queries without it look in all partitions."
+    k: ["!Drop an old partition in place of a big DELETE", "Queries by date read fewer partitions", "The partition column must be in every unique key"]
+    h: ["How would you remove a whole month at once?"]
+    fu: ["How would you clean up if the table can't be partitioned?"]
+    m: "Partitioning makes every query faster."
+
+  wm_users_rights:
+    c: [mysql]
+    d: core
+    t: practical
+    f: "InnoDB and clustered indexes"
+    q: "Which rights should the app's MySQL user have?"
+    a: "Only what the app does: SELECT, INSERT, UPDATE and DELETE on its own database, from the app servers' addresses. No DROP, no FILE and no rights on other databases. Migrations use a second user with more rights, reports a read-only one, and people have their own logins. Then an SQL injection or a leaked password does less harm, and you can see who did what."
+    k: ["!Only the needed actions on its own database", "Separate users for migrations and reports", "Limits the damage of a leak"]
+    h: ["What could an attacker do with the app's password?"]
+    fu: ["How do you change that password with no downtime?"]
+    m: "The root user is simplest, since the app is trusted."
+
+  wm_backup_consistent:
+    c: [mysql]
+    d: core
+    t: practical
+    f: "replication"
+    q: "How do you take a backup of a busy MySQL database that is consistent and doesn't stop the site?"
+    a: "For small data, mysqldump with --single-transaction reads everything from one InnoDB snapshot, without locking tables. For large data use a physical copy, with XtraBackup or a disk snapshot, which restores much faster. Take it from a replica to spare the source. Keep the binary logs for the time in between, store it elsewhere, encrypted, and test a restore."
+    k: ["!single-transaction gives one consistent snapshot", "Physical backups for large data", "Keep binary logs, and test restoring"]
+    h: ["What if a table changes while the backup is running?"]
+    fu: ["Why doesn't single-transaction protect MyISAM tables?"]
+    m: "Copying the data folder of a running server is a good backup."
+
+  wm_char_collate:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "tuning a slow query"
+    q: "Searching for jose also finds José, and a login name ASHA matches asha. Which MySQL setting explains that?"
+    a: "The collation. Endings such as _ai_ci mean accents and case are ignored in comparisons, sorting and unique checks. That's pleasant for searching names, but wrong for tokens or codes. Use a _bin or _as_cs collation for those columns. Joining two columns with different collations can fail, or can't use the index."
+    k: ["!The collation decides how text compares", "ai and ci ignore accents and case", "Use binary or case-sensitive for codes"]
+    h: ["Which rule says whether A equals a?"]
+    fu: ["What happens when you add a unique index on a case-insensitive column?"]
+    m: "MySQL always compares text exactly."
+
+  wm_fk_in_prod:
+    c: [mysql]
+    d: hard
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "Some large companies don't use foreign keys in MySQL. What are their reasons, and would you do the same?"
+    a: "A foreign key checks and locks the parent row on every change, some online schema change tools don't work well with them, and they can't reach across shards. The app must then keep the data right, and bugs leave orphan rows. For a normal project I'd keep them, because wrong data costs far more than the small slowdown, and drop them only for a measured reason."
+    k: ["!They cost checks and locks, and hinder sharding or online changes", "Without them the app must guard the data", "Keep them unless measurement says otherwise"]
+    h: ["Who notices an order for a customer who doesn't exist?"]
+    fu: ["How would you find orphan rows?"]
+    m: "Foreign keys are outdated and never needed."
+
+  wm_temp_disk:
+    c: [mysql]
+    d: hard
+    t: debugging
+    f: "tuning a slow query"
+    q: "A report query is slow, and EXPLAIN shows Using temporary; Using filesort. What is going on, and what can you try?"
+    a: "MySQL first builds a temporary table, often for GROUP BY or DISTINCT on columns without a fitting index, and then sorts it. If it's too big for memory it goes to disk. Try an index that matches the grouping, group fewer rows by filtering earlier, take long text columns out and join them later, or build a summary table every night for the report."
+    k: ["!A temporary table for grouping, then a sort", "Disk is used when it's too large", "Matching index, fewer rows, or a summary table"]
+    h: ["Could the rows arrive already grouped?"]
+    fu: ["How do you see whether temporary tables go to disk?"]
+    m: "Using temporary means someone created a temporary table by hand."
+
+  wm_redo_undo:
+    c: [mysql]
+    d: hard
+    t: conceptual
+    f: "InnoDB and clustered indexes"
+    q: "InnoDB has a redo log and an undo log. What is each one for?"
+    a: "The redo log holds changes that are committed but perhaps not yet written to the data files, so after a crash InnoDB can do them again. The undo log holds the old values, to roll back a transaction and to show other transactions the older version of a row. So redo protects finished work, and undo removes unfinished work."
+    k: ["!Redo repeats committed changes after a crash", "Undo holds old values for rollback", "Undo also gives older versions for reading"]
+    h: ["Which one helps after a power cut, and which one after ROLLBACK?"]
+    fu: ["What does innodb_flush_log_at_trx_commit set to 2 risk?"]
+    m: "Both logs are copies of the binary log."
+
+  wm_flush_setting:
+    c: [mysql]
+    d: hard
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "Someone sets innodb_flush_log_at_trx_commit to 2 to make writes faster. What do they gain, and what do they risk?"
+    a: "With 1, the default, the log is written and flushed to disk at each commit, so a committed change survives a crash. With 2 it's written at commit but flushed about once a second, so commits are quicker, but a power or system crash can lose about the last second. Fine for logs or a replica, not for payments. Grouping many rows in one transaction is a safer gain."
+    k: ["!1 flushes at every commit", "2 flushes about each second and can lose that second", "Choose by what losing a second costs"]
+    h: ["What does the customer believe when the page says paid?"]
+    fu: ["How does sync_binlog fit into this?"]
+    m: "The setting only changes how much memory is used."
+
+  wm_where_mysql_strict:
+    c: [mysql]
+    d: easy
+    t: debugging
+    f: "InnoDB and clustered indexes"
+    q: "MySQL saved an empty date and cut off a long name with only a warning. How can that happen, and how do you stop it?"
+    a: "Strict mode is off, so MySQL changes bad values to fit in place of refusing them. Set sql_mode with STRICT_TRANS_TABLES, the default since 5.7, on the server and check that the app's connection doesn't change it. Then such inserts fail and you see the bug. First look for bad data already stored, since updates to those rows may begin to fail."
+    k: ["!Without strict mode bad values are adjusted", "Turn on strict sql_mode", "Check existing data first"]
+    h: ["Would you prefer a wrong value or an error?"]
+    fu: ["What does ONLY_FULL_GROUP_BY in the same setting do?"]
+    m: "MySQL always refuses values that don't fit."
+
+  wm_for_update_skip:
+    c: [mysql]
+    d: hard
+    t: coding
+    f: "isolation in MySQL"
+    q: "Several workers take jobs from a MySQL table. How do you make sure that no two take the same one, without all waiting for each other?"
+    a: "In a transaction, SELECT the next open job with FOR UPDATE SKIP LOCKED and LIMIT 1, mark it as taken with the worker's name and the time, and commit. SKIP LOCKED passes over rows that others hold. Do the work after the commit, not while holding the lock. Put back jobs that were taken long ago and never finished. Index status and date."
+    k: ["!SELECT FOR UPDATE SKIP LOCKED", "Mark it as taken, commit, then work", "Return jobs from workers that died"]
+    h: ["What should worker B do when A is holding the first row?"]
+    fu: ["When would you move the queue out of the database?"]
+    m: "FOR UPDATE alone lets workers take different rows at the same time."
+
+  wm_read_only_replica:
+    c: [mysql]
+    d: easy
+    t: debugging
+    f: "replication"
+    q: "A replica stops with a duplicate key error. What probably happened, and what do you do?"
+    a: "Somebody wrote to the replica directly, so when the same key came from the source, it already existed. Skipping the error lets it go on, but the data may stay different. Compare the tables with a checksum tool and correct them, or build the replica again from a backup. Then set super_read_only, so it can't happen again."
+    k: ["!Something was written directly to the replica", "Skipping the event hides a difference", "Compare or rebuild, and set it to read only"]
+    h: ["Who should ever write to a replica?"]
+    fu: ["How do you find out which rows differ?"]
+    m: "Skipping the error fixes the replica."
+
+  wm_sharding:
+    c: [mysql]
+    d: hard
+    t: tradeoff
+    f: "InnoDB and clustered indexes"
+    q: "When would you split a MySQL database over several servers by customer, and what does it make harder?"
+    a: "Only when one server can't take the writes or the size any more, after better indexes, caching, replicas for reading, a larger machine and archiving. Afterwards joins and transactions over customers get hard, unique ids need a plan, reports must collect from all servers, and moving a large customer is work. Tools such as Vitess help. Choose the key so that most queries stay on one server."
+    k: ["!Only after simpler steps are used up", "Queries and transactions across shards get hard", "The key should keep most queries on one shard"]
+    h: ["What is really full: reading, writing or disk space?"]
+    fu: ["What do you do with one customer that fills a whole shard?"]
+    m: "Sharding should be planned in from the first day of every project."
+
+  wm_charset_index:
+    c: [mysql]
+    d: core
+    t: conceptual
+    f: "InnoDB and clustered indexes"
+    q: "Why does the order of columns in an InnoDB table's primary key matter for a table such as order_items (order_id, product_id)?"
+    a: "The rows are stored in that order, so all items of one order lie next to each other and are read with one or two page reads. With (product_id, order_id) they would be spread out, which suits asking who bought this product. Choose the order by the most common question, and add a secondary index for the other one."
+    k: ["!Rows are stored in primary key order", "Items of one order lie together", "Add another index for the opposite question"]
+    h: ["Which question is asked more: what is in this order, or who bought this product?"]
+    fu: ["What does a separate id column as primary key change here?"]
+    m: "The order of columns in a key only matters for sorting."
+
+  wm_migration_two_step:
+    c: [mysql]
+    d: core
+    t: practical
+    f: "InnoDB and clustered indexes"
+    q: "You need to rename a column in a live MySQL database without stopping the site. How?"
+    a: "A rename in one step breaks the version of the code still running. Add the new column, let the code write both, copy the old values in small batches, switch reading to the new one, and check. When no version uses the old one, drop it in a later release. It's more steps, but each can be undone."
+    k: ["!Add new, write both, copy, switch reading, then drop", "Old and new code run together during a release", "Every step can be undone"]
+    h: ["Which code is running while the rename happens?"]
+    fu: ["How do you check both columns are the same before switching?"]
+    m: "RENAME COLUMN is instant, so nothing can break."
+
+  wm_connection_wait:
+    c: [mysql]
+    d: core
+    t: debugging
+    f: "tuning a slow query"
+    q: "Some MySQL queries are quick alone but take 30 seconds under load. EXPLAIN looks good. What else do you look at?"
+    a: "Waiting. They may be waiting for a row lock that another transaction holds, for a metadata lock behind an ALTER, for the disk, or for a free connection in the app's pool. Look at the process list, at sys.innodb_lock_waits for who blocks whom, and at load on the disk. The cure is then a shorter transaction, not a better index."
+    k: ["!The time may be waiting, not working", "Check lock waits and the process list", "Also disk and the connection pool"]
+    h: ["Is the query working for 30 seconds, or standing in line?"]
+    fu: ["How does a waiting ALTER TABLE block simple reads?"]
+    m: "A good EXPLAIN means the query can't be slow."
+    s: ["Separates working time from waiting time"]

@@ -105,3 +105,29 @@ def test_a_browser_does_not_get_the_answer_key(client):
     body = client.get(f"/v1/questions/{item.id}").json()
     assert body["misconceptions"] == [] and body["strong_answer"] == []
     assert body["question_type"] == item.question_type.value
+
+
+def test_the_topics_of_questions_already_asked(client):
+    """What M06 needs to say which topics a student has run out of."""
+    react = [q for q in bank_module.load().questions if q.primary_concept == "concept:react"]
+    asked = [str(react[0].id), str(react[1].id), "00000000-0000-4000-8000-000000000000"]
+    body = client.post("/v1/bank/topics", json={"question_ids": asked}).json()
+    assert body["questions"] == dict.fromkeys(asked[:2], "concept:react")  # no unknown one
+    held = client.get("/v1/bank/coverage").json()["concepts"]["concept:react"]["total"]
+    assert body["topics"] == {"concept:react": {"name": "React.js", "questions": held}}
+
+
+#: The topics sales and software postings ask for by name, and the fewest questions each may hold.
+WIDE = {
+    "docker", "kafka", "git", "aws", "redis", "sql_queries", "mysql", "http_and_rest",
+    "testing_and_debugging", "cpp_language", "stakeholder_communication",
+    "negotiation_and_persuasion", "ownership_and_accountability", "teamwork_and_collaboration",
+    "selling_and_business_development", "lead_generation", "client_relationships",
+}
+
+
+def test_the_wide_topics_hold_fifty_questions_each(client):
+    """The owner, 26 December: "atleast 50 q each bare minimum"."""
+    held = client.get("/v1/bank/coverage").json()["concepts"]
+    short = {t: held[f"concept:{t}"]["total"] for t in WIDE if held[f"concept:{t}"]["total"] < 50}
+    assert short == {}

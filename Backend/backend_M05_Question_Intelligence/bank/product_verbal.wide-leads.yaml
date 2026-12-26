@@ -1,0 +1,633 @@
+# =============================================================================
+#  WIDE BANK: Lead generation and prospecting (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  wl_what_lead:
+    c: [lead_generation]
+    d: intro
+    t: conceptual
+    f: "finding possible customers"
+    q: "What's a lead, and when does a lead become a real chance?"
+    a: "A lead is someone who might need what we offer, and whom we can reach: a filled-in form, a visit at a stall, a name from a friend. It becomes a real chance when I know that they have the problem, want to solve it soon, can pay, and may decide or know who does. A list of 10,000 phone numbers isn't 10,000 leads; it's a list. Many mix this up, and then wonder why nobody buys."
+    k: ["!Someone who may need it and can be reached", "A real chance has need, time, money and a decider", "A bought list isn't the same"]
+    h: ["What do you know about this person besides the number?"]
+    fu: ["How would you explain the difference to a manager who counts only the numbers?"]
+    m: "Each phone number is a lead."
+
+  wl_ideal_customer:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "finding possible customers"
+    q: "How would you work out who the best customers for a spoken-English course are?"
+    a: "I'd look at the last 50 who paid and stayed, and ask what they have in common: perhaps final-year students with interviews in three months, or shop workers who want a better job. I'd ask five of them why they came and where they had looked. Then I write down one group as exactly as I can, and also whom it isn't for. If I begin with everybody who wants to speak better, I don't know where to start."
+    k: ["!Looks at those who paid and stayed", "Asks why they came, and where they looked", "Describes one definite group"]
+    h: ["Which of your customers would you like to have a hundred more of?"]
+    fu: ["There are no customers yet. How do you begin then?"]
+    m: "Everyone who doesn't speak perfect English."
+
+  wl_where_find:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "finding possible customers"
+    q: "Where would you look for the first 100 possible customers for a coding class for children?"
+    a: "Where their parents already are: schools and their parent groups, housing societies, libraries, sports clubs, and shops for school books. I'd ask a teacher whom parents trust. A free Saturday workshop in a housing society brings perhaps 20 families, and I see at once who's interested. Online I'd look at local parent groups, and take part before I advertise. I'd write down where each one came from."
+    k: ["!Places where parents already are", "A free taste to see interest", "Notes the source of each contact"]
+    h: ["Where do these parents stand and wait for their children?"]
+    fu: ["A school refuses to let you in. What do you try?"]
+    m: "Advertise on Instagram, since everyone's there."
+
+  wl_list_build:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "finding possible customers"
+    q: "You have to make a list of 50 companies that could be interested. How do you go about it, and what do you write down?"
+    a: "I set two or three signs first, such as clinics with more than three doctors and no online booking. Then I look at maps, directories and their websites, and I check each one shortly. I note the name, who's responsible, a public contact, why this one, and something that I noticed. Fifty that fit are better than 500 copied ones. I check that I may contact them in this way."
+    k: ["!Clear signs for who fits", "Looks at each one and notes a reason", "Quality above quantity", "Allowed ways of contact"]
+    h: ["How do you see from the outside that they have the problem?"]
+    fu: ["How long do you spend on each company?"]
+    m: "Buy a list; it's quicker."
+
+  wl_bought_list:
+    c: [lead_generation]
+    d: hard
+    t: tradeoff
+    f: "finding possible customers"
+    q: "Your manager wants to buy a list with 20,000 phone numbers. What do you say?"
+    a: "I ask where the numbers come from and whether these people agreed to be called; in India there are rules on this, and on marketing calls to people who've opted out, and fines. Such lists are often old and sold to ten others. Of 20,000 perhaps 20 buy, and many complain about us. I'd suggest spending the same money on something with permission, such as a workshop with a sign-up, and comparing both with a small amount."
+    k: ["!Asks about origin and permission, and the legal rules", "Low quality and harm to the name", "Suggests a small comparison with another way"]
+    h: ["Did these people ever agree that you may call them?"]
+    fu: ["The seller says that it's all legal. How do you check that?"]
+    m: "More numbers mean more sales."
+
+  wl_first_message:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "first contact"
+    q: "You write to somebody on LinkedIn whom you don't know. What's in the first message?"
+    a: "Why them, in one sentence that I could write to nobody else: you wrote that your students drop out after week two. What I'd like: we've looked at this in three colleges; may I send you what we found, one page? No attachment, no long story, no I hope you're well. If they don't answer, I write once more with something useful, and then I stop. I don't send the contact request and the advertisement in the same minute."
+    k: ["!A real reason why this person", "One small request", "Short, and a limit on repeats"]
+    h: ["How does the person see that it wasn't sent to 200 others?"]
+    fu: ["They answer: not interested. What do you write back?"]
+    m: "Introduce yourself, your company and the offer in detail."
+
+  wl_call_opening:
+    c: [lead_generation]
+    d: core
+    t: scenario
+    f: "first contact"
+    q: "You have ten seconds at the start of a call to a stranger. What do you say?"
+    a: "Good morning, this is Asha from Lumen. You don't know me; I'm calling because your shop has no online orders, and two shops in your street have doubled theirs. Do you have two minutes, or shall I call at four? Name, reason, and a real choice. I don't ask how are you as if we were friends. If they say no, I thank them. I speak a little more slowly than I'd like to, as most people are too fast here."
+    k: ["!Name and an honest reason for calling them", "A short proof", "Asks for time, with a real choice"]
+    h: ["What does the person ask themselves in the first three seconds?"]
+    fu: ["They ask: where did you get my number? What do you say?"]
+    m: "Good morning, how are you today? I have a great offer for you."
+
+  wl_gatekeeper:
+    c: [lead_generation]
+    d: easy
+    t: scenario
+    f: "first contact"
+    q: "An assistant answers the phone and doesn't put you through to the manager. What do you do?"
+    a: "I'm honest and friendly with them, as they often know more than the manager: I'd like to talk about the waiting times at reception; who looks after that here, and when's a good time? I don't pretend that the manager is expecting me. If they want an email, I ask to whom and what should be in it, and refer to it when I call again. I note their name and thank them. They'll remember somebody who was polite."
+    k: ["!Open and respectful, no tricks", "Asks for the right person and time", "Uses the way they suggest"]
+    h: ["How many such calls does this person get each day?"]
+    fu: ["After three calls they still don't put you through. What other ways are there?"]
+    m: "Say that it's private, so that they put you through."
+
+  wl_qualify_questions:
+    c: [lead_generation]
+    d: core
+    t: conceptual
+    f: "qualifying a lead"
+    q: "How do you find out in five minutes whether a lead is worth more of your time?"
+    a: "I ask what led them to look now, what happens if they change nothing, by when they'd like to have it, and how such a decision is made in their family or company. If there's a real problem and a date, I go on. If they're only looking around, I send something useful and call in two months. I don't question them like an officer, but it's fair to them too if I don't take an hour from someone whom I can't help."
+    k: ["!Need, urgency, date and way of deciding", "Goes on only if there's something real", "Friendly, and with a plan for those not ready"]
+    h: ["What happens if they simply do nothing?"]
+    fu: ["They have a big problem but no money. What do you do?"]
+    m: "Ask first whether they can afford it."
+
+  wl_lead_score:
+    c: [lead_generation]
+    d: core
+    t: design
+    f: "qualifying a lead"
+    q: "You have 300 leads and time for 60 calls. How do you choose?"
+    a: "I give points for what counted in the past: asked for a price, came through a recommendation, has an exam in three months, wrote today. New ones first, since someone who asked an hour ago still remembers. Then those whom I promised a call. I take out those with a wrong number. After two weeks I look at whether those with many points really bought more, and change it if not. I also try a few with few points, to see whether I'm wrong."
+    k: ["!Signs that were linked to sales before", "New ones and promised calls first", "Checks if the points are right"]
+    h: ["Which ten would you call if you only had an hour?"]
+    fu: ["Your points put a whole district at the bottom. Is that a problem?"]
+    m: "Begin at the top of the list and go down."
+
+  wl_speed_lead:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "following up"
+    q: "Many people fill in your form, but when you call, they hardly remember it. What's the problem?"
+    a: "Probably the time in between. If I call after three days, they've looked at five others. I'd see how long it takes now, and try to call within the hour, or at least send a message at once: we've got your question, Ravi will call at five. Perhaps the form also promises something that it isn't, such as free notes, and they didn't know that a call would come. Then the text of the form has to say so."
+    k: ["!Too much time until the first contact", "An answer at once, with a definite time", "The form must say what happens"]
+    h: ["How many hours are between the form and your call?"]
+    fu: ["The forms mostly come at eleven at night. What do you do?"]
+    m: "The people aren't serious."
+
+  wl_followup_rhythm:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "following up"
+    q: "How often do you follow up with somebody who doesn't answer, and with what?"
+    a: "About four times in three weeks, each time in a different way and with something new: a call, a short message, an example that fits, and at last: I'll stop writing now; if it becomes interesting, here's my number. The last one often brings an answer. I don't write only just checking. If somebody says no, I stop at once. I put the next date in the list, so I needn't keep it in my head."
+    k: ["!A few contacts over some weeks, with a clear end", "Something new each time", "Stops at a no"]
+    h: ["What does the person get from your third message?"]
+    fu: ["They read every message but never answer. What does that tell you?"]
+    m: "Every day, until they answer."
+
+  wl_nurture:
+    c: [lead_generation]
+    d: core
+    t: design
+    f: "following up"
+    q: "A lead says: my son will be in class 11 only next year. What do you do for the next ten months?"
+    a: "I ask whether I may write now and then, and about what. Then perhaps every two months something that helps without buying: how to choose subjects, or a free test in March. I note his class and the exam date, and call in the month when the decision is made. I don't send the weekly offers that everyone gets. If they want to stop, one word is enough. When the time comes, they already know that we don't annoy them."
+    k: ["!Asks for permission", "Useful things now and then, not advertising", "Gets back to them at the right time", "Easy to stop"]
+    h: ["What would this family find useful in the meantime?"]
+    fu: ["Another provider signs him up earlier. What did you miss?"]
+    m: "Put them on the list for weekly offers."
+
+  wl_event_stall:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "finding possible customers"
+    q: "You run a stall at a college fair. How do you make sure that something comes of it afterwards?"
+    a: "I decide beforehand what I want: 40 talks with final-year students, not 500 leaflets given out. At the stall something to try for two minutes brings people to stop. I ask two questions and note the answers with the name, and whether they'd like a call. In the evening I sort them into three groups, and the first ones get a message the same day that refers to our talk. After two weeks I count how many became customers."
+    k: ["!A definite aim", "Something to try, and short notes on each talk", "Follow-up on the same day, and counts the result"]
+    h: ["What will you know tomorrow about the person who stood here?"]
+    fu: ["It rained, and only 20 people came. How do you judge it?"]
+    m: "Give out as many leaflets as possible."
+
+  wl_referral_source:
+    c: [lead_generation]
+    d: easy
+    t: conceptual
+    f: "finding possible customers"
+    q: "Why are contacts that come through a recommendation often better than those from an advertisement?"
+    a: "Somebody they trust has already said that it's good, so they don't begin with doubt. They mostly fit, since people recommend to others in a similar position. The talks are shorter and more of them buy. They cost little, but not nothing: I have to have done good work before. There are too few of them to live on alone at the beginning, so I'd use both, and look after those who recommend us."
+    k: ["!Trust is already there", "They usually fit and buy more often", "You earn them by good work, and they're limited"]
+    h: ["Whom do you believe more: a poster or your cousin?"]
+    fu: ["How would you double the number of recommendations?"]
+    m: "They're free, so you don't need anything else."
+
+  wl_channel_compare:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "measuring the channels"
+    q: "Instagram brings 500 leads for 10,000 rupees, and a school workshop brings 30 for 6,000. Which one is better?"
+    a: "I can't tell yet. A lead from Instagram costs 20 rupees and one from the workshop 200, but what matters is what a customer costs. If 5 of the 500 buy, that's 2,000 each; if 10 of the 30 buy, it's 600. I also look at how long they stay, and how many hours my calls to 500 people take. So I need the number of customers for each before I decide where the next money goes."
+    k: ["!Looks at cost per customer, not per lead", "Counts the working time and how long they stay", "Works it through with numbers"]
+    h: ["How many of them bought in the end?"]
+    fu: ["The workshop can't be repeated more than twice a month. What does this change?"]
+    m: "Instagram, because a lead costs only a tenth."
+
+  wl_digital_basic:
+    c: [lead_generation]
+    d: intro
+    t: conceptual
+    f: "finding possible customers"
+    q: "What are digital leads, and what are the usual ways of getting them?"
+    a: "People who show interest online and leave a way to reach them. Usual ways: advertisements on Google, which reach people who are searching right now; on Instagram or Facebook, which reach people who fit but aren't searching; articles or videos that are found; a form on the website; WhatsApp. They differ in how ready people are. Someone who searches for coaching near me wants it today; someone who liked a video perhaps in a year."
+    k: ["!People who leave a contact online", "Search, social media, content and forms", "They differ in how close they are to buying"]
+    h: ["Was the person looking, or did you interrupt them?"]
+    fu: ["Which would you begin with if you had only 5,000 rupees?"]
+    m: "Followers on Instagram are digital leads."
+
+  wl_landing_page:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "measuring the channels"
+    q: "An advertisement gets many clicks, but nobody fills in the form. What do you check?"
+    a: "Whether the page says the same as the advertisement: if it promised a free class, the page must say this at the top. Whether it loads quickly on a cheap phone. How many fields the form has; name and number may be enough. Whether it's clear what happens afterwards, and whether there's something that builds trust, such as a real address. I'd fill it in myself on my phone. Then I change one thing and look again."
+    k: ["!The page keeps the advertisement's promise", "Quick on a phone, with few fields", "Clear next step and trust", "Changes one thing at a time"]
+    h: ["What do they see in the first three seconds?"]
+    fu: ["After the change more people fill it in, but fewer buy. What happened?"]
+    m: "The advertisement needs more money."
+
+  wl_consent:
+    c: [lead_generation]
+    d: core
+    t: conceptual
+    f: "first contact"
+    q: "Someone gave you their number to win a T-shirt at a fair. May you call them to sell a course?"
+    a: "Only if it was clear to them when they wrote it down that we'd call about courses, and they agreed to it. Otherwise it isn't right and may be against the rules on personal data. At the stall there should be a separate line: yes, you may call me about courses, and it mustn't be ticked already. If somebody asks us to delete their number, we do so. Fewer numbers with a real yes also bring more."
+    k: ["!Only with clear agreement for this purpose", "A separate choice, not ticked beforehand", "Deletes on request"]
+    h: ["What did the person believe the number was for?"]
+    fu: ["Your team already has 800 such numbers. What do you do with them?"]
+    m: "They gave the number of their own free will, so yes."
+
+  wl_dead_leads:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "following up"
+    q: "You find 600 leads that nobody has touched for half a year. What do you do with them?"
+    a: "Not call all 600. I sort them: who had asked for a price, who only took a leaflet, who said no. I check that we may still contact them. I write to 50 of the best with an honest message: you asked in June about the evening class; is it still something for you? If five answer, it's worth going on. Those who said no I leave alone. Then I look at why nobody had followed up, since that's the real problem."
+    k: ["!Sorts them, and tries a small group first", "Honest message, no pretending", "Finds out why they were left"]
+    h: ["What were they interested in at that time?"]
+    fu: ["One is annoyed that you only write now. What do you answer?"]
+    m: "Send all of them the new offer."
+
+  wl_notes_before_call:
+    c: [lead_generation]
+    d: easy
+    t: practical
+    f: "first contact"
+    q: "How do you prepare for a first call, and how long do you take?"
+    a: "Two or three minutes, not half an hour: what do they do, how large are they, is there something new, such as a second branch? Then one guess about what might trouble them, which I can check with a question. I look at whether someone from us has already talked with them; asking the same again is embarrassing. For a large customer I take longer. More than that is often only a way of putting off the call."
+    k: ["!A few minutes on what matters", "One guess to check", "Earlier contact looked up", "Effort by importance"]
+    h: ["Which one thing would show that you know who they are?"]
+    fu: ["In the call it turns out that your guess was wrong. What do you do?"]
+    m: "You don't need to prepare, since you'll find out in the call."
+
+  wl_wrong_person:
+    c: [lead_generation]
+    d: easy
+    t: scenario
+    f: "qualifying a lead"
+    q: "After ten minutes you notice that you're talking with someone who has nothing to do with the decision. What do you do?"
+    a: "I don't break off, since they may help me: what would the people who decide want to know? Who looks after this? Would you tell them that I'll call, or may I mention your name? I thank them for their time. For next time I ask in the first minutes how such things are decided in their company. I don't say so you can't decide it, as this sounds rude, and they may be asked about me later."
+    k: ["!Uses the talk to learn", "Asks politely for the right person", "Asks earlier next time"]
+    h: ["What does this person know that the boss doesn't?"]
+    fu: ["They say: just send it to me, I'll pass it on. Is that enough?"]
+    m: "End the call politely and look for the right one."
+
+  wl_many_channels:
+    c: [lead_generation]
+    d: core
+    t: tradeoff
+    f: "measuring the channels"
+    q: "Would you use six ways of finding customers at the same time, or one?"
+    a: "At the beginning one or two, until I know whether they work and why. With six I do each one badly and learn nothing. I give each a fair trial, such as four weeks and a fixed amount, and set beforehand what would be good. When one works, I do more of it until it gets dearer, and only then the next. Living on a single one for ever is a risk, since a change of rules can end it."
+    k: ["!One or two at first, with a clear trial", "More of what works", "Not dependent on one in the long run"]
+    h: ["How would you know after four weeks that it has worked?"]
+    fu: ["Your best way suddenly brings only half. What do you do?"]
+    m: "The more, the better, as each brings something."
+
+  wl_content_lead:
+    c: [lead_generation]
+    d: core
+    t: design
+    f: "finding possible customers"
+    q: "How could an article or a short video bring customers without being advertising?"
+    a: "By answering a question that people really have: how do I prepare for the NEET in three months while going to school? It has to help even if they never buy. At the end one line: we do this together in small groups, here's a free class. It takes weeks until it's found, but it works for years. I'd ask our customers for their ten most common questions and answer one each week, and see where people write to us."
+    k: ["!Answers real questions, and helps by itself", "A small pointer to the offer", "Takes time but lasts, and gets measured"]
+    h: ["What did your last customer type into Google before they found you?"]
+    fu: ["After two months nobody has written. Do you go on?"]
+    m: "Make a video about how good our company is."
+
+  wl_call_volume_quality:
+    c: [lead_generation]
+    d: hard
+    t: tradeoff
+    f: "measuring the channels"
+    q: "Your manager wants 100 calls a day. You believe that 50 good ones would bring more. How do you deal with it?"
+    a: "I don't argue, I test. I suggest that for two weeks I do 100 on some days and 50 with preparation on others, and we compare demos agreed, not calls. Perhaps I'm wrong, as with a simple product the number counts. If 50 bring more, I have numbers that my manager can use as well. Until then I do what's agreed, and I don't write down calls that I haven't made."
+    k: ["!Suggests a comparison with a useful measure", "Open to being wrong", "Follows what's agreed, and stays honest"]
+    h: ["What does your manager really want: calls or customers?"]
+    fu: ["Both are equally good. What do you choose?"]
+    m: "Quality counts, so I make 50 and explain it later."
+
+  wl_fake_numbers:
+    c: [lead_generation]
+    d: hard
+    t: scenario
+    f: "measuring the channels"
+    q: "You notice that colleagues enter calls that they never made, to reach their number. What do you do?"
+    a: "I enter mine as they are. I speak to one whom I trust: if we do this, the target will rise, and nobody sees that the list is bad. If it goes on, I tell my lead about the problem and not about names: I believe that our call numbers aren't right, because the target doesn't fit the work. If I'm asked directly, I say what I've seen. The numbers decide on money and jobs, so it isn't a small matter."
+    k: ["!Stays honest themselves", "Addresses the cause, not only the people", "Doesn't lie when asked"]
+    h: ["Why do they do it?"]
+    fu: ["Your honest number is now the lowest in the team. What do you say?"]
+    m: "Do the same, or you'll look bad."
+
+  wl_local_partner:
+    c: [lead_generation]
+    d: easy
+    t: design
+    f: "finding possible customers"
+    q: "A small bakery wants more orders for birthday cakes. How would you find customers for it nearby?"
+    a: "I'd look for where birthdays are planned: schools and kindergartens, housing societies, offices with many staff, places that rent halls. A small cake for the office reception with a card costs little. Every box gets a card with the number and the date, and I ask whether we may remind them next year. For each order I ask how they heard of us. After a month we do more of what brought the most."
+    k: ["!Places where the need arises", "Something to taste, and a reminder next year", "Asks for the source, and repeats what works"]
+    h: ["Who knows about a birthday two weeks before it?"]
+    fu: ["The bakery can only make ten cakes a day. What does that change?"]
+    m: "Advertise a discount to the whole city."
+
+  wl_response_rate:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "first contact"
+    q: "You've sent 200 emails and got one answer. What do you look at?"
+    a: "Were they delivered at all, or did they end in spam? Then the list: do these people have the problem? Then the subject and the first line, since that's all most of them saw. Is it about them or us? Is there one easy question? I'd write 20 by hand to people who fit well and see whether more answer. If even those don't, it's the offer and not the text. I change one thing at a time."
+    k: ["!Delivery first, then the list", "Subject, first line and an easy question", "A small, careful try to find the cause"]
+    h: ["How many of them saw more than the subject?"]
+    fu: ["Of the 20 written by hand, four answer. What do you conclude?"]
+    m: "Send it again to 2,000 others."
+
+  wl_time_of_day:
+    c: [lead_generation]
+    d: easy
+    t: practical
+    f: "following up"
+    q: "When would you call shop owners, office managers and parents?"
+    a: "Shop owners in the late morning, before customers come, and not on Saturday. Office managers early or towards five, not on Monday morning. Parents after six, but not during dinner or after nine. Those are guesses to begin with; after 100 calls I look at when they really answered. The best time is the one that the person has named, so I ask: when does it suit you?"
+    k: ["!Thinks of the person's day", "Checks with own numbers", "Asks the person for a good time"]
+    h: ["What's this person doing right now?"]
+    fu: ["You only have time between two and four. What do you do?"]
+    m: "Whenever I have time."
+
+  wl_hand_to_sales:
+    c: [lead_generation]
+    d: core
+    t: design
+    f: "qualifying a lead"
+    q: "In your job you find the leads, and a colleague closes the sale. What do you pass on so that nothing is lost?"
+    a: "Who it is, what they need in their own words, by when, who decides, what I've promised, and what worries them. I tell the customer: my colleague Neel will call tomorrow at four, and knows what we talked about. Then they don't have to tell everything again. I ask Neel afterwards whether the lead was good, and what was missing. We agree on what makes a good lead, or we'll blame each other later."
+    k: ["!The need, date, decider, promises and worries", "Tells the customer who'll call, and when", "Feedback and a shared idea of a good lead"]
+    h: ["What annoys you when you're passed on by a hotline?"]
+    fu: ["Neel says that your leads are bad. How do you deal with it?"]
+    m: "The name and number are enough; the colleague asks the rest."
+
+  wl_small_budget:
+    c: [lead_generation]
+    d: core
+    t: design
+    f: "finding possible customers"
+    q: "You have 3,000 rupees and four weeks to find 20 paying students for a summer course. What's your plan?"
+    a: "Hardly any advertising, since the money is too little. I ask ten former students each for one friend, and visit six classes with a two-minute example. A free first session on a Saturday, with tea for 1,500. Those who come I call within a day. If 60 come and every third pays, that's 20. After the first Saturday I count, and if only 15 came, I change the plan then and not in week four. The rest of the money stays for what works."
+    k: ["!Uses contacts and own time in place of money", "A free first session, with quick follow-up", "Works it out, and checks early"]
+    h: ["Where do 60 people come from who'd come on a Saturday?"]
+    fu: ["Only eight students have paid by the end. What do you do with the course?"]
+    m: "Spend the 3,000 rupees on Instagram advertising."
+
+  wl_privacy_scrape:
+    c: [lead_generation]
+    d: hard
+    t: scenario
+    f: "finding possible customers"
+    q: "A friend offers you a program that collects phone numbers of students from college websites. Do you use it?"
+    a: "No. That a number is on a website doesn't mean that these people want advertising, and such collecting may be against the site's rules and the law on personal data. They would also be angry, and rightly so. I'd ask the college whether it passes on our invitation, so the students can come to us themselves. That brings fewer contacts, but people who want to know more."
+    k: ["!Being public isn't an agreement", "Rules and law on personal data", "Suggests a way in which people come by themselves"]
+    h: ["How would you like it if someone did this with your number?"]
+    fu: ["Your manager has already bought it. What do you do?"]
+    m: "The numbers are public, so anybody may use them."
+
+  wl_tell_source:
+    c: [lead_generation]
+    d: easy
+    t: scenario
+    f: "first contact"
+    q: "Someone you call asks angrily: how did you get my number? What do you say?"
+    a: "The truth, at once: you filled in our form at the science fair on 3 December. If that isn't right or you don't want it, I'll take the number out today, and I'm sorry about the call. Then I really do it and tell them. If I don't know where it's from, I say that too, find out, and call nobody else from that list until it's clear. I don't argue about whether they agreed."
+    k: ["!Tells the truth at once", "Offers to delete it, and does so", "Checks the list if it isn't clear"]
+    h: ["What does the person want at this moment?"]
+    fu: ["It turns out that the entire list has no agreement. What next?"]
+    m: "Say that you got it from a partner, and go on with the offer."
+
+  wl_measure_simple:
+    c: [lead_generation]
+    d: easy
+    t: practical
+    f: "measuring the channels"
+    q: "Which three numbers would you write down each week to see whether your search for customers works?"
+    a: "How many new people I talked with who fit. How many of those agreed to a next step. How many paid. The two rates between them show me where it gets stuck: if many talk and few go on, my talk is the problem; if there are few talks, the source is. I also note where each came from. Followers and views I leave out, unless I can show that they lead to talks."
+    k: ["!Suitable talks, next steps and customers", "The rates between them show the weak point", "No numbers that only look nice"]
+    h: ["Between which two steps do you lose the most people?"]
+    fu: ["The numbers are good, but the money isn't enough. What are you missing?"]
+    m: "Followers, views and likes."
+
+  wl_trigger_event:
+    c: [lead_generation]
+    d: hard
+    t: conceptual
+    f: "finding possible customers"
+    q: "What's a buying signal from outside, and how would you use one to choose whom to contact?"
+    a: "Something that shows a need may have just come up: a clinic opens a second branch, a school has a new principal, a company looks for ten salespeople. Then a call has a reason: you're hiring ten people; how do you train them? I'd look for such news once a week in job adverts and local papers. It isn't certain that they need us, so I ask and don't assume it."
+    k: ["!A change that creates a need", "Gives an honest reason to call now", "Asks in place of assuming"]
+    h: ["What has to change before somebody looks for a new solution?"]
+    fu: ["Name such a signal for a company that sells office furniture."]
+    m: "A signal means that they'll surely buy."
+
+  wl_whatsapp_first:
+    c: [lead_generation]
+    d: core
+    t: tradeoff
+    f: "first contact"
+    q: "Would you contact a possible customer by WhatsApp, email or phone first?"
+    a: "It depends on who they are and how I got the contact. Someone who gave their number for this and is young often prefers a message. A school or a company expects an email, and then a call that refers to it. A shopkeeper is best visited or called. WhatsApp to a stranger feels very private, so I'd only use it if they agreed. I note what each person answers to, and stay with that."
+    k: ["!Depends on the person and their agreement", "WhatsApp is private, so only with permission", "Notes what works for each one"]
+    h: ["Where does this person expect messages like yours?"]
+    fu: ["They read your message at once, but don't answer. How long do you wait?"]
+    m: "WhatsApp is always best, because everyone reads it."
+
+  wl_voicemail_text:
+    c: [lead_generation]
+    d: easy
+    t: coding
+    f: "first contact"
+    q: "A possible customer doesn't answer your call. What short message do you leave?"
+    a: "Good morning, this is Karan from Study Lab. You asked on our website about the weekend class. I'll try again tomorrow at six; if another time is better, just write it to me here. It says who I am and why, and they needn't do anything. It has no prices and no long offer. I then really call at six. Three missed calls without a word look like a debt collector."
+    k: ["!Name and reason with a link to their request", "Says when the next try comes", "Short, without the whole offer"]
+    h: ["Would you call back an unknown number?"]
+    fu: ["Tomorrow at six they don't answer either. What next?"]
+    m: "Please call back urgently."
+
+  wl_disqualify:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "qualifying a lead"
+    q: "You've got 80 open leads and feel busy, but nothing moves. What do you do?"
+    a: "I clean up. For each one I ask: when did they last do something, not I? What would be the next step, and with what date? Those without both get one last honest message and then leave the list. Perhaps 25 remain, and I have time for them. A long list feels good, but it hides that I need new ones. It's hard to let go, because I've already put work into them."
+    k: ["!Looks at what the other side last did", "Ends those without a next step", "Sees that a long list hides the real position"]
+    h: ["Which of them would notice if you never called again?"]
+    fu: ["One that you took out calls back a week later. Was it wrong?"]
+    m: "Work longer until all 80 are done."
+
+  wl_survey_as_lead:
+    c: [lead_generation]
+    d: hard
+    t: tradeoff
+    f: "first contact"
+    q: "Your team suggests a survey that's really there to collect phone numbers. What do you think of it?"
+    a: "If people think they're helping with research and then get a sales call, we've misled them, and they'll feel it. It's all right if we say it openly: we're a coaching centre, we want to know how you study, and if you like, we'll call you with ideas; tick here. Then fewer do it, but those are real. We can also use the answers honestly, publish the result, and be known for something useful."
+    k: ["!Hiding the purpose is misleading", "Openly stated, with a choice, it's fine", "Fewer but better contacts"]
+    h: ["What would they feel when the sales call comes?"]
+    fu: ["The survey is already running. What do you suggest?"]
+    m: "A clever idea, as everyone likes to give their opinion."
+
+  wl_competitor_customers:
+    c: [lead_generation]
+    d: core
+    t: tradeoff
+    f: "finding possible customers"
+    q: "Is it right to contact the customers of a competitor?"
+    a: "Yes, if the way to them is fair: they wrote publicly that they're unhappy, or they fit our group and I find them as I find others. Not with a list that somebody took along from their old job, and not with false things about the competitor. I'd ask what they're missing now, and what works well there. If they're happy, I leave them alone. People who change only because of the price will also leave us because of it."
+    k: ["!Fair if the contact is found honestly", "No stolen lists or false claims", "Asks what's missing, and accepts it if they're content"]
+    h: ["Would you be happy to tell the competitor how you found the contact?"]
+    fu: ["A new colleague offers you the customer list from their old company. What do you say?"]
+    m: "Everything's allowed in business."
+
+  wl_webinar:
+    c: [lead_generation]
+    d: hard
+    t: design
+    f: "finding possible customers"
+    q: "You're planning a free online session to win customers. How do you make it useful for those who never buy?"
+    a: "The topic is a real problem that can be solved in 40 minutes, such as three mistakes in a resume, with examples from people who take part. They leave with something finished. The offer comes at the end, in three minutes, and I say at the beginning that it will. I expect that of 100 who sign up perhaps 40 come, so I remind them an hour before. The next day all get the notes, and those who asked get a call."
+    k: ["!Solves a real, small problem", "Openly announced, short offer at the end", "Reminders and follow-up"]
+    h: ["What can the person do after it that they couldn't before?"]
+    fu: ["Only six people come. Do you still hold it?"]
+    m: "Show the product for 40 minutes."
+
+  wl_seasonal_leads:
+    c: [lead_generation]
+    d: easy
+    t: conceptual
+    f: "finding possible customers"
+    q: "Why does it matter at what time of the year you look for customers for a course?"
+    a: "Because people decide at certain times. Parents think about coaching around results and admissions, final-year students before placements begin, and hardly anyone in the week of exams or Diwali. I'd mark on a calendar when they feel the problem, and be there a few weeks before. The same message can bring ten times as many answers in the right week. In the quiet time I prepare and look after contacts."
+    k: ["!People decide at certain times", "Be present a little before", "Uses the quiet time for preparing"]
+    h: ["In which month does this problem hurt most?"]
+    fu: ["How do you find this out for a group that you don't know?"]
+    m: "With enough advertising, you can sell anything at any time."
+
+  wl_referral_partner:
+    c: [lead_generation]
+    d: core
+    t: practical
+    f: "finding possible customers"
+    q: "A tuition teacher often has students who ask about English. You teach only English. How do you work together?"
+    a: "We send each other people who fit: they do maths, I do English. We agree on how: the student is asked first, then I call within a day, and I tell the teacher how it went. If money is paid for it, the student should know. I'd begin with two or three and see whether they're happy, since the teacher's good name is at stake too. A coffee once a month keeps it alive better than a contract."
+    k: ["!Both offer something the other doesn't", "Asks the student, quick contact and feedback", "Money is openly stated, and it starts small"]
+    h: ["What does the teacher risk by recommending you?"]
+    fu: ["You get ten from them, but can't send any back. Is that a problem?"]
+    m: "Pay for each name that the teacher gives you."
+
+  wl_cost_per_customer:
+    c: [lead_generation]
+    d: core
+    t: coding
+    f: "measuring the channels"
+    q: "You spent 12,000 rupees on advertising and got 240 leads and 6 customers, each paying 5,000. Was it worth it?"
+    a: "A lead cost 50, and a customer 2,000. They paid 30,000 together, so 18,000 is left before my other costs: if teaching each costs 2,500, that's 15,000 more, and 3,000 remain. And I called 240 people, perhaps 20 hours. So it's hardly worth it now. It'd be different if customers stay longer or bring friends, or if 12 buy in place of 6. I'd try to improve that step before I spend more."
+    k: ["!Works out 50 per lead and 2,000 per customer", "Includes other costs and working time", "Looks at what would change the result"]
+    h: ["What's left when teaching and your time are paid?"]
+    fu: ["Which would help more: half the price for a lead, or twice as many who buy?"]
+    m: "Yes, because 30,000 is more than 12,000."
+
+  wl_no_leads_day:
+    c: [lead_generation]
+    d: core
+    t: behavioural
+    f: "following up"
+    q: "It's Tuesday, your list is empty, and nobody has given you new contacts. What do you do?"
+    a: "I don't wait. I go through the customers of the last three months and ask three how it's going, as this often brings a name. I look at the old leads that said later. I go to a place where such people are, such as a library or an office building, and talk with ten. And I tell my lead that the list is empty and what I'm doing. In the evening I think about how it could happen, since new contacts have to be found before the old ones run out."
+    k: ["!Becomes active with present contacts and old leads", "Goes where the customers are", "Informs the lead, and plans ahead"]
+    h: ["Who already knows you and is happy with you?"]
+    fu: ["It happens every second week. What do you change?"]
+    m: "Wait until marketing sends new ones."
+
+  wl_personal_scale:
+    c: [lead_generation]
+    d: hard
+    t: design
+    f: "first contact"
+    q: "How do you write 100 first messages that are personal, in a day?"
+    a: "I sort the 100 into five groups with the same problem, and write a good basic message for each. Then the first sentence is really about this person, from two minutes of looking: that's a little over three hours for 100. The rest can stay the same. I read each one before it goes, since a wrong name ruins everything. If I can't find anything to say about someone, perhaps they don't belong on the list."
+    k: ["!Groups with a basic message each", "A real first sentence for each person", "Checks before sending, and removes those who don't fit"]
+    h: ["Which part must be new, and which may stay the same?"]
+    fu: ["How would you use AI for this without inventing things?"]
+    m: "Put the first name into the same message for all."
+
+  wl_inbound_junk:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "qualifying a lead"
+    q: "Half of the people who fill in your form only want a job at your company. How do you deal with that?"
+    a: "First the form: a question what do you need, with I'm looking for a job as a choice, which sends them to the right page. And I'd look at where they come from, since perhaps our advertisement speaks of career and is misunderstood. Those who've already written get a short friendly answer with the link. They're people who'll remember us. Then I count again after two weeks."
+    k: ["!Sorts them in the form itself", "Checks if the advertisement is misunderstood", "Answers them politely"]
+    h: ["What do they read before they fill in the form?"]
+    fu: ["After that you've half as many leads. How do you explain it to your manager?"]
+    m: "Ignore them, as they aren't customers."
+
+  wl_event_choice:
+    c: [lead_generation]
+    d: core
+    t: tradeoff
+    f: "measuring the channels"
+    q: "You can take part in only one of two events: a large fair with 5,000 visitors or a meeting of 60 school heads. How do you choose?"
+    a: "I ask who I have to reach. If I sell to schools, 60 people who decide are worth far more than 5,000 who take a pen. I compare the costs, how long I can speak with each, and what others say who were there last year. For something that private people buy, the fair could be better. I'd set a number beforehand, such as five visits agreed, so I know afterwards whether it was right."
+    k: ["!Decides by who can buy", "Cost and time for each talk", "An aim set beforehand"]
+    h: ["How many of the 5,000 could say yes?"]
+    fu: ["The meeting costs three times as much. Is it still right?"]
+    m: "The larger one, since more people see you."
+
+  wl_reactivate_old_customer:
+    c: [lead_generation]
+    d: easy
+    t: scenario
+    f: "finding possible customers"
+    q: "Why might former customers be a good place to look for new business, and how would you talk to them?"
+    a: "They know us, and I needn't explain who we are. I'd first ask how it went for them after the course and listen, and if something was bad, I'd hear it and not sell. If it's right: we now have something for interviews; would that be useful to you or your brother? I'd look up beforehand when they were with us and with whom. Many companies forget them and spend all their money on strangers."
+    k: ["!They already know and can judge you", "First asks how they've been", "A fitting offer or a name, well prepared"]
+    h: ["When did we last talk with them without wanting something?"]
+    fu: ["One says that they were disappointed at the time. What do you do?"]
+    m: "They've bought already, so they don't need anything more."
+
+  wl_hours_vs_money:
+    c: [lead_generation]
+    d: hard
+    t: tradeoff
+    f: "measuring the channels"
+    q: "You can find customers with your own time or by paid advertising. How do you decide what's better at the start?"
+    a: "At the start I'd use my time, since I learn most from talking with people: which words they use, what they doubt. That makes later advertising better. My time isn't free, though: if a customer takes me ten hours and I count 200 rupees for each, that's 2,000. When I know what works and have no hours left, I pay for advertising. If I begin with money, I pay to find out what a few talks would have told me."
+    k: ["!Own talks teach most at the beginning", "Counts own time as a cost", "Advertising once it's known what works"]
+    h: ["What do you learn from a talk that an advertisement can't tell you?"]
+    fu: ["When would you do it the other way round?"]
+    m: "Advertising saves time, so it's always better."
+
+  wl_handoff_quality:
+    c: [lead_generation]
+    d: core
+    t: debugging
+    f: "qualifying a lead"
+    q: "You bring 40 leads a month, and only one becomes a customer. Your colleague who closes says the leads are bad. How do you find out?"
+    a: "Not by arguing. We take the last ten and go through them together: what did I note, what did they say later? Perhaps I sent people without money for it, or perhaps they were called only after five days. I listen to two of their talks and they to two of mine. Then we agree on three things that must be true before I pass on a lead, and a time within which they call. After a month we count again."
+    k: ["!Looks at real cases together", "Checks both sides, including the speed", "Agrees on common criteria, and measures again"]
+    h: ["At which point did these ten drop out?"]
+    fu: ["It turns out that it was your part. What do you change first?"]
+    m: "Bring 80 leads, so that two become customers."
+
+  wl_polite_exit:
+    c: [lead_generation]
+    d: easy
+    t: scenario
+    f: "first contact"
+    q: "You notice early in a first talk that this person will never need what you offer. How do you end it well?"
+    a: "Openly: from what you say, I don't think that this is right for you, and I don't want to take your time. If I know of something that suits them better, I say it. Then: if you ever know someone who's preparing for interviews, I'd be glad to hear from them. Thank you. It takes a minute, and it leaves a good feeling. Going on out of politeness costs us both half an hour."
+    k: ["!Says honestly that it doesn't fit", "Gives a useful hint", "Short and friendly"]
+    h: ["What would you be glad to hear in their place?"]
+    fu: ["Your lead asks why you broke off the talk. What do you answer?"]
+    m: "Go on, because you never know."

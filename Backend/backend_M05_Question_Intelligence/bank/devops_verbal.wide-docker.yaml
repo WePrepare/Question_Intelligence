@@ -1,0 +1,635 @@
+# =============================================================================
+#  WIDE BANK: Docker (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: devops_verbal
+provenance: generated
+items:
+  wd_image_vs_container:
+    c: [docker]
+    d: intro
+    t: conceptual
+    f: "images and layers"
+    q: "What is the difference between a Docker image and a container?"
+    a: "An image is a read-only template: the files, the dependencies and the default command, built in layers. A container is a running or stopped instance of that image with its own thin writable layer, process and network settings. One image can start many containers, and deleting a container does not touch the image."
+    k: ["!An image is a read-only template", "A container is an instance of it with a writable layer", "Many containers can come from one image"]
+    h: ["Which of the two can you have ten of from the same build?"]
+    fu: ["If I change a file inside a running container, does the image change?"]
+    m: "Changing a file in a container updates its image."
+    s: ["Template versus instance", "Mentions the writable layer"]
+
+  wd_why_docker:
+    c: [docker, virtualisation_and_containers]
+    d: intro
+    t: conceptual
+    f: "images and layers"
+    q: "A friend says their project runs on their laptop but not on the lab machine. How would Docker help?"
+    a: "Docker packages the app with its exact runtime, libraries and settings into one image, so the lab machine runs the same environment as the laptop. The lab machine only needs Docker, not the right Python or Node version. It does not fix everything: secrets, external databases and a different CPU architecture still have to be handled."
+    k: ["!Packages the app with its dependencies into one image", "The same image runs the same way on both machines", "Names something it does not fix, such as config or architecture"]
+    h: ["What usually differs between two machines when code works on only one?"]
+    fu: ["Your laptop is ARM and the lab machine is x86. What happens?"]
+    m: "Docker makes an app faster."
+
+  wd_layer_what:
+    c: [docker]
+    d: intro
+    t: conceptual
+    f: "images and layers"
+    q: "What is a layer in a Docker image, and which Dockerfile instructions create one that adds files?"
+    a: "A layer is a saved set of filesystem changes on top of the layer below. RUN, COPY and ADD create layers that hold files, while instructions such as ENV, CMD and EXPOSE only add metadata. Layers are cached and shared, so two images on the same base store and download that base once."
+    k: ["!A layer is a set of filesystem changes on top of the previous one", "RUN, COPY and ADD add files", "Layers are cached and shared between images"]
+    h: ["What does Docker keep after each step of a build?"]
+    fu: ["Two images share a base. How many times is the base downloaded?"]
+    m: "Every line of a Dockerfile makes the image bigger."
+
+  wd_delete_file_layer:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "images and layers"
+    q: "You download a 500 MB archive in one RUN step and delete it in the next, but the image is still 500 MB bigger. Why?"
+    a: "Layers are immutable. The delete in the second RUN only hides the file with a marker in a new layer, while the first layer still carries it. Download, extract and delete in a single RUN so the archive never lands in a layer, or do it in an earlier stage of a multi-stage build and copy only the result."
+    k: ["!The earlier layer still holds the file, and the delete only hides it", "Do download and delete in the same RUN", "Or use a multi-stage build and copy the result"]
+    h: ["Can a later layer change an earlier one?"]
+    fu: ["How would you find which layer is the big one?"]
+    m: "Deleting a file in a later step gives the space back."
+    s: ["Knows layers are immutable"]
+
+  wd_history_cmd:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "images and layers"
+    q: "An image is much larger than you expected. How do you find out what is taking the space?"
+    a: "Run docker history on the image to see the size each instruction added, or open it with a tool such as dive to browse every layer's files. Usual causes are a heavy base image, build tools left in, package caches, and a COPY that took in things like node_modules or the .git folder."
+    k: ["!Uses docker history or a layer viewer to see size per layer", "Looks at the base image and leftover build tools", "Checks what COPY brought in"]
+    h: ["Which command lists an image's layers with their sizes?"]
+    fu: ["The biggest layer is COPY dot dot. What do you check next?"]
+    m: "docker ps shows how large each image's layers are."
+
+  wd_tag_latest:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "images and layers"
+    q: "What does the tag latest mean on a Docker image, and why do teams avoid it in production?"
+    a: "It is only a default tag name, used when no tag is given. It does not promise the newest version, and it can point to a different image tomorrow. In production that means two servers may run different code and a rollback has no clear target. Teams use a version or commit tag, or pin the digest."
+    k: ["!latest is just the default tag, not a guarantee of newest", "It can move, so deployments are not repeatable", "Uses version or commit tags, or a digest"]
+    h: ["If you pull the same tag next week, must you get the same image?"]
+    fu: ["What does pinning by digest give you that a version tag does not?"]
+    m: "latest always points at the most recently built image."
+
+  wd_digest:
+    c: [docker]
+    d: hard
+    t: conceptual
+    f: "images and layers"
+    q: "Your security team asks you to pin base images by digest instead of by tag. What does that change, and what is the cost?"
+    a: "A digest is a hash of the image's manifest, so it always names exactly the same content, while a tag can be moved to another image. Pinning gives repeatable builds and stops a changed tag from slipping in. The cost is that you no longer get security patches by rebuilding, so you need a tool or routine that updates the digest."
+    k: ["!A digest identifies exact content, a tag can be moved", "Builds become repeatable and safer against a changed tag", "Updates must now be made on purpose"]
+    h: ["What does a hash of the content guarantee?"]
+    fu: ["How would you keep pinned images patched without checking by hand?"]
+    m: "Pinning by digest keeps the image up to date automatically."
+
+  wd_cache_order:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "images and layers"
+    q: "Docker reused the cache for your first four steps and then rebuilt everything after the fifth. What decides that?"
+    a: "For each step Docker checks whether the instruction and its inputs are the same as last time. For COPY and ADD it compares the files' contents. The first step that differs is rebuilt, and because every later step sits on top of it, they are all rebuilt too. So put things that rarely change first and your source code last."
+    k: ["!A step is reused only if its instruction and inputs are unchanged", "COPY compares file contents", "Once one step misses, every later step is rebuilt"]
+    h: ["What sits on top of the layer that changed?"]
+    fu: ["Why does a RUN apt-get update line sometimes reuse old package lists?"]
+    m: "Docker decides about each step on its own, whatever happened before it."
+
+  wd_apt_cache:
+    c: [docker]
+    d: hard
+    t: debugging
+    f: "writing a Dockerfile"
+    q: "Your Dockerfile has apt-get update on one line and apt-get install on the next. Months later you add a package and the install fails with a not found error. Why?"
+    a: "The update line has not changed, so Docker reuses its cached layer with package lists from months ago. The install line did change, so it runs against the old lists and asks for versions the mirror no longer has. Put update and install in the same RUN, joined with &&, so they are always refreshed together, and remove the lists at the end."
+    k: ["!The update layer was cached with old package lists", "The changed install ran against those lists", "Combine both in one RUN"]
+    h: ["Which of the two lines did Docker actually run this time?"]
+    fu: ["Why also remove /var/lib/apt/lists in that same step?"]
+    m: "The mirror must be down."
+    s: ["Explains the stale cache", "Fixes it structurally"]
+
+  wd_cmd_vs_entrypoint:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "writing a Dockerfile"
+    q: "What is the difference between CMD and ENTRYPOINT in a Dockerfile?"
+    a: "ENTRYPOINT sets the program the container always runs. CMD gives default arguments, or the default command if there is no ENTRYPOINT, and anything typed after the image name in docker run replaces CMD. So a tool image might use ENTRYPOINT for the program and CMD for a default flag such as --help."
+    k: ["!ENTRYPOINT is the fixed program", "CMD is the default that run arguments replace", "They combine, with CMD as ENTRYPOINT's default arguments"]
+    h: ["Which of the two does docker run image ls replace?"]
+    fu: ["How do you override ENTRYPOINT when you need a shell for debugging?"]
+    m: "They are two names for the same thing."
+
+  wd_exec_vs_shell:
+    c: [docker]
+    d: hard
+    t: debugging
+    f: "writing a Dockerfile"
+    q: "docker stop takes ten seconds to stop your container every time and your cleanup code never runs. What in the Dockerfile could cause that?"
+    a: "The command is probably in shell form, like CMD node server.js, so a shell is process one and your app is its child. The shell does not pass on the SIGTERM that docker stop sends, so nothing happens until Docker sends SIGKILL after ten seconds. Use the exec form with square brackets so your app is process one and gets the signal, and handle SIGTERM in the app."
+    k: ["!Shell form makes a shell process one, not the app", "SIGTERM never reaches the app, and SIGKILL follows after ten seconds", "Use exec form and handle SIGTERM"]
+    h: ["Which process gets the signal that docker stop sends?"]
+    fu: ["When would you add an init process such as tini?"]
+    m: "docker stop always takes ten seconds."
+    s: ["Knows signals and process one"]
+
+  wd_copy_vs_add:
+    c: [docker]
+    d: easy
+    t: conceptual
+    f: "writing a Dockerfile"
+    q: "Both COPY and ADD put files into an image. Which do you use by default, and why?"
+    a: "Use COPY, because it does one clear thing: it copies files from the build context. ADD also unpacks local tar archives and can fetch URLs, which can surprise a reader. Use ADD only when you want a local archive unpacked, and for downloads prefer RUN with curl plus a checksum so you can verify and clean up."
+    k: ["!COPY by default because it only copies", "ADD also unpacks local archives and fetches URLs", "Use ADD only when that extra behaviour is wanted"]
+    h: ["Which one could unpack a tar file without you asking?"]
+    fu: ["What is the risk of downloading a file from a URL during a build?"]
+    m: "ADD is the newer replacement for COPY."
+
+  wd_workdir:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "writing a Dockerfile"
+    q: "In a Dockerfile you write RUN cd /app and then RUN npm install, but npm runs in the wrong folder. Why, and what should you use?"
+    a: "Each RUN starts a new shell in a new layer, so the cd is forgotten when the first line ends. Use WORKDIR /app, which sets the folder for all the instructions after it and for the container when it starts, and creates the folder if it is missing."
+    k: ["!Each RUN is a separate shell, so cd does not carry over", "WORKDIR sets the folder for later steps", "It also applies when the container runs"]
+    h: ["Does the second RUN remember what the first one did in its shell?"]
+    fu: ["What happens if WORKDIR names a folder that does not exist?"]
+    m: "cd in one RUN applies to the rest of the file."
+
+  wd_arg_vs_env:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "writing a Dockerfile"
+    q: "When would you use ARG and when ENV in a Dockerfile?"
+    a: "ARG exists only while building, for things like a version number passed with --build-arg. ENV is stored in the image and is there in every container started from it, and docker run -e can override it. Neither is a place for secrets: ENV is visible with docker inspect, and ARG values can appear in the image history."
+    k: ["!ARG is available only during the build", "ENV is kept and visible in the running container", "Neither is safe for secrets"]
+    h: ["Which one can the app read when the container is running?"]
+    fu: ["How would you pass a private registry token to the build safely?"]
+    m: "ARG values are hidden, so they are fine for passwords."
+
+  wd_dockerignore:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "writing a Dockerfile"
+    q: "What is a .dockerignore file for, and what would you put in it for a Node project?"
+    a: "It lists paths that should not be sent to the builder as part of the build context. For a Node project: node_modules, .git, logs, build output, and .env files. That makes builds faster, avoids breaking the cache for irrelevant changes, stops the laptop's node_modules from overwriting the image's, and keeps secrets out of the image."
+    k: ["!Excludes files from the build context", "Lists node_modules, .git and .env", "Gives faster builds, a steadier cache and no leaked secrets"]
+    h: ["What does COPY dot dot take if nothing stops it?"]
+    fu: ["Your laptop is a Mac and the image is Linux. What can go wrong if node_modules is copied?"]
+    m: "It only affects Git, like .gitignore."
+
+  wd_expose:
+    c: [docker]
+    d: easy
+    t: conceptual
+    f: "volumes and networks"
+    q: "Your Dockerfile has EXPOSE 8080, but the browser on your laptop still can't reach the app. What is missing?"
+    a: "EXPOSE only documents which port the app listens on. To reach it from the host you must publish it when you run the container, for example with -p 8080:8080, where the first number is the host's port and the second the container's. Also check that the app listens on 0.0.0.0 and not only on localhost inside the container."
+    k: ["!EXPOSE is documentation and does not open the port", "Publish it with -p host:container", "The app must listen on 0.0.0.0"]
+    h: ["Which docker run option connects a host port to a container port?"]
+    fu: ["You map 80:8080. Which one do you type in the browser?"]
+    m: "EXPOSE makes the port reachable from outside."
+
+  wd_localhost_bind:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "volumes and networks"
+    q: "You published port 5000 with -p, the container is running, and curl from the host gives an empty reply or a reset. The app's log says it is listening on 127.0.0.1:5000. What is wrong?"
+    a: "Inside the container, 127.0.0.1 is the container's own loopback. Docker forwards the published port to the container's network interface, so an app bound only to loopback never sees it. Make the app listen on 0.0.0.0 inside the container, for example with a host flag or an environment variable."
+    k: ["!127.0.0.1 inside the container is the container's own loopback", "Published traffic arrives on another interface", "Bind the app to 0.0.0.0"]
+    h: ["Whose localhost is it, the laptop's or the container's?"]
+    fu: ["Is binding to 0.0.0.0 inside the container a security problem?"]
+    m: "The port mapping must be the wrong way round."
+    s: ["Separates container and host loopback"]
+
+  wd_host_db_localhost:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "volumes and networks"
+    q: "Your app in a container connects to a database at localhost:5432, and the database is running on your laptop outside Docker. The connection is refused. Why, and what are your options?"
+    a: "In the container, localhost means the container itself, where no database runs. On Docker Desktop you can use host.docker.internal; on Linux you can map that name to the host gateway or use the host network. A cleaner option for a project is to run the database as another container on the same network and use its name."
+    k: ["!localhost in the container is the container", "host.docker.internal or the host gateway reaches the laptop", "Or run the database as a container on the same network"]
+    h: ["What is listening on port 5432 inside that container?"]
+    fu: ["Why might the database still refuse the connection after you fix the address?"]
+    m: "Containers share the host's localhost by default."
+
+  wd_bridge_dns:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "volumes and networks"
+    q: "Two containers on the default bridge network can't reach each other by name, but on a network you created they can. Why?"
+    a: "Docker runs a built-in DNS server for user-defined networks, so containers there find each other by container name or alias. The default bridge does not have that, only IP addresses, which change. So create a network for each app and connect its containers to it; that also keeps unrelated containers apart."
+    k: ["!User-defined networks have built-in DNS by container name", "The default bridge gives only IP addresses", "A network per app also isolates it"]
+    h: ["What turns a container's name into an address?"]
+    fu: ["Why should you not hard-code a container's IP address?"]
+    m: "Containers can always find each other by name."
+
+  wd_volume_vs_bind:
+    c: [docker]
+    d: core
+    t: tradeoff
+    f: "volumes and networks"
+    q: "When do you use a named volume and when a bind mount?"
+    a: "A named volume is managed by Docker, works the same on every machine and suits data that must survive, such as a database. A bind mount maps a specific host folder into the container, which suits development, where edits on the laptop should appear at once. Bind mounts depend on host paths and permissions, so they are a poor choice for portable production setups."
+    k: ["!Named volumes are managed by Docker and suit persistent data", "Bind mounts map a host folder and suit live editing", "Bind mounts tie you to the host's paths and permissions"]
+    h: ["Which one lets you edit code on the laptop and see it in the container?"]
+    fu: ["How would you back up a named volume?"]
+    m: "A bind mount copies the folder into the container."
+
+  wd_node_modules_mount:
+    c: [docker]
+    d: hard
+    t: debugging
+    f: "volumes and networks"
+    q: "In development you bind-mount your project folder over /app, and the container now says a package is missing although npm install ran during the build. What happened?"
+    a: "The mount hides whatever the image had at /app, including the node_modules installed in the build, and shows the laptop's folder, which may have none. Mount an anonymous or named volume at /app/node_modules so the image's packages stay visible, or install the packages after the mount when the container starts."
+    k: ["!The bind mount hides the image's files at that path", "So the installed node_modules is no longer visible", "Add a volume at node_modules or install at start"]
+    h: ["What can the container see at /app once something is mounted there?"]
+    fu: ["You add a new package later. Why might the old volume still not have it?"]
+    m: "The build must have failed silently."
+    s: ["Understands mounts hide content"]
+
+  wd_container_writable:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "images and layers"
+    q: "Where does data go when a container writes to a file that is not on a volume, and when is it lost?"
+    a: "It goes to the container's own writable layer, using copy-on-write when it changes a file from the image. It survives stopping and starting the same container, but it is gone when the container is removed, and a new container from the image does not have it. Heavy writes there are also slower than on a volume."
+    k: ["!Writes go to the container's writable layer", "They survive a stop but not removal", "Use a volume for data that must last"]
+    h: ["What is the difference between docker stop and docker rm here?"]
+    fu: ["What does copy-on-write mean when you edit a large file from the image?"]
+    m: "Data is lost as soon as the container stops."
+
+  wd_compose_what:
+    c: [docker]
+    d: intro
+    t: conceptual
+    f: "compose"
+    q: "What problem does Docker Compose solve?"
+    a: "It describes several containers that belong together, such as a web app, a database and a cache, in one YAML file with their images, ports, volumes, environment and networks. One command starts or stops them all, and every teammate gets the same setup instead of a page of docker run commands. It is meant for a single machine."
+    k: ["!Describes several containers in one file", "Starts and stops them together with one command", "Runs on one host, so it is mostly for development or small setups"]
+    h: ["What would you type by hand if you had three containers and no Compose?"]
+    fu: ["When would you move from Compose to something like Kubernetes?"]
+    m: "Compose builds one container that holds all the services."
+
+  wd_compose_service_name:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "compose"
+    q: "In a Compose file the services are called web and db. What host name should web use to reach the database, and on which port?"
+    a: "Use db, the service name, because Compose puts both on one network with DNS for service names. Use the port the database listens on inside its container, such as 5432 for PostgreSQL, not the port published to the host. The database does not need a published port for web to reach it."
+    k: ["!Uses the service name db as the host", "Uses the container port, not the published one", "No published port is needed between services"]
+    h: ["Does traffic between the two containers go through the laptop's ports?"]
+    fu: ["You map 5433:5432. Which port does web use?"]
+    m: "web must connect to localhost because they run on one machine."
+
+  wd_depends_on:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "compose"
+    q: "Your web service has depends_on the database, yet it still crashes at start because the database refuses connections. Why?"
+    a: "By default depends_on only waits until the database container has started, not until the database is ready to accept connections. Add a healthcheck to the database and use depends_on with the condition service_healthy, and also make the app retry with a short delay, because the database can restart later as well."
+    k: ["!depends_on alone waits for start, not readiness", "Add a healthcheck with condition service_healthy", "The app should still retry"]
+    h: ["Is a started container the same as a ready database?"]
+    fu: ["Why keep the retry in the app even with a healthcheck?"]
+    m: "depends_on guarantees the database is ready."
+    s: ["Fixes both the start and the app"]
+
+  wd_healthcheck:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "compose"
+    q: "What does a HEALTHCHECK do, and what makes a good one for a web service?"
+    a: "Docker runs the given command at intervals inside the container and marks it healthy or unhealthy by its exit code. A good check is quick and asks the app something real, such as a request to a health endpoint, with a sensible timeout, a few retries and a start period. Plain Docker only records the status; an orchestrator or Compose acts on it."
+    k: ["!Runs a command at intervals and marks the container healthy or not", "Asks the app something real and stays quick", "Docker itself only reports the status, others act on it"]
+    h: ["The process is running. Does that prove the app answers?"]
+    fu: ["Should the health endpoint check the database too?"]
+    m: "An unhealthy container is restarted by Docker automatically."
+
+  wd_restart_policy:
+    c: [docker]
+    d: easy
+    t: conceptual
+    f: "compose"
+    q: "What do Docker's restart policies do, and which one would you choose for a web server on a single machine?"
+    a: "They decide whether Docker starts a container again when it exits: no, on-failure, always and unless-stopped. For a web server I would use unless-stopped, so it comes back after a crash or a reboot but stays down if I stopped it on purpose. A policy hides crash loops, so I would still watch the logs and the restart count."
+    k: ["!The policy decides if an exited container starts again", "unless-stopped suits a server on one machine", "Restarts can hide a crash loop, so watch for them"]
+    h: ["What should happen after the machine reboots?"]
+    fu: ["What is the difference between always and unless-stopped?"]
+    m: "Restart policies fix the reason the container crashed."
+
+  wd_multistage:
+    c: [docker]
+    d: core
+    t: conceptual
+    f: "small and secure images"
+    q: "What is a multi-stage build, and why does it make a Go or React image so much smaller?"
+    a: "A Dockerfile can have several FROM lines. An early stage has the compiler and packages and builds the app; the last stage starts from a small base and copies in only the result, such as a Go binary or static files. The build tools, sources and caches never reach the final image, so it is smaller and has less to attack."
+    k: ["!Several FROM stages, with the last one shipped", "Only the built result is copied into the final stage", "Build tools and sources stay out, so the image is smaller and safer"]
+    h: ["Does the finished app need the compiler to run?"]
+    fu: ["What would the final base be for static files, and for a Go binary?"]
+    m: "Multi-stage builds compress the layers."
+
+  wd_alpine:
+    c: [docker]
+    d: hard
+    t: tradeoff
+    f: "small and secure images"
+    q: "A teammate switches your Python image from the slim base to Alpine to save space, and now builds take ten minutes and one library behaves oddly. What is going on?"
+    a: "Alpine uses musl instead of glibc. Some Python wheels are built only for glibc, so pip compiles those packages from source, which is slow and needs build tools. musl also differs in small ways, such as DNS and thread stack size. For Python, the slim Debian base is often the better trade: a little larger, but it uses ready-made wheels."
+    k: ["!Alpine uses musl, not glibc", "Missing wheels are compiled from source, so builds are slow", "Slim is often a better balance for Python"]
+    h: ["What does pip do when no ready-made package fits the system?"]
+    fu: ["For which kinds of apps is Alpine a good choice?"]
+    m: "The smallest base image is always the best."
+    s: ["Knows musl versus glibc"]
+
+  wd_nonroot:
+    c: [docker]
+    d: core
+    t: practical
+    f: "small and secure images"
+    q: "Why should a container not run as root, and how do you change it in the Dockerfile?"
+    a: "Root in a container is by default the same user id as root on the host, so a breakout or a careless mount does far more damage. Create a user in the Dockerfile, give it the folders it must write to, and add a USER line before the command. On older Docker versions the app must then also listen on a port above 1024."
+    k: ["!Root in the container maps to root on the host by default", "Creates a user and switches with USER", "Gives it ownership only of what it must write"]
+    h: ["If someone escapes the container, who are they on the host?"]
+    fu: ["Your app now can't write to its log folder. What do you do?"]
+    m: "Containers are isolated, so running as root is harmless."
+
+  wd_secret_in_layer:
+    c: [docker]
+    d: hard
+    t: scenario
+    f: "small and secure images"
+    q: "A teammate copied a private key into the image, used it to clone a repository, and removed it in the next line. Is the key safe now?"
+    a: "No. The key is still in the layer created by the COPY, and anyone who can pull the image can extract it. Treat it as leaked: revoke it, rebuild without it and delete the old image from the registry. In future use BuildKit secret or SSH mounts, which are available during one RUN and never stored in a layer."
+    k: ["!The key is still in the earlier layer", "Revoke or rotate it, because the image may have been pulled", "Use build secrets or SSH mounts in future"]
+    h: ["What does deleting a file in a later layer really do?"]
+    fu: ["Would a multi-stage build have protected the key?"]
+    m: "Removing the file in the next instruction deletes it from the image."
+    s: ["Rotates first"]
+
+  wd_scan:
+    c: [docker]
+    d: core
+    t: practical
+    f: "small and secure images"
+    q: "Your registry reports 40 vulnerabilities in an image you built. How do you deal with them?"
+    a: "Sort them by severity and by whether the package is used and has a fix. Most often they come from the base image, so rebuild on its newest patch version first. Then remove packages the app does not need, or use a smaller base, and update your own dependencies. Add the scan to the pipeline so new images are checked, and record any accepted risks with a reason."
+    k: ["!Prioritises by severity, use and available fix", "Updates or slims the base image first", "Puts the scan in the pipeline and records accepted risks"]
+    h: ["Did you write the packages that are vulnerable?"]
+    fu: ["A critical one has no fix yet. What do you do?"]
+    m: "Any image with a vulnerability must be taken down at once."
+
+  wd_exec_debug:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "volumes and networks"
+    q: "A container is running but the app answers with errors. Which Docker commands help you look inside, and in what order?"
+    a: "Start with docker logs to read what the app printed. Then docker ps and docker inspect for its state, ports, mounts and environment, and docker stats for memory and CPU. If that is not enough, open a shell with docker exec -it and check files, environment and network from inside. Do not fix things by hand there, because the change is lost with the container."
+    k: ["!Reads docker logs first", "Uses inspect or stats to check settings and resources", "Uses exec to look inside, without fixing by hand"]
+    h: ["Where does the app's printed output go?"]
+    fu: ["The image has no shell. How do you debug it?"]
+    m: "You should fix the file inside the container and leave it running."
+
+  wd_exits_immediately:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "writing a Dockerfile"
+    q: "You run a container and it exits at once with code 0, though you expected a server. What are the likely reasons?"
+    a: "A container lives only as long as its main process. Exit code 0 means that process finished normally, so the command was probably not a long-running server: a shell with nothing to do, a script that starts the server in the background and ends, or the wrong CMD. Check docker logs and the command, and run the server in the foreground."
+    k: ["!A container stops when its main process ends", "Code 0 means it finished normally rather than crashed", "Run the server in the foreground"]
+    h: ["What keeps a container alive?"]
+    fu: ["What would exit code 137 tell you instead?"]
+    m: "A container keeps running until you stop it."
+
+  wd_exit_137:
+    c: [docker]
+    d: hard
+    t: debugging
+    f: "volumes and networks"
+    q: "A container keeps dying with exit code 137 under load. What does that code mean and how do you investigate?"
+    a: "137 is 128 plus 9, so the process was killed with SIGKILL. Under load the usual reason is that it went over its memory limit and the kernel's out-of-memory killer ended it. docker inspect shows OOMKilled, and docker stats shows memory use. Then find out whether the limit is too low, the app leaks, or a runtime such as the JVM is not set to respect the limit."
+    k: ["!137 means killed by SIGKILL", "Check OOMKilled in docker inspect", "Decide between raising the limit, fixing a leak or tuning the runtime"]
+    h: ["What is 137 minus 128?"]
+    fu: ["docker stop also sometimes gives 137. When?"]
+    m: "137 is an error code from the application."
+
+  wd_limits:
+    c: [docker]
+    d: core
+    t: practical
+    f: "volumes and networks"
+    q: "One container on a shared server uses all the memory and the others slow down. How do you stop that?"
+    a: "Give it limits when you start it, for example --memory and --cpus, or the same settings in Compose. By default a container may use everything the host has. With a memory limit the container itself is killed if it goes over, instead of the host suffering, so set the limit from measured use with some room, and find out why it grows."
+    k: ["!Containers have no limits by default", "Set memory and CPU limits", "Base them on measured use and check for a leak"]
+    h: ["What is the default memory limit of a container?"]
+    fu: ["What happens to the process when it passes the memory limit?"]
+    m: "Docker shares memory equally between containers."
+
+  wd_logs_disk:
+    c: [docker]
+    d: core
+    t: scenario
+    f: "volumes and networks"
+    q: "A server's disk is full, and the biggest files are under Docker's containers folder with names ending in json.log. What happened and how do you prevent it?"
+    a: "The default json-file log driver keeps everything the containers print, with no size limit. A chatty container fills the disk. Set max-size and max-file for logs, in the daemon settings or per container, then recreate the containers, or send logs to a central service. Truncate the big file now for quick relief, and reduce the log level that caused it."
+    k: ["!The default log driver keeps output without a limit", "Set max-size and max-file or ship logs elsewhere", "Existing containers must be recreated to pick it up"]
+    h: ["Where does Docker keep what a container prints?"]
+    fu: ["Why does changing the daemon setting not fix the running container?"]
+    m: "Docker removes old logs by itself."
+
+  wd_prune:
+    c: [docker]
+    d: easy
+    t: practical
+    f: "images and layers"
+    q: "Your laptop has 60 GB taken by Docker. What is using it, and how do you clean up without losing anything important?"
+    a: "docker system df shows the split between images, containers, volumes and build cache. Usually it is old image versions, stopped containers and build cache. docker system prune removes stopped containers, unused networks, dangling images and cache. I would be careful with the volumes option, because unused volumes may hold a database I still want."
+    k: ["!Checks with docker system df first", "Prunes stopped containers, dangling images and cache", "Is careful with volumes, which may hold data"]
+    h: ["Which of those things can be rebuilt, and which cannot?"]
+    fu: ["What is a dangling image?"]
+    m: "Pruning is always safe because Docker keeps anything important."
+
+  wd_registry:
+    c: [docker]
+    d: intro
+    t: conceptual
+    f: "images and layers"
+    q: "What is a container registry, and what happens when you push and pull an image?"
+    a: "A registry stores images so other machines can get them, such as Docker Hub or a private one from a cloud provider. Pushing uploads the layers the registry does not have yet, plus a manifest that lists them under a tag. Pulling reads the manifest and downloads only the layers missing on that machine."
+    k: ["!Stores and serves images to other machines", "Push uploads missing layers and a manifest", "Pull downloads only the layers not already there"]
+    h: ["Why is the second push of the same app so much faster?"]
+    fu: ["Why would a company run a private registry?"]
+    m: "Every push uploads the whole image again."
+
+  wd_ci_build:
+    c: [docker, ci_cd]
+    d: core
+    t: design
+    f: "images and layers"
+    q: "Design a pipeline that builds a Docker image and gets it to production. What are the steps, and which image do you deploy?"
+    a: "On each merge, run the tests, build the image once, tag it with the commit hash, scan it and push it to the registry. Then deploy that same image to staging and, after checks, the same one to production, changing only configuration. Rebuilding for production would mean running something nobody tested. Keep the previous tag for a quick rollback."
+    k: ["!Builds once and promotes the same image", "Tags it with the commit and scans it", "Changes only configuration between environments"]
+    h: ["If you rebuild for production, is it the thing you tested?"]
+    fu: ["How do you roll back in one step?"]
+    m: "Each environment should build its own image."
+    s: ["Build once, deploy many"]
+
+  wd_config_env:
+    c: [docker]
+    d: core
+    t: design
+    f: "writing a Dockerfile"
+    q: "The same image must run in testing and production with different databases. Where do the settings go?"
+    a: "Outside the image. Pass them when the container starts, as environment variables or mounted config files, and take secrets from a secret store. The image stays identical everywhere, which is what makes testing it meaningful. Defaults that are safe can live in the image, but never production passwords."
+    k: ["!Settings are given at run time, not baked in", "The same image is used in every environment", "Secrets come from a secret store or mount"]
+    h: ["What would you have to do if the database address were inside the image?"]
+    fu: ["What is the downside of putting secrets in environment variables?"]
+    m: "Build one image per environment with the right settings inside."
+
+  wd_pid_namespace:
+    c: [docker, virtualisation_and_containers]
+    d: hard
+    t: conceptual
+    f: "small and secure images"
+    q: "Containers feel like small machines but share one kernel. Which Linux features make that possible, and what does each do?"
+    a: "Namespaces give a container its own view of processes, network, mounts, users and host name. Control groups limit and count what it may use, such as memory and CPU. A layered filesystem gives it its own files cheaply. Extra limits come from capabilities and seccomp. Because the kernel is shared, a kernel bug can cross the boundary, unlike with separate virtual machines."
+    k: ["!Namespaces isolate what a process can see", "Control groups limit what it can use", "The kernel is shared, so isolation is weaker than a VM"]
+    h: ["One feature hides things and another limits things. Which is which?"]
+    fu: ["If you run ps on the host, do you see the container's processes?"]
+    m: "Each container runs its own small kernel."
+    s: ["Names both mechanisms"]
+
+  wd_compose_override:
+    c: [docker]
+    d: core
+    t: practical
+    f: "compose"
+    q: "You want live reload and a debugger in development but not in production, using Compose. How do you organise the files?"
+    a: "Keep a base file with what is common, and an override file for development that adds the bind mount, the debug port and the development command. Compose merges docker-compose.override.yml automatically, and production uses the base plus a production file named with -f. That way the difference between environments is small and visible."
+    k: ["!Base file plus an override for development", "Development adds mounts, debug port and command", "Production names its files explicitly"]
+    h: ["Which settings are the same in both?"]
+    fu: ["What is a Compose profile, and when is it simpler?"]
+    m: "You need two unrelated Compose files, copied by hand."
+
+  wd_down_v:
+    c: [docker]
+    d: easy
+    t: debugging
+    f: "compose"
+    q: "After a teammate ran docker compose down with the -v option, the local database is empty. What did that option do?"
+    a: "docker compose down removes the containers and networks but keeps named volumes. Adding -v also removes the volumes declared in the file, and the data was in one of them. For local work, reload it from a seed script or a dump. Use plain down, or stop, when you want to keep the data."
+    k: ["!down removes containers and networks but keeps named volumes", "-v also deletes the volumes", "Restore from a seed or dump, and use stop or plain down"]
+    h: ["Where was the database keeping its files?"]
+    fu: ["How would you make a fresh database easy to recreate for everyone?"]
+    m: "docker compose down always deletes the data."
+
+  wd_socket_mount:
+    c: [docker]
+    d: hard
+    t: scenario
+    f: "small and secure images"
+    q: "A monitoring tool asks you to mount the Docker socket into its container. Why should that make you stop and think?"
+    a: "The socket is the Docker daemon's control interface. Whoever can use it can start a privileged container that mounts the host's whole disk, so it is effectively root on the host. Only give it to a tool you trust, prefer a proxy that allows only the read calls it needs, or use a tool that does not need the socket. Mounting it read-only does not limit what can be sent through it."
+    k: ["!Access to the socket is effectively root on the host", "A read-only mount does not limit the API calls", "Use a filtering proxy or an alternative"]
+    h: ["What could a container do if it could start other containers?"]
+    fu: ["Why do CI systems often need this, and what are the alternatives?"]
+    m: "Mounting the socket read-only makes it safe."
+    s: ["Sees the privilege escalation"]
+
+  wd_buildx_arch:
+    c: [docker]
+    d: core
+    t: debugging
+    f: "images and layers"
+    q: "You build an image on an Apple Silicon laptop, and on the server the container fails with exec format error. What is wrong?"
+    a: "The image holds binaries for ARM and the server's processor is x86. Build for the server's platform with the platform option, such as linux/amd64, or use buildx to build a multi-architecture image so each machine pulls the right one. Building in the pipeline on the same architecture as the servers avoids the surprise."
+    k: ["!The image was built for a different processor architecture", "Build with the right platform or multi-architecture", "Or build in CI on the server's architecture"]
+    h: ["What kind of processor does each machine have?"]
+    fu: ["Why is building for the other architecture on a laptop slow?"]
+    m: "The server's Docker version is too old."
+
+  wd_copy_requirements:
+    c: [docker]
+    d: core
+    t: optimisation
+    f: "writing a Dockerfile"
+    q: "In a Python Dockerfile, why do people copy requirements.txt and install packages before copying the rest of the code?"
+    a: "Because the source changes on almost every build and the requirements rarely do. If everything is copied first, any edit breaks the cache and all packages are installed again. Copying only requirements.txt first means the install layer is reused until that file changes, so most builds take seconds."
+    k: ["!Dependencies change less often than source", "Copying only the requirements file keeps the install layer cached", "Builds after a code edit are much faster"]
+    h: ["Which copy step changes on every commit?"]
+    fu: ["What would the same idea look like for a Java project with Maven?"]
+    m: "pip needs requirements.txt to be in its own layer to work."
+
+  wd_save_state_commit:
+    c: [docker]
+    d: core
+    t: tradeoff
+    f: "writing a Dockerfile"
+    q: "A colleague installs tools in a running container and saves it with docker commit. Why is a Dockerfile the better way?"
+    a: "A committed image does not say how it was made, so nobody can review it, rebuild it with patched packages, or see what changed. It also catches leftovers such as caches, logs and secrets. A Dockerfile is text under version control: repeatable, reviewable and cached. Commit is fine for saving a broken state to study."
+    k: ["!A committed image is not repeatable or reviewable", "It may include leftovers or secrets", "A Dockerfile is versioned and can be rebuilt"]
+    h: ["In six months, how would you rebuild that image with security updates?"]
+    fu: ["When is docker commit useful?"]
+    m: "docker commit writes a Dockerfile for you."
+
+  wd_orchestrate_when:
+    c: [docker, virtualisation_and_containers]
+    d: hard
+    t: tradeoff
+    f: "compose"
+    q: "Your app runs well on one server with Docker Compose. What signs would tell you it is time for an orchestrator, and what would you try first?"
+    a: "Signs are needing several machines, releases without downtime, automatic replacement when a machine dies, or scaling with load. An orchestrator brings those, plus a lot to learn and run. First I would try a bigger machine, a managed container service from the cloud provider, or a second server behind a load balancer. The team's time to operate it matters as much as the features."
+    k: ["!Needs several hosts, zero-downtime releases or self-healing", "Weighs the cost of running an orchestrator", "Tries a simpler or managed step first"]
+    h: ["What happens to your app tonight if that server dies?"]
+    fu: ["What would you lose by moving to Kubernetes too early?"]
+    m: "Every production app needs Kubernetes."
+    s: ["Weighs cost against need"]
+
+  wd_expose_db_port:
+    c: [docker]
+    d: core
+    t: scenario
+    f: "volumes and networks"
+    q: "Your Compose file publishes the database's port 5432 on a cloud server, and the logs show login attempts from strangers. What do you change?"
+    a: "Remove the published port: the app reaches the database over the Compose network without it. Publishing binds to all interfaces, and Docker's own firewall rules can bypass a simple host firewall such as ufw. If you need access from your laptop, bind it to 127.0.0.1 on the server and use an SSH tunnel. Then change the password and check for successful logins."
+    k: ["!Remove the published port, since containers reach it internally", "Docker's rules can bypass the host firewall", "Use 127.0.0.1 with a tunnel for access, and check for a breach"]
+    h: ["Who needs to reach the database from outside the server?"]
+    fu: ["Why did the firewall not block it?"]
+    m: "A strong password is enough, so the port can stay open."
+    s: ["Closes it, then checks for damage"]
+
+  wd_tmpfs:
+    c: [docker]
+    d: hard
+    t: conceptual
+    f: "volumes and networks"
+    q: "When would you use a tmpfs mount instead of a volume?"
+    a: "A tmpfs mount lives in the host's memory and disappears when the container stops. It suits short-lived or sensitive files that should never touch the disk, such as a decrypted secret, or scratch files that need to be fast, and it lets you run the container with a read-only filesystem. It uses memory, so give it a size limit, and never keep data there you need later."
+    k: ["!It is stored in memory and gone when the container stops", "Suits sensitive or temporary files", "Uses memory, so set a size limit"]
+    h: ["Where would you put a file you never want written to disk?"]
+    fu: ["How does it help with a read-only container?"]
+    m: "tmpfs is a faster place to keep a database."

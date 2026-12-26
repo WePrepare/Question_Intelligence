@@ -1,0 +1,502 @@
+# =============================================================================
+#  WIDE BANK: Persuasion and negotiation (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  wn_what_do_they_want:
+    c: [negotiation_and_persuasion]
+    d: intro
+    t: conceptual
+    f: "understanding the other side"
+    q: "Before you try to convince somebody, what do you try to find out about them?"
+    a: "What they want to achieve, what worries them, who else decides, and what they've tried already. I ask open questions and listen more than I speak. The same idea can be right for two people for different reasons: one wants to save time, the other wants to look good to the head. If I don't know the reason, I'm only repeating my own."
+    k: ["!Their aims and worries", "Who else decides", "What they tried before", "Asks and listens first"]
+    h: ["Why would they say yes, in their words and not in yours?"]
+    fu: ["What do you do when the person doesn't want to tell you?"]
+    m: "You need the strongest arguments ready before you meet them."
+
+  wn_persuade_teacher:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: behavioural
+    f: "understanding the other side"
+    q: "Tell me about a time you changed somebody's mind."
+    a: "Our professor wanted a paper exam for the lab. I asked what worried them: cheating. So I didn't talk about how good computers are, but showed a set-up without internet and with different questions for each student, and offered to run it for one group first. It worked for that group, and next term all used it. What helped was solving their worry, and not my wish."
+    k: ["!Found the other person's real worry", "Answered it with something definite", "Offered a small trial"]
+    h: ["What was the real reason for their first no?"]
+    fu: ["Tell me about a time it didn't work. Why?"]
+    m: "I kept on asking until they agreed."
+    s: ["A specific story with a result"]
+
+  wn_interests_positions:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: conceptual
+    f: "understanding the other side"
+    q: "What's the difference between what someone demands and what they need? Give an example."
+    a: "The demand is what they say; the need is why. A client demands delivery on Friday. The reason may be a meeting on Monday, where they want to show something. Then a working part on Friday can meet the need, though the demand isn't met. If I only fight about the date, one of us loses. The question what would you do with it on Friday opens more ways."
+    k: ["!The demand is the stated wish, the need is the reason", "An example that shows both", "Knowing the need opens other solutions"]
+    h: ["What would they do with it if they got it?"]
+    fu: ["How do you ask why without sounding like a teacher?"]
+    m: "What people demand is what they need."
+
+  wn_objection_think:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "A customer says: I need to think about it. What do you answer?"
+    a: "That's fine, and I mean it. Then: so that I can help you think, what would you still like to be sure about, the price, the timing or whether it suits your child? Often there's one real question behind it. If they do want time, we agree on when we talk again, such as Thursday at five, and I send what they need for it. I don't press, since a yes made under pressure is taken back."
+    k: ["!Accepts it and asks what's still open", "Agrees on a definite next contact", "No pressure"]
+    h: ["What haven't they told you yet?"]
+    fu: ["On Thursday they say the same again. What now?"]
+    m: "Offer a discount that ends today."
+
+  wn_objection_competitor:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "A customer says that your competitor offers the same for less. How do you react?"
+    a: "I don't speak badly of the other. I ask what's included in that offer and what matters most to them. Then I compare honestly: they're cheaper by 2,000, and we have weekly doubt classes and small groups. If they don't need that, the other may be the better choice, and I say so. If they do, the difference in price has a reason. I check facts first, since the offer may be old."
+    k: ["!Asks what's included and what matters", "Compares honestly without insults", "Admits when the other fits better"]
+    h: ["Is it really the same thing?"]
+    fu: ["The competitor really is better and cheaper. What do you do?"]
+    m: "Match the lower price immediately."
+
+  wn_objection_no_time:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: scenario
+    f: "handling an objection"
+    q: "Someone says: I have no time for this now. How do you tell a real reason from a polite no?"
+    a: "I take it as true first and make it small: would two minutes on Thursday evening suit you better? A busy person usually names a time. If they avoid each suggestion, it's probably a no, so I ask openly: is it the wrong moment, or is it not for you? Both answers are fine. People are glad if they may say no, and I don't waste their time or mine."
+    k: ["!Offers another definite time", "Asks openly if it's really a no", "Accepts a no"]
+    h: ["What does someone say who's really interested but busy?"]
+    fu: ["How many times would you try before you stop?"]
+    m: "No time always means no interest."
+
+  wn_objection_trust:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "A parent says: I've been cheated by an online course before. How do you respond?"
+    a: "I don't defend online courses. I ask what happened, and listen. Then I show what they can check for themselves: talk to two parents of present students, sit in a class for a day, and read the refund rule before paying. I say plainly what we don't promise, such as a rank. Trust comes from what they can check, not from my words, and it needs time, so I don't push for today."
+    k: ["!Listens to what happened", "Offers proof they can check themselves", "Says honestly what isn't promised"]
+    h: ["What would you want to see if you had been cheated?"]
+    fu: ["They ask you to promise a good result. What do you say?"]
+    m: "Assure them that your company is the best and most trusted."
+
+  wn_authority_boss:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: scenario
+    f: "handling an objection"
+    q: "You've convinced someone, but they say: I have to ask my husband. What do you do next?"
+    a: "That's normal, as it's a decision for both. I ask what the other person will most likely want to know, and give them something for it: one page with price, times and the refund rule. I offer a short call with both together. I don't tell them to decide alone or make fun of it. And we set when we speak again. If I'd asked at the beginning who decides, I could have invited both."
+    k: ["!Respects the joint decision", "Gives material or offers to speak with both", "Agrees on a next contact", "Asks earlier who decides"]
+    h: ["What will the other person ask at home?"]
+    fu: ["How would you find this out at the start without being rude?"]
+    m: "Convince them that they can decide by themselves."
+
+  wn_benefit_feature:
+    c: [negotiation_and_persuasion]
+    d: intro
+    t: conceptual
+    f: "framing value"
+    q: "What's the difference between a feature and a benefit? Show it with a phone."
+    a: "A feature is what it has: a 5,000 mAh battery. A benefit is what this does for the person: you don't have to look for a charger on a long day of travel. For someone who works at a desk with a charger, it's no benefit at all. So I ask about their day first and then speak about the two features that matter to it, not all twenty."
+    k: ["!A feature describes the product", "A benefit is what it does for this person", "Choose by what the person needs"]
+    h: ["So what? What does this number change in their day?"]
+    fu: ["Name a feature that would be a drawback for some people."]
+    m: "The more features you list, the more convincing you are."
+
+  wn_value_number:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: practical
+    f: "framing value"
+    q: "How do you explain the value of something that costs 30,000 rupees to somebody who earns 40,000 a month?"
+    a: "First I ask whether it's right for them at all, since for many it would be too much. If it is, I compare with what it replaces: tuition for 3,000 a month is 36,000 a year. I say the full price at once, not only per day, and which cheaper ways exist. If they'd have to borrow, I'd say to try the free material first. A customer who can't pay it back becomes an unhappy one."
+    k: ["!Checks if it suits them and they can afford it", "Compares with a real alternative", "States the full price honestly"]
+    h: ["What do they spend now for the same purpose?"]
+    fu: ["Your manager wants you to sell the loan. What do you do?"]
+    m: "Say it's only 82 rupees a day, less than a coffee."
+
+  wn_story_or_data:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: tradeoff
+    f: "framing value"
+    q: "What convinces people more: a story or numbers?"
+    a: "It depends on who and what for. A story of one person lets people imagine it and is remembered. Numbers show that it isn't just one lucky case. I use one real story and one number that belongs to it: Ravi went from 40 to 65; of 80 students like Ravi, half improved by 10 or more. The story must be typical and true. Choosing the best case and hiding the rest is misleading."
+    k: ["!A story makes it easy to imagine", "Numbers show how typical it is", "Uses both, honestly"]
+    h: ["What would you still doubt after hearing only a story?"]
+    fu: ["What do you do if your numbers are weak?"]
+    m: "Stories always work better, because people decide by feeling."
+
+  wn_one_slide:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: practical
+    f: "framing value"
+    q: "You may show only one slide to win support for a college event. What's on it?"
+    a: "One sentence saying what it is and for whom, what the sponsor gets, such as 600 students at your stall for a day, a photo from last year, and what I'd like from them: 25,000 rupees by 10 January. The aims of the club and our history aren't on it. I'd check it with someone who doesn't know us: after five seconds, what do they think I want?"
+    k: ["!What it is and for whom", "What the other side gains", "One clear request"]
+    h: ["What does the sponsor want to know first?"]
+    fu: ["They ask how many of last year's visitors came back. You don't know. What do you say?"]
+    m: "Everything about the event, as it's the only slide."
+
+  wn_walkaway_def:
+    c: [negotiation_and_persuasion]
+    d: intro
+    t: conceptual
+    f: "knowing your walk-away"
+    q: "What does it mean to know your walk-away before a negotiation, and why does it help?"
+    a: "It's the point where no deal is better for me than this one, and it comes from my best other choice. If I have another offer of 5 lakh, I shouldn't accept 4.5 without other gains. Knowing it makes me calm: I can say no without fear, and don't agree to something because I'm tired. I write it down before, since in the talk one is tempted to move it."
+    k: ["!The limit at which no deal is better", "It comes from the best alternative", "Protects against a bad deal under pressure"]
+    h: ["What will you do if you don't agree at all?"]
+    fu: ["How do you improve your position before the talk?"]
+    m: "The walk-away is the price you open with."
+
+  wn_salary_talk:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "knowing your walk-away"
+    q: "A company offers you 6 lakh, and you had hoped for 7. How do you talk about it?"
+    a: "I thank them and say that I'd like to work there. Then I give a reason, not only a wish: for this role with these skills, 6.5 to 7.5 is usual, and I've finished two projects in exactly this field. Is there room? If not, I ask about other things: a review after six months, a joining bonus, or the place of work. I know before what I'd accept, and I don't invent another offer."
+    k: ["!Friendly, with a reason from facts", "Asks about more than salary", "Knows their limit and doesn't lie"]
+    h: ["What else besides salary has value for you?"]
+    fu: ["They say: take it or leave it by tomorrow. What do you do?"]
+    m: "Say that you have a better offer, even if you don't."
+
+  wn_bluff:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: tradeoff
+    f: "knowing your walk-away"
+    q: "Would you say in a negotiation that you have another offer if you don't?"
+    a: "No. If they ask for it in writing or say then take it, I've lost both the deal and their trust. And the world is small. I can say what's true: I'm talking with others, this is below what I'd planned, or I need to think. True alternatives are stronger, so I'd use the time to get a real one. I also needn't tell everything: I can say I'd rather not share my limit."
+    k: ["!No, because it can be found out and costs trust", "Truthful statements can be firm as well", "Not telling everything isn't lying"]
+    h: ["What if they answer: congratulations, then take that one?"]
+    fu: ["Where do you draw the line between keeping quiet and misleading?"]
+    m: "Everybody does it, so it's part of the game."
+
+  wn_discount_ask:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "knowing your walk-away"
+    q: "A regular customer asks for 20 percent off. You're allowed to give 10. What do you do?"
+    a: "I don't say 10 at once. I ask what's behind it: is the budget smaller, or did they see another price? Then I try to give something for something: 10 percent if they pay for the year now, or a smaller package at their price. If I just give in, they learn that asking works and that my price wasn't honest. If it can't be done, I say so kindly and explain why."
+    k: ["!Finds the reason first", "Exchanges a discount for something", "Says clearly where the limit is"]
+    h: ["What could they give you in return?"]
+    fu: ["They threaten to leave. Does your answer change?"]
+    m: "Give 10 percent straight away to show goodwill."
+
+  wn_silence_after:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "knowing your walk-away"
+    q: "You named your price, and the other person says nothing. What do you do?"
+    a: "Nothing, for a few seconds. They're thinking. Many people get nervous and lower the price themselves before anybody has asked. If it goes on, I ask an open question: how does that fit with what you had planned? Then I hear whether it's the price or something else. I use silence to give time, not as a trick to make someone uncomfortable."
+    k: ["!Bears the silence and doesn't lower the price", "Then asks an open question", "Gives the other time to think"]
+    h: ["Who has asked you for a lower price so far?"]
+    fu: ["What if they only say hmm, that's a lot?"]
+    m: "Quickly explain why it's a fair price."
+
+  wn_group_convince:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "understanding the other side"
+    q: "Your project group wants to use a tool that you think is wrong. How do you try to change their minds?"
+    a: "I ask first what they like about it, since they may see something I don't. Then I say my worry as a definite case: with 5,000 rows it took 40 seconds when I tried it. I suggest an hour in which we try both with our real data, and agree beforehand on what decides. If it goes against me, I go along fully. If I was right, I don't say I told you so."
+    k: ["!Understands their reasons first", "A definite test in place of opinions", "Goes along with the result"]
+    h: ["What could both sides accept as proof?"]
+    fu: ["There's no time for a test. What now?"]
+    m: "Explain it again until they understand."
+
+  wn_email_cold:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: practical
+    f: "framing value"
+    q: "Write what you'd say in a short email to a shop owner who doesn't know you, to get a first talk."
+    a: "Subject: your Saturday queue. I was in your shop on Saturday and waited 12 minutes to pay. We help three shops nearby to cut this by half with a second payment point on a phone. May I show it to you for ten minutes on Tuesday or Wednesday morning? If it isn't for you, just say no. It's about them, has one proof and one small request, and it's easy to refuse."
+    k: ["!Begins with something about them", "One proof", "One small and definite request"]
+    h: ["Why should they read the second sentence?"]
+    fu: ["How would you write the second email if no answer comes?"]
+    m: "Introduce your company and list all its products."
+
+  wn_yes_but_later:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "A principal likes your programme, but says: next year. How do you react?"
+    a: "I find out whether it's a real date or a polite no: what would have to happen before then? If it's the budget in April, I offer to help with the application in February, and write that down. I suggest something small that's possible now, such as one class for a month without cost, so that they've seen results before the decision. And I ask if I may report in January."
+    k: ["!Asks what must happen until then", "Agrees on definite steps and dates", "Offers a small start now"]
+    h: ["When is next year's money decided?"]
+    fu: ["In January the principal has changed. What do you do?"]
+    m: "Say that the price will go up next year."
+
+  wn_emotion_logic:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: debugging
+    f: "understanding the other side"
+    q: "You have good arguments, but the other person gets more and more annoyed. What's happening, and what do you do?"
+    a: "They probably feel that I'm not listening, or that a yes would make them look wrong. More arguments make it worse. I stop and say what I've understood of their view until they say yes, exactly. Then I ask what would have to be different for them. Sometimes I find that they chose the present solution themselves, and I need a way in which they can change without losing face."
+    k: ["!More arguments make it worse", "Shows they've understood the other's view", "Looks for hidden reasons such as losing face"]
+    h: ["What would it cost them to admit that you're right?"]
+    fu: ["How do you notice this earlier next time?"]
+    m: "Stay with the facts; feelings have no place here."
+
+  wn_win_win:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: design
+    f: "knowing your walk-away"
+    q: "Two student clubs want the hall on the same evening. You have to find a solution. How do you go about it?"
+    a: "I ask each alone what they need it for and what can't be moved. The music club needs the sound system for two hours, and the drama club the stage from seven. Perhaps music is from four to six, or it uses the open stage outside and gets the sound system. I put two ways on the table and let them choose. If nothing works, a fair rule: whoever booked first, and the other gets the next date."
+    k: ["!Asks about needs, not only about the hall", "Looks for a way that gives both the most important thing", "A fair rule if nothing else works"]
+    h: ["What does each club really need: the hall, the time or the sound?"]
+    fu: ["One of them doesn't want to talk at all. What do you do?"]
+    m: "Each gets half of the evening, so it's fair."
+
+  wn_first_offer:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: tradeoff
+    f: "knowing your walk-away"
+    q: "Should you name a number first in a negotiation, or let the other side begin?"
+    a: "If I know the usual price well, I go first, since the first number pulls the whole talk towards it; I name one that's high but has a reason. If I don't know the range, I let them begin or ask what they've planned, because I could ask for too little. If they begin with something far off, I don't argue about it but name mine with its reason. In both cases I prepare the number before."
+    k: ["!The first number sets the frame", "Go first if you know the range", "Let them begin if you don't, and give reasons"]
+    h: ["How much do you know about what's usual?"]
+    fu: ["The recruiter insists on knowing your expected salary. What do you say?"]
+    m: "Never say a number first."
+
+  wn_small_yes:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: conceptual
+    f: "framing value"
+    q: "Why can it help to ask for a small step in place of the big decision? When is it a trick?"
+    a: "A small step lowers the risk: a trial class, one shop, a week. The person sees for themselves, and I learn whether it suits them. It's a trick if the small step hides what follows, such as a free month that turns into a paid year without a clear word. So I say beforehand what comes after, what it will cost, and how to get out. Then it's fair and still works."
+    k: ["!A small step lowers the risk for them", "They can judge by themselves", "Says openly what follows and what it costs"]
+    h: ["What can someone lose with a trial?"]
+    fu: ["How do you make sure that a trial really leads to a decision?"]
+    m: "A small yes makes it impossible for them to say no later."
+
+  wn_lost_argument:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: behavioural
+    f: "handling an objection"
+    q: "Tell me about an argument that you lost, and rightly."
+    a: "I wanted our app to be in English only, because it was faster. A teammate said that half of the villagers couldn't read it. I argued about time for a week. Then we visited, and I saw a man hold the phone out to his daughter to read it. I said that I'd been wrong, in front of everybody, and did the translation part myself. Since then I ask what I'd have to see to change my mind, before I argue."
+    k: ["!A real case in which the other was right", "Admitted it openly", "Changed how they argue"]
+    h: ["When did you notice that you were wrong?"]
+    fu: ["How did the others react when you admitted it?"]
+    m: "I usually turn out to be right."
+
+  wn_reciprocity:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: tradeoff
+    f: "understanding the other side"
+    q: "Is it fair to give someone a gift before you ask for something?"
+    a: "Small helpful things without conditions are fine: a guide, a sample, half an hour of advice. They show what I can do. It isn't fair if the gift is meant to make them feel they owe me, or if it goes to somebody who decides for others, such as a buyer or an official: that's close to a bribe. My test is whether I'd tell their boss about it openly. Many companies have rules, and I'd look at those first."
+    k: ["!Useful things without conditions are fine", "Not to create a debt or influence a decision for others", "Openness as a test, and the company's rules"]
+    h: ["Would you mind if their manager knew about it?"]
+    fu: ["A client gives you an expensive present. What do you do?"]
+    m: "Gifts always help, because people feel they must return them."
+
+  wn_urgency_true:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: tradeoff
+    f: "framing value"
+    q: "When is it honest to say: only today?"
+    a: "If it's true and has a reason that I can name: the batch begins tomorrow, or there are three seats left and I can show it. Then it helps people to know. If the offer is there again tomorrow, it's a lie, and people notice. It also brings customers who regret it and ask for their money back. If my manager wanted a false deadline, I'd say that I don't want to say this, and explain what it costs us."
+    k: ["!Only if it's true, with a reason", "False urgency brings regret and refunds", "Refuses to use it"]
+    h: ["What happens if they ask again tomorrow?"]
+    fu: ["How do you help someone who can't decide, without pressure?"]
+    m: "A little pressure helps people decide, so it's all right."
+
+  wn_listen_ratio:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: practical
+    f: "understanding the other side"
+    q: "After a sales talk you notice that you spoke for 25 of the 30 minutes. Why is this a problem, and how do you prevent it?"
+    a: "I learned almost nothing: what they need, what worries them or who decides. And they felt like an audience. Before the next one I write down five questions, and don't show anything before I've heard the answers. After each question I wait. I use a simple sign: if I've talked for two minutes, I ask something. Recording myself, with permission, showed me how often I interrupt."
+    k: ["!Learned too little about the other person", "Prepares questions and asks before showing", "Checks own share of talking"]
+    h: ["What do you know about the person after these 30 minutes?"]
+    fu: ["What if the other person hardly talks?"]
+    m: "You have to talk a lot to show that you know the product."
+
+  wn_reframe_no:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: scenario
+    f: "framing value"
+    q: "Your manager refuses a request for a second screen because of cost. How do you try again, and when do you stop?"
+    a: "I'd ask what would make it possible, and not repeat the same request. Then in terms of what they care about: I compare two files for about an hour a day; with a second screen it's half of that, about ten hours a month, for 9,000 rupees once. I could borrow one for two weeks and show it. If it's still no, I accept it and ask when the next budget is. Asking a third time would only cost goodwill."
+    k: ["!Asks what's behind the no", "Uses what matters to the manager, with a real estimate", "Offers a trial, and accepts a final no"]
+    h: ["What does the manager have to justify to their own boss?"]
+    fu: ["What if a colleague gets one the next week?"]
+    m: "Keep asking until they give in."
+
+  wn_ethical_line:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: tradeoff
+    f: "framing value"
+    q: "Where's the line between convincing someone and manipulating them?"
+    a: "For me it's whether they'd still agree if they knew everything I know. If I leave out a drawback that would matter to them, use fear, or go at someone's weakness, such as a worried parent late at night, it's manipulation, even if each sentence is true. Convincing means giving good reasons and leaving a real choice. In practice: I name the biggest drawback myself, before they find it."
+    k: ["!Would they agree if they knew everything", "No hidden drawbacks, fear or use of weakness", "Leaves a real choice"]
+    h: ["What are you hoping that they don't ask?"]
+    fu: ["Have you ever been on the wrong side of this line?"]
+    m: "If it's good for the person, the way doesn't matter."
+
+  wn_multi_issue:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: design
+    f: "knowing your walk-away"
+    q: "You negotiate with a supplier about price, delivery time and payment date. How do you prepare?"
+    a: "I put my points in order of importance, and guess theirs. Perhaps I need quick delivery and don't mind paying early, and they need money soon. Then I can give what's cheap for me and valuable for them. I set an aim and a limit for each point, and talk about all of them together, not one after another, since otherwise there's nothing left to exchange. At the end I put it in writing."
+    k: ["!Orders own points and guesses theirs", "Trades what's cheap for one and valuable for the other", "Keeps all points open together, with limits"]
+    h: ["What costs you little but helps them a lot?"]
+    fu: ["They say: first let's settle the price. What do you answer?"]
+    m: "Negotiate the price first, and the rest will follow."
+
+  wn_convince_data_missing:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "framing value"
+    q: "You believe in an idea but have no proof yet. How do you present it?"
+    a: "I say openly what I know and what I only think: I've talked to six students, and four had this problem; I don't know yet whether they'd pay. Then I ask for something that fits that: two weeks and 5,000 rupees for a test, and say what result would make me stop. People support an honest test more easily than a big promise, and I keep their trust when it fails."
+    k: ["!Separates facts from belief", "Asks for a small test that fits", "Says what result would end it"]
+    h: ["What's the cheapest way to find out whether you're right?"]
+    fu: ["The result is unclear. What do you do?"]
+    m: "Present it with full confidence, or nobody will follow you."
+
+  wn_price_first:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: scenario
+    f: "handling an objection"
+    q: "A customer's first question is: how much does it cost? Do you answer at once?"
+    a: "Yes. Avoiding it looks as if I had something to hide. I give the price or the range: between 12,000 and 18,000, depending on the number of subjects. Then I ask what they need, so I can say which applies, and whether it's right for them. If the price is far above what they had thought, both of us have saved time. I don't say I'll come to that later more than once."
+    k: ["!Answers openly with a price or range", "Then asks about the need", "Avoiding it costs trust"]
+    h: ["What does it feel like when someone won't tell you the price?"]
+    fu: ["They say: too much, and want to hang up. What do you do?"]
+    m: "First explain all the benefits, and then the price."
+
+  wn_allies:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: design
+    f: "understanding the other side"
+    q: "You want your college to begin a recycling programme. The decision is made by a committee. How do you go about it?"
+    a: "I find out who's on it and what each one cares about: the cost, the college's name, or more work for staff. I talk with each before the meeting, ask for their doubts, and change the plan with them. The cleaning staff are asked as well, since they'd do it. In the meeting there should be no surprise. I bring a small trial in one building with its costs, and someone they trust who supports it."
+    k: ["!Speaks with each member beforehand", "Includes those who'd do the work", "Brings a trial with costs and a supporter"]
+    h: ["Whom do the members listen to?"]
+    fu: ["One member is against it whatever you say. What do you do?"]
+    m: "A good presentation in the meeting is what decides."
+
+  wn_apology_deal:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "A customer wants to cancel because of a mistake your company made. How do you talk to them?"
+    a: "I say sorry without a but, and name the mistake: we gave you the wrong timetable, and you came for nothing. I ask what it caused them. Then I say what I can do now, and let them choose: the right place in the class from tomorrow and a refund for the week, or cancel with all their money back. I don't try to hold them with tricks. Some stay because it was easy to leave."
+    k: ["!Apologises clearly for the real mistake", "Asks what it caused", "Offers a fair choice, which includes leaving"]
+    h: ["What did the mistake cost them besides money?"]
+    fu: ["They want compensation that you're not allowed to give. What now?"]
+    m: "Explain that mistakes can happen everywhere."
+
+  wn_written_agreement:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: practical
+    f: "knowing your walk-away"
+    q: "You agreed on something by phone after a long negotiation. What do you do in the next hour?"
+    a: "I write it down and send it: price, what's included, dates, who does what, and what happens if something changes. Then: is this how you understood it? Small differences show at once, while both still remember and are friendly. In a month it would be an argument. I also tell the people in my team who have to do it, as I may have promised something for them."
+    k: ["!Sends the main points in writing at once", "Asks for confirmation", "Tells those who have to carry it out"]
+    h: ["What will each of you remember in a month?"]
+    fu: ["Their answer contains a point that you never talked about. What do you do?"]
+    m: "A word given by phone is enough between honest people."
+
+  wn_culture_neg:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "understanding the other side"
+    q: "A client from another country says: that might be difficult. What could it mean, and how do you find out?"
+    a: "In some places it's a polite no, in others a real problem that can be solved. I shouldn't decide by my own habits. I ask something that's easy to answer honestly: what would make it easier? or offer two ways and see which they choose. I watch what isn't said, and ask a colleague who knows the country. And I leave them a way to refuse without having to say the word no."
+    k: ["!It may be a polite no or a solvable problem", "Asks open questions or offers choices", "Lets them refuse without losing face"]
+    h: ["How would you say no if saying it directly were rude?"]
+    fu: ["How would they understand your own direct no?"]
+    m: "Difficult means that it's possible with more effort."
+
+  wn_recover_pressure:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: behavioural
+    f: "knowing your walk-away"
+    q: "Tell me about a time you agreed to something in a discussion and regretted it. What do you do differently now?"
+    a: "I agreed to build a website for a relative's shop in one week for a small amount, because they were friendly and in a hurry. It took five weeks. I hadn't asked what was included. Now I say: let me look at it tonight, and I'll tell you tomorrow. I write down what's included and what isn't before I name a price. Nobody has ever been angry about one night."
+    k: ["!A real example", "Sees why it happened", "Takes time and settles the scope first"]
+    h: ["What did you not ask at that moment?"]
+    fu: ["How do you say that you need time when the other wants an answer now?"]
+    m: "You have to keep each promise, so there's nothing to learn from it."
+
+  wn_audience_of_one:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: practical
+    f: "framing value"
+    q: "You have to win support for the same idea from the finance head, the teachers and the students. How does your message change?"
+    a: "The idea stays, and the first sentence changes. To finance: it costs 80,000 and saves 1.2 lakh in printing. To teachers: you'll spend two hours less on marking each week. To students: you get your marks the same evening. I don't tell one group something that I'd hide from another, since they talk to each other. And I ask each group what would be worse for them, as the drawback differs too."
+    k: ["!The same facts with a different first benefit", "Speaks to each group's daily work", "Nothing hidden between groups"]
+    h: ["What does each group lose if the idea goes through?"]
+    fu: ["The teachers fear that it means fewer jobs. What do you say?"]
+    m: "One good message is enough for everybody."
+
+  wn_handle_ultimatum:
+    c: [negotiation_and_persuasion]
+    d: hard
+    t: scenario
+    f: "knowing your walk-away"
+    q: "The other side says: accept this today or the deal is off. How do you respond?"
+    a: "Calmly, and I don't answer the threat but the content: which part has to be today, and what happens tomorrow? Sometimes the deadline is real. I compare the offer with my limit, which I set beforehand. If it's above, I may accept; if it's below, I say that I can't, and that I'd still like to find a way. Losing a bad deal is all right. I ask for an hour to check, and how they react tells me a lot."
+    k: ["!Stays calm and asks what's behind the deadline", "Compares with their own limit", "Can say no and leave the door open"]
+    h: ["Is the deadline real or part of the pressure?"]
+    fu: ["An hour later they come back with a better offer. What does that tell you?"]
+    m: "Accept, because otherwise you'll have nothing."
+
+  wn_objection_list:
+    c: [negotiation_and_persuasion]
+    d: easy
+    t: practical
+    f: "handling an objection"
+    q: "Before you present an idea, how do you prepare for the objections that will come?"
+    a: "I ask somebody critical to look for its weak points, and write down the five hardest questions. For each I prepare a short honest answer, and for one or two it's: you're right, that's a weakness, and this is how we limit it. I bring up the biggest one myself in the talk, since it's stronger than when others find it. If I can't answer a question even at home, the idea may not be ready yet."
+    k: ["!Collects the hardest questions beforehand", "Short, honest answers, with weaknesses admitted", "Raises the biggest one themselves"]
+    h: ["Which question do you hope that nobody asks?"]
+    fu: ["What do you do with an objection that you've never heard before?"]
+    m: "Better not to mention weaknesses, or people will think of them."

@@ -1,0 +1,609 @@
+# =============================================================================
+#  WIDE BANK: Teamwork (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: behavioural
+provenance: generated
+items:
+  wt_role_find:
+    c: [teamwork_and_collaboration]
+    d: intro
+    t: behavioural
+    f: "your role in a team"
+    q: "What role do you usually take in a group, and when do you take a different one?"
+    a: "Mostly I'm the one who brings order: a list, dates, who does what. I like it, and people come to me for it. But if someone else already does this well, two of us would only be in each other's way, so I take a part of the work and do it. In our last project I wrote the tests for that reason. I try to ask what's missing in the group, not what I'd like."
+    k: ["!Knows their usual role", "Changes it by what the group needs", "An example"]
+    h: ["What would be missing if you weren't in the group?"]
+    fu: ["When did your usual role get in the way?"]
+    m: "I'm always the leader, because I'm good at it."
+
+  wt_quiet_contrib:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: behavioural
+    f: "your role in a team"
+    q: "Tell me about a contribution you made to a team that few people noticed."
+    a: "In our project two people hardly spoke with each other after an argument, and things got lost between them. I didn't make a big thing of it. For two weeks I wrote a short note after each meeting saying who'd give what to whom. Nothing was lost any more, and after a while they talked directly again. It's in no report, but without it we'd have been late."
+    k: ["!A helpful act without attention", "Saw what the team needed", "An effect on the result"]
+    h: ["What held the group together?"]
+    fu: ["Would you have liked to be thanked for it?"]
+    m: "If nobody noticed it, it wasn't a real contribution."
+
+  wt_new_member:
+    c: [teamwork_and_collaboration]
+    d: intro
+    t: scenario
+    f: "your role in a team"
+    q: "You join a team that has worked together for two years. How do you spend the first two weeks?"
+    a: "I listen, and ask everyone the same two questions: what do you do, and what would make your work easier? I take small tasks and finish them, so that they see I'm reliable. I write down what I don't understand and ask it together, not every five minutes. If something looks strange to me, I ask how it came about before I suggest something different. I go along to lunch, too."
+    k: ["!Listens and asks before suggesting changes", "Finishes small tasks reliably", "Gets to know the people"]
+    h: ["What do they know that you can't see yet?"]
+    fu: ["After two weeks you're sure that something is done badly. How do you bring it up?"]
+    m: "Show quickly what you can do, by improving how they work."
+
+  wt_struggling_signs:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "helping a struggling teammate"
+    q: "A teammate who used to be reliable has been late with everything for three weeks. What do you do?"
+    a: "I talk to them alone, and begin with what I've seen, not with a judgement: the last three parts came late, and that's not like you; is everything all right? Then I listen. It may be a sick parent, or a task that they don't understand. I offer something definite, such as an hour together or taking one part. If it's private, I don't ask further, and suggest telling the lead what's possible at the moment."
+    k: ["!Speaks privately and without blaming", "Finds the reason first", "Offers definite help and respects privacy"]
+    h: ["What has changed three weeks ago?"]
+    fu: ["They say everything's fine, but it goes on. What next?"]
+    m: "Tell the lead at once, so that somebody else takes over."
+
+  wt_help_without_doing:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: tradeoff
+    f: "helping a struggling teammate"
+    q: "A teammate asks you to do their part because they don't understand it. Do you do it?"
+    a: "Not completely, except if it's due in an hour. I'd sit with them for half an hour: they have the keyboard and I ask questions. We do the first piece together, and they do the next and show it to me. That takes me longer today, but next week they can do it. If it's really the wrong task for them, we look with the group at whether to exchange parts, so that nobody has to pretend."
+    k: ["!Helps them learn in place of taking over", "Works on the first part together", "Exchanges tasks openly if it doesn't fit"]
+    h: ["What will happen with the next task if you do this one?"]
+    fu: ["It's due tomorrow, and they still can't do it. What now?"]
+    m: "Doing it yourself is quicker, so that's best for the team."
+
+  wt_free_rider:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "helping a struggling teammate"
+    q: "In a group project one person does nothing. The others are angry. How do you deal with it?"
+    a: "First I ask that person directly, before everybody talks about them: do you know what we expect of you, and is something in the way? Often the task was unclear or they feel left out. Then we agree on one definite part with a date. If nothing comes, I say openly that we'll tell the teacher how the work was shared, and we do that honestly. I wouldn't quietly do their work and be angry about it afterwards."
+    k: ["!Talks with the person directly and early", "Clear task with a date", "Openly names consequences if nothing changes"]
+    h: ["Have they ever been told clearly what their part is?"]
+    fu: ["It turns out they were left out by the others. What do you do?"]
+    m: "Do the work yourself and tell the teacher at the end."
+
+  wt_credit_given:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "sharing credit"
+    q: "Your manager praises you in front of all for an idea that came from a colleague. What do you say?"
+    a: "At once, in front of the same people: thank you, but the idea was Farah's; I only built it. Saying it afterwards in private isn't the same, since the others then still believe the wrong thing. It costs me nothing: people trust me more, and Farah will share the next idea with me again. If I notice it only later, I write to the group."
+    k: ["!Corrects it at once in front of the same people", "Names the colleague and own part honestly", "Knows why it matters"]
+    h: ["What will the colleague think if you only smile?"]
+    fu: ["It was partly your idea and partly theirs. How do you say it?"]
+    m: "Thank them, and tell your colleague later."
+
+  wt_credit_stolen:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: scenario
+    f: "sharing credit"
+    q: "A teammate presents your work as their own. How do you react?"
+    a: "Not in the middle of the meeting with an accusation. I can add something calmly that shows I know it: when I built this part, I saw that the second case is slower. Afterwards I talk with them alone: I was surprised that my name wasn't mentioned; was that on purpose? It's often thoughtlessness. If it happens again, I speak to the lead, with the facts. I also make my work visible as I go, by short updates."
+    k: ["!Stays calm and adds something factual", "Talks privately before going further", "Makes own work visible regularly"]
+    h: ["Could it have been an oversight?"]
+    fu: ["They say: we're a team, so it doesn't matter. What do you answer?"]
+    m: "Say in the meeting that they're lying."
+
+  wt_always_disagrees:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "One person in your team has an objection to nearly everything you suggest. How do you work with them?"
+    a: "I first check whether the objections are right, since somebody who sees problems early is worth a lot. I ask them before the meeting: what could go wrong with this? Then their points are in my suggestion, and we don't argue in front of all. If it's only a no, I ask what they would do instead. If I notice that it's about me, I talk to them alone and ask whether something happened between us."
+    k: ["!Takes the content of the objections seriously", "Brings them in early, and asks for an alternative", "Clears up personal matters alone"]
+    h: ["What would the team miss without this person?"]
+    fu: ["Their objection was right, and you had ignored it. What do you do?"]
+    m: "Discuss things only with those who agree."
+
+  wt_conflict_two:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "your role in a team"
+    q: "Two teammates argue in every meeting, and the rest sit in silence. You're not the lead. What do you do?"
+    a: "I'd talk to each of them alone, as it's rarely about the matter itself: what do you need from the other? In the meeting I can say: we've heard both views, what would we have to try to know which is right? That takes it from the people to a test. If it hurts the team, I ask the lead to step in, and tell the two that I'm doing so. I don't take a side in the corridor."
+    k: ["!Speaks with each alone", "Turns opinions into something that can be tested", "Brings in the lead openly if needed"]
+    h: ["What are they really arguing about?"]
+    fu: ["One of them wants you to be on their side. How do you answer?"]
+    m: "Keep out of it, because it's not your business."
+
+  wt_decision_against:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "your role in a team"
+    q: "The team decided against your suggestion. How do you behave in the next weeks?"
+    a: "I say once clearly why I see it differently, and then I work on the chosen way as if it were mine. I don't say I told you so when something goes wrong, and I don't work more slowly. If new facts come up that change the picture, I bring them, with numbers. Quite often the others' way was better or it made no difference. A team that decides again each week gets nowhere."
+    k: ["!States the disagreement once", "Then fully supports the decision", "Reopens it only with new facts"]
+    h: ["Would someone from outside notice that you had been against it?"]
+    fu: ["It really does go wrong, as you said. What do you say in the meeting?"]
+    m: "Do your part, but show that you were right."
+
+  wt_feedback_peer:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "helping a struggling teammate"
+    q: "A friend in your team delivers poor work. Is it harder to tell a friend, and how do you do it?"
+    a: "Yes, it's harder, but keeping quiet isn't friendly, as the others notice it too. I speak early and alone: I want us to do this well; in the last two parts the tests were missing, and Anil had to add them. What's going on? I keep the friendship out of it, so no as your friend you should. And I ask them to be just as open with me. If we can't speak about it, it wasn't a very strong friendship."
+    k: ["!Speaks early and privately", "Definite examples and effects", "Keeps friendship and work apart"]
+    h: ["What would you want your friend to do for you?"]
+    fu: ["Your friend is hurt. What do you do the next day?"]
+    m: "Cover for them, because that's what friends are for."
+
+  wt_remote_team:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "Your team works in three cities and never meets. What do you do so that it still feels like a team?"
+    a: "We need fixed times to see each other, and a few minutes for normal talk that aren't efficient. I write down decisions, so nobody is left out who wasn't there. When I'm stuck I say it in the group and not to one person alone. I turn on the camera for the first and for difficult talks. And I notice who's gone quiet, and call. If there's ever money for one meeting, I'd use it at the start."
+    k: ["!Regular contact, with room for normal talk", "Decisions in writing for all", "Notices who's going quiet"]
+    h: ["How do you find out from afar that someone is unhappy?"]
+    fu: ["One city always gets the bad meeting times. What do you suggest?"]
+    m: "Working from home needs no team feeling, only clear tasks."
+
+  wt_time_zone:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: practical
+    f: "working with people unlike you"
+    q: "Your teammate is nine hours behind you. How do you make sure that neither of you waits a day for an answer?"
+    a: "I write messages that can be answered without asking back: what I need, why, what I'd do if I hear nothing, and the link. I send them before their morning. We use the short time when both are awake for things that are easier to say. I always have a second task, in case the first one waits. And we change who gets up early or stays late, so that it's not always the same one."
+    k: ["!Complete messages with a proposal", "Uses the shared hours for talking", "Shares the inconvenience fairly"]
+    h: ["What would they have to ask you back?"]
+    fu: ["Something is urgent, and it's three in the morning for them. What do you do?"]
+    m: "Expect them to work at your hours."
+
+  wt_culture_directness:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "A teammate from another culture says yes to everything, but some things then don't happen. What might be going on?"
+    a: "Yes may mean I've heard you, or I don't want to be rude, not I'll do it. I should change my question: in place of can you do it by Friday I ask what would you need to finish by Friday, and what else is on your table? I ask alone and not in front of others, and show that a no is welcome by saying it myself. I'd also ask them how they see my way of speaking, as it may seem hard to them."
+    k: ["!Yes can mean something different", "Asks open questions in private", "Shows that a no is all right, and looks at own style"]
+    h: ["How easy did you make it for them to say no?"]
+    fu: ["How do you find out more without treating them as a stranger?"]
+    m: "They're unreliable, so you should check them more."
+
+  wt_meeting_waste:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: debugging
+    f: "your role in a team"
+    q: "Your team meets for an hour each day, and most look at their phones. What do you suggest?"
+    a: "I'd ask what we need it for. If it's to know what others do, three written lines in the morning are enough. If it's to solve problems, only those concerned should meet. I'd suggest trying it for two weeks: 15 minutes, only what's blocked and who can help, and the rest in writing. Then we ask everybody whether something was missing. It's easier to agree to a trial than to a new rule."
+    k: ["!Asks what it's for", "Shorter or in writing, with only those needed", "Suggests a trial with a look back"]
+    h: ["What would happen if the meeting didn't take place tomorrow?"]
+    fu: ["The lead loves this meeting. How do you bring it up?"]
+    m: "Tell everyone to put their phones away."
+
+  wt_joint_blame:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "sharing credit"
+    q: "The project fails, and you're asked by the head what went wrong. A teammate made the biggest mistake. What do you say?"
+    a: "What happened, not who: we found out too late that the data was incomplete, because nobody had checked it in week two, and that includes me. If I'm asked directly for the name, I don't lie, but suggest that the person explains it themselves. Before the talk I tell my teammate what I'm going to say. And I say what we're changing. In front of others I stand by the team; the open talk happens inside."
+    k: ["!Describes the cause without pointing at someone", "Includes own part, and doesn't lie", "Speaks with the teammate beforehand"]
+    h: ["Who could have noticed it earlier?"]
+    fu: ["The teammate tells the head that it was you. What do you do?"]
+    m: "Say who it was, since the head has a right to know."
+
+  wt_share_knowledge:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: behavioural
+    f: "sharing credit"
+    q: "Tell me about how you've shared something you know, so that others got better."
+    a: "I was the only one in our group who could work with the 3D printer, and everyone waited for me. So I showed two people each Friday for half an hour, and they did the printing while I only watched. After a month four could do it. I had more time, and one found a better setting than mine. At first I was a little afraid of not being needed any more, but the reverse happened."
+    k: ["!Saw that knowledge was only with them", "Taught it by letting others do it", "An effect for the group"]
+    h: ["What could only you do at the time?"]
+    fu: ["How do you handle someone who doesn't want to learn it?"]
+    m: "They can ask me if they need something."
+
+  wt_majority_wrong:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: scenario
+    f: "your role in a team"
+    q: "Everyone in the group agrees on something, and you have a bad feeling about it. What do you do?"
+    a: "I say it, even if it's only a feeling: something bothers me about it, and I can't yet say what; can we take ten minutes for what could go wrong? If I can, I turn it into a question, such as what if only half of them come. Often others then say that they thought the same. If all doubts are answered, I go along. Groups make bad decisions when each believes that they're the only one with doubts."
+    k: ["!Voices the doubt despite the majority", "Makes it definite, or asks for time to look at risks", "Goes along when it's cleared up"]
+    h: ["What would you regret not having said?"]
+    fu: ["The others are annoyed, since they wanted to finish. What do you do?"]
+    m: "If all agree, they're probably right."
+
+  wt_pair_work:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: tradeoff
+    f: "your role in a team"
+    q: "When does it help to work on one thing in pairs, and when not?"
+    a: "It helps when something is difficult, new or dangerous if it goes wrong, and when one person should learn from the other. Two see more, and nobody gets stuck for long. It doesn't help with simple routine work or when one only watches. I'd change who types every 20 minutes, and take breaks, as it's tiring. After two hours most people have had enough."
+    k: ["!Good for difficult, new or risky work and for learning", "Not for routine", "Changes roles and takes breaks"]
+    h: ["What can two people see that one can't?"]
+    fu: ["Your partner is much quicker than you. What do you do?"]
+    m: "Two people on one task is always a waste."
+
+  wt_ask_help:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: behavioural
+    f: "helping a struggling teammate"
+    q: "Tell me about a time you asked your team for help. Was it difficult?"
+    a: "Yes. I had taken on the part with the payments and didn't get it to work for four days. I was ashamed, because I had said that I could do it. On the fifth day I said in the group: I'm stuck, and it's holding you up. Two sat down with me, and it took 40 minutes. One of them said: why didn't you ask on Monday? Since then my limit is half a day, and I tell new people about it."
+    k: ["!Admits that it was hard", "Asked, and what happened", "Now asks sooner"]
+    h: ["What did the four days cost the others?"]
+    fu: ["How do you notice that somebody else is stuck and doesn't say so?"]
+    m: "I solve my problems alone, so I'm not a burden."
+
+  wt_split_work:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: practical
+    f: "your role in a team"
+    q: "Four of you have ten days for a project. How do you divide the work?"
+    a: "First we write down together what the result must be and all the tasks. Then each says what they'd like and what they can do, and we look at which tasks depend on others: those come first. Each task has one name and a date. We leave the last two days empty for putting it together. The dull parts are shared out. We look at it every second day, since the plan is always wrong somewhere."
+    k: ["!Collects tasks from the result", "One name and date for each, by skills and wishes", "Time at the end for putting it together, with regular checks"]
+    h: ["Which part can't begin before another is ready?"]
+    fu: ["After three days one part is twice as large as planned. What do you do?"]
+    m: "Everyone takes a quarter, and on day ten you put it together."
+
+  wt_joining_parts:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: debugging
+    f: "your role in a team"
+    q: "Each person's part works alone, but together nothing fits, one day before the end. How did this happen, and how do you prevent it?"
+    a: "Everyone had their own picture of where the parts meet, and nobody put them together before the last day. Next time we agree on day one what goes from one part to the next, with an example that all can look at. On day two we connect empty versions of all parts, so it runs from end to end although it does nothing yet. Then each part gets filled. That way we see mistakes while they're small."
+    k: ["!The meeting points weren't agreed", "Put it together early, with empty parts", "An example that everybody uses"]
+    h: ["When did you first try all the parts together?"]
+    fu: ["It's now one day before the end. What do you do today?"]
+    m: "Someone didn't do their part properly."
+
+  wt_praise_specific:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: practical
+    f: "sharing credit"
+    q: "How do you thank a teammate so that it means something?"
+    a: "I say what exactly they did and what it changed: you called all 30 yesterday evening, and that's why the room was full. Well done to everybody is nice, but nobody feels meant. I do it soon, and if it's right for the person, in front of others; some prefer it alone. And I tell their manager, since that helps them more than words to me. It shouldn't be a way to ask for something."
+    k: ["!Definite: what and what it changed", "Soon, and in a way that suits the person", "Tells those who matter for them"]
+    h: ["What would they like to hear about in a year?"]
+    fu: ["Someone never gets thanked because their work isn't visible. What do you do?"]
+    m: "Good work is normal, so thanks aren't needed."
+
+  wt_age_gap:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "You're 22 and lead a small task with a colleague who's 50 and has much more experience. How do you work with them?"
+    a: "I don't pretend to know more. I say: you know how this works here, and I'm responsible for the dates; how shall we do it? I ask for their view before I decide, and if I decide differently, I explain why. I don't talk about how old they are, and I don't believe that they can't learn new things. After a few weeks one usually knows what each is good at, and age isn't a subject any more."
+    k: ["!Respects experience and is honest about their role", "Asks for their view before deciding", "Has no prejudice about age"]
+    h: ["What do they know that's in no document?"]
+    fu: ["They ignore what you agreed. What do you do?"]
+    m: "Show clearly from the beginning who's in charge."
+
+  wt_disability_adapt:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "A new teammate is hard of hearing. What do you change in how the team works?"
+    a: "I ask them what helps, and don't decide it for them. It may be captions in calls, one person speaking at a time, faces visible, and decisions in writing. I send material before the meeting. Then I keep to it, also in the tenth week, when it's easy to forget. Most of it helps others too, such as those with a bad connection. I don't make them a subject in front of everybody."
+    k: ["!Asks the person what helps", "Practical changes such as captions and written notes", "Keeps to it without making a show"]
+    h: ["Who knows best what helps?"]
+    fu: ["In a heated discussion all speak at once. What do you do?"]
+    m: "Speak louder, and otherwise treat them normally."
+
+  wt_overlap_conflict:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: debugging
+    f: "your role in a team"
+    q: "Two of you did the same task for three days without knowing it. How do you deal with that now and later?"
+    a: "Now: we look at both without pride, take the better parts, and don't let either person's work go without a word. Later: one shared list where each task has one name before anybody begins, and a short look at it in the morning. Often it happens because something was only said in a corridor. It's nobody's fault alone, but it'll happen again if we change nothing."
+    k: ["!Takes the best of both and values both people's work", "One visible list with a name on each task", "Changes the way of working, no blame"]
+    h: ["Where could you have seen that the other was already doing it?"]
+    fu: ["The other person's version is better, and yours took longer. How do you react?"]
+    m: "Two versions are good, since we can choose."
+
+  wt_lead_absent:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "your role in a team"
+    q: "Your lead is away for two weeks, and a decision has to be made. What does the team do?"
+    a: "We ask first whether it can really not wait, and whether the lead can be reached for one question. If not, those concerned decide together: we write down the options, why we chose one, and what would be hard to undo. We choose the way that can be changed later, if there is one. When the lead is back, they get half a page. For things that cost a lot of money or concern people, I'd go to the lead's manager."
+    k: ["!Checks whether it can wait or the lead can be asked", "Decides together, and writes down the reason", "Prefers what can be undone, and goes higher for big matters"]
+    h: ["What happens if you wait for two weeks?"]
+    fu: ["The lead comes back and is unhappy with it. What do you say?"]
+    m: "Wait, because only the lead may decide."
+
+  wt_joke_hurt:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "working with people unlike you"
+    q: "In your team somebody makes jokes about a colleague's accent. The colleague laughs along. What do you do?"
+    a: "Laughing along doesn't mean that it's all right. I'd say something short in the moment, not dramatic: leave it, let's go on. Afterwards I ask the colleague alone how it is for them and whether they want me to do something. I also tell the person who made the joke, privately, that it isn't funny. If it goes on, it belongs with the lead or the contact for such things. Saying nothing looks like agreeing."
+    k: ["!Doesn't stay silent", "Asks the person concerned what they'd like", "Speaks privately with the one who jokes, and goes further if needed"]
+    h: ["How would you feel if it were about you, and everybody laughed?"]
+    fu: ["The colleague asks you not to do anything. What now?"]
+    m: "If the person laughs, it doesn't bother them."
+
+  wt_success_share:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: behavioural
+    f: "sharing credit"
+    q: "Tell me about a success that you couldn't have had without others. Who did what?"
+    a: "We won second prize with a water sensor. The idea was Joel's. Mina did the electronics and repaired it at five in the morning before the final. I did the talk and the visits to farmers. And there was Mr Das from the workshop, who lent us tools at the weekend, and isn't in any photo. When I tell the story, I try to name all four. My own part was that we asked the farmers early."
+    k: ["!Names the people and their parts", "Says what their own part was, without making it bigger or smaller", "Includes helpers in the background"]
+    h: ["Who isn't in the photo?"]
+    fu: ["What would have been different without you?"]
+    m: "I had the idea, and the team carried it out."
+
+  wt_rotate_dull:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: tradeoff
+    f: "your role in a team"
+    q: "In your team the same person always writes the notes and brings the chairs. Is that a problem?"
+    a: "Yes, even if they do it without complaining. It takes time that others use for visible work, and often it's the youngest or the only woman in the group. I'd suggest that we take turns, with a list, and begin with myself. I'd ask the person privately first, so I don't put them in the spotlight. Such small things decide who's seen as important in a team."
+    k: ["!Sees the unfairness although nobody complains", "Suggests taking turns, and begins with themselves", "Understands the effect on how people are seen"]
+    h: ["What do the others do in this time?"]
+    fu: ["The person says that they like doing it. Do you leave it?"]
+    m: "If they don't mind, it's fine as it is."
+
+  wt_trust_repair:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: behavioural
+    f: "your role in a team"
+    q: "Tell me about a time when trust in a team was damaged. What helped to repair it?"
+    a: "I had told someone outside about a problem that we'd discussed in confidence, and they found out. I didn't explain it away: I said that it was wrong and why I'd done it, and asked what they needed. For some weeks they told me less, and I accepted that. I kept what I promised, small things too. After about two months somebody asked me for advice again. An apology begins it, but time does the rest."
+    k: ["!Honest about the damage and own part", "Apologised without excuses", "Showed over time that it had changed"]
+    h: ["What did the others need to see from you?"]
+    fu: ["How do you act when someone else has broken your trust?"]
+    m: "We talked about it once, and then it was forgotten."
+
+  wt_team_vs_self:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: tradeoff
+    f: "your role in a team"
+    q: "When is it right to put your own work before the team's request?"
+    a: "If I've promised something to somebody that I can't keep otherwise, or if helping has become a habit that keeps my own part from being done. A team also depends on each person finishing their part. So I say honestly: I can help from three o'clock. If something is on fire, I drop my work and tell the person who's waiting for it. What's never right is to pretend that I haven't seen the message."
+    k: ["!Own promises count for the team as well", "Says when help is possible", "Drops everything in a real emergency, and informs others"]
+    h: ["Who's waiting for your part?"]
+    fu: ["The others say that you aren't a team player. What do you answer?"]
+    m: "The team always comes first."
+
+  wt_merge_groups:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: scenario
+    f: "working with people unlike you"
+    q: "Two teams are put together, and each thinks its own way is better. You're in one of them. What do you do?"
+    a: "I'd stop saying we and they. I go and look at how the others do it, and tell my own people about one thing that they do better. I suggest that we don't discuss everything, but take one small task on which people from both work together, since you get to know each other by doing. For the few things that must be the same, such as where files are kept, we choose together, and each side gives up something."
+    k: ["!Looks for what's good in the other side", "Working together on something small", "Both give up something for common rules"]
+    h: ["What do they do better than you?"]
+    fu: ["An old friend from your team makes fun of the others. What do you say?"]
+    m: "Show them that your way has worked for years."
+
+  wt_stand_in:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: scenario
+    f: "your role in a team"
+    q: "A teammate can't come to the presentation, and you have to do their part in one hour. How do you prepare?"
+    a: "I ask them by phone for the three most important sentences and the question that surely comes. I go through their slides once and take out what I can't explain. At the beginning I say that I'm standing in for them. If I'm asked something I don't know, I say that they'll answer tomorrow. Afterwards I tell them how it went and what's still open. The team is prepared for it if each has practised another person's part once."
+    k: ["!Gets the main points from the teammate", "Leaves out what they can't explain, and is open about it", "Passes questions on"]
+    h: ["What must the audience know at the end of this part?"]
+    fu: ["What would you change in the preparation next time?"]
+    m: "Cancel that part, because nobody else can do it."
+
+  wt_competition_within:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "sharing credit"
+    q: "You and a colleague both want the same promotion, and you work on one project. How do you deal with it?"
+    a: "I'd say it openly: we both want it, and I'd like us to do this well all the same. I don't hold back information, and I don't speak badly about them. I do my work well and make it visible, and speak well about theirs when it's good. If they get it, I congratulate them, and ask my manager what I need for the next time. If I'd won by holding them back, I'd have a colleague who never trusts me again."
+    k: ["!Open about the situation", "Shares information and stays fair", "Can lose, and learns from it"]
+    h: ["How will you work together the day after the decision?"]
+    fu: ["You notice that they're hiding something from you. What do you do?"]
+    m: "It's a competition, so you keep your knowledge to yourself."
+
+  wt_group_silent_expert:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: scenario
+    f: "your role in a team"
+    q: "In your group the person who knows the most says the least. How do you make use of what they know?"
+    a: "I ask them directly, and best before the meeting: you know this part, what would you be careful about? Then I can say in the meeting: Ishaan pointed out something important, would you explain it? Some prefer to write it. I make sure they aren't interrupted. And I ask whether they've stopped saying things because nobody listened in the past, since that would be something we'd have to change."
+    k: ["!Asks directly, also before the meeting or in writing", "Gives them room and stops interruptions", "Asks about the reason for the silence"]
+    h: ["What do they know that nobody has asked for?"]
+    fu: ["Their answer is long and hard to follow. How do you help?"]
+    m: "Whoever wants to say something will do it."
+
+  wt_team_goal_unclear:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: debugging
+    f: "your role in a team"
+    q: "After three weeks you notice that everyone in the team understands the goal differently. What do you do?"
+    a: "I'd ask each to write one sentence: we're done when. Then we lay them side by side, and the differences are clear without anybody being to blame. We choose one sentence together, with something that can be measured, and hang it where all see it. Then we look at what we're doing that doesn't belong to it. It costs an hour. It's better in week three than in week ten, and best on day one."
+    k: ["!Makes the differences visible, for instance with one sentence each", "Agrees on one measurable goal", "Checks the present work against it"]
+    h: ["How would each of them finish the sentence we're done when?"]
+    fu: ["Two people really want different things. What now?"]
+    m: "Everyone should do their part, and it'll fit in the end."
+
+  wt_onboard_other:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: behavioural
+    f: "helping a struggling teammate"
+    q: "Tell me about how you helped somebody new to find their feet."
+    a: "A first-year student joined our robotics club and sat in the corner for two meetings. I gave them a real but small job, to label the cables, and showed them who to ask for what. After a week I asked what had been confusing, and they told me three things that nobody had ever explained to anyone. We wrote those on one page. Two months later that student was explaining it to the next one."
+    k: ["!Noticed that someone was on the outside", "Gave a small real task and a contact", "Asked what was confusing, and improved it"]
+    h: ["What do you wish that somebody had told you on your first day?"]
+    fu: ["What if the new person never asks anything?"]
+    m: "They'll learn it by watching, as I had to."
+
+  wt_speed_difference:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "helping a struggling teammate"
+    q: "You work twice as fast as your partner, and it's getting on your nerves. What do you do?"
+    a: "First I check whether I'm really faster, or only less careful. If I am, I ask what takes them so long: perhaps it's one step that I can show them in ten minutes. We can share the work by what each does well and not by halves. I don't sigh, and I don't take things out of their hands. If I have time left, I ask the group what else is open, and not my partner why they aren't finished."
+    k: ["!Checks own quality first", "Finds out the reason, and helps with that step", "Divides by strengths and stays respectful"]
+    h: ["What do they notice that you miss?"]
+    fu: ["Your partner has noticed your impatience. What do you say?"]
+    m: "Do their half as well, since it's quicker."
+
+  wt_after_loss:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: behavioural
+    f: "your role in a team"
+    q: "Tell me about a time your team lost or failed. How did you all deal with it?"
+    a: "We went out in the first round of a competition after four months of work. That evening nobody wanted to talk. I wrote: tomorrow at five, tea, no analysis. We met and just sat together. A week later we looked at what had happened: we had practised the technical part and never the presentation. Three of us entered again the next year, and we practised it 12 times. One had had enough, and that was all right as well."
+    k: ["!Gave feelings some room first", "Looked later at the real reason", "Did something with it"]
+    h: ["What did the team need on that evening: analysis or company?"]
+    fu: ["How did you deal with the person who made the decisive mistake?"]
+    m: "We forgot it quickly and looked ahead."
+
+  wt_share_bad_info:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "your role in a team"
+    q: "You hear from another team that a change is coming that will hurt your team's work. It isn't official. What do you do?"
+    a: "I ask the source how certain it is and whether I may pass it on. Then I tell our lead, not the entire group chat: I've heard this, it isn't confirmed. The lead can ask. If we can do something harmless now, such as not starting on the part that it concerns, I suggest it. I don't keep it for myself to know more than others, and I don't spread it as a fact."
+    k: ["!Checks how certain it is, and if it may be shared", "Tells the lead and marks it as unconfirmed", "Neither hides nor spreads it"]
+    h: ["What could the team do differently if it knew?"]
+    fu: ["The lead already knew and hadn't told you. How do you feel about that?"]
+    m: "Tell everyone immediately, so that they're prepared."
+
+  wt_vote_or_talk:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: tradeoff
+    f: "your role in a team"
+    q: "Your group can't agree. When would you vote, and when wouldn't you?"
+    a: "For matters of taste or small things, such as the colour or the day, voting is quick and fair. For something where one person knows more, or where a wrong choice is dangerous, I wouldn't: three votes don't make a bridge stable. Then those who know it should explain, and one person decides after hearing all. If a vote ends three to two on something important, I'd ask what the two would need, or they won't really take part."
+    k: ["!Vote on small matters and taste", "Not where knowledge or safety counts", "Looks after those who lost the vote"]
+    h: ["Can the majority be wrong about this?"]
+    fu: ["Who should decide if there's no lead?"]
+    m: "Voting is always fairest."
+
+  wt_external_partner:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: scenario
+    f: "working with people unlike you"
+    q: "You work with a team from another department that has completely different priorities. How do you get what you need?"
+    a: "I find out what they're measured by, and why my request is work for them. Then I ask for something definite and small: the list with these four columns by Thursday, and not everything you have. I offer something back, such as doing the clean-up for them. I say thank you to their lead as well. If it's really stuck, our two leads have to talk about what comes first, since the two of us can't settle that."
+    k: ["!Understands their aims", "Small, definite requests with something in return", "Brings in the leads when priorities clash"]
+    h: ["What do they get out of it?"]
+    fu: ["They promise it each week, and nothing comes. What do you do?"]
+    m: "Remind them every day until they do it."
+
+  wt_take_critic_team:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "sharing credit"
+    q: "In a review the whole team's work is criticised, and it was mainly your part. What do you do?"
+    a: "I say it: that was my part, and I'll see to it. Then nobody else has to defend it or wonder. I ask what exactly was missing, and write it down. Afterwards I tell the team what I'll change and by when, and ask one of them to look at it before the next review. If someone had warned me earlier and I didn't listen, I tell them that they were right."
+    k: ["!Takes it on openly in front of all", "Asks for exact points", "Improves it, and has it checked"]
+    h: ["What do the others think if you keep silent?"]
+    fu: ["Someone defends you, although the criticism is right. What do you say?"]
+    m: "We're a team, so everybody shares it equally."
+
+  wt_motivate_low:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "helping a struggling teammate"
+    q: "It's the last week of a long project, everyone is tired, and the mood is bad. What can you do as a normal member?"
+    a: "I look at what still has to be done and suggest leaving out what nobody would miss. A shorter list helps more than a speech. I finish something visible each day and show it. I bring food, or suggest that we all go home at eight today. I listen to whoever's most exhausted and take something off them. And I say something that's true, such as that the hard part is behind us, if it is."
+    k: ["!Makes the remaining work smaller", "Visible progress and small kindnesses", "Notices who's at their limit"]
+    h: ["What makes the mood bad: the amount, or not seeing an end?"]
+    fu: ["The lead insists on doing everything. What do you do?"]
+    m: "Motivation is the lead's job."
+
+  wt_lang_group:
+    c: [teamwork_and_collaboration]
+    d: easy
+    t: scenario
+    f: "working with people unlike you"
+    q: "In your group four people talk in a language that the fifth doesn't understand. You're one of the four. What do you do?"
+    a: "I change to the language that all of us know, and usually the others follow without my saying anything. If they fall back, I sum up for the fifth person what was said. I tell the others in private how it feels to sit there and not know whether they're talking about you. In the breaks everyone may speak as they like, but decisions are made in the shared language."
+    k: ["!Changes to the common language themselves", "Sums up what was missed", "Decisions only in the shared language"]
+    h: ["What does the fifth person think while the others laugh?"]
+    fu: ["The fifth says: it doesn't matter to me. What do you do?"]
+    m: "They should learn our language, as they live here."
+
+  wt_last_minute_change:
+    c: [teamwork_and_collaboration]
+    d: core
+    t: scenario
+    f: "your role in a team"
+    q: "One day before the end, a teammate wants to change something large, because it would be better. How do you react?"
+    a: "I ask what would be better for the user, how long it takes, and what could break. If it's really a serious mistake, we do it and drop something else. If it's only nicer, we write it down for the next version. I say it kindly: it's a good idea, and it's a day too late. The group decides, not the loudest person. And I ask why it didn't come up earlier; perhaps nobody had asked."
+    k: ["!Weighs the gain against the risk", "Serious mistakes yes, improvements later", "The group decides, respectfully"]
+    h: ["What happens if it isn't finished tomorrow?"]
+    fu: ["They've already changed it during the night. What now?"]
+    m: "Always do it, since the best result counts."
+
+  wt_own_mistake_team:
+    c: [teamwork_and_collaboration]
+    d: intro
+    t: behavioural
+    f: "your role in a team"
+    q: "What do people who've worked with you say about you? Name something good and something that annoys them."
+    a: "They say that I keep my dates and that I answer. What annoys them is that I want to have everything written down, even when a word would do. One person told me it felt like being checked on. I now ask whether we need it, and leave it out for small things. If you asked them today, I think they'd say it's better, but not gone. I asked two of them last month, so I'm not only guessing."
+    k: ["!Something positive and something honest that isn't flattering", "Has really asked others", "Works on it"]
+    h: ["When did somebody last roll their eyes at you?"]
+    fu: ["Whom could we ask, and what would they add?"]
+    m: "They say I'm too much of a perfectionist."
+
+  wt_big_small_team:
+    c: [teamwork_and_collaboration]
+    d: hard
+    t: tradeoff
+    f: "your role in a team"
+    q: "A task could be done by three people or by nine. What speaks for the smaller group?"
+    a: "With each person there are more pairs who have to agree: three people have 3, and nine have 36. So in a large group much time goes on talking, and it's easier to hide. Three know what each is doing. Nine are right if the work can really be divided, such as calling 900 people. Adding people to a project that's late often makes it later, because the others have to teach them first."
+    k: ["!More people mean many more connections to agree on", "Large groups suit work that can be divided", "New people cost time at first"]
+    h: ["How many conversations are needed so that all know the same?"]
+    fu: ["How would you divide nine people so that it works?"]
+    m: "Nine people are three times as fast."

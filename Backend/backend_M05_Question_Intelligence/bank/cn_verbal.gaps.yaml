@@ -117,7 +117,7 @@ items:
     c: [http_and_rest, caching_and_locality]
     d: hard
     t: optimisation
-    f: "conditional requests and caching headers"
+    f: caching and performance
     q: "A dashboard downloads the same 5 megabyte report every minute even when nothing in it has changed. How can HTTP itself avoid sending it again?"
     a: "Use validators and caching headers. The server sends an ETag, a fingerprint of the report's content, or a Last-Modified time with the response. On the next request the client sends If-None-Match with that ETag, or If-Modified-Since; if the report is unchanged the server replies 304 Not Modified with no body, so only a few hundred bytes cross the network. Cache-Control with a max-age lets the client skip even that request for a while. The server must compute the ETag cheaply, for example from a version number, otherwise it still does the expensive work before answering 304."
     k: ["!Describes an ETag or Last-Modified validator sent with the response", "!Explains the client revalidates with If-None-Match or If-Modified-Since", "!Says an unchanged resource gets 304 Not Modified with no body", "Mentions Cache-Control max-age or computing the ETag cheaply"]

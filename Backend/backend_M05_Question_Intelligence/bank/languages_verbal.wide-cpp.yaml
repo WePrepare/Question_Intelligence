@@ -1,0 +1,597 @@
+# =============================================================================
+#  WIDE BANK: Modern C++ (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: languages_verbal
+provenance: generated
+items:
+  wc_stack_heap:
+    c: [cpp_language]
+    d: intro
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "In C++, what is the difference between an object on the stack and one on the heap?"
+    a: "A local variable lives on the stack and is destroyed automatically when its block ends. It's fast, but the space is small. An object made with new or make_unique lives on the heap until something frees it, so it can outlive the function and be large. Prefer local variables, then smart pointers, and avoid a bare new."
+    k: ["!Stack objects are destroyed at the end of the block", "Heap objects live until freed", "Prefer locals, then smart pointers"]
+    h: ["Who cleans up a local variable?"]
+    fu: ["What happens if you return a pointer to a local variable?"]
+    m: "The heap is faster because it's bigger."
+
+  wc_raii_file:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "A function opens a file, may throw an exception in the middle, and must always close it. How does C++ solve this without a finally?"
+    a: "With RAII: an object opens the file in its constructor and closes it in its destructor. When the function ends, normally or by an exception, local objects are destroyed, so the file is closed. std::ifstream does this already, and lock_guard does it for a mutex. That's why C++ needs no finally."
+    k: ["!The constructor takes the resource and the destructor releases it", "Destructors run even when an exception is thrown", "Standard types such as fstream or lock_guard do it"]
+    h: ["What always runs when a block is left?"]
+    fu: ["What if the constructor itself throws?"]
+    m: "You need a try and catch around each function."
+
+  wc_unique_shared:
+    c: [cpp_language]
+    d: core
+    t: tradeoff
+    f: "RAII and smart pointers"
+    q: "How do you decide between unique_ptr and shared_ptr?"
+    a: "Ask who owns the object. One owner is the normal case: unique_ptr, which costs the same as a raw pointer and can be handed over with move. shared_ptr is for several owners where nobody knows who finishes last; it counts references, which costs memory and atomic operations. A function that only uses the object takes a reference or raw pointer, no smart pointer."
+    k: ["!unique_ptr for one owner, with no extra cost", "shared_ptr counts owners and costs more", "Pass a reference when not taking ownership"]
+    h: ["Who should delete the object at the end?"]
+    fu: ["How do you pass a unique_ptr to a function that keeps it?"]
+    m: "shared_ptr is safer, so use it everywhere."
+
+  wc_cycle_weak:
+    c: [cpp_language]
+    d: hard
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "Two objects point to each other with shared_ptr, and their memory is never freed. Why, and what is the solution?"
+    a: "Each keeps the other's count at one, so neither reaches zero even when nobody else uses them. Make one direction a weak_ptr, which doesn't count: a parent owns its children with shared_ptr or unique_ptr, and the child points back weakly. To use it, call lock(), which gives a shared_ptr, or an empty one if the object is gone."
+    k: ["!The counts never reach zero in a cycle", "weak_ptr doesn't count as an owner", "Use lock() and check the result"]
+    h: ["What is each object's count when the last outside pointer goes away?"]
+    fu: ["How would you find such a leak?"]
+    m: "shared_ptr finds cycles and frees them."
+
+  wc_make_unique:
+    c: [cpp_language]
+    d: easy
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "Why is make_unique better than writing unique_ptr<T>(new T(...))?"
+    a: "It's shorter, names the type once and leaves no bare new in the code, so there's never a moment when the raw pointer belongs to nobody. Before C++17, mixing new with another call in one argument list could leak if the other threw. make_shared also puts the object and its counter in one piece of memory, which is faster."
+    k: ["!No bare new, and shorter", "Safe when something throws", "make_shared needs only one allocation"]
+    h: ["What if an exception comes between new and the smart pointer?"]
+    fu: ["When can't you use make_shared?"]
+    m: "make_unique makes the object on the stack."
+
+  wc_dangling_ref:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "A function returns const std::string& to a local variable. Sometimes it works and sometimes it crashes. Explain."
+    a: "The local string is destroyed when the function ends, so the reference points to memory that's no longer valid. Using it is undefined behaviour: it can look right until that memory is used again. Return the string by value; the compiler builds it in the caller's place or moves it, so it's cheap. Turn on warnings and use AddressSanitizer to find such cases."
+    k: ["!The object is destroyed at the end of the function", "Using the reference is undefined behaviour", "Return by value, which is cheap"]
+    h: ["Does the string still exist after the return?"]
+    fu: ["Why does string_view have the same danger?"]
+    m: "Returning a reference is always faster and safe."
+
+  wc_rule_of_five:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "What are the rule of zero and the rule of five?"
+    a: "If a class handles a resource itself and needs its own destructor, it nearly always needs its own copy and move operations as well, five in all, or two objects free the same thing. The rule of zero is better: let members such as vector, string and unique_ptr handle resources, and write none of the five. Then the compiler's versions are right."
+    k: ["!A custom destructor usually needs all five", "The default copy would share the resource and free it twice", "Rule of zero: use members that manage themselves"]
+    h: ["What happens if two objects hold the same raw pointer and both delete it?"]
+    fu: ["What does declaring only a destructor do to the move operations?"]
+    m: "Every class should define all five."
+
+  wc_vector_growth:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "the STL"
+    q: "What happens when you push_back into a std::vector that is full?"
+    a: "It gets a larger block, usually 1.5 or 2 times as big, moves or copies all elements over, and frees the old one. So one push_back can be slow, but on average it's constant time. All pointers, references and iterators to elements become invalid. If you know the number, call reserve first."
+    k: ["!A larger block and all elements moved", "Constant time on average", "Old pointers and iterators are invalid", "reserve avoids it"]
+    h: ["What happens to a pointer to the first element?"]
+    fu: ["What is the difference between reserve and resize?"]
+    m: "A vector grows by one element at a time."
+
+  wc_iter_invalid:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "the STL"
+    q: "You erase elements from a vector inside a loop with an iterator, and the program crashes. What is wrong and how should it be written?"
+    a: "erase makes the iterator at that place and all after it invalid, so ++it is undefined. Use the value it returns: it = erase(it), and only step forward if nothing was erased. That moves the tail each time, so for many elements use std::erase_if in C++20, or the erase-remove idiom before, which goes through once."
+    k: ["!erase invalidates the iterator", "Use its return value", "erase_if or erase-remove does it in one pass"]
+    h: ["Where does the iterator point after the element is gone?"]
+    fu: ["Why is erasing in a loop slow for a big vector?"]
+    m: "You must call the destructor yourself after erase."
+
+  wc_map_vs_unordered:
+    c: [cpp_language]
+    d: core
+    t: tradeoff
+    f: "the STL"
+    q: "When do you use std::map and when std::unordered_map?"
+    a: "map is a balanced tree: keys stay sorted, a lookup is O(log n), and you can walk a range. unordered_map is a hash table: a lookup is O(1) on average but O(n) in a bad case, and it has no order. Use unordered_map for plain lookups, and map when you need order or the next larger key. For a few dozen items a sorted vector is often fastest."
+    k: ["!map is sorted with O(log n)", "unordered_map hashes with O(1) on average", "Choose map for order or ranges"]
+    h: ["Do you ever need the keys in order?"]
+    fu: ["What do you have to provide to use your own type as a key in each?"]
+    m: "unordered_map is always faster."
+
+  wc_map_bracket:
+    c: [cpp_language]
+    d: easy
+    t: debugging
+    f: "the STL"
+    q: "You check whether a key is in a std::map with if (m[key] == 0), and the map grows. Why?"
+    a: "operator[] adds the key with a default value when it's missing, so each check inserts. It also can't be used on a const map. Use find and compare with end, or contains in C++20, or at, which throws when the key isn't there. operator[] is right for counting, such as ++count[word], where starting at zero is wanted."
+    k: ["!operator[] inserts missing keys", "Use find, contains or at to look", "It's useful for counting"]
+    h: ["What does m[key] have to return if the key isn't there?"]
+    fu: ["How do you insert only if the key is missing?"]
+    m: "m[key] returns an error if the key is missing."
+
+  wc_vector_list:
+    c: [cpp_language]
+    d: core
+    t: tradeoff
+    f: "the STL"
+    q: "In theory std::list is better for inserting in the middle. Why is std::vector usually faster anyway?"
+    a: "Vector elements lie next to each other, so the processor loads several at once, while each list node is somewhere else and costs a wait for memory. And to insert in the middle of a list, you first have to walk there. So vector is the default. A list makes sense when you hold iterators that must stay valid, or for joining lists without copying."
+    k: ["!Elements next to each other suit the cache", "Finding the place in a list is slow", "A list keeps iterators valid"]
+    h: ["How long does it take to reach the middle of the list?"]
+    fu: ["When would you choose deque?"]
+    m: "A list is always better if you insert a lot."
+
+  wc_emplace:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "the STL"
+    q: "What is the difference between push_back and emplace_back?"
+    a: "push_back takes a finished object and copies or moves it in. emplace_back takes the constructor's arguments and builds the object right in the vector, so it can save a move. For an object you already have, there's no difference. emplace_back can also call explicit constructors by accident, so push_back is clearer when you have a value."
+    k: ["!push_back copies or moves an object", "emplace_back builds it in place from arguments", "No gain if the object already exists"]
+    h: ["Where is the object built in each case?"]
+    fu: ["What does v.emplace_back(10) do if v is a vector of vectors?"]
+    m: "emplace_back is always faster."
+
+  wc_algorithms:
+    c: [cpp_language]
+    d: easy
+    t: optimisation
+    f: "the STL"
+    q: "A colleague writes loops by hand to find, count and sort. Why might you suggest std algorithms?"
+    a: "Names such as find_if, count_if and sort say what is meant, so the reader needn't work out the loop. They're well tested, and avoid mistakes at the ends. In C++20 ranges make them shorter, and some can run in parallel. A simple range-based for is still fine when the algorithm would need a complicated lambda."
+    k: ["!They say what is done and avoid loop mistakes", "Well tested and optimised", "A plain loop is fine when clearer"]
+    h: ["What must the reader check in each loop you write?"]
+    fu: ["What does std::sort need from the iterators, and why doesn't it work on a list?"]
+    m: "Algorithms are slower than loops because of the function calls."
+
+  wc_comparator_bug:
+    c: [cpp_language]
+    d: hard
+    t: debugging
+    f: "the STL"
+    q: "Your program crashes inside std::sort with your own comparison using <=. Why?"
+    a: "sort needs a strict weak ordering: for equal elements the comparison has to say false both ways. With <= two equal elements each claim to come first, and the algorithm can run past the end of the array, which is undefined behaviour. Use <. For several fields compare with std::tie, or with the spaceship operator in C++20."
+    k: ["!The comparison must be strict, false for equal elements", "<= breaks this and can run out of bounds", "Use < or std::tie for several fields"]
+    h: ["What does your function say when both are equal?"]
+    fu: ["How do you keep the order of equal elements?"]
+    m: "std::sort has a bug with duplicates."
+
+  wc_lvalue_rvalue:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "move semantics"
+    q: "What are lvalues and rvalues, in simple words?"
+    a: "An lvalue has a name and stays, such as a variable, so you can take its address. An rvalue is a temporary result, such as a + b or a function's returned object, that's about to go away. It matters because it's safe to take the insides of something that's about to disappear, and this is what T&& and move semantics use."
+    k: ["!An lvalue has a name and lasts", "An rvalue is a temporary", "Resources can be taken from an rvalue"]
+    h: ["Can you write &(a + b)?"]
+    fu: ["Is a named variable of type T&& an lvalue or an rvalue?"]
+    m: "An lvalue is what's on the left of an equals sign, always."
+
+  wc_std_move:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "move semantics"
+    q: "What does std::move do at run time?"
+    a: "Nothing by itself. It's only a cast that says this object may be emptied. The moving happens if a move constructor or move assignment then takes it. If the type has none, or the object is const, it's copied quietly. Afterwards the object is valid, but its value isn't known, so only give it a new value or let it be destroyed."
+    k: ["!It's a cast and moves nothing itself", "The move constructor does the work", "A const object is copied", "Don't rely on the old value afterwards"]
+    h: ["Which function really transfers the memory?"]
+    fu: ["What does moving an int do?"]
+    m: "std::move copies the memory to a new place."
+
+  wc_move_ctor:
+    c: [cpp_language]
+    d: core
+    t: coding
+    f: "move semantics"
+    q: "Describe what a move constructor of a class with a raw buffer must do, and why it should be noexcept."
+    a: "It takes the other object's pointer and size, and sets those to null and zero, so its destructor frees nothing. That's a few assignments, whatever the size. noexcept matters because vector, when it grows, moves elements only if moving can't throw, and copies them otherwise, to be safe. Forgetting to reset the source gives a double free."
+    k: ["!Take the pointer and size, and empty the source", "Constant time whatever the size", "noexcept lets vector move in place of copying"]
+    h: ["What would the old object's destructor do with the pointer?"]
+    fu: ["How would you write it with std::exchange?"]
+    m: "It has to copy the buffer and then delete the old one."
+
+  wc_rvo:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "move semantics"
+    q: "Should you write return std::move(result); for a local variable? Why?"
+    a: "No. The compiler can build result directly in the caller's place, so there's neither copy nor move, and otherwise it moves by itself. With std::move the expression is no longer just the variable's name, so that optimisation is lost. Write return result;. For a temporary returned directly, C++17 guarantees that there's no copy."
+    k: ["!return result allows building in the caller's place", "std::move prevents this", "Without the optimisation it's moved automatically"]
+    h: ["What is even cheaper than a move?"]
+    fu: ["In which case do you need std::move in a return?"]
+    m: "std::move in a return always makes it faster."
+
+  wc_use_after_move:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "move semantics"
+    q: "You move a string into a vector and then print it, and the output is empty. Is this guaranteed?"
+    a: "No. After a move the string is valid but its content isn't specified. It's often empty, but a short string or another library may still hold the old text. Don't read it: give it a new value or let it go. Tools such as clang-tidy warn about use after move. unique_ptr is different: it's guaranteed to be null."
+    k: ["!Valid but unspecified after the move", "Don't read it before giving a new value", "unique_ptr is guaranteed to be null"]
+    h: ["What does the standard promise about the string now?"]
+    fu: ["Which operations are safe on a moved-from object?"]
+    m: "A moved string is always empty."
+
+  wc_perfect_fwd:
+    c: [cpp_language]
+    d: hard
+    t: conceptual
+    f: "templates"
+    q: "What is a forwarding reference, and what does std::forward do?"
+    a: "In a template, T&& with a deduced T accepts both lvalues and rvalues. Inside, the parameter has a name, so it's an lvalue, and passing it on would always copy. std::forward<T> gives back what it was, so temporaries are moved and others are copied. make_unique and emplace_back use it. A T&& without deduction is just an rvalue reference."
+    k: ["!T&& with a deduced T takes both kinds", "std::forward keeps whether it was a temporary", "Without deduction it's a normal rvalue reference"]
+    h: ["Why isn't passing the parameter on by name enough?"]
+    fu: ["What goes wrong if you use std::move there?"]
+    m: "T&& always means an rvalue."
+
+  wc_virtual_how:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "virtual functions"
+    q: "How does a virtual function call work, and what does it cost?"
+    a: "Each class with virtual functions has a table of function addresses, and each object holds a hidden pointer to its class's table. A call looks up the address and jumps there, so the object's real type decides. The cost is one pointer for each object, two extra reads, and that the compiler usually can't inline it. That matters only in very hot loops."
+    k: ["!A table for each class and a pointer in each object", "The real type decides at run time", "Small cost, and mostly lost inlining"]
+    h: ["How does the program know which version to call through a base pointer?"]
+    fu: ["What does final allow the compiler to do?"]
+    m: "Virtual functions are so slow that you should avoid them."
+
+  wc_pure_virtual:
+    c: [cpp_language]
+    d: easy
+    t: conceptual
+    f: "virtual functions"
+    q: "What is a pure virtual function, and what is an abstract class for?"
+    a: "A pure virtual function is declared with = 0, and a class that has one can't be created itself. It describes what every derived class must be able to do, such as area() for a shape. Code can then work with any shape by reference, without knowing the kind. Give the base class a virtual destructor if objects are deleted through it."
+    k: ["!Declared with = 0, without an object of that class", "Derived classes must provide it", "Code works against the interface"]
+    h: ["Can there be a shape that's no particular shape?"]
+    fu: ["Can a pure virtual function have a body?"]
+    m: "An abstract class can't have any data or normal functions."
+
+  wc_slicing:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "virtual functions"
+    q: "You store Dog objects in a std::vector<Animal>, and speak() always prints the Animal version. Why?"
+    a: "The vector holds Animal values, so only the Animal part of each Dog is copied in, and the rest is cut off. It's called slicing. Dynamic calls need a pointer or reference to the real object: use a vector of unique_ptr<Animal>. For a fixed set of types, std::variant is another way. Deleting the base's copy constructor stops slicing by accident."
+    k: ["!Only the base part is copied, which is slicing", "Polymorphism needs pointers or references", "Use a vector of unique_ptr to the base"]
+    h: ["How much space does the vector have for each element?"]
+    fu: ["Does the same happen when a function takes Animal by value?"]
+    m: "speak() must be missing the virtual keyword."
+
+  wc_override_kw:
+    c: [cpp_language]
+    d: easy
+    t: debugging
+    f: "virtual functions"
+    q: "You wrote a function in the derived class to replace a virtual one, but the base version is called. What could be wrong, and how do you guard against it?"
+    a: "The signature doesn't match exactly: a missing const, another parameter type, or the base function isn't virtual. Then you've made a new function that only hides the other. Write override after it, and the compiler gives an error when it doesn't replace anything. Turn on the warnings for this as well."
+    k: ["!The signature differs, or the base isn't virtual", "It's then a new function, not a replacement", "override makes the compiler check"]
+    h: ["Is there a const in one and not in the other?"]
+    fu: ["What does final do on a function?"]
+    m: "The derived version is always called if the names are equal."
+
+  wc_ctor_virtual:
+    c: [cpp_language]
+    d: hard
+    t: conceptual
+    f: "virtual functions"
+    q: "What happens if you call a virtual function from a constructor?"
+    a: "The version of the class being constructed runs, not the derived one, because the derived part doesn't exist yet and its members aren't set. The same holds in destructors. If it's pure virtual there, the behaviour is undefined, and usually ends the program. Do the work in a separate step, such as a factory function that builds the object and then calls it."
+    k: ["!The current class's version is called", "The derived part isn't built yet", "Use a factory or a second step"]
+    h: ["Which part of the object is ready at that moment?"]
+    fu: ["How does Java differ here?"]
+    m: "The derived version is called as usual."
+
+  wc_multiple_inherit:
+    c: [cpp_language]
+    d: hard
+    t: tradeoff
+    f: "virtual functions"
+    q: "What is the diamond problem in C++, and how would you avoid it?"
+    a: "Two classes inherit from one base, and a fourth class inherits from both, so it has the base twice, and a call to it is ambiguous. Virtual inheritance keeps one copy, but makes construction harder: the last class has to call the base's constructor. Mostly it's better to inherit from pure interfaces only, and to hold the other parts as members."
+    k: ["!The base class is there twice", "Virtual inheritance shares one copy", "Prefer interfaces and members"]
+    h: ["How many copies of the base does the last class hold?"]
+    fu: ["Who constructs a virtual base?"]
+    m: "C++ doesn't allow multiple inheritance."
+
+  wc_composition:
+    c: [cpp_language]
+    d: core
+    t: tradeoff
+    f: "virtual functions"
+    q: "When do you use inheritance and when a member object?"
+    a: "Inherit when the derived thing can be used everywhere the base is expected, without surprises, and code will call it through the base. If you only want to use another class's functions, make it a member. A stack isn't a vector: inheriting would let people insert in the middle. Members keep things loose, and can be exchanged at run time."
+    k: ["!Inherit only when it can truly replace the base", "Use a member to reuse functions", "Members keep the interface small"]
+    h: ["Is it one of those, or does it have one of those?"]
+    fu: ["What does the Liskov principle say about squares and rectangles?"]
+    m: "Inheritance is the best way to reuse code."
+
+  wc_template_basics:
+    c: [cpp_language]
+    d: intro
+    t: conceptual
+    f: "templates"
+    q: "What is a template in C++, and how is it different from using a base class?"
+    a: "A template is a pattern from which the compiler writes a version for each type you use, such as max for int and for string. The choice is made while compiling, so there's no cost at run time, and the types needn't be related. A base class decides at run time and lets different types be together in one container."
+    k: ["!The compiler makes a version for each type", "Decided at compile time, without run-time cost", "Base classes decide at run time and allow mixed types"]
+    h: ["When is it decided which version runs?"]
+    fu: ["Why can templates make the program file larger?"]
+    m: "Templates are replaced at run time."
+
+  wc_template_header:
+    c: [cpp_language]
+    d: easy
+    t: debugging
+    f: "templates"
+    q: "You put a template's code in a .cpp file and get an undefined reference error from the linker. Why?"
+    a: "The compiler makes a version only where the template is used and must see the full code there. Other files saw only the declaration, so nobody made the version for that type. Put the code in the header. Or, if you know all types, write explicit instantiations in the .cpp file. C++20 modules are another way."
+    k: ["!The full code must be visible where it's used", "Put it in the header", "Or instantiate the needed types explicitly"]
+    h: ["Which file knows both the code and the type you need?"]
+    fu: ["Why isn't it an error to have the code in many files?"]
+    m: "The .cpp file wasn't compiled."
+
+  wc_concepts:
+    c: [cpp_language]
+    d: hard
+    t: conceptual
+    f: "templates"
+    q: "What problem do concepts in C++20 solve?"
+    a: "Before, a template took any type, and a wrong one gave pages of errors from deep inside. A concept names what a type must be able to do, such as being sortable, and is written in the signature. The error then says which need isn't met, at the place of the call, and you can choose between overloads. Earlier this was done with enable_if, which is hard to read."
+    k: ["!They state what a template needs from a type", "Errors are clear and at the call", "They replace enable_if tricks"]
+    h: ["Who should find the mistake: the caller's line or the library's inside?"]
+    fu: ["Write in words a concept for something that can be printed."]
+    m: "Concepts check the types at run time."
+
+  wc_constexpr:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "templates"
+    q: "What does constexpr mean for a function?"
+    a: "It can be worked out while compiling, if the arguments are known then, and its result can be used where a constant is needed, such as an array's size. With other arguments it's a normal function at run time. If it must always happen while compiling, C++20 has consteval. It moves work away from the user's machine and finds mistakes early."
+    k: ["!Can run at compile time with constant arguments", "Otherwise runs normally", "consteval forces compile time"]
+    h: ["When are the arguments known?"]
+    fu: ["What is the difference from const?"]
+    m: "A constexpr function always runs at compile time."
+
+  wc_ub:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "What is undefined behaviour in C++, and why is it dangerous even when the program seems to work?"
+    a: "It's something the language gives no meaning, such as reading outside an array, using freed memory, or overflow of a signed int. The compiler may assume that it never happens and leave out checks because of that. So it can work today and fail with another compiler, optimisation or input. Use warnings, sanitizers and safe types to find it."
+    k: ["!The standard says nothing about the result", "The compiler assumes that it never happens", "It may work now and break later", "Sanitizers find it"]
+    h: ["What does the compiler do with a check that could only be true after an overflow?"]
+    fu: ["Give an example for which the program doesn't crash but is wrong."]
+    m: "Undefined behaviour always crashes the program."
+
+  wc_const_correct:
+    c: [cpp_language]
+    d: easy
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "Why do C++ programmers write const in so many places?"
+    a: "It's a promise that the compiler checks. A const& parameter says I'll only read this, and avoids a copy. A const member function says it doesn't change the object, so it can be used on const objects. It helps the reader know what can change, and finds mistakes such as = in place of ==. It has to be used from the beginning, as it spreads."
+    k: ["!A checked promise not to change something", "const& avoids copies and allows temporaries", "const member functions work on const objects"]
+    h: ["What does a function's signature tell you when the parameter is const&?"]
+    fu: ["What is mutable for?"]
+    m: "const makes the program faster, and that is its purpose."
+
+  wc_pass_how:
+    c: [cpp_language]
+    d: easy
+    t: tradeoff
+    f: "move semantics"
+    q: "How do you decide whether a function takes a parameter by value, by const reference or by reference?"
+    a: "Small types such as int: by value. Larger ones that you only read: const reference. If the function changes the caller's object: a reference, though returning a new value is often clearer. If it keeps a copy anyway: take it by value and move it into place. For text that is only read, string_view avoids making a string."
+    k: ["!Small types by value", "const reference for reading large ones", "By value and move when it's kept", "Reference when it has to be changed"]
+    h: ["Does the function read, change or keep it?"]
+    fu: ["Why can string_view be dangerous to store?"]
+    m: "Always pass by reference, since it's faster."
+
+  wc_thread_race:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "Two threads add 1 to the same int a million times each, and the result is less than two million. Why, and how do you fix it?"
+    a: "++ is three steps: read, add, write. The threads read the same old value and one addition is lost. It's a data race, so formally undefined behaviour. Use std::atomic<int> for a simple counter, or a mutex with lock_guard when several values belong together. Fastest is a counter for each thread, added at the end."
+    k: ["!++ isn't one step, so additions are lost", "A data race is undefined behaviour", "atomic, a mutex, or a counter per thread"]
+    h: ["What if both read 41 at the same time?"]
+    fu: ["Would volatile help?"]
+    m: "volatile makes it safe."
+
+  wc_deadlock_cpp:
+    c: [cpp_language]
+    d: hard
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "Two C++ threads each need mutex A and B, and sometimes the program hangs. What do you do?"
+    a: "Each holds one and waits for the other, because they lock in a different order. std::scoped_lock(a, b) takes both without this danger. Or agree on one order everywhere. Hold locks for a short time, and don't call unknown code while holding one. In the debugger, look at each thread's stack to see what it's waiting for."
+    k: ["!They lock in opposite order", "scoped_lock takes both safely, or use a fixed order", "Hold locks briefly"]
+    h: ["What does each thread have, and what does it need?"]
+    fu: ["Why is calling a callback under a lock risky?"]
+    m: "Use a recursive mutex."
+
+  wc_exception_safe:
+    c: [cpp_language]
+    d: hard
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "What do the basic and the strong exception guarantee mean?"
+    a: "Basic: if something throws, nothing leaks and the object is still valid, but may have changed. Strong: if it throws, everything is as before the call. A usual way to get strong is to do the work on a copy and then swap, as swapping can't fail. Destructors must not throw. RAII gives you most of the basic one by itself."
+    k: ["!Basic means no leaks and a valid object", "Strong means unchanged on failure", "Copy and swap gives the strong one"]
+    h: ["If adding an element fails, what does the vector look like?"]
+    fu: ["What does vector's push_back promise?"]
+    m: "Exceptions always leave objects broken."
+
+  wc_optional_err:
+    c: [cpp_language]
+    d: core
+    t: tradeoff
+    f: "templates"
+    q: "How would you report that a function found nothing or failed: exception, optional or an error code?"
+    a: "Finding nothing is normal, so return std::optional. A failure that callers usually have to handle, such as wrong input, can be returned with its reason in std::expected in C++23. A rare failure that can't be handled here, such as no memory, suits an exception. Mixed styles confuse, so follow the project's. Special values such as -1 get forgotten."
+    k: ["!optional for a normal absence", "expected or a code when the reason matters", "Exceptions for rare failures", "Avoid special values such as -1"]
+    h: ["Is it an error if the search finds nothing?"]
+    fu: ["Why do some projects forbid exceptions?"]
+    m: "Return -1, as everyone knows what it means."
+
+  wc_cast_kinds:
+    c: [cpp_language]
+    d: core
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "Which casts does C++ have, and why not use the C style (int)x?"
+    a: "static_cast for normal changes, such as double to int. dynamic_cast to check a derived type at run time. const_cast to remove const. reinterpret_cast to read bits as another type. The C style tries several of these silently, so it may remove const or do something unsafe without your seeing it, and it's hard to search for."
+    k: ["!static_cast, dynamic_cast, const_cast and reinterpret_cast", "Each says what is meant", "A C cast can hide a dangerous one"]
+    h: ["Which of these can fail at run time?"]
+    fu: ["When is a dynamic_cast a sign of poor design?"]
+    m: "They're all the same, only longer to write."
+
+  wc_lambda_capture:
+    c: [cpp_language]
+    d: core
+    t: debugging
+    f: "templates"
+    q: "You save a lambda that captures by reference, and it crashes when called later. Why?"
+    a: "With [&] it holds references to local variables that were destroyed when the function ended. Capture by value when the lambda outlives the block, or move something in with [p = std::move(p)]. Inside a class [=] captured this, a pointer, and not the members, so the same can happen; use [*this] or a shared_ptr. [&] is fine for a lambda used at once."
+    k: ["!References to locals that no longer exist", "Capture by value or move if it lives longer", "this is captured as a pointer"]
+    h: ["Do the variables still exist when the lambda runs?"]
+    fu: ["How do you change a value captured by copy?"]
+    m: "Lambdas keep captured variables alive."
+
+  wc_profile:
+    c: [cpp_language]
+    d: core
+    t: optimisation
+    f: "the STL"
+    q: "Your C++ program is slower than you expected. What do you do before changing any code?"
+    a: "Build it with optimisation on, as debug builds can be ten times slower. Then measure with a profiler such as perf, to see which functions take the time; it's seldom where people think. Look first for a poor algorithm, copies that aren't needed and many small allocations. Change one thing, measure again, and keep the measurement for later."
+    k: ["!Measure an optimised build with a profiler", "Look for algorithm, copies and allocations", "One change at a time, measured"]
+    h: ["Was it compiled with -O2?"]
+    fu: ["What does a flame graph show?"]
+    m: "Rewrite the loops with pointers first."
+
+  wc_static_init:
+    c: [cpp_language]
+    d: hard
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "A global object in one file uses a global object in another, and the program sometimes crashes before main. Why?"
+    a: "The order in which globals in different files are set up isn't defined, so one may use the other before it's ready. Put it in a function as a static local variable: it's made at the first call, and since C++11 this is safe with threads. Better still, make it in main and pass it on. constinit or constexpr help for simple constants."
+    k: ["!The order across files isn't defined", "A static local in a function is made at first use", "Or create it in main and pass it"]
+    h: ["Which of the two globals is made first?"]
+    fu: ["What about the order in which they're destroyed?"]
+    m: "Globals are set up in alphabetical order of the files."
+
+  wc_sizeof_padding:
+    c: [cpp_language]
+    d: hard
+    t: conceptual
+    f: "RAII and smart pointers"
+    q: "A struct with a char, an int and a char has size 12 and not 6. Why, and can you make it smaller?"
+    a: "An int should start at an address divisible by four, so the compiler leaves gaps: three bytes after the first char and three at the end, so that arrays fit as well. Put the int first and the two chars after it, and it's 8. Sorting members from large to small usually helps. It matters when you have millions, because more fit in the cache."
+    k: ["!Alignment leaves gaps", "There's also one at the end for arrays", "Ordering members by size makes it 8"]
+    h: ["At which addresses may an int start?"]
+    fu: ["Why not simply switch the gaps off with packing?"]
+    m: "The compiler makes a mistake with small types."
+
+  wc_build_header:
+    c: [cpp_language]
+    d: core
+    t: optimisation
+    f: "templates"
+    q: "Changing one header rebuilds the entire C++ project for 20 minutes. How do you improve it?"
+    a: "Include less: use forward declarations where only a pointer or reference is needed, and move code and includes to .cpp files. Hide the inside behind a pointer, the pimpl idiom, for headers that many use. Precompiled headers, a compiler cache such as ccache, and parallel builds help at once. Tools show which headers are included most."
+    k: ["!Forward declarations and fewer includes", "pimpl hides the inside", "Compiler cache or precompiled headers"]
+    h: ["Does everyone who includes it need everything in it?"]
+    fu: ["What does pimpl cost at run time?"]
+    m: "Put everything in one file."
+
+  wc_auto_when:
+    c: [cpp_language]
+    d: easy
+    t: tradeoff
+    f: "templates"
+    q: "When do you use auto, and when do you write the type?"
+    a: "auto is good when the type is long or clear from the right side, such as an iterator or make_unique<User>(), and it can't be left without a value. Write the type when the reader would otherwise not know, or when you want a change, such as double from an int result. Note that auto drops references and const, so use const auto& in loops to avoid copies."
+    k: ["!Good when the type is long or obvious", "Write it when it helps the reader", "auto drops reference and const"]
+    h: ["Does the reader know the type without your editor?"]
+    fu: ["What does for (auto x : v) do for a vector of large strings?"]
+    m: "auto makes the variable's type change at run time."
+
+  wc_delete_array:
+    c: [cpp_language]
+    d: easy
+    t: debugging
+    f: "RAII and smart pointers"
+    q: "What goes wrong if you create an array with new[] and free it with delete?"
+    a: "It's undefined behaviour: new[] has to be matched with delete[], which calls the destructor for each element and frees the block properly. With plain delete perhaps only the first is destroyed, or memory gets damaged. In modern code use std::vector or std::array, and the question doesn't come up. AddressSanitizer reports such a mismatch."
+    k: ["!new[] needs delete[]", "The mismatch is undefined behaviour", "Use vector or array"]
+    h: ["How many destructors have to run?"]
+    fu: ["How does the program know how many elements there are at delete[]?"]
+    m: "delete works for both, since memory is memory."
+
+  wc_string_view_life:
+    c: [cpp_language]
+    d: hard
+    t: debugging
+    f: "the STL"
+    q: "What is std::string_view good for, and how can it go wrong?"
+    a: "It's a pointer and a length that look at text somebody else owns, so passing or cutting text needs no copy. It goes wrong when the owner disappears first, such as a view of a temporary string or a member kept longer than the original. Use it for parameters that are only read, not for storing. It also needn't end with a zero, so don't give its data to a C function."
+    k: ["!Looks at text without owning or copying it", "Dangling if the owner is gone", "Good for parameters, risky for storing"]
+    h: ["Who owns the letters it points to?"]
+    fu: ["What does string_view s = get_name(); do if get_name returns a string by value?"]
+    m: "string_view keeps the string alive."
+
+  wc_template_vs_virtual:
+    c: [cpp_language]
+    d: hard
+    t: tradeoff
+    f: "templates"
+    q: "You need a plug-in system where the kind of handler is known only from a settings file. Would you use templates or virtual functions?"
+    a: "Virtual functions, because the choice is made while the program runs, and templates are fixed when compiling. An interface with a handle() function, a factory that makes the right one from the name, and unique_ptr to hold it. Templates fit when types are known in advance and speed matters, such as in a maths library. A variant is a third way for a closed list of kinds."
+    k: ["!The choice is made at run time, so use virtual functions", "An interface with a factory", "Templates are for types known when compiling"]
+    h: ["When does the program find out which handler it needs?"]
+    fu: ["How would you load a handler from a separate library file?"]
+    m: "Templates can read the settings file when the program starts."

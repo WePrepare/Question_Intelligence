@@ -1,0 +1,587 @@
+# =============================================================================
+#  WIDE BANK: HTTP and REST APIs (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: cn_verbal
+provenance: generated
+items:
+  wh_methods:
+    c: [http_and_rest]
+    d: intro
+    t: conceptual
+    f: "methods and status codes"
+    q: "What are GET, POST, PUT, PATCH and DELETE each for in a REST API?"
+    a: "GET reads and changes nothing. POST creates something or starts an action. PUT replaces a whole resource at an address you know. PATCH changes part of one. DELETE removes it. GET, PUT and DELETE are meant to be safe to repeat with the same result, and POST isn't, which matters when a client tries again after a lost answer."
+    k: ["!GET reads, POST creates, PUT replaces, PATCH changes part, DELETE removes", "GET must not change data", "PUT and DELETE can be repeated, POST can't"]
+    h: ["Which ones could you send twice without harm?"]
+    fu: ["When would you use POST for a search?"]
+    m: "PUT and PATCH do the same thing."
+
+  wh_idempotent:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "methods and status codes"
+    q: "What does idempotent mean for an HTTP method, and why should a client care?"
+    a: "Sending the same request several times leaves the server in the same state as sending it once. PUT and DELETE are like that, even if the second DELETE answers 404. If a connection breaks, the client doesn't know whether the request arrived, so it can safely repeat an idempotent one. For POST it needs an idempotency key, or it may create two orders."
+    k: ["!Repeating it leaves the same state", "PUT and DELETE are idempotent, POST isn't", "So a client can try again after a lost answer"]
+    h: ["You got no answer. Did the server do it or not?"]
+    fu: ["Must the answers also be the same?"]
+    m: "Idempotent means that the method doesn't change anything."
+
+  wh_status_groups:
+    c: [http_and_rest]
+    d: intro
+    t: conceptual
+    f: "methods and status codes"
+    q: "What do the 2xx, 3xx, 4xx and 5xx groups of HTTP status codes tell the client?"
+    a: "2xx means it worked, 3xx that the client has to go elsewhere or already has a current copy, 4xx that the request is wrong and repeating it as it is won't help, and 5xx that the server failed, so trying again later may work. That is why the right group matters: retry rules and alarms depend on it."
+    k: ["!2xx success and 3xx redirect or not changed", "4xx is the client's fault", "5xx is the server's fault, and a retry may help"]
+    h: ["Whose fault is it, and does trying again help?"]
+    fu: ["Which 4xx codes may still be worth trying again?"]
+    m: "4xx and 5xx both mean the server is broken."
+
+  wh_401_403:
+    c: [http_and_rest]
+    d: easy
+    t: conceptual
+    f: "methods and status codes"
+    q: "When should an API answer 401 and when 403?"
+    a: "401 means we don't know who you are: no login, or it's no longer valid, so the client should sign in. 403 means we know you, but you may not do this, and signing in again won't change it. If even the existence of the thing is secret, 404 can be better than 403, so nobody learns that it's there."
+    k: ["!401 is not signed in or no longer valid", "403 is signed in without permission", "404 can hide that something exists"]
+    h: ["Would signing in again help?"]
+    fu: ["What should an app do when it gets a 401 in the middle of a session?"]
+    m: "401 and 403 can be used the same way."
+
+  wh_400_422:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "methods and status codes"
+    q: "A user sends a form with an age of minus five. Which status code do you return, and what goes in the body?"
+    a: "422 or 400 are both used: some teams keep 400 for a request that can't be read, such as broken JSON, and 422 for one that can be read but has wrong values. More important is one rule for the whole API, and a body that names the field and the reason, for each mistake at once, so the page can show it at the right place."
+    k: ["!A 4xx code, 400 or 422 by one consistent rule", "The body names the field and the reason", "All mistakes at once"]
+    h: ["Who has to fix this request?"]
+    fu: ["Should the message be shown to users as it is?"]
+    m: "Return 200 with success set to false."
+
+  wh_200_error:
+    c: [http_and_rest]
+    d: core
+    t: debugging
+    f: "methods and status codes"
+    q: "An API always answers 200, with an error field in the body when something fails. Why is this a problem?"
+    a: "Everything between client and server looks at the status: monitoring sees no errors, caches may store the failure as a good answer, and client libraries treat it as success, so each programmer must remember to look inside. Use the right 4xx or 5xx, with details in the body. If old clients depend on it, change it in a new version."
+    k: ["!Monitoring, caches and libraries rely on the status", "Clients must check every body by hand", "Use proper codes with details in the body"]
+    h: ["What would your monitoring show during a complete failure?"]
+    fu: ["When does GraphQL do this, and how do people deal with it?"]
+    m: "The status code doesn't matter, as the body has the information."
+
+  wh_201_202:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "methods and status codes"
+    q: "When would you return 201, 202 or 204?"
+    a: "201 when something was created, with its address in the Location header and usually the new object in the body. 202 when the work was accepted but isn't finished, such as making a report, with an address where the client can ask how far it is. 204 when it worked and there is nothing to send back, such as after a delete."
+    k: ["!201 created, with its address", "202 accepted but not finished", "204 done, with no body"]
+    h: ["Is the work finished when the answer is sent?"]
+    fu: ["How should the client find out that a 202 job is ready?"]
+    m: "200 is right for all of them."
+
+  wh_url_design:
+    c: [http_and_rest]
+    d: intro
+    t: design
+    f: "designing resources"
+    q: "What makes good URLs in a REST API? Give good and bad examples."
+    a: "They name things, not actions, in the plural and the same way everywhere: GET /orders/42 and POST /orders, not /getOrder?id=42 or /createOrder. The method says what to do. Show belonging where it's natural, such as /orders/42/items, but not deeper than about two levels. Use the query part for filters, sorting and pages."
+    k: ["!Nouns for things, the method for the action", "Consistent plural names", "Query parameters for filters"]
+    h: ["If the method already says delete, what is left for the address?"]
+    fu: ["How would you name cancelling an order?"]
+    m: "Every action needs its own URL with a verb."
+
+  wh_action_endpoint:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "designing resources"
+    q: "In REST, how would you design cancelling an order, which isn't just a change of a field?"
+    a: "Cancelling has rules and effects: refund, stock, an email. One way is a new thing under the order, POST /orders/42/cancellation with the reason, which can be read later. A small action address, POST /orders/42/cancel, is also common and clear. A PATCH setting status to cancelled hides those effects and lets clients try any status. Refuse with 409 if it has already been sent."
+    k: ["!Model it as its own resource or a clear action", "A plain status change hides rules and effects", "409 when the state doesn't allow it"]
+    h: ["What else happens when an order is cancelled?"]
+    fu: ["What if the client sends the cancellation twice?"]
+    m: "REST doesn't allow any actions, so it can't be done."
+
+  wh_pagination:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "designing resources"
+    q: "An endpoint returns all 80,000 products. How do you add pages, and which kind do you choose?"
+    a: "Give at most, say, 50 at a time with a limit the client can lower. Page numbers with offset are simple and allow jumping, but get slow far in, and items shift when new ones are added. A cursor that says after this item is quick and stable, but has no page numbers. For a feed I'd use a cursor. Send the next link, and set a maximum on the server."
+    k: ["!A limit with a maximum set by the server", "Offset is simple but slow and shifts", "A cursor is stable and quick, but can't jump"]
+    h: ["What happens to page 2 when a new item appears on page 1?"]
+    fu: ["Would you also return the total number, and what does it cost?"]
+    m: "The client can cut the list into pages itself."
+
+  wh_filter_sort:
+    c: [http_and_rest]
+    d: easy
+    t: design
+    f: "designing resources"
+    q: "How would you let clients filter and sort a list of jobs by city, salary and date?"
+    a: "With query parameters on the list: /jobs?city=pune&min_salary=500000&sort=-posted_at, where a minus means newest first. Allow only a fixed list of fields, for safety and because each needs an index. Refuse unknown ones with a clear message, so a typing mistake isn't silently ignored. Write down the default order."
+    k: ["!Query parameters on the collection", "Only allowed fields, because of safety and indexes", "Unknown parameters give an error"]
+    h: ["What part of the URL describes how to look at the list?"]
+    fu: ["What if the filter becomes too long for a URL?"]
+    m: "Make a separate endpoint for each filter."
+
+  wh_nested_or_flat:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "designing resources"
+    q: "Should a comment be at /posts/7/comments/99 or at /comments/99?"
+    a: "For the list of a post's comments, /posts/7/comments is natural. For one comment, /comments/99 is shorter and works without knowing the post. With the long form, the server has to check that comment 99 really belongs to post 7, or you give out wrong data. Many APIs use both: nested for listing and creating, flat for one item."
+    k: ["!Nested for listing and creating under a parent", "Flat for one item with its own id", "With nesting, check that they belong together"]
+    h: ["Do you need the post's number to find the comment?"]
+    fu: ["What do you do if a comment can move to another post?"]
+    m: "The deeper the URL, the more RESTful it is."
+
+  wh_overfetch:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "designing resources"
+    q: "The mobile app needs only a name and a photo, but the user endpoint returns 60 fields. What can you do?"
+    a: "Let clients choose with a fields parameter, offer a small and a full form, or build an endpoint for that screen in a backend for the app. GraphQL solves it in general but brings its own cost. First check whether size is the real problem: compression helps much. Make sure that none of the 60 fields are private."
+    k: ["!A fields parameter, or a small form", "An endpoint made for the screen, or GraphQL with its cost", "Check for private fields"]
+    h: ["Who should decide which fields come back?"]
+    fu: ["What does this do to caching?"]
+    m: "Send everything, because networks are fast today."
+
+  wh_auth_token:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "authentication and security"
+    q: "How does an API know who is calling when HTTP doesn't remember anything between requests?"
+    a: "Each request has to carry proof. In a browser that's usually a cookie with a session id, which the server looks up. Other clients send a token in the Authorization header. A signed token such as a JWT holds the user's id and an end time, so the server can check it without a lookup, but it's hard to cancel early. Everything goes over HTTPS."
+    k: ["!Every request carries a cookie or token", "A session id is looked up, a signed token is checked", "Signed tokens are hard to cancel early", "HTTPS is required"]
+    h: ["What must be sent again each time?"]
+    fu: ["Where would you keep a token in a web page?"]
+    m: "The server remembers the client by its IP address."
+
+  wh_jwt_logout:
+    c: [http_and_rest]
+    d: hard
+    t: scenario
+    f: "authentication and security"
+    q: "Your API uses JWTs that last 24 hours. A user signs out because their laptop was stolen. What is the problem, and how do you solve it?"
+    a: "The token stays valid until it ends, because the server only checks the signature. Make access tokens short, about 10 minutes, with a refresh token that is stored on the server and can be cancelled. For an immediate stop keep a list of cancelled ids, or a version number for each user that is checked. That brings back a lookup, which is the price for control."
+    k: ["!A signed token works until it ends", "Short access tokens with a refresh token that can be cancelled", "A blocklist or version check for an immediate stop"]
+    h: ["Does the server ask anyone whether the token is still good?"]
+    fu: ["Why not simply use sessions here?"]
+    m: "Deleting the token in the browser makes it invalid."
+    s: ["Names the trade between lookup and control"]
+
+  wh_cors:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "authentication and security"
+    q: "Your page calls your API and the browser shows a CORS error, but the same call works in Postman. Why?"
+    a: "The browser protects users: a page from one origin may not read answers from another, unless that server allows it with headers such as Access-Control-Allow-Origin. Postman isn't a browser and doesn't check. Set the allowed origins on the API, only your own sites, and answer the OPTIONS request that comes before. CORS doesn't protect the API itself from other programs."
+    k: ["!The browser enforces it, Postman doesn't", "The server must allow the origin with headers", "Allow only known origins, and answer the preflight", "It isn't access control for the API"]
+    h: ["Who refuses: the server or the browser?"]
+    fu: ["Why is a star with cookies not allowed?"]
+    m: "CORS stops attackers from calling your API."
+
+  wh_idor:
+    c: [http_and_rest]
+    d: hard
+    t: debugging
+    f: "authentication and security"
+    q: "A user changes /invoices/1001 to /invoices/1002 and sees somebody else's invoice. What is the mistake and how do you repair it everywhere?"
+    a: "The API checks that someone is signed in, but not that this invoice is theirs. Every read and write has to filter by the owner, for example by id and customer together in the query, and return 404 otherwise. Put it in one shared place, not in each handler, and add tests with two users. Random ids make guessing hard but aren't a permission check."
+    k: ["!Signed in isn't the same as allowed", "Check the owner in every query", "Shared code and tests with two users", "Random ids don't replace it"]
+    h: ["What did the server check, and what did it forget?"]
+    fu: ["How would you find out whether anyone used this hole?"]
+    m: "Using long random ids solves the problem."
+
+  wh_api_key:
+    c: [http_and_rest]
+    d: easy
+    t: conceptual
+    f: "authentication and security"
+    q: "What is the difference between an API key and a user's login token?"
+    a: "An API key says which program or customer is calling. It lasts long and is used for limits, billing and server-to-server calls. A login token stands for a person, lasts a short time and carries their rights. Never put a secret key in a web page or a mobile app, since anyone can read it there. Give keys few rights, and make them easy to replace."
+    k: ["!A key identifies a program, a token a person", "Keys live long, tokens are short", "No secret keys in a browser or mobile app"]
+    h: ["Who is calling: an app or a person?"]
+    fu: ["How do you replace a key without stopping the customer?"]
+    m: "An API key is a password for the user."
+
+  wh_cache_headers:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "caching and performance"
+    q: "What does the Cache-Control header do? Compare no-store, no-cache and max-age."
+    a: "It tells browsers and proxies what they may keep. max-age=3600 means reuse for an hour without asking. no-cache means keep it, but ask the server each time whether it's still right. no-store means don't keep it at all, for example for bank data. Add private when only the user's own browser may keep it, not a shared cache."
+    k: ["!max-age reuses for a time", "no-cache keeps but checks each time", "no-store never keeps", "private keeps it out of shared caches"]
+    h: ["Does no-cache mean it isn't stored?"]
+    fu: ["Which headers would you give a file whose name contains a hash?"]
+    m: "no-cache means the browser doesn't store it."
+
+  wh_compress_http:
+    c: [http_and_rest]
+    d: easy
+    t: optimisation
+    f: "caching and performance"
+    q: "An API answer is 2 MB of JSON and slow on phones. What do you do, in order?"
+    a: "First ask if all of it is needed: pages, fewer fields. Then turn on compression, gzip or Brotli, since JSON often shrinks to a tenth. Then let the client keep it, with an ETag or max-age. Measure how much of the wait is the server and how much is the download, because if the query takes four seconds, none of this helps."
+    k: ["!Send less, with pages or fewer fields", "Compress the answer", "Allow caching", "Measure where the time goes"]
+    h: ["How much of those 2 MB does the screen show?"]
+    fu: ["Why don't you compress images again?"]
+    m: "JSON can't be made smaller."
+
+  wh_rate_headers:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "errors, versions and reliability"
+    q: "Your public API needs a limit on requests. What should a client see when it goes over it?"
+    a: "Status 429 with a Retry-After header that says when to come back, and a short message. Headers with the limit and what is left help good clients to slow down before. Count by key or user, not only by address, since a whole college may share one. Write the limits down, and give expensive endpoints their own."
+    k: ["!429 with Retry-After", "Show the limit and what is left", "Count by key or user, not only by IP address"]
+    h: ["What does a well-behaved client need to know?"]
+    fu: ["How should a client behave after several 429s?"]
+    m: "Close the connection without an answer, to save resources."
+
+  wh_versioning:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "errors, versions and reliability"
+    q: "You must rename a field in an API that 200 customers use. How do you do it?"
+    a: "Best is not to break anyone: add the new field, send both for a time, and mark the old one as outdated. If it must break, make a new version, in the path or a header, run both, tell customers with a date, and look in the logs to see who still uses the old one. Adding fields is safe only if clients ignore what they don't know."
+    k: ["!Add the new one beside the old one", "A new version for breaking changes", "Announce a date and measure who still uses it"]
+    h: ["What do the customers' programs do on the day the name changes?"]
+    fu: ["Would you put the version in the URL or in a header?"]
+    m: "Customers should always update at once."
+
+  wh_error_format:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "errors, versions and reliability"
+    q: "Design the error format of an API. What does each error contain?"
+    a: "The same shape everywhere: a stable code for programs, such as email_taken, a sentence for people, the field if there is one, and a request id to find it in the logs. The status code gives the group. Never send stack traces or SQL. There is a standard, problem details, in RFC 9457. Programs must not rely on the sentence, since it may change or be translated."
+    k: ["!The same shape for all errors", "A stable code, a readable message and a request id", "No internal details"]
+    h: ["How does the client's code decide what to do?"]
+    fu: ["How would you show several wrong fields at once?"]
+    m: "The exception's text is the best message, because it is exact."
+
+  wh_retry_backoff:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "errors, versions and reliability"
+    q: "How should a client try again when an API call fails?"
+    a: "Only for failures that may pass: network errors, 429, 502, 503 and 504, and only if repeating is safe. Wait longer each time, such as 1, 2, 4 seconds, with some chance added, so a thousand clients don't return in the same moment. Follow Retry-After, stop after a few tries, and give up the whole thing after a total time. Don't repeat a 400."
+    k: ["!Only for passing failures and safe requests", "Growing waits with a random part", "A limit on tries, and follow Retry-After"]
+    h: ["What happens to a weak server if everyone tries again at once?"]
+    fu: ["What is a circuit breaker?"]
+    m: "Try again immediately until it works."
+
+  wh_timeout:
+    c: [http_and_rest]
+    d: hard
+    t: scenario
+    f: "errors, versions and reliability"
+    q: "Your service calls another API without a time limit. That API gets slow, and your own site goes down. Explain why, and how to protect it."
+    a: "Each waiting request holds a thread or connection. When the other side takes 60 seconds, soon all are waiting, and even pages that don't need that API get no answer. Set a short time limit for connecting and reading, limit how many calls run at once, stop calling for a while after many failures, and show the page without that part."
+    k: ["!Waiting calls use up threads or connections", "Set time limits and limit parallel calls", "Circuit breaker and a page without that part"]
+    h: ["What are all your workers doing at that moment?"]
+    fu: ["How do you choose the length of the time limit?"]
+    m: "If the other API is slow, only that feature is slow."
+    s: ["Traces how one slow service takes down the rest"]
+
+  wh_webhook:
+    c: [http_and_rest]
+    d: hard
+    t: design
+    f: "errors, versions and reliability"
+    q: "You want to tell customers' servers when a payment succeeds. How do you design a webhook?"
+    a: "Send a POST with an event id, type and time to the address they registered, signed with a shared secret so they can check it's from you. Expect a 2xx within some seconds. If not, try again for hours with growing waits, so they may get it twice and must check the id. Show them a log with a resend button. Send little data and let them fetch the rest."
+    k: ["!Signed messages with an event id", "Retries over time, so receivers must handle repeats", "A quick 2xx answer expected", "A log and resend"]
+    h: ["What if their server is down for an hour?"]
+    fu: ["How does the receiver check the signature?"]
+    m: "One try is enough, because servers are always on."
+
+  wh_http_steps:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "how HTTP works"
+    q: "What happens between typing a web address and seeing the page?"
+    a: "The browser finds the server's IP address through DNS, opens a TCP connection, and agrees on encryption with TLS. Then it sends an HTTP request, gets HTML, and while reading it asks for styles, scripts and images. It builds the page, runs scripts and paints. With HTTP/3 the connection and encryption are set up together over QUIC. Caches can skip many steps."
+    k: ["!DNS lookup", "Connection and TLS", "HTTP request and response", "The browser loads other files and draws the page"]
+    h: ["How does the browser learn which machine to talk to?"]
+    fu: ["Which of these steps are skipped on the second visit?"]
+    m: "The browser sends the address to Google, which returns the page."
+
+  wh_http2:
+    c: [http_and_rest]
+    d: hard
+    t: conceptual
+    f: "how HTTP works"
+    q: "What did HTTP/2 improve over HTTP/1.1, and what is left for HTTP/3 to fix?"
+    a: "HTTP/1.1 handles one request at a time on a connection, so browsers open several. HTTP/2 sends many at once over one, in small pieces, and shrinks the headers. But it runs on TCP, where one lost packet holds up all of them. HTTP/3 uses QUIC over UDP, where a loss only affects its own stream, and setting up is quicker, which helps phones."
+    k: ["!HTTP/2 sends many requests over one connection", "Header compression", "A lost TCP packet blocks all streams, which HTTP/3 avoids"]
+    h: ["What waits when one packet is lost?"]
+    fu: ["Do you still need to join your files into one with HTTP/2?"]
+    m: "HTTP/2 is faster because it uses UDP."
+
+  wh_https_what:
+    c: [http_and_rest]
+    d: intro
+    t: conceptual
+    f: "how HTTP works"
+    q: "What does HTTPS protect, and what doesn't it?"
+    a: "It encrypts everything between browser and server, so others on the network can't read or change it, and the certificate shows that you talk to the owner of that domain. It doesn't say that the owner is honest: a fake bank site can have a certificate. The domain name can still be seen on the network, and the data is open again on the server."
+    k: ["!Encrypts and protects against changes on the way", "The certificate proves the domain", "It doesn't prove the site is honest"]
+    h: ["Can a thief have a lock on their own door?"]
+    fu: ["What do you do when a certificate runs out?"]
+    m: "A lock in the browser means that the site is safe."
+
+  wh_stateless:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "designing resources"
+    q: "What does it mean that a REST API is stateless, and what do you gain from it?"
+    a: "The server keeps nothing about the conversation between requests: each request contains all it needs, such as who you are and which page you want. So any server can answer any request, which makes it easy to add servers or replace one that died. The data in the database isn't what is meant. The cost is sending the identity each time."
+    k: ["!Each request has all that's needed", "Any server can answer it, so scaling is easy", "Stored data isn't conversation state"]
+    h: ["If your next request goes to another server, does it still work?"]
+    fu: ["Is a login session in Redis a break of this rule?"]
+    m: "Stateless means that the API has no database."
+
+  wh_put_patch_null:
+    c: [http_and_rest]
+    d: hard
+    t: debugging
+    f: "methods and status codes"
+    q: "A client sends PATCH with only the phone number, and the user's address disappears. What did the server do wrong?"
+    a: "It treated the missing address as empty and saved it, as if it were a PUT. With PATCH, a field that isn't there must stay the same, and only a field sent as null is cleared. The code has to tell not sent from sent as null, which many languages mix up when they fill an object. A test with one field at a time finds this."
+    k: ["!A missing field must stay unchanged", "Null means clear it", "The code must tell missing from null"]
+    h: ["What did the client say about the address?"]
+    fu: ["How does JSON Merge Patch define this?"]
+    m: "The client should always send all fields."
+
+  wh_concurrent_edit:
+    c: [http_and_rest]
+    d: hard
+    t: design
+    f: "methods and status codes"
+    q: "Two people edit the same document through your API, and the second save removes the first one's changes. How can HTTP help?"
+    a: "Send an ETag with the document, which changes with each version. The client sends it back in If-Match when saving. If the document has changed since, the server answers 412, and the client loads the new version and asks the user what to do. Require it with 428 when it's missing. The check and the save must be one step in the database."
+    k: ["!ETag on reading and If-Match on saving", "412 when it has changed", "Check and save in one step"]
+    h: ["How can the server know which version the person was looking at?"]
+    fu: ["What should the user see in this case?"]
+    m: "The last one to save is always right."
+
+  wh_bulk:
+    c: [http_and_rest]
+    d: hard
+    t: design
+    f: "designing resources"
+    q: "A client needs to create 500 contacts. Would you make them call POST 500 times?"
+    a: "No, give them a bulk endpoint, POST /contacts/bulk with a list and a maximum. Decide whether it's all or nothing, or each by itself; in the second case return a result for each item with its position and error. For very large lists accept a file, answer 202 and work in the background. An id for the import makes trying again safe."
+    k: ["!A bulk endpoint with a maximum size", "All or nothing, or a result for each item", "Background work for large lists"]
+    h: ["What happens if number 300 is wrong?"]
+    fu: ["Which status code do you return when some worked and some didn't?"]
+    m: "HTTP/2 makes 500 calls as good as one."
+
+  wh_openapi:
+    c: [http_and_rest]
+    d: easy
+    t: conceptual
+    f: "designing resources"
+    q: "What is an OpenAPI description, and what does a team gain from it?"
+    a: "It's a file that describes an API: addresses, parameters, bodies, errors. From it you get readable documentation, code for clients, a fake server to work with before the real one is ready, and checks that the API does what it says. Agreeing on it first lets frontend and backend work at the same time. It only helps if a test keeps it true."
+    k: ["!A machine-readable description of the API", "Gives documentation, clients and mock servers", "Has to be kept true by checks"]
+    h: ["How can the frontend start before the backend is ready?"]
+    fu: ["Would you write it by hand or create it from the code?"]
+    m: "It's a tool that writes the API for you."
+
+  wh_rest_vs_graphql:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "designing resources"
+    q: "A team argues about REST or GraphQL for a new app. How would you decide?"
+    a: "GraphQL lets the client choose fields and join things in one request, good for many screens that differ. It brings work: limits on heavy queries, permissions for each field, harder caching, and the N plus one problem on the server. REST is simple, works with normal caching and tools. For one web app with a small team I'd start with REST."
+    k: ["!GraphQL lets clients choose data in one request", "It costs caching, limits and permissions", "REST is simpler, and choose by the need"]
+    h: ["How different are the needs of your clients?"]
+    fu: ["How do you stop a client from asking for everything?"]
+    m: "GraphQL is the newer version of REST."
+
+  wh_rest_vs_grpc:
+    c: [http_and_rest]
+    d: hard
+    t: tradeoff
+    f: "how HTTP works"
+    q: "When would you use gRPC between services in place of REST?"
+    a: "gRPC sends compact binary messages with a strict definition, makes client code for many languages, and can stream both ways, so it suits many calls between your own services. It's harder to read while debugging, browsers can't use it directly, and it needs its own tools. For public APIs and simple services, REST with JSON is easier for everyone."
+    k: ["!Compact, typed and with streaming", "Good between internal services", "Harder to debug, and not directly from browsers"]
+    h: ["Who calls this: your own services or the whole world?"]
+    fu: ["How do you change a gRPC message without breaking old clients?"]
+    m: "gRPC is always faster, so REST is out of date."
+
+  wh_long_poll_sse:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "how HTTP works"
+    q: "The page must show new messages as soon as they arrive. Compare polling, server-sent events and WebSockets."
+    a: "Polling asks every few seconds: simple, but slow and wasteful. Server-sent events keep one HTTP connection on which the server sends, reconnect by themselves, and suit news and progress. WebSockets go both ways, for chat or games, but need more care with proxies, reconnecting and many open connections. If only the server speaks, I'd choose events."
+    k: ["!Polling is simple but wasteful", "Server-sent events go one way and reconnect", "WebSockets go both ways but need more care"]
+    h: ["Does the client also have to send something all the time?"]
+    fu: ["What happens to these connections during a release?"]
+    m: "WebSockets are the best choice for anything live."
+
+  wh_upload_big:
+    c: [http_and_rest]
+    d: hard
+    t: design
+    f: "designing resources"
+    q: "Users upload videos of 500 MB over a weak network. How do you design the API?"
+    a: "Don't send it through your API servers in one request. Give an address for direct upload to storage, in parts of some megabytes, so that a broken one is sent again alone and the upload can go on after a break. When all are there, the client tells the API, which checks it and works on it in the background. Set limits for size and type."
+    k: ["!Upload in parts straight to storage", "Continue after a break by resending only what's missing", "Finish with a call and work in the background"]
+    h: ["What happens at 98 percent when the connection breaks?"]
+    fu: ["How do you clean up uploads that were never finished?"]
+    m: "Raise the request size limit to 500 MB."
+
+  wh_date_format:
+    c: [http_and_rest]
+    d: easy
+    t: design
+    f: "errors, versions and reliability"
+    q: "How would you send dates, money and ids in JSON?"
+    a: "Dates as ISO 8601 text in UTC, such as 2026-12-26T12:00:00Z. Money as a whole number of the smallest unit together with the currency, or as text, never as a decimal number, because it can lose accuracy. Large ids as text, since JavaScript can't hold whole numbers above about nine quadrillion exactly. Write it down and use it everywhere."
+    k: ["!ISO 8601 with a time zone", "Money as whole units or text, with the currency", "Large ids as text"]
+    h: ["What does JavaScript do with a very long number?"]
+    fu: ["How do you send a birthday, which has no time zone?"]
+    m: "Any format is fine, as each client can convert it."
+
+  wh_head_options:
+    c: [http_and_rest]
+    d: easy
+    t: conceptual
+    f: "how HTTP works"
+    q: "What are the HEAD and OPTIONS methods used for?"
+    a: "HEAD gives the same headers as GET but no body, so a client can check whether something exists, its size or its date without downloading it. OPTIONS asks what is allowed on an address; browsers send it by themselves before some cross-origin requests to ask for permission. Both only read, so they must not change anything."
+    k: ["!HEAD returns headers without the body", "OPTIONS tells what is allowed", "Browsers use OPTIONS for the CORS preflight"]
+    h: ["How do you find the size of a file without downloading it?"]
+    fu: ["Which requests cause the browser to send OPTIONS first?"]
+    m: "They are old methods that nobody uses."
+
+  wh_redirects:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "how HTTP works"
+    q: "What is the difference between 301, 302, 307 and 308?"
+    a: "301 and 308 are permanent, so browsers and search engines remember the new address. 302 and 307 are temporary. The other difference is the method: with 301 and 302 many clients change a POST into a GET, while 307 and 308 keep the method and body. Be careful with permanent ones, because browsers store them and it's hard to take back."
+    k: ["!301 and 308 are permanent, 302 and 307 temporary", "307 and 308 keep the method and body", "Permanent ones are remembered by browsers"]
+    h: ["Should the browser ask the old address again next time?"]
+    fu: ["You set a wrong 301. How do you repair it?"]
+    m: "They all behave the same way."
+
+  wh_health_ready:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "errors, versions and reliability"
+    q: "What would you return from a health endpoint, and who reads it?"
+    a: "Load balancers and orchestrators read it. Keep two questions apart: am I alive, a simple yes without other checks, where no means restart me; and can I take requests, which looks at the database and other needs, where no means send nothing now. If alive also checks the database, a short database problem restarts every server. Don't show versions or secrets to the public."
+    k: ["!Separate alive from ready", "Alive must not depend on the database", "Ready says whether to send traffic"]
+    h: ["Does restarting your app repair the database?"]
+    fu: ["How often should it be called, and what should it cost?"]
+    m: "One endpoint that checks everything is best."
+
+  wh_log_request:
+    c: [http_and_rest]
+    d: core
+    t: practical
+    f: "errors, versions and reliability"
+    q: "A customer says that your API gave an error yesterday at about three. How do you find that request, and what must be in place?"
+    a: "Every request needs an id, made at the edge, passed to all services, written in every log line, and sent back in a header and in the error. With the id you find it at once. Without it, search by customer, path and time, so log those with status and duration. Never log passwords, tokens or full card numbers. Clocks should be the same and in UTC."
+    k: ["!A request id in logs and answers, passed between services", "Log customer, path, status and time", "No secrets in the logs"]
+    h: ["What would make it one search in place of an hour?"]
+    fu: ["What is the difference between logs and traces?"]
+    m: "Log the full body of every request, to be safe."
+
+  wh_contract_test:
+    c: [http_and_rest]
+    d: hard
+    t: practical
+    f: "errors, versions and reliability"
+    q: "The frontend breaks each time the backend changes an answer. How do you stop this without testing everything together?"
+    a: "Test the agreement between them. The frontend writes down which fields it uses, and the backend's pipeline checks every change against that, or both check against one API description. A change that removes a used field then fails before release. Agree also that adding is allowed and removing isn't. A few tests over the whole path are still useful."
+    k: ["!Contract tests or a shared API description", "The backend's pipeline checks what clients use", "Adding is safe, removing isn't"]
+    h: ["Who knows which fields the page really uses?"]
+    fu: ["How do you handle a client that you don't control?"]
+    m: "More manual testing before each release is the answer."
+
+  wh_content_type:
+    c: [http_and_rest]
+    d: easy
+    t: debugging
+    f: "methods and status codes"
+    q: "You send JSON to an API and get 415. What is wrong, and what is the difference between Content-Type and Accept?"
+    a: "415 means the server doesn't take the format you say you're sending. Probably the Content-Type header is missing or wrong, so set it to application/json. Content-Type describes the body you send; Accept says which formats you'd like back, and if the server can't give any it may answer 406. Many tools set these for you, and plain fetch with a string body doesn't."
+    k: ["!415 means the body's format isn't supported", "Set Content-Type to application/json", "Accept is about the answer you want"]
+    h: ["How does the server know that your text is JSON?"]
+    fu: ["What happens if the header says JSON but the body is broken?"]
+    m: "Accept and Content-Type mean the same thing."
+
+  wh_pii_url:
+    c: [http_and_rest]
+    d: easy
+    t: scenario
+    f: "authentication and security"
+    q: "A colleague puts the user's email and a token in the URL of a GET request. Why is that a problem?"
+    a: "URLs end up in places you don't control: server and proxy logs, the browser's history, analytics, and the Referer header sent to other sites. HTTPS protects them only on the way. Send the token in a header or cookie, and use an id that means nothing in place of the email. If a link must hold a token, such as for a password reset, make it work once and for a short time."
+    k: ["!URLs are stored in logs and history", "They can go to other sites with the Referer", "Use a header or cookie, or short single-use links"]
+    h: ["Where is the address of a page written down after you visit it?"]
+    fu: ["What would you do about tokens already in your logs?"]
+    m: "HTTPS hides the URL, so it's safe everywhere."
+
+  wh_gateway:
+    c: [http_and_rest]
+    d: core
+    t: design
+    f: "how HTTP works"
+    q: "What does an API gateway do, and what should it not do?"
+    a: "It is the one entrance in front of several services: it ends TLS, checks who is calling, limits requests, sends each path to the right service, and records everything in one place. It should not hold business rules, or every change needs the gateway's team and it becomes the slow, central piece. Each service must still check what the user may do with its data."
+    k: ["!One entrance for routing, sign-in checks, limits and logs", "No business rules inside", "Services still check permissions themselves"]
+    h: ["Which work would every service otherwise do again?"]
+    fu: ["What happens if the gateway goes down?"]
+    m: "With a gateway, the services behind it don't need any security."
+
+  wh_sunset:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "errors, versions and reliability"
+    q: "You want to switch off an old API version, but 3 percent of calls still use it. What do you do?"
+    a: "Find out who they are from the keys in the logs, and write to them with a date and a guide for moving. Send a header that says it's going away. Before the end, switch it off for an hour, announced, so that those who missed the letter notice. Look at which customers they are: 3 percent of calls may be your largest one. Then switch off, and answer 410 with a link."
+    k: ["!Find the callers from logs and contact them", "Give a date and a guide, with short test shutdowns", "Consider who they are, not only how many"]
+    h: ["Who exactly is behind those 3 percent?"]
+    fu: ["What would you do if the largest customer says it needs another year?"]
+    m: "3 percent is small, so switch it off today."

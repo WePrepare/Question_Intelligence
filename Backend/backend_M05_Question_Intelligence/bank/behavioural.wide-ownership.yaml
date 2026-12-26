@@ -1,0 +1,586 @@
+# =============================================================================
+#  WIDE BANK: Ownership and accountability (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: behavioural
+provenance: generated
+items:
+  wo_what_own:
+    c: [ownership_and_accountability]
+    d: intro
+    t: conceptual
+    f: "owning an outcome end to end"
+    q: "What does taking ownership of a task mean to you, beyond finishing it?"
+    a: "That I care about the result and not only about my part. If I'm asked to send a form to 100 students, my task isn't sent but filled in by 100. So I check who hasn't, find out why, and tell the person who asked before they have to ask me. It doesn't mean doing everything alone: it means that nobody else has to remember it."
+    k: ["!Cares about the result, not only the activity", "Follows up without being asked", "It doesn't mean doing everything alone"]
+    h: ["When is the task finished: when it's sent, or when it has worked?"]
+    fu: ["How do you own something that depends on other people?"]
+    m: "Ownership means never asking for help."
+
+  wo_end_to_end:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "owning an outcome end to end"
+    q: "Tell me about something that you took from an idea to a result that others used."
+    a: "Our hostel had a paper register for complaints, and nobody knew what happened to them. I made a simple form and a list that the warden could see. In the first week only four people used it, so I went from room to room and learned that they feared their names were shown. I took them out. By the end of term there were 90 complaints and 70 were solved. When I left, I showed two juniors how to look after it."
+    k: ["!Began something and saw it through", "Checked whether people used it, and changed it", "Has a result, and handed it over"]
+    h: ["What happened after you had finished building it?"]
+    fu: ["Is it still being used today?"]
+    m: "I had the idea, and others then did the work."
+    s: ["Numbers or a visible result", "Handover"]
+
+  wo_dropped_ball:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "admitting a mistake"
+    q: "Tell me about a time you forgot something important. What happened then?"
+    a: "I was meant to book the lab for our group's test and forgot it. I noticed the evening before. I told the group at once, before looking for excuses, and then called the lab assistant, who found us a room from seven in the morning. It worked, but two people had to get up at five because of me. Since then I write each promise down with a date the moment I make it."
+    k: ["!Admits it plainly and early", "Repaired it as well as possible", "Changed a habit"]
+    h: ["Who was the first person you told, and when?"]
+    fu: ["Did somebody lose trust in you? How did you win it back?"]
+    m: "I've never forgotten anything important."
+
+  wo_blame_shared:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "admitting a mistake"
+    q: "Your team missed a deadline, and part of the reason was you. What do you say in the review?"
+    a: "I start with my part: I said that the design would be ready on Tuesday, and it was Friday, and I didn't warn anybody on Wednesday. Then what I'll do differently. I don't list what the others did wrong; they can say it themselves. If something in the way we work caused it, such as nobody checking dates, I suggest one change. Speaking first about my own part makes it easier for others to be honest."
+    k: ["!Names their own part first and definitely", "Says what will change", "Doesn't point at others, and may suggest a better way of working"]
+    h: ["What could you have done, whatever the others did?"]
+    fu: ["Nobody else admits anything. What do you do?"]
+    m: "Explain that it was the team's fault, not one person's."
+
+  wo_beyond_noticed:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "going beyond the assignment"
+    q: "Tell me about something useful you did that wasn't your job."
+    a: "At a coding event I was only responsible for the food. I saw that people stood in the wrong line for registration, because there was no sign. I made two from paper, and asked the person in charge whether that was all right. The line was gone in ten minutes. It's a small thing, but nobody had asked me, and 200 people waited less. I made sure first that the food was on its way."
+    k: ["!Noticed a problem outside their task", "Acted, and told the person responsible", "Didn't neglect their own work"]
+    h: ["What did others walk past that you noticed?"]
+    fu: ["Has it ever gone wrong when you helped without being asked?"]
+    m: "I do only what I'm asked to do, so nobody is disturbed."
+
+  wo_too_much_beyond:
+    c: [ownership_and_accountability]
+    d: core
+    t: tradeoff
+    f: "going beyond the assignment"
+    q: "When is doing more than you were asked for a mistake?"
+    a: "When my own task isn't finished, when it's somebody else's responsibility and I don't tell them, or when it creates work for others, such as a new feature that nobody wanted and somebody has to maintain. I once redesigned a page that only needed a small correction, and the client had to approve it again. Now I ask: would this help, shall I do it? That takes one minute."
+    k: ["!Not before one's own task is done", "Not without telling the person responsible", "Extra work can cost others something"]
+    h: ["Who has to look after your extra work next year?"]
+    fu: ["How do you tell a teammate that their extra work isn't needed?"]
+    m: "Doing more is always welcome."
+
+  wo_deadline_slip:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "It's Wednesday, your work is due on Friday, and you see that it won't be enough. What do you do today?"
+    a: "First I work out what's really left, in hours, and not by feeling. Then I look at what must be ready on Friday and what can wait. I tell my lead today, with a proposal: the form and the saving work on Friday, and the export on Monday; or if the export is needed, I need Sana for half a day. I don't cut the testing quietly, since that only moves the problem to the customer."
+    k: ["!Works out what's left", "Speaks up today with options", "Doesn't save on quality in silence"]
+    h: ["What does your lead still have in their hands on Wednesday?"]
+    fu: ["They say everything must be ready on Friday. What do you answer?"]
+    m: "Work through the nights and say nothing."
+
+  wo_wait_on_other:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "Your task is stuck because someone from another team doesn't answer. What do you do to keep owning it?"
+    a: "I ask again by another way: a call or going to their desk, and say what I need and by when it holds me up. Meanwhile I do parts that don't depend on it. After a day or two I tell my lead, without complaining: this is waiting for the login details from the network team since Monday; can you help? Waiting quietly and saying on Friday that they didn't answer isn't ownership."
+    k: ["!Follows up by another channel with a date", "Works on other parts meanwhile", "Asks for help in time"]
+    h: ["How long do you wait before you try something else?"]
+    fu: ["How do you do this without making the other person look bad?"]
+    m: "It isn't your fault, so you can wait."
+
+  wo_wrong_decision:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "admitting a mistake"
+    q: "Tell me about a decision you made that turned out to be wrong."
+    a: "For our project I chose a library because it looked modern, without checking whether it was still maintained. After six weeks we met a bug that nobody was repairing. I told the group that it had been my choice and that we should change, and I did most of that work myself, eight evenings. What I took from it: before I choose something that's hard to replace, I look at three points and ask one person who has used it."
+    k: ["!A real decision with a real cost", "Took responsibility for the repair", "A better way of deciding"]
+    h: ["What did you know then, and what could you have checked?"]
+    fu: ["How do you know when to stop holding on to a decision?"]
+    m: "The decision was right, but the circumstances changed."
+
+  wo_unclear_owner:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "In a meeting, everyone agrees that something must be done, but nobody says who. What do you do?"
+    a: "Before we leave I ask: who takes this, and by when? If nobody does and I can, I say: I'll do it by Thursday. If I can't, I say so and ask who's closest to it. Otherwise it's not done, and in two weeks everyone is surprised. I write the name and date in the notes. It takes 20 seconds, and it's perhaps the most useful sentence in many meetings."
+    k: ["!Asks for a name and a date before the end", "Takes it if it fits", "Writes it down"]
+    h: ["What usually happens to a task that belongs to everybody?"]
+    fu: ["What if it's always you who ends up with these tasks?"]
+    m: "Someone will surely do it, as everybody agreed."
+
+  wo_silent_error:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "admitting a mistake"
+    q: "You find a mistake in work that you handed in last month. Nobody has noticed. What do you do?"
+    a: "I look at what it affects: if a number in a report was wrong and somebody decided something with it, I tell them today, with the right number and what changes because of it. If it's a typing mistake with no effect, I correct it and mention it shortly. Hoping that nobody sees it is a bad plan, because it's found at the worst time, and then the question is why I kept quiet."
+    k: ["!Finds out what it affects", "Tells those affected at once, with the correction", "Doesn't hide it"]
+    h: ["Has somebody made a decision using that number?"]
+    fu: ["The correction makes your manager look bad in front of a client. What now?"]
+    m: "Correct it quietly if you can."
+
+  wo_credit_and_blame:
+    c: [ownership_and_accountability]
+    d: core
+    t: conceptual
+    f: "admitting a mistake"
+    q: "Why do some teams hide mistakes, and what could you do about it as a new member?"
+    a: "People hide them if the first question after a mistake is who did it. I can't change the whole team, but I can start with myself: say my own small mistakes openly, early and calmly, with what I did about it. When others tell me about theirs, I thank them and ask what we can change so it doesn't happen again. It's also right to say when something is careless again and again, but privately."
+    k: ["!Fear of blame makes people hide things", "Admits own mistakes openly as an example", "Asks how it can be prevented, not who did it"]
+    h: ["What happened to the last person who admitted something?"]
+    fu: ["What if your manager punishes you for being open?"]
+    m: "Mistakes are hidden by people with a weak character."
+
+  wo_quality_bar:
+    c: [ownership_and_accountability]
+    d: easy
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You finish a task two hours before the deadline. What do you do with the time?"
+    a: "I look at it as the person who'll use it: open it on another computer, read the text aloud, try something strange, such as an empty field. I check it against what was asked, point by point. If it's good, I hand it in early, and say what I'd still improve with more time. I don't add new things in the last two hours, as that's when mistakes creep in."
+    k: ["!Checks it from the user's side", "Compares with what was asked", "Hands it in early, without risky extras"]
+    h: ["How would the person who gets it try it out?"]
+    fu: ["You find a mistake that takes three hours to repair. What do you do?"]
+    m: "Use the time to add extra features."
+
+  wo_inherited_mess:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You take over a project from somebody who left. It's full of problems, and the client is unhappy. How do you begin?"
+    a: "I don't speak badly about the person who left, as it helps nobody. I listen to the client: what are the three things that hurt most? I look at what's there and make an honest list. Then I repair one small painful thing in the first week, so that they see movement, and agree on an order for the rest with dates that I can keep. From today it's my project, with its history."
+    k: ["!Listens to the client's biggest problems", "A quick, visible improvement and an honest plan", "Doesn't blame the person before"]
+    h: ["What would show the client in one week that something has changed?"]
+    fu: ["You find that they were promised something impossible. What do you say?"]
+    m: "Tell the client that it was the other person's fault."
+
+  wo_promise_small:
+    c: [ownership_and_accountability]
+    d: easy
+    t: conceptual
+    f: "owning an outcome end to end"
+    q: "Why does it matter to keep small promises, such as I'll send it this evening?"
+    a: "Because people decide by these whether they can rely on me with big things. If I say this evening and it comes tomorrow noon, they begin to check on me. So I promise less: I say tomorrow by ten if I'm not sure. If I can't keep it, I say so before the time has passed, not after. It's easy to build trust this way, and it costs almost nothing."
+    k: ["!Trust is built on small things", "Promises only what's possible", "Gives notice before the time runs out"]
+    h: ["How do you feel when you have to remind somebody?"]
+    fu: ["How do you keep track of small promises?"]
+    m: "Small promises aren't important if the big work is good."
+
+  wo_personal_goal:
+    c: [ownership_and_accountability]
+    d: easy
+    t: behavioural
+    f: "owning an outcome end to end"
+    q: "Tell me about a goal you set for yourself, not one that somebody gave you. How did it go?"
+    a: "I wanted to be able to speak in front of people. In January I decided to give one short talk each month in our club. In March I skipped it, with a good excuse. Then I asked a friend to put me on the list for the next three. By December I'd done nine of twelve. I still get nervous, but I can speak without reading. The most useful part was making it hard for me to avoid."
+    k: ["!Own goal with a clear measure", "Honest about setbacks", "Found a way to keep going"]
+    h: ["How did you notice that you were giving up?"]
+    fu: ["What will you do with the goal next year?"]
+    m: "I always reach my goals because I have strong will."
+
+  wo_no_resources:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "going beyond the assignment"
+    q: "You're given a task but not the money or people that you need. What do you do?"
+    a: "I say early what's possible with what I have: with 5,000 rupees I can do 100 leaflets and a stall, but no advertisement. If the aim needs more, I show what it would cost and what we'd get, and let the manager choose. In the meantime I look for other ways: borrow, ask a partner, or make it smaller. What I don't do is accept in silence and then explain at the end why it failed."
+    k: ["!Says what's possible with what's there", "Shows options with costs", "Looks for other ways, and doesn't stay silent"]
+    h: ["What's the smallest version that still helps?"]
+    fu: ["The manager says: just make it work. What's your answer?"]
+    m: "A good employee finds a way without troubling the manager."
+
+  wo_admit_client:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "admitting a mistake"
+    q: "You sent a customer's private file to the wrong person. What do you do in the next hour?"
+    a: "I tell my manager at once, since it may have to be reported and I shouldn't decide that alone. I ask the wrong person to delete it without opening it, and to confirm. We tell the customer what was sent to whom and what we've done. If the file was shared by a link, I switch it off. I note the times. Afterwards we change how files are sent, so that one wrong name can't do it again."
+    k: ["!Reports it immediately to the manager", "Limits the harm: delete, confirm, switch off the link", "The customer is told honestly", "Changes the process"]
+    h: ["What can still be stopped in the first ten minutes?"]
+    fu: ["The wrong person doesn't answer. What now?"]
+    m: "Ask the person to delete it, and hope it ends there."
+
+  wo_followthrough_metric:
+    c: [ownership_and_accountability]
+    d: core
+    t: debugging
+    f: "owning an outcome end to end"
+    q: "You built something, handed it over, and three months later nobody uses it. Is that your problem?"
+    a: "Yes, if I care about the result. I'd ask three people who should use it why they don't. Perhaps it's slower than their old way, perhaps nobody showed them, or the need has gone. Some reasons I can repair in an hour. If it's no longer needed, we switch it off, which saves everybody work. Next time I plan a look back after four weeks from the start."
+    k: ["!Feels responsible for the use, not only the delivery", "Finds out the reasons from the people", "Repairs it or ends it, and plans a review"]
+    h: ["What do they do in place of it?"]
+    fu: ["Your manager says: leave it, there's new work. What do you do?"]
+    m: "No, the job was done when I handed it over."
+
+  wo_accept_feedback:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "admitting a mistake"
+    q: "Tell me about criticism that hurt but was right."
+    a: "A mentor told me: you begin five things and finish one. I was offended for a day. Then I counted, and it was four of six. I stopped two properly, told the people who were waiting, and finished the other two before I began anything new. Now I keep a list with at most three. I thanked the mentor a month later, and that conversation was the start of my best project."
+    k: ["!Real criticism that wasn't comfortable", "Checked whether it was true", "Changed something visible"]
+    h: ["What did you do in the first hour after hearing it?"]
+    fu: ["How do you give such feedback to others?"]
+    m: "I'm open to feedback, but it was never really critical."
+
+  wo_manager_wrong_task:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You're asked to do something that you believe won't work. What does ownership mean here?"
+    a: "To say so before I begin, not after it has failed: I think the students won't fill in 40 questions, since last time only 8 percent did; could we try ten? If my manager still wants it, I do it properly, as if it had been my idea, and measure the result. Doing it half-heartedly to prove that I was right isn't honest. If it were harmful or against the law, I'd refuse."
+    k: ["!Says the concern early with a reason and another way", "Then does it fully", "Refuses only if it's harmful or unlawful"]
+    h: ["What did you know that your manager perhaps didn't?"]
+    fu: ["It fails, just as you said. How do you act?"]
+    m: "Do it as told, since the manager carries the responsibility."
+
+  wo_prioritise_own:
+    c: [ownership_and_accountability]
+    d: easy
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You have three tasks for today, and can do only two. How do you decide, and whom do you tell?"
+    a: "I ask for each: who's waiting, and what happens if it comes tomorrow? The client's file at noon can't wait, the monthly table can. If two are equally urgent, I don't choose silently but ask my lead. Then I tell the person whose task moves, now and not at six in the evening: you'll have it tomorrow by eleven, does that work? Usually it does, if they know in time."
+    k: ["!Decides by who's waiting and what a delay does", "Asks if it isn't clear", "Informs the one who has to wait, early"]
+    h: ["Which of the three would hurt somebody if it came tomorrow?"]
+    fu: ["All three people say that theirs is most urgent. What do you do?"]
+    m: "Do the easiest two first."
+
+  wo_monitor_after:
+    c: [ownership_and_accountability]
+    d: easy
+    t: practical
+    f: "owning an outcome end to end"
+    q: "You've just put a change live that hundreds of people use. What do you do in the next hour?"
+    a: "I stay with it. I open it as a normal user would, look at errors and at the number that should change, and stay reachable. I know beforehand how to go back and at what sign I would. I don't put it live at six on a Friday and leave. After an hour I write in the group: it's live, no errors, 40 people have used it. The next morning I look once more."
+    k: ["!Checks it as a user and watches errors", "Has a way back and a sign for using it", "Reports the result"]
+    h: ["How would you find out that it has gone wrong: from your screen or from an angry user?"]
+    fu: ["It's slightly worse than before, but not broken. Do you go back?"]
+    m: "If the tests passed, the work is done."
+
+  wo_take_over_absent:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "going beyond the assignment"
+    q: "A teammate is ill, and their part is due tomorrow. It isn't your task. What do you do?"
+    a: "I ask the lead whether somebody has it, and offer to take it, saying what I'd have to move for that. I look at what's there, and send the teammate one short question at most, only if I can't go on without it. I do what's needed for tomorrow and no more, note what I changed, and give it back when they return. I mention in the group that it's their work and I only finished it."
+    k: ["!Agrees with the lead on taking it", "Does what's needed, and notes it", "Gives the work and credit back"]
+    h: ["What's the least that must be ready tomorrow?"]
+    fu: ["It happens for the third time this month. What do you do?"]
+    m: "It isn't my responsibility, so I wait until somebody asks."
+
+  wo_excuse_vs_reason:
+    c: [ownership_and_accountability]
+    d: core
+    t: conceptual
+    f: "admitting a mistake"
+    q: "What's the difference between an explanation and an excuse?"
+    a: "An explanation helps us to prevent it next time: I underestimated the data cleaning, because I'd only looked at one file; next time I look at five. An excuse only shows that it wasn't my fault: the data was bad. I can test it: does my sentence contain something that I'll change? Even when something from outside was the cause, there's mostly a point at which I could have warned somebody."
+    k: ["!An explanation leads to a change", "An excuse moves the blame away", "Even with outside causes there's one's own part"]
+    h: ["Does your sentence end with what you'll do differently?"]
+    fu: ["Give an example in which it really wasn't your fault. What do you say then?"]
+    m: "If it's true, it isn't an excuse."
+
+  wo_hidden_cost:
+    c: [ownership_and_accountability]
+    d: hard
+    t: tradeoff
+    f: "owning an outcome end to end"
+    q: "A quick way will finish the task today but make trouble for the next person. How do you decide?"
+    a: "I ask how urgent it really is, and how large the trouble. If a customer can't work, I take the quick way, but I write down what's left to do, tell the next person, and put a date on it, ideally mine. If it's only to look fast, I take the extra day. What isn't right is to take the quick way and say nothing, since then the other person pays for my speed without knowing it."
+    k: ["!Weighs urgency against later trouble", "Makes the debt visible, with an owner and date", "Doesn't leave it in silence"]
+    h: ["Who pays for it, and do they know?"]
+    fu: ["Half a year later it's still the quick version. What went wrong?"]
+    m: "Speed comes first, because the next person can improve it."
+
+  wo_learned_on_job:
+    c: [ownership_and_accountability]
+    d: easy
+    t: behavioural
+    f: "going beyond the assignment"
+    q: "Tell me about something you had to learn quickly because a task needed it."
+    a: "Our club needed a video, and the person who does it had left. I'd never edited one. I gave myself two evenings: one for a beginner's course, one for a first bad version, which I showed to two people. The final one wasn't great, but it was on time and had clear sound. What I'd do again: show it early. What I wouldn't: I spent three hours on effects that nobody noticed."
+    k: ["!Took on something new for the task", "A plan and early feedback", "Honest about the result"]
+    h: ["What was the first thing that you did?"]
+    fu: ["What did you leave out on purpose?"]
+    m: "I waited until somebody who knew it had time."
+
+  wo_responsibility_no_power:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You're responsible for an event, but the volunteers don't report to you. How do you make sure that things get done?"
+    a: "I can't give orders, so I need clear agreements. I ask each what they'd like to do, give a definite task with a date, and say why it matters. I check halfway in a friendly way: do you have what you need? For the points that mustn't fail, such as the microphone, I have a second person. And I say thank you in front of others. If somebody drops out, I'd rather know it early, so I make it easy to tell me."
+    k: ["!Clear tasks and dates, agreed with each", "Checks halfway, with a second plan for what's critical", "Thanks people and makes it easy to report problems"]
+    h: ["Which three things must not fail?"]
+    fu: ["A volunteer doesn't come on the day. What do you do?"]
+    m: "Without power you can't be made responsible."
+
+  wo_late_night_fix:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "going beyond the assignment"
+    q: "On a Saturday evening you see that the company's site is down. You're not on duty. What do you do?"
+    a: "I check that it isn't only my connection. Then I tell the person on duty by phone, not only by message, and say what I see and since when. If I can't reach anybody, I call the next on the list. I don't repair it alone if I don't know that part or have no permission, as I could make it worse. If I'm asked to help, I do. On Monday I suggest a warning that tells us before a person notices."
+    k: ["!Confirms it and reaches the person on duty", "Doesn't act alone without knowledge or permission", "Suggests a warning system afterwards"]
+    h: ["Who has to know in the next five minutes?"]
+    fu: ["Nobody can be reached, and you know how to repair it. What do you do?"]
+    m: "It's the weekend, and somebody is surely looking at it."
+
+  wo_finish_boring:
+    c: [ownership_and_accountability]
+    d: easy
+    t: behavioural
+    f: "owning an outcome end to end"
+    q: "Tell me about boring work that you still did well. How did you keep going?"
+    a: "I had to check 1,200 addresses for a mailing by hand. After 200 I noticed that I'd become careless. So I did it in blocks of 100 with a break, and checked five of each block a second time. I also wrote a small formula that found missing pin codes, which saved a third. In the end six letters came back out of 1,200. Nobody praised it, but nobody had to do it again."
+    k: ["!Real, dull work", "A way to stay careful", "Quality that can be seen"]
+    h: ["How did you notice that your attention was dropping?"]
+    fu: ["What would you do if such work became your main task?"]
+    m: "I tried to give it to someone else."
+
+  wo_speak_up_safety:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "admitting a mistake"
+    q: "You notice that your company tells customers something that isn't true. What do you do?"
+    a: "First I check that I've understood it properly, since there may be something I don't know. Then I speak to my manager with the example: the page says 95 percent get a job, and our list shows 61. I suggest wording that's true. If nothing changes, I go to the next person or the contact for such things, in writing. I don't say it to customers myself. If I'm asked to say it, I refuse, and tell them why."
+    k: ["!Checks the facts first", "Raises it with an example and a true alternative", "Goes further if needed, and doesn't say it themselves"]
+    h: ["What do you know for certain, and what do you only suspect?"]
+    fu: ["Your manager says: everybody does it. What now?"]
+    m: "It isn't my department, so I keep out of it."
+
+  wo_measure_self:
+    c: [ownership_and_accountability]
+    d: core
+    t: practical
+    f: "owning an outcome end to end"
+    q: "How do you know, without your manager telling you, whether you did good work this month?"
+    a: "I write down at the start of the month what should be different at the end, in two or three lines. At the end I look: is it so? I ask one person who uses my work what helped and what got in the way. I count what came back to be corrected. Hours don't tell me much. And I look at whether I still do something that nobody needs. I bring it to the talk with my manager."
+    k: ["!Sets own aims that can be checked", "Asks those who use the work", "Looks at results, not hours"]
+    h: ["What would be missing if you hadn't been there?"]
+    fu: ["What do you do if your view and your manager's differ?"]
+    m: "If nobody complains, the work was good."
+
+  wo_volunteer_lead:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "owning an outcome end to end"
+    q: "Tell me about a time you took the lead although nobody had chosen you."
+    a: "In a group project we were five, and after two weeks nothing had happened, since each waited for the others. I suggested a call, brought a list of what was needed, and asked who wanted what. I took the part that nobody wanted, the report. We met each Sunday for 20 minutes. I didn't give orders; I only asked where we were. We were on time. One said later that they were glad someone had begun."
+    k: ["!Saw that nobody was leading", "Made a start with a plan and shared tasks", "Led by asking and taking an unpopular part"]
+    h: ["What would have happened if you had waited too?"]
+    fu: ["Someone in the group didn't like it. How did you handle that?"]
+    m: "I told everyone what to do, because it had to be quick."
+
+  wo_undo_harm:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "admitting a mistake"
+    q: "Your change deleted data that a colleague had entered for two days. How do you handle it?"
+    a: "I stop everything that could overwrite more, and tell the colleague myself, not by a message from someone else. Then we look for a copy: backup, older version, their export. If it's really gone, I offer to enter it again with them, since it was my mistake. Afterwards I find out how it could happen, and add a step such as a copy before each such change. I tell the team, so that nobody else does it."
+    k: ["!Stops further damage and tells the person directly", "Tries to recover it, and helps to restore", "Prevents it for the future"]
+    h: ["Where might there still be a copy?"]
+    fu: ["Your colleague is very angry. What do you say?"]
+    m: "Explain that they should have saved a copy themselves."
+
+  wo_estimate_own:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You said that a task takes three days, and it took eight. What do you do with that?"
+    a: "I'd have said after the second day that three wasn't right, with a new number. Now I look at where the time went: two days for access that I had to wait for, two for a case I hadn't thought of. Next time I ask what I need from others first, and give a range: three to six, and I'll know on Tuesday. I keep my last ten guesses with what they took, and I see that I'm usually too low by half."
+    k: ["!Corrects the estimate as soon as it's clear", "Looks at the reasons", "Gives ranges and learns from own numbers"]
+    h: ["On which day did you first know it?"]
+    fu: ["Your manager wants one number, not a range. What do you give?"]
+    m: "Always say double, so you're on the safe side."
+
+  wo_delegate_own:
+    c: [ownership_and_accountability]
+    d: hard
+    t: conceptual
+    f: "owning an outcome end to end"
+    q: "You give part of your task to somebody else. Who's responsible if it goes wrong?"
+    a: "To the outside I am, since I promised it. So I explain what it's for and what good looks like, not each step, ask what they need, and agree on a point at which we look at it together, early enough to change something. If it goes wrong, I say to the client we, and talk with the person alone. If it goes well, I say their name. Giving away a task isn't the same as forgetting it."
+    k: ["!Stays responsible to the outside", "Clear aim and an early check", "Protects the person, and gives them credit"]
+    h: ["What did you explain, and what did you only assume?"]
+    fu: ["How do you help without looking over their shoulder all the time?"]
+    m: "The person who did it is responsible."
+
+  wo_say_done:
+    c: [ownership_and_accountability]
+    d: easy
+    t: tradeoff
+    f: "owning an outcome end to end"
+    q: "When do you say that something is done? Compare almost done with done."
+    a: "Done means that somebody else could use it now without asking me: it works, it's checked, it's in the right place and the people concerned know. Almost done tells nobody anything. So I say what's missing: the page works, the text in Hindi isn't in yet, that's tomorrow. In a team it's worth agreeing once on what done means, since otherwise each has an own idea of it."
+    k: ["!Usable by others and checked", "Says exactly what's missing if it isn't", "Agrees in the team on what done means"]
+    h: ["Could somebody else use it while you're asleep?"]
+    fu: ["How do you answer when someone asks: how many percent are finished?"]
+    m: "When my part of the code is written."
+
+  wo_recurring_problem:
+    c: [ownership_and_accountability]
+    d: core
+    t: debugging
+    f: "owning an outcome end to end"
+    q: "The same small problem comes back each week, and each time somebody repairs it in ten minutes. What does an owner do?"
+    a: "They ask why it comes back. Ten minutes a week is more than eight hours a year, and it interrupts people. I'd write down the next three times when and after what it happens. Often it's one cause, such as a disk that fills up. Then I repair the cause, or if that's expensive, make the repair automatic. I tell the team how, so it doesn't depend on me."
+    k: ["!Looks for the cause, not only the repair", "Works out what it costs over time", "Removes it or automates it, and shares it"]
+    h: ["What do the last three times have in common?"]
+    fu: ["When is it right to live with the small repair?"]
+    m: "Ten minutes isn't worth thinking about."
+
+  wo_integrity_unseen:
+    c: [ownership_and_accountability]
+    d: easy
+    t: scenario
+    f: "admitting a mistake"
+    q: "You're paid for eight hours at home, finish in five, and nobody would notice. What do you do?"
+    a: "I tell my manager that I'm done and what I could do next, or look at something that's been waiting, such as notes for the new colleague. If it's always five hours, I say that as well, since the plan is wrong then. I don't have to pretend to be busy. If my manager says take the afternoon off, I do so gladly. What I wouldn't do is report eight hours for five."
+    k: ["!Says honestly that it's done", "Offers or finds useful work", "Doesn't report false hours"]
+    h: ["How would you feel if your manager found out by chance?"]
+    fu: ["A colleague does this every day and tells you. What do you do?"]
+    m: "The result counts, so it's nobody's business."
+
+  wo_quit_or_continue:
+    c: [ownership_and_accountability]
+    d: hard
+    t: tradeoff
+    f: "owning an outcome end to end"
+    q: "You've worked for three months on something that isn't succeeding. How do you decide whether to go on?"
+    a: "I try to forget the three months, as they're gone either way. I ask: if I began today, knowing what I know now, would I? What result in the next four weeks would show that it works? I agree on that beforehand with somebody who isn't in love with it. If it doesn't come, I stop, write down what we learned, and tell those who waited for it. Stopping something properly is ownership too."
+    k: ["!Doesn't count what's already spent", "Sets a clear sign and a date", "Ends it properly, with what was learned"]
+    h: ["Would you start it again today?"]
+    fu: ["How do you tell your team that you're stopping?"]
+    m: "You must finish what you've begun."
+
+  wo_owner_vs_perfect:
+    c: [ownership_and_accountability]
+    d: core
+    t: tradeoff
+    f: "owning an outcome end to end"
+    q: "A teammate never hands anything in because it isn't perfect yet. How do you see the link to ownership?"
+    a: "Something that's never delivered helps nobody, however good it is. Owning a result also means deciding when it's enough for its purpose. I'd ask the teammate: who's waiting for it, and what do they need on Friday? Then show an early version to that person, since they often don't mind what we worry about. For things that can't be corrected later, such as a printed exam, more care is right."
+    k: ["!Delivering in time is part of the result", "Good enough depends on the purpose", "Shows an early version to the user"]
+    h: ["What does the person who's waiting need?"]
+    fu: ["Do you recognise this in yourself?"]
+    m: "Perfect work is always worth the wait."
+
+  wo_money_care:
+    c: [ownership_and_accountability]
+    d: easy
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You organise a trip with the class's money. How do you handle it so that nobody has to doubt you?"
+    a: "I keep it apart from my own from the first day. Each payment is in a list with a date and a photo of the bill, and everyone can open the list. For anything above 1,000 rupees I ask one other person first. At the end I show what's left and we decide together what to do with it. If 200 rupees are missing, I say so myself, before anybody asks."
+    k: ["!Keeps it separate, with an open list and bills", "Agrees larger payments with a second person", "Reports differences themselves"]
+    h: ["What would you like to see if somebody else had your money?"]
+    fu: ["At the end 200 rupees are missing, and you don't know why. What do you do?"]
+    m: "People trust me, so a list isn't needed."
+
+  wo_handoff_ready:
+    c: [ownership_and_accountability]
+    d: core
+    t: practical
+    f: "owning an outcome end to end"
+    q: "How do you work so that your project could go on without you from tomorrow?"
+    a: "Everything is in the shared place, not only on my computer. A page says how to start it, where the access details are kept, what's open and who the contacts are. Once a month somebody else does a task from it without my help, and we repair what they stumble over. It isn't a danger to my job: I can take holidays, and get to do something new."
+    k: ["!Work and access in a shared place", "A short guide, tested by somebody else", "Isn't afraid of being replaceable"]
+    h: ["What does only you know at this moment?"]
+    fu: ["Your teammate keeps everything to themselves. How do you deal with it?"]
+    m: "It's safer for my job if only I know how it works."
+
+  wo_assumption_admit:
+    c: [ownership_and_accountability]
+    d: core
+    t: behavioural
+    f: "admitting a mistake"
+    q: "Tell me about a mistake that came from something you had simply assumed."
+    a: "I assumed that the exam hall was open at eight, because it always had been. On the day it opened at nine, and 60 students stood outside in the rain. I called the caretaker, who came by 8:20, and we started 30 minutes later, with the full time for everybody. I apologised to the students myself. Since then I ask for each event: what do I believe without having checked it? Then I make the calls the day before."
+    k: ["!Recognises the assumption", "Handled it for those affected", "A habit of checking now"]
+    h: ["Which facts did you know, and which did you believe?"]
+    fu: ["What do you check today before an important day?"]
+    m: "Nobody could have known that."
+
+  wo_beyond_teach:
+    c: [ownership_and_accountability]
+    d: easy
+    t: behavioural
+    f: "going beyond the assignment"
+    q: "Tell me about something you left in better condition than you found it."
+    a: "In our lab, each new student lost the first week because nobody knew how to set up the machine. When I'd finally managed it, I wrote down the 14 steps with pictures, though nobody had asked. The next student needed two hours. They corrected two steps that had changed, and that became the custom: whoever uses it last repairs it. It cost me one evening."
+    k: ["!Saw something that hindered others", "Improved it unasked and lastingly", "Others could use it and carry it on"]
+    h: ["What did you find annoying that others would meet too?"]
+    fu: ["How do you decide which such things are worth your time?"]
+    m: "I solved it for myself, and others can find it out as I did."
+
+  wo_limits_health:
+    c: [ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "owning an outcome end to end"
+    q: "You feel responsible for so many things that you sleep badly. What does good ownership look like then?"
+    a: "To say it early, before something breaks. I make a list of everything that I carry and mark what only I can do. Then I go to my lead: these are nine things, I can do five well; which four go to somebody else or wait? It's more honest than doing nine badly. Being reliable over a year matters more than one heroic month. I also ask myself why I said yes to each of them."
+    k: ["!Speaks up before it fails", "Orders the tasks and gives some away with the lead", "Reliable for a long time counts more than heroics"]
+    h: ["Which of them would nobody miss if you stopped?"]
+    fu: ["Your lead says that everything is important. What do you do?"]
+    m: "Someone who takes ownership doesn't complain."
+
+  wo_public_correction:
+    c: [ownership_and_accountability]
+    d: core
+    t: scenario
+    f: "admitting a mistake"
+    q: "You told a group of 80 people something in a talk, and notice the next day that it was wrong. What do you do?"
+    a: "I write to them: yesterday I said that the form closes on the 20th; it closes on the 15th. I'm sorry. I don't hide it at the end of a long message. If I can't reach them all, I ask the organiser to send it, and correct my slides. It's a little embarrassing, but someone who missed the 15th because of me would be much worse. Most people respect it."
+    k: ["!Corrects it to the same audience, quickly", "Clear and short, with an apology", "Weighs harm to others above embarrassment"]
+    h: ["What could somebody do wrong because of what you said?"]
+    fu: ["It was only a small detail. Do you correct it anyway?"]
+    m: "Most have forgotten it already."
+
+  wo_after_success:
+    c: [ownership_and_accountability]
+    d: easy
+    t: behavioural
+    f: "owning an outcome end to end"
+    q: "You reached a goal that you had worked towards for months. What did you do in the week after?"
+    a: "After our festival I wanted to sleep for a week. But we met on the third day for an hour while we still remembered: what went well, what almost went wrong, what would we do differently? I wrote two pages for next year's team, paid the last bills, and thanked the people who had helped in the background, such as the electrician. Then I slept. The next team told me those two pages were worth more than our budget list."
+    k: ["!Closes it properly: bills, thanks, notes", "Learns from it with the team", "Passes it on to those who follow"]
+    h: ["What would next year's team have to find out again?"]
+    fu: ["What would you have liked to know from the team before you?"]
+    m: "The goal was reached, so the work was finished."

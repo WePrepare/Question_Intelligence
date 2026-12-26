@@ -1,0 +1,633 @@
+# =============================================================================
+#  WIDE BANK: Selling and business development (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  wx_sales_vs_bd:
+    c: [selling_and_business_development]
+    d: intro
+    t: conceptual
+    f: "targets and pipeline"
+    q: "What's the difference between sales and business development?"
+    a: "Sales turns interested people into customers: calls, demos, offers, closing. Business development looks for new ways to grow: new kinds of customers, partners, regions, and often the first contact with them. In a small company one person does both, and many entry jobs with that name are mainly calling and qualifying leads. So in an interview I'd ask what a normal day looks like."
+    k: ["!Sales closes deals with interested people", "Business development opens new markets, partners and contacts", "In practice the roles overlap"]
+    h: ["Who opens the door, and who signs the contract?"]
+    fu: ["Which of the two would suit you more, and why?"]
+    m: "Business development is only a nicer word for sales, always."
+
+  wx_sell_pen:
+    c: [selling_and_business_development]
+    d: intro
+    t: scenario
+    f: "finding out what the customer needs"
+    q: "Sell me this pen."
+    a: "Before I say anything about it, I'd like to know: when did you last write something by hand, and what was it? If you sign contracts each day, I'd talk about how it feels and looks. If you only take notes, that it doesn't smear and costs 20 rupees. If you never write by hand, I'd be honest and say you don't need it. Then I'd ask: would you like to try it on this paper?"
+    k: ["!Asks about the need first", "Links one or two qualities to it", "Ends with a small next step"]
+    h: ["What do you know about the person in front of you?"]
+    fu: ["I say that I already have ten pens. What now?"]
+    m: "List all the qualities of the pen with enthusiasm."
+
+  wx_why_sales:
+    c: [selling_and_business_development]
+    d: intro
+    t: behavioural
+    f: "honesty and resilience"
+    q: "Why do you want to work in sales?"
+    a: "I like finding out what somebody needs, and I like seeing by the evening whether I was good. At our college fair I sold 60 T-shirts and noticed that I didn't mind the many who said no; I wanted to know why. I also know the less pleasant side: targets, repetition, days without success. I'd like to learn it properly, since it helps whatever I do later. Money matters to me too, but it's not the first reason."
+    k: ["!An honest reason with an example", "Knows the hard sides", "Not only money"]
+    h: ["When did you last persuade somebody and enjoy it?"]
+    fu: ["What would make you leave sales?"]
+    m: "I like talking to people."
+
+  wx_discovery_questions:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "finding out what the customer needs"
+    q: "Which questions would you ask in a first talk with a school that may buy a learning app?"
+    a: "How do you do it today, and what annoys you about it? What have you tried before, and why did it stop? How would you notice in a year that it was worth it? Who else has to agree? When does the school decide on money? I ask one at a time and follow up on the answers. I don't ask what I could have read on their website, such as how many pupils they have."
+    k: ["!The present way and its problems", "What success would be", "Who decides, budget and time", "Listens and follows up"]
+    h: ["What do you have to know before you may suggest anything?"]
+    fu: ["They say that everything is fine as it is. What do you ask next?"]
+    m: "Are you interested in our app?"
+
+  wx_open_closed:
+    c: [selling_and_business_development]
+    d: easy
+    t: conceptual
+    f: "finding out what the customer needs"
+    q: "When do you use open questions in a sales talk, and when closed ones?"
+    a: "Open questions begin with what or how, and let people tell: how do your children study in the evening? I use them at the beginning, to understand. Closed ones have a short answer: is Tuesday at five all right? They're good for checking what I've understood and agreeing on something. Many closed questions one after another feel like being questioned by the police."
+    k: ["!Open ones to understand", "Closed ones to confirm or agree", "Too many closed ones feel like an interrogation"]
+    h: ["Which question lets the other person talk for a minute?"]
+    fu: ["Turn do you want to improve your marks into an open question."]
+    m: "Closed questions are better, since they save time."
+
+  wx_need_not_product:
+    c: [selling_and_business_development]
+    d: hard
+    t: scenario
+    f: "finding out what the customer needs"
+    q: "In a talk you realise that your product doesn't solve this customer's problem. You still need two sales this week. What do you do?"
+    a: "I tell them, and if I know something that does help, I name it. If I sell it anyway, they'll want their money back, complain online, and I lose more than one sale. I ask whether they know someone who has the problem that we do solve. In my week I look for two others. If this happens often, the leads are wrong, and I tell my lead that, with examples."
+    k: ["!Says honestly that it doesn't fit", "Sees what a wrong sale costs later", "Asks for a referral, and reports the pattern"]
+    h: ["What will this customer say in four weeks?"]
+    fu: ["Your team lead tells you to sell it anyway. What do you say?"]
+    m: "Sell it, since the customer decides for themselves."
+
+  wx_demo_plan:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "presenting and demonstrating"
+    q: "You have 15 minutes to show software to a shop owner. How do you use the time?"
+    a: "Two minutes: what do you want to see most? Eight minutes: exactly this, with their kind of goods and not with Test 1 and Test 2. I let them press the buttons themselves. I leave out everything that they haven't asked for. Three minutes for questions, and two for what happens next. Before it I try everything on the same phone or computer, and I have pictures in case the internet fails."
+    k: ["!Asks first and shows what matters to them", "Uses their own examples, and lets them try", "Agrees on the next step", "Prepared for failure"]
+    h: ["Which one thing should they remember this evening?"]
+    fu: ["After five minutes they say: I've seen enough. What does that mean?"]
+    m: "Show all functions one after another."
+
+  wx_demo_too_much:
+    c: [selling_and_business_development]
+    d: core
+    t: debugging
+    f: "presenting and demonstrating"
+    q: "After your demos people say very interesting, but nobody buys. What might be wrong?"
+    a: "Interesting is polite. Perhaps I show too much, and they don't see their own problem in it. Or I talk to people who can't decide. Or there's no clear next step at the end. I'd look at the last ten: did I ask what they need before the demo? Who was there? What did we agree on? I'd call three who said no, and ask what was missing. Then I change one thing for the next ten."
+    k: ["!The demo doesn't address their need", "The wrong people, or no next step", "Asks those who didn't buy, and changes one thing"]
+    h: ["What did they have to do after the demo?"]
+    fu: ["One of them says: it was too complicated. What do you change?"]
+    m: "They need another reminder."
+
+  wx_close_natural:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "closing and next steps"
+    q: "How do you notice that it's time to ask for the decision, and what do you say?"
+    a: "When they talk about it as if they already had it: when could we begin? or can my wife use it too? Then I sum up: you want the evening class, two times a week, starting on the 5th; shall I sign you up? And I wait. If they hesitate, I ask what's still missing. I don't use tricks such as shall I write Monday or Tuesday when they haven't said yes. Not asking at all is the most common mistake."
+    k: ["!Recognises signs of buying", "Sums up and asks clearly", "Waits, and asks what's missing if they hesitate"]
+    h: ["What do people ask who already imagine using it?"]
+    fu: ["They say yes, but don't pay. What do you do?"]
+    m: "Wait until the customer asks to buy."
+
+  wx_next_step_always:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "closing and next steps"
+    q: "A good talk ends with: we'll be in touch. Why is this weak, and what's better?"
+    a: "Nobody has promised anything, so nothing happens. Better is a definite step with a day and a person: I'll send you the offer today by six, and we talk on Thursday at eleven; does this suit you? If they don't want to name a day, that tells me something about how interested they are. I write it in the list at once, and I do my part on time, or I can't expect theirs."
+    k: ["!No one is committed", "A definite step, date and person", "Hesitation shows the real interest"]
+    h: ["What will be in your calendar after this talk?"]
+    fu: ["Thursday at eleven they don't answer. What do you do?"]
+    m: "It's polite, and shouldn't put pressure on anyone."
+
+  wx_pipeline_what:
+    c: [selling_and_business_development]
+    d: intro
+    t: conceptual
+    f: "targets and pipeline"
+    q: "What's a sales pipeline, and what do you use it for?"
+    a: "A list of all possible customers by how far they are: first contact, talked, offer sent, agreed, paid. It shows me whom I have to call today, where many get stuck, and what might come in this month. If 100 leads become 10 talks and 2 customers, I know how many I need for ten customers. It only helps if it's true, so I take out those who haven't answered for weeks."
+    k: ["!Possible customers by stage", "Shows today's work and where people get stuck", "Helps to estimate results", "Must be kept honest"]
+    h: ["How many first contacts do you need for one customer?"]
+    fu: ["Most get stuck after the offer. What could be the reason?"]
+    m: "It's a list of all customers who've bought."
+
+  wx_target_math:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "targets and pipeline"
+    q: "Your target is 8 sales this month. How do you plan your days?"
+    a: "I calculate back from what I know: if every fifth demo becomes a sale, I need 40 demos. If every tenth call becomes a demo, that's 400 calls. With 20 working days it's 20 calls and 2 demos a day. I look at it each week: if there are only 6 demos after a week, I change something then and not on the 28th. I can't control the sales, but I can control the calls."
+    k: ["!Works backwards from the target with own rates", "Turns it into a daily number", "Checks weekly and adjusts"]
+    h: ["How many people do you have to talk to for one sale?"]
+    fu: ["After two weeks you have one sale. What do you change first?"]
+    m: "Work as much as possible and hope that it's enough."
+
+  wx_forecast_honest:
+    c: [selling_and_business_development]
+    d: hard
+    t: scenario
+    f: "targets and pipeline"
+    q: "Your lead asks what you'll surely close this month. You have three likely customers. What do you say?"
+    a: "I give each with a reason: the first has agreed and pays on Friday, that's certain. The second likes it, but the husband hasn't seen it, perhaps half. The third said maybe, I don't count that. So one certain, probably two. I don't say three to please, since others plan with it. If it changes, I say so on the same day. My lead trusts a careful number that's right more than a high one that isn't."
+    k: ["!Separates certain, likely and hope, with reasons", "Doesn't round up to please", "Reports changes at once"]
+    h: ["What has each customer really promised?"]
+    fu: ["Your lead says: that's not enough, tell me three. What do you say?"]
+    m: "Name a high number, so that you're motivated."
+
+  wx_rejection_streak:
+    c: [selling_and_business_development]
+    d: core
+    t: behavioural
+    f: "honesty and resilience"
+    q: "You've had 40 refusals in a row. How do you make the 41st call?"
+    a: "I take a short break and look at the last five: is there something that I do each time, such as talking too fast? If yes, I change it. If not, it's just a bad day, and with a rate of one in 20, forty without success happens now and then. The 41st person knows nothing about the others and deserves a friendly voice. I sometimes ask a colleague to listen to one call. After work I don't take it home."
+    k: ["!Short break and a look at own part", "Knows that it's partly chance", "Treats each person fresh"]
+    h: ["Does the next person know about the forty?"]
+    fu: ["How do you notice that it's no longer only a bad day?"]
+    m: "Dial faster, so you get through it."
+
+  wx_honest_flaw:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "honesty and resilience"
+    q: "A customer asks: what doesn't your product do well? What do you answer?"
+    a: "Something true that could matter to them: it works badly without internet, and there's no version in Marathi yet. If one of these is important to you, it isn't the right thing today. Then what we do well, if they ask. People trust the rest more after that, and someone who buys although they know it won't complain about it later. Saying we have no weaknesses is the one answer that nobody believes."
+    k: ["!Names a real drawback that matters to them", "Says for whom it doesn't fit", "Sees that this builds trust"]
+    h: ["What will they find out in the first week anyway?"]
+    fu: ["Your company doesn't want you to mention weaknesses. What do you do?"]
+    m: "Say something harmless, such as that it's too popular."
+
+  wx_edtech_ethics:
+    c: [selling_and_business_development]
+    d: hard
+    t: tradeoff
+    f: "honesty and resilience"
+    q: "A learning company earns the most from parents who are afraid for their child's future. What's all right for you there, and what isn't?"
+    a: "It's all right to show what the course does and what it doesn't, and that a child practises more with a plan. It's not all right to say that your child will fall behind without it, to press for a decision at ten in the evening, or to sell a loan to a family that can't pay it. I'd ask in the interview how refunds work and what salespeople may promise. If the business only works through fear, it isn't mine."
+    k: ["!Honest benefits are fine", "No fear, pressure or loans that can't be paid", "Checks a company's practice beforehand"]
+    h: ["Would you sell it like this to your own aunt?"]
+    fu: ["You find out in your second week that your colleagues do this. What now?"]
+    m: "Parents are grown up, so it's their responsibility."
+
+  wx_edtech_talk:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "finding out what the customer needs"
+    q: "A mother asks for a maths course for her son in class 9. What do you want to know before you suggest anything?"
+    a: "How he's doing now, and since when. What he himself says about it: does he want help? Whether it's one topic or everything, how much time he has besides school, and what they've tried. Whether he has a quiet place and a device. If possible I'd let him try one class, since he's the one who has to go there. If he only needs help with one chapter, I don't suggest a course for a whole year."
+    k: ["!The child's situation, will and time", "What was tried, and the conditions at home", "A trial, and only what's needed"]
+    h: ["Who's going to sit in the lessons?"]
+    fu: ["The son says that he doesn't want to. What do you tell the mother?"]
+    m: "Which package fits her budget."
+
+  wx_product_knowledge:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "presenting and demonstrating"
+    q: "You start on Monday and have to sell a product that you don't know. How do you prepare in three days?"
+    a: "I use it myself, as a customer would. I listen to five calls by a good colleague and write down which questions come up again and again. I ask three customers why they bought it, and somebody from support what people complain about. Then I practise explaining it in one minute. What I don't know on Monday I write down and answer the same day. I don't learn the brochure by heart."
+    k: ["!Uses it themselves", "Listens to calls, customers and support", "Practises a short explanation"]
+    h: ["Which ten questions does every customer ask?"]
+    fu: ["A customer asks something on the first day that you don't know. What do you say?"]
+    m: "Learn all technical data by heart."
+
+  wx_crm_use:
+    c: [selling_and_business_development]
+    d: easy
+    t: tradeoff
+    f: "targets and pipeline"
+    q: "Why should you write down each talk in the customer system, although it takes time?"
+    a: "After 30 talks a day I don't remember whose daughter has exams in March. If I call and know it, they notice that I listened. If I'm ill, a colleague can go on without asking everything again. And we see which leads turn into customers. I write three things directly after the call: what they need, what we agreed, and when next. I write only what I'd let the customer read."
+    k: ["!Remembers details and next steps", "Colleagues can take over", "Shows what works", "Respectful, short notes"]
+    h: ["What will you still know about this talk in three weeks?"]
+    fu: ["What doesn't belong in there?"]
+    m: "It's only there so that the manager can control us."
+
+  wx_value_after_sale:
+    c: [selling_and_business_development]
+    d: core
+    t: conceptual
+    f: "closing and next steps"
+    q: "Why isn't the sale over when the customer has paid?"
+    a: "Because now they find out whether it's true. If they don't manage the start, they ask for their money back or tell others not to buy. A call after three days, does it all work, costs five minutes. People who are happy stay, buy again and recommend us, which costs much less than finding new ones. And I learn whether I promised something that doesn't hold."
+    k: ["!The customer now checks the promise", "A good start prevents refunds", "Leads to repeat sales and referrals, and teaches you"]
+    h: ["What does the customer do on the first day after paying?"]
+    fu: ["Your target only counts new sales. How do you make time for this?"]
+    m: "After payment, the support team is responsible."
+
+  wx_fast_env:
+    c: [selling_and_business_development]
+    d: easy
+    t: behavioural
+    f: "targets and pipeline"
+    q: "The posting says fast-paced environment. What do you think it means, and how do you work when much changes at once?"
+    a: "Probably many calls, changing offers, and targets by the week. Perhaps also that things aren't well organised, so I'd ask for an example. When much comes at once, I write everything down, choose the two things that matter today, and do them before lunch. If the priority changes, I ask what I should drop. In the week of our college festival I had 40 messages a day, and that's how I managed."
+    k: ["!Asks what it means in practice", "Orders and chooses, and asks what can go", "A real example"]
+    h: ["What would you want to ask the person who wrote this?"]
+    fu: ["Your lead changes the offer three times in one week. What do you tell customers?"]
+    m: "I can do several things at the same time without problems."
+
+  wx_split_test_pitch:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "targets and pipeline"
+    q: "You have two ways of opening a call and don't know which is better. How do you find out?"
+    a: "I use one for the first 50 calls and the other for the next 50, or change every other call, which is better, since the time of day matters too. I count how many people talk longer than a minute and how many agree to a demo. A difference of 5 to 6 means nothing; 5 to 15 does. I change only the opening. Then I tell the team, since four people get an answer sooner than I do."
+    k: ["!Tries both in turn on similar people", "Counts something clear", "Doesn't read much into small differences"]
+    h: ["What else differs between morning and evening calls?"]
+    fu: ["The better opening is less honest. Do you use it?"]
+    m: "Take the one that feels better."
+
+  wx_competitor_know:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "presenting and demonstrating"
+    q: "How do you find out what your competitors offer, and what do you do with it?"
+    a: "I look at their website and prices, read what their customers write, try the free version, and ask customers who looked at both what they noticed. I don't pretend to be somebody else to get secrets. I make a page: for whom are they better, for whom are we? I use it to understand, not to talk badly about them. In a talk I only mention it when the customer asks."
+    k: ["!Public sources, trying it and asking customers", "Fair means only", "Knows for whom each is the better choice"]
+    h: ["For which customer would you recommend the competitor?"]
+    fu: ["A customer shows you a competitor's confidential offer. What do you do?"]
+    m: "You don't need to know them if you know your own product."
+
+  wx_upsell_fair:
+    c: [selling_and_business_development]
+    d: core
+    t: tradeoff
+    f: "closing and next steps"
+    q: "When is it right to offer a customer something bigger than they asked for?"
+    a: "When it really helps them and I can say why: you have three children, so the family plan costs less than two single ones. I show both with the prices and let them choose. It isn't right if I only do it for my target, or if I leave out that the small one is enough. Someone who notices later that they paid for too much doesn't come back. Sometimes I suggest the smaller one, and people remember that."
+    k: ["!Only if it helps them, with a reason", "Shows both choices", "Suggests smaller when that's enough"]
+    h: ["Would they need it if you didn't have a target?"]
+    fu: ["Your bonus is higher for the large package. Should the customer know?"]
+    m: "A bigger package is always better for the customer."
+
+  wx_internship_target:
+    c: [selling_and_business_development]
+    d: hard
+    t: scenario
+    f: "honesty and resilience"
+    q: "As an intern you're paid mostly by commission, and the target seems impossible. How do you find out before you sign?"
+    a: "I ask: how many interns reached it last month, and what did the middle one earn, not the best? Where do the leads come from? What's paid if I sell nothing? What happens with commission when a customer cancels? I'd like it in writing. If they avoid the answers, that's an answer. I'd also ask to speak with somebody who's doing it now. A company that's proud of it will be glad to show me."
+    k: ["!Asks for real numbers of average people", "Fixed pay, source of leads and cancellations", "In writing, and speaks with someone there"]
+    h: ["What did the average intern earn last month?"]
+    fu: ["They say: it's all up to you. How do you understand that?"]
+    m: "If you're motivated, you'll reach every target."
+
+  wx_inbound_outbound:
+    c: [selling_and_business_development]
+    d: easy
+    t: conceptual
+    f: "finding out what the customer needs"
+    q: "What's the difference between someone who contacts you and someone you call? How do your first sentences differ?"
+    a: "Who writes to us has a reason, so I ask: what made you write to us today? They want an answer quickly, best within the hour. Someone I call wasn't thinking of me, so I say who I am, why I'm calling them of all people, and ask whether they have two minutes. With the first I must not talk away their interest, and with the second I first have to earn it."
+    k: ["!The first has a need and wants a quick answer", "The second needs a reason and permission to talk", "Different openings"]
+    h: ["Who was already thinking about the subject before the talk?"]
+    fu: ["Someone filled in the form a week ago, and nobody answered. How do you begin?"]
+    m: "You can use the same script for both."
+
+  wx_follow_script:
+    c: [selling_and_business_development]
+    d: core
+    t: tradeoff
+    f: "presenting and demonstrating"
+    q: "Your company gives you a script for calls. Do you follow it word for word?"
+    a: "At the beginning nearly, since it holds what others have learned. But I say it in my own words, as people hear when somebody is reading. What must stay the same are facts, prices and what the law asks for. If a question never works, I tell the team lead with examples. And if the customer says something that isn't in the script, I put it aside and listen, because that's the more important part."
+    k: ["!Uses it as a guide in own words", "Keeps facts and duties exact", "Leaves it for the customer's concerns, and suggests improvements"]
+    h: ["How do you notice that somebody is reading to you?"]
+    fu: ["A sentence in the script isn't true. What do you do?"]
+    m: "Scripts are for beginners; I talk freely."
+
+  wx_objection_loop:
+    c: [selling_and_business_development]
+    d: core
+    t: debugging
+    f: "closing and next steps"
+    q: "In nearly every talk you hear the same objection. What does this tell you beyond the single talk?"
+    a: "That we should answer it before it comes: on the website, in the offer, or in my second sentence. If each person says too expensive, perhaps we speak to the wrong people or the benefit isn't clear. If each asks for Hindi, that's a wish for the product team. I count for two weeks how often each one comes, and bring the list to the team. Nobody else hears it as often as I do."
+    k: ["!Answer it earlier", "Perhaps the wrong audience or an unclear benefit", "Counts, and passes it on to the team"]
+    h: ["Who in the company should know about this?"]
+    fu: ["The product team says that it won't build it. How do you go on?"]
+    m: "I need a better answer to it."
+
+  wx_group_decision:
+    c: [selling_and_business_development]
+    d: hard
+    t: design
+    f: "finding out what the customer needs"
+    q: "You sell to a company in which five people have a say. How do you go about it?"
+    a: "I find out who uses it, who pays, who checks the security, and who could stop it. Each has another worry, so I speak with each about theirs. One of them usually wants it and helps me; I give this person what they need to explain it inside, such as a page with costs. I ask how such decisions went before and how long it took. I don't go round anybody, since the one who was left out says no at the end."
+    k: ["!Knows the roles: user, payer, checker, decider", "Speaks to each one's concern", "Supports the person inside who wants it, and leaves nobody out"]
+    h: ["Who could still say no when four have said yes?"]
+    fu: ["Your supporter leaves the company. What now?"]
+    m: "Convince the boss, and the others will follow."
+
+  wx_channel_partner:
+    c: [selling_and_business_development]
+    d: core
+    t: design
+    f: "targets and pipeline"
+    q: "You're to find partners who'd recommend a coding course to their students. Whom would you ask, and what would you offer?"
+    a: "Those who already have the students' trust: small colleges, computer teachers, libraries, student clubs. I'd offer something that helps them as well: a free workshop, certificates, a share that's paid openly. I'd start with three, not thirty, and see how many students come from each. The students should know that the partner gets something. I'd ask the partner what would make them stop recommending us."
+    k: ["!Partners who already reach the students", "A real benefit for them, openly stated", "Starts small and measures"]
+    h: ["Whom do these students believe?"]
+    fu: ["A partner sends many students who all give up. What do you do?"]
+    m: "As many partners as possible, with a high commission."
+
+  wx_time_waster:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "finding out what the customer needs"
+    q: "One person has talked with you five times for an hour and never decides. What do you do?"
+    a: "I ask openly and kindly: we've talked five times; what would have to happen for you to say yes or no? If they name something, we settle it with a date. If not, I say that I'm glad to help when it's time, and send them the material. That's fair to both. I look at why I let it go on: perhaps I hoped, because the talks were pleasant. In these five hours I could've met ten others."
+    k: ["!Asks for what's missing for a decision", "Ends it politely if there's nothing", "Protects own time"]
+    h: ["What has changed between the first and fifth talk?"]
+    fu: ["Three months later they call again. How do you react?"]
+    m: "Go on, as they'll surely buy at some point."
+
+  wx_sales_story:
+    c: [selling_and_business_development]
+    d: easy
+    t: behavioural
+    f: "presenting and demonstrating"
+    q: "Tell me about something you've sold, or a time you convinced someone to join or pay."
+    a: "We needed 40 people for a workshop at 200 rupees. My first message brought four. I asked two who hadn't signed up why: they thought that you had to know programming. So I went into three classes with a small robot that a girl from the first year had built, and let her talk. In two days we had 52. It wasn't my speech that worked, but that they saw someone like themselves."
+    k: ["!A real example with numbers", "Found out why people hesitated", "Changed the way, and says what worked"]
+    h: ["What did you change after the first try?"]
+    fu: ["What would you do differently today?"]
+    m: "I've never sold anything, so I can't say."
+
+  wx_day_structure:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "targets and pipeline"
+    q: "How would you plan a day with calls, follow-ups and notes?"
+    a: "Calls when people are reachable: shops in the late morning, parents after six. I put new calls in blocks of 45 minutes, since stopping and starting costs energy. First of all come those whom I've promised to call today. Notes directly after each call, a minute at most. In the slow time after lunch I prepare tomorrow's list. At the end I look at three numbers: calls, talks, next steps agreed."
+    k: ["!Calls at times that suit the customers", "Promised follow-ups first, and work in blocks", "Notes at once, and a short look back"]
+    h: ["When does the person you want to reach have time?"]
+    fu: ["It's four o'clock, and you've done half. What do you drop?"]
+    m: "Work through the list from top to bottom."
+
+  wx_after_no:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "honesty and resilience"
+    q: "A customer decided against you after three good talks. What do you write to them?"
+    a: "Thank you for telling me. May I ask what decided it? It helps me to improve, and I won't try to change your mind. If something isn't right with the other one, you can write to me at any time. I wish you success with it. No reproach and no last discount. I note the reason and a day in half a year when I ask how it's going. Some come back, and some send others."
+    k: ["!Friendly thanks without pressure", "Asks for the reason", "Leaves the door open"]
+    h: ["How would you like them to remember you?"]
+    fu: ["Their reason is something that you could easily have solved. What do you do?"]
+    m: "Offer 20 percent less straight away."
+
+  wx_referral_ask_sell:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "closing and next steps"
+    q: "When and how do you ask a happy customer whether they know somebody else?"
+    a: "When they've just told me something good, such as that the marks got better, not on the day they paid. I say it definitely: is there a family in your son's class who has the same problem? Would you ask them if I may call? So they don't have to give me a number without that person's knowledge. If they don't want to, that's fine. I thank them in any case, and tell them later how it went."
+    k: ["!After a success, not too early", "A definite question", "The other person has to agree first"]
+    h: ["When are they most convinced of it themselves?"]
+    fu: ["There's a reward for referrals. Do you mention it?"]
+    m: "Ask every customer for five phone numbers on the first day."
+
+  wx_remote_sell:
+    c: [selling_and_business_development]
+    d: core
+    t: tradeoff
+    f: "presenting and demonstrating"
+    q: "What's harder when you sell by video and not in person, and how do you make up for it?"
+    a: "I see less of how they react, and they're quickly distracted. So I speak in shorter parts and ask something every two minutes. I keep the camera on, look into it, and have good light and sound, since bad sound costs trust. I send the most important page afterwards. I show less on the screen than in a room. And I agree at the start on how long it takes, and end on time."
+    k: ["!Fewer reactions and less attention", "Short parts with questions", "Good sound and picture, and keeps to the time"]
+    h: ["How do you notice in a call that they're reading emails?"]
+    fu: ["Their camera stays off. What do you do?"]
+    m: "There's no difference if the product is good."
+
+  wx_learn_from_best:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "honesty and resilience"
+    q: "A colleague sells twice as much as you with the same leads. How do you find out why?"
+    a: "I ask if I may listen to three calls, and don't only ask for tips, as good people often don't know what they do differently. I count: how long do they talk, how many questions do they ask, when do they speak about the price? Then I try one of these things for a week. I also check whether it's honest, for instance how many of their customers cancel. If it is, I thank them and tell them what it did for me."
+    k: ["!Watches real calls", "Compares definite behaviour and tries one thing", "Checks how lasting the sales are"]
+    h: ["What do they do that they don't notice themselves?"]
+    fu: ["You find that they promise things that aren't true. What do you do?"]
+    m: "They have more talent; you can't learn it."
+
+  wx_pricing_mistake:
+    c: [selling_and_business_development]
+    d: hard
+    t: scenario
+    f: "closing and next steps"
+    q: "You offered a customer a price that was too low by mistake, and they said yes. What now?"
+    a: "First I ask my lead what's possible, today. If the difference is small, we keep to it, as our word is worth more. If it's large, I call them, not by email: I made a mistake, the right price is this; you're free to say no, and I'm sorry. Perhaps we meet halfway for the first year. I don't hide it in the contract. Then I change how I make offers, so the price comes from the list."
+    k: ["!Settles it with the lead at once", "Keeps the word for small differences, and calls for large ones", "Openly, with a free choice", "Prevents it next time"]
+    h: ["What do they think of you if they find it only in the contract?"]
+    fu: ["They insist on the low price. What do you do?"]
+    m: "They agreed to it, so they'd understand a small correction in the contract."
+
+  wx_seasonal:
+    c: [selling_and_business_development]
+    d: hard
+    t: tradeoff
+    f: "targets and pipeline"
+    q: "Admissions happen from April to June. What do you do in the other nine months?"
+    a: "I look after those who came: happy families bring the next ones. I talk to schools in autumn, since their plans are made then. I test new openings while a mistake costs little. I clean the lists, collect questions and stories, and prepare material, so that I can only talk in April. And I look for something with another season, such as holiday courses. Who begins in April is late."
+    k: ["!Looks after present customers", "Prepares contacts, lists and material", "Tests, and looks for other seasons"]
+    h: ["When do people begin to think about it?"]
+    fu: ["Your lead measures you by sales each month. How do you explain October?"]
+    m: "Take a holiday, as nobody buys."
+
+  wx_product_unready:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "presenting and demonstrating"
+    q: "Customers ask for something that will only come in three months. What do you promise?"
+    a: "Only what's certain: it isn't there today. It's planned for spring, and I can't guarantee it, so please don't decide because of it. Would it still help you without it? If not, I write down their name and call when it's there. If I sell it with the promise and it comes later, I'm the one who lied. I tell the product team how many asked, as that may change the order in which they work."
+    k: ["!Clear about what exists today", "No guarantee for the future", "Notes it, gets back to them, and passes it on"]
+    h: ["Would they still buy if it never came?"]
+    fu: ["A competitor already promises it. What do you say?"]
+    m: "It's as good as finished, so you can sell it."
+
+  wx_quit_or_stay_target:
+    c: [selling_and_business_development]
+    d: hard
+    t: behavioural
+    f: "honesty and resilience"
+    q: "Tell me about a goal with numbers that you didn't reach. What did you do with that?"
+    a: "I wanted to collect 50,000 rupees for our event and got 32,000. In the evening I made excuses. The next day I looked at the list: I'd asked 14 shops, and 11 of those only in the last week. The three from the first month gave the most. So it wasn't the shops but my late start. We made the event smaller and told everyone why. The following year I began eight weeks earlier and reached 61,000."
+    k: ["!A real miss with numbers", "Found own part by looking at the facts", "Did something with it"]
+    h: ["What did your numbers show about when you had started?"]
+    fu: ["What would you have needed to notice it after two weeks?"]
+    m: "The goal was unrealistic from the beginning."
+
+  wx_b2b_b2c:
+    c: [selling_and_business_development]
+    d: easy
+    t: conceptual
+    f: "finding out what the customer needs"
+    q: "How does selling to a company differ from selling to a private person?"
+    a: "In a company several people decide, it takes weeks or months, and they ask for contracts, proof and a bill. The person I talk to risks their name if it goes wrong. A private person often decides alone or with the family, faster and by feeling, and pays with their own money. For the company I need patience and papers, and for the person I need to be quick and simple. For both it's true that they want to be understood."
+    k: ["!Companies: several deciders, longer, with proof and contracts", "Private: faster, personal, own money", "Fits the way of selling to it"]
+    h: ["Whose money is it, and who has to justify it?"]
+    fu: ["Is a school more like a company or like a family?"]
+    m: "Companies decide only by facts, and people only by feelings."
+
+  wx_ai_in_sales:
+    c: [selling_and_business_development]
+    d: core
+    t: tradeoff
+    f: "finding out what the customer needs"
+    q: "How would you use AI tools in a sales job, and what would you not leave to them?"
+    a: "For preparing: a summary of what a company does, a first draft of an email, notes from my own talk. I check every fact before it goes out, since they invent things. I don't send 500 messages that sound the same, as people notice it. The talk itself, listening, and what I promise stay with me. I don't put private data of customers into a tool that my company hasn't approved."
+    k: ["!Useful for preparing, drafts and notes", "Checks the facts", "Listening and promises stay human, and private data is protected"]
+    h: ["What would the customer mind if they knew?"]
+    fu: ["A customer asks: did a machine write this? What do you say?"]
+    m: "AI can do most of the talks soon, so you needn't learn it."
+
+  wx_first_90_days:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "targets and pipeline"
+    q: "What would you like to have achieved after your first three months in a sales role?"
+    a: "First month: I know the product and the ten most common questions, and I've listened to many calls and made my own. Second month: I do my daily number of calls and know my rates. Third month: I reach a normal target for new people, and at least one customer has recommended me. I'd also like to have improved one thing for the next new person. I'd ask you which of these is realistic here."
+    k: ["!Learning, then steady activity, then results", "Measurable but modest", "Asks what's realistic"]
+    h: ["What can you control in the first month?"]
+    fu: ["After six weeks you're far behind. What do you do?"]
+    m: "To be the best in the team."
+
+  wx_budget_question:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "finding out what the customer needs"
+    q: "How do you ask a customer about their budget without making it uncomfortable?"
+    a: "I explain why I'm asking: there are ways from 5,000 to 40,000, and I don't want to show you something that doesn't fit; which range did you have in mind? If they don't want to say, I name two examples and see how they react. I don't make a face if it's small. With a company I also ask when the money is decided on. And I don't change the price because I now know what they could pay."
+    k: ["!Gives the reason, and offers a range", "Reads the reaction to examples", "Doesn't raise the price because of the answer"]
+    h: ["Why might someone not want to say it?"]
+    fu: ["They say: tell me your best price first. What do you answer?"]
+    m: "How much money do you have for this?"
+
+  wx_proposal_doc:
+    c: [selling_and_business_development]
+    d: core
+    t: practical
+    f: "presenting and demonstrating"
+    q: "What belongs in a written offer to a small company, and how long is it?"
+    a: "Two pages at most. First their problem in their own words, so they see that I listened. Then what they get and by when, what it costs in total, what isn't included, and how long the offer holds. One example of a similar customer with a result. At the end, what they do to say yes. I send it on the promised day and call to go through it, since many offers are never properly read."
+    k: ["!Their problem first", "What's included and what isn't, total price and dates", "An easy way to accept, and a talk about it"]
+    h: ["What will the person who wasn't in the talk want to know?"]
+    fu: ["They only look at the last page with the price. What does this mean for you?"]
+    m: "The longer the offer, the more serious it looks."
+
+  wx_discount_culture:
+    c: [selling_and_business_development]
+    d: hard
+    t: debugging
+    f: "closing and next steps"
+    q: "Your team gives nearly every customer a discount at the end of the month. What does this lead to?"
+    a: "Customers learn to wait, so fewer buy in the first three weeks. Those who paid the full price feel cheated when they hear of it. The normal price means nothing any more. And we earn less on people who'd have bought anyway. I'd look at how many wanted the discount at all, try one month without it in a small group, or link it to something, such as paying for a year in advance."
+    k: ["!Customers wait and don't trust the price", "Loses income from those who'd have paid", "Test without it, or tie it to something in return"]
+    h: ["What do you do as a customer if you know there'll be a sale on the 30th?"]
+    fu: ["Your lead is afraid of missing the target. What do you suggest?"]
+    m: "Discounts always bring more sales, so they're good."
+
+  wx_listen_recording:
+    c: [selling_and_business_development]
+    d: easy
+    t: practical
+    f: "honesty and resilience"
+    q: "You listen to a recording of your own sales call. What do you pay attention to?"
+    a: "How long I talk before the other one says something. Whether I answered the question that was asked, or the one I'd have liked. Words such as actually and honestly that I repeat. The place where their voice changed: what had I just said? And whether we had a next step at the end. I choose one thing for the next week. It's unpleasant the first three times, and then it's the quickest way to get better."
+    k: ["!Share of talking and listening", "The moment when the mood changed", "One thing to improve"]
+    h: ["At which second did you lose the person?"]
+    fu: ["What do you have to do before you may record a call?"]
+    m: "Whether my voice sounds confident."
+
+  wx_territory:
+    c: [selling_and_business_development]
+    d: core
+    t: design
+    f: "targets and pipeline"
+    q: "You're given a city in which nobody knows your company. How do you begin in the first month?"
+    a: "I choose one small area and one kind of customer, such as tuition centres in two districts, and not the whole city. I visit 20 and ask more than I sell: what do they use, what annoys them? I look for the first one who tries it, even for little money, and look after them very well. Their name opens the next doors, since the others know them. After the month I report what I learned and not only what I sold."
+    k: ["!Starts with a small, definite group", "Learns by visits", "Wins one first customer as a reference"]
+    h: ["Whom do people in this district ask when they want to know something?"]
+    fu: ["After a month nobody has bought. How do you decide whether to go on?"]
+    m: "Advertise in the whole city, so that everyone knows us."
+
+  wx_trial_convert:
+    c: [selling_and_business_development]
+    d: core
+    t: debugging
+    f: "closing and next steps"
+    q: "Many people start the free trial, but only three in a hundred pay afterwards. Where do you look?"
+    a: "At what they do in the trial. If most never come back after the first day, the beginning is the problem, and not the price. I'd compare those who paid with those who didn't: perhaps they had all finished a first lesson within two days. Then I help others to get that far, by a call or a simpler start. I ask ten who left. And perhaps the wrong people come, because the advertisement promises something else."
+    k: ["!Looks at behaviour during the trial", "Compares those who paid with those who didn't", "Asks those who left, and checks who's attracted"]
+    h: ["On which day do most of them stop?"]
+    fu: ["Would you ask for a card number before the trial begins?"]
+    m: "The price has to go down."
+
+  wx_team_target:
+    c: [selling_and_business_development]
+    d: easy
+    t: scenario
+    f: "targets and pipeline"
+    q: "You've reached your target on the 20th, and a colleague is far from theirs. What do you do?"
+    a: "I ask whether they want help, and with what: listen to a call together, or go through their list. I could give them leads that suit them better than me, if that's allowed here. I don't do their work, and I don't say how easy it was for me. I go on with my own, as next month's customers begin now. When I had a bad month, I was glad about somebody who asked without making me feel small."
+    k: ["!Offers definite help without looking down on them", "Keeps working for the next month", "Follows the team's rules on sharing"]
+    h: ["What would've helped you in your worst month?"]
+    fu: ["They'd like you to give them two of your sales. What do you say?"]
+    m: "Rest a little, because you've done your part."
+
+  wx_language_level:
+    c: [selling_and_business_development]
+    d: core
+    t: scenario
+    f: "presenting and demonstrating"
+    q: "A customer speaks better Tamil than English, and you don't speak Tamil. How do you sell honestly to them?"
+    a: "I ask whether they'd like to talk with a colleague who speaks it, and arrange it for today. If nobody does, I use simple words, send the key facts in Tamil, checked by someone who knows it, and suggest that a relative joins. The most important thing is that they understand the price, the length and how to cancel. If I'm not sure, we don't sign today. Someone who signs without understanding it isn't a customer but a complaint."
+    k: ["!Offers somebody who speaks the language", "Key facts in their language", "No contract without real understanding"]
+    h: ["Which three facts must they have understood before they sign?"]
+    fu: ["They sign quickly and say it's all right. What do you check?"]
+    m: "Speak slowly, and point at the place where they have to sign."
