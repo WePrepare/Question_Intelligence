@@ -489,6 +489,113 @@ items:
     m: "A pitch should list every feature."
     s: ["Problem-first", "Clear call to action"]
 
+  # 2026-12-26: a student with a business development drive in six days had three
+  # selling questions here. These are what such postings ask for: calls, leads,
+  # follow-ups, targets, records.
+  neg_cold_call:
+    c: [negotiation_and_persuasion, customer_focus]
+    d: core
+    t: practical
+    f: "understanding the other side"
+    q: "You are calling a final-year student who has never heard of your internship programme. What do you say in the first thirty seconds?"
+    a: "Say who I am and where I am calling from, and ask if they have a minute. Give one reason the call may matter to them, such as final-year students in their branch looking for project experience before placements. Then ask a question instead of pitching: what they plan to do after college, or whether they have an internship lined up. What they say decides what I talk about next. If it is a bad time, I ask when to call back and call at that time."
+    k: ["!Introduces themselves and asks for permission to continue", "Gives one reason that matters to this student", "Asks a question early instead of listing features"]
+    h: ["What would make you stay on a call from a stranger?"]
+    fu: ["What do you change if they say they are in a class?"]
+    m: "The first thirty seconds are for describing the product."
+    s: ["Short opening", "Listens early"]
+
+  neg_not_interested:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "Ten seconds into your call a student says, \"I'm not interested.\" What do you do?"
+    a: "Stay polite and do not argue. They have heard almost nothing yet, so it often means it is a bad time or they get many such calls. I acknowledge it and ask one short, easy question, for example whether they already have an internship or are just busy now. If there is a real reason, I answer that; if they say no again, I thank them, note it and do not call again. One question is fair; pushing after a second no loses trust."
+    k: ["!Acknowledges it without arguing", "Asks one short question to find the real reason", "Stops politely after a clear second no"]
+    h: ["What might they really be saying after only ten seconds?"]
+    fu: ["When would you call this student again, if ever?"]
+    m: "A good salesperson keeps talking until the customer agrees."
+    s: ["Calm tone", "Respects a clear no"]
+
+  neg_follow_up:
+    c: [negotiation_and_persuasion, stakeholder_communication]
+    d: core
+    t: scenario
+    f: "understanding the other side"
+    q: "A student sounded keen last week but has not replied to your last two messages. How do you follow up?"
+    a: "First check my notes: what they wanted, what worried them and what I promised. Then send something useful rather than \"just checking\", such as an answer to the question they raised or the date the batch closes, with one easy question to reply to. I try another way or time of day, such as a short call in the evening, and leave a gap between attempts. If there is still nothing, I send one last polite message saying I will not chase further and how to reach me, and mark the lead as cold."
+    k: ["!Uses what the student said earlier", "Adds something useful in each follow-up", "Decides in advance when to stop"]
+    h: ["What would make them want to reply to this message?"]
+    fu: ["How many times would you follow up, and why that many?"]
+    m: "Following up means sending the same message again until they answer."
+    s: ["Specific to the person", "Has a stopping point"]
+
+  neg_qualify:
+    c: [negotiation_and_persuasion]
+    d: core
+    t: practical
+    f: "understanding the other side"
+    q: "You have fifty new leads and time to call fifteen today. How do you choose which ones?"
+    a: "Rank them by how likely and how soon they could enrol. People who contacted us or were referred by a friend come before names from a bought list, and recent enquiries before old ones, because interest fades. Then check fit: the right year, branch and dates for the programme. Call the best fifteen at a time they are likely to be free, and set a day for the rest so they are not forgotten. After a week, compare which kinds of lead converted and change the order."
+    k: ["!Ranks by interest and fit rather than list order", "Puts recent, referred or inbound leads first", "Plans the rest and learns from what converts"]
+    h: ["Which of these people came to you, and which did you go looking for?"]
+    fu: ["What would you record so that next month's choice is better?"]
+    m: "Every lead deserves the same effort, so call them in order."
+    s: ["Clear ranking rule", "Uses results to improve"]
+
+  neg_target:
+    c: [negotiation_and_persuasion, ownership_and_accountability]
+    d: hard
+    t: scenario
+    f: "framing value"
+    q: "Your target is twenty enrolments this month. With ten days left you have eight. What do you do?"
+    a: "Work out the gap in numbers: twelve more in ten days, and from my own record how many calls and conversations it takes to get one enrolment. Then look at where people drop out. If many talk to me but few enrol, more calls will not fix it, so I work on the objection that comes up most. I go first to people who are already close: warm leads, those waiting on a fee question, and referrals from the eight who joined. I tell my manager early where I stand and what I am trying, and I do not promise students anything untrue to close the gap."
+    k: ["!Turns the gap into numbers from their own conversion", "Finds the stage where people drop out", "Starts with the warmest leads", "Tells the manager early"]
+    h: ["How many conversations does one enrolment take you?"]
+    fu: ["What if you finish at sixteen?"]
+    m: "Missing a target only means making more calls."
+    s: ["Works from numbers", "Honest about the gap"]
+
+  neg_wrong_fit:
+    c: [negotiation_and_persuasion, customer_focus]
+    d: hard
+    t: tradeoff
+    f: "knowing your walk-away"
+    q: "A student is ready to pay, but you can see the programme does not match what they want to do. You are two short of your target. What do you do?"
+    a: "Tell them. I say what the programme does and does not give, and which part does not match their goal, and suggest one that does, ours or not. If they still want to join knowing that, it is their choice. Selling it quietly gets one enrolment and then a refund request, a bad review and no referrals, and it takes money from someone who trusted me. I would tell my manager why the number is short; a lead lost for a good reason is better than a complaint."
+    k: ["!Tells the student about the mismatch before they pay", "Offers a better option or lets them decide knowing it", "Weighs the cost of a wrong sale against the target"]
+    h: ["What happens one month after they join?"]
+    fu: ["What if your manager tells you to close it anyway?"]
+    m: "If the customer wants to pay, the fit is their problem."
+    s: ["Clear principle", "Thinks past this month"]
+
+  neg_records:
+    c: [negotiation_and_persuasion]
+    d: intro
+    t: practical
+    f: "understanding the other side"
+    q: "What would you write in the CRM after each sales call, and why?"
+    a: "Who I spoke to and when, what they are looking for, what worried them in their own words, what I promised, and the next step with a date. That way the next call starts where this one ended, whoever makes it, and nobody is asked the same thing twice. Filled in every time, it also shows how many calls lead to a conversation and how many conversations to an enrolment, which is how I find what to improve. I write it straight after the call, before I forget."
+    k: ["!Records the need, the concern and the next step with a date", "Says it lets the next call continue from this one", "Uses the records to see what converts"]
+    h: ["What would a colleague need if they had to call this student tomorrow?"]
+    fu: ["Which single field would you never leave empty?"]
+    m: "The CRM is only for the manager to check on you."
+    s: ["Specific fields", "Explains the use"]
+
+  neg_rejection:
+    c: [negotiation_and_persuasion, learning_from_failure]
+    d: core
+    t: scenario
+    f: "handling an objection"
+    q: "You have had fifteen rejections in a row today. How do you go into the sixteenth call?"
+    a: "Take a short break first, because the next student should not hear the last fifteen in my voice. Then look at the calls rather than at myself: where did they end, in the opening or at the price? If most ended in the same place, I change that one thing and try it on the next few calls. Most calls end in a no even for good salespeople, so I count things I control, such as calls made and good conversations, as well as enrolments. If it keeps happening, I ask a colleague to listen to one call."
+    k: ["!Resets before the next call", "Looks for a pattern in where the calls end", "Changes one thing and tests it"]
+    h: ["Where in the call did most of them say no?"]
+    fu: ["Tell me about a time you kept going after being turned down."]
+    m: "Rejection means you are not suited to sales."
+    s: ["Calm", "Learns from the pattern"]
+
   writing_headline:
     c: [writing_for_an_audience]
     d: intro
