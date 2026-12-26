@@ -134,7 +134,20 @@ def test_the_wide_topics_hold_fifty_questions_each(client):
     assert short == {}
 
 
-@pytest.mark.parametrize("track", ["oop_verbal", "os_verbal"])
+@pytest.mark.parametrize(
+    "track",
+    [
+        "oop_verbal",
+        "os_verbal",
+        "mobile_verbal",
+        "testing_verbal",
+        "analytics_verbal",
+        "embedded_verbal",
+        "security_verbal",
+        "dl_verbal",
+        "ai_apps_verbal",
+    ],
+)
 def test_a_whole_subject_jobs_ask_for_holds_fifty(client, track):
     """"OOPs" or "operating systems" on a posting is every topic under it, counted together."""
     held = client.get("/v1/bank/coverage").json()["concepts"]

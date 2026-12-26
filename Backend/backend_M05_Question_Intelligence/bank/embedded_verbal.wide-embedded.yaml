@@ -1,0 +1,297 @@
+# =============================================================================
+#  WIDE BANK: Embedded and hardware, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: embedded_verbal
+provenance: generated
+items:
+  wem_windup:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "PID tuning"
+    q: "A heater under PID control overshoots badly each time it starts from cold. What is integral windup, and how do you prevent it?"
+    a: "While it's cold, the heater is already at full power, but the error stays large, so the integral part goes on adding up. When the target is reached, this stored amount keeps the heater on until enough opposite error has worked it off. Stop adding while the output is at its limit, or limit the integral. Starting it only near the target also helps."
+    k: ["!The integral grows while the output is at its limit", "It must be worked off again, so it overshoots", "Stop or limit the integral at the limit"]
+    h: ["Can the heater give more than 100%?"]
+    fu: ["What happens when you switch from manual to automatic control?"]
+    m: "The proportional part is too small."
+
+  wem_sensor_choice:
+    c: [control_systems]
+    d: core
+    t: design
+    f: "sensors and actuators"
+    q: "You must keep the water in a tank at a set level. How do you choose the sensor and the actuator?"
+    a: "Start from the task: how exact, how fast, and what's in the water. A float switch is cheap but knows only full or not. An ultrasonic sensor gives the height without touching it, but foam disturbs it; a pressure sensor at the bottom isn't affected. For the actuator, a pump that's on or off is enough if the level may swing a little; a valve you can set is smoother. Plan what happens when the sensor fails: the pump must stop."
+    k: ["!Accuracy, speed and surroundings decide the sensor", "On and off, or adjustable, for the actuator", "A safe state when a sensor fails"]
+    h: ["What is the worst that can happen if the sensor gives nonsense?"]
+    fu: ["Why do you use two different levels for on and off?"]
+    m: "The most exact sensor is always the best choice."
+
+  wem_mux_logic:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "combinational circuits"
+    q: "What does a multiplexer do, and how can you build any logic function with one?"
+    a: "A multiplexer passes one of several inputs to its output; the select lines say which. With n select lines it chooses among 2 to the power n inputs. Connect the variables of your function to the select lines, and put the value from the truth table, 0 or 1, on each input. So an 8-to-1 multiplexer makes any function of three variables. FPGAs work in a similar way with small tables."
+    k: ["!It passes on one input chosen by the select lines", "The variables go to the select lines", "The inputs hold the truth table"]
+    h: ["How many inputs can three select lines choose from?"]
+    fu: ["How would you build a function of four variables with an 8-to-1 multiplexer?"]
+    m: "A multiplexer adds its inputs together."
+
+  wem_latch_flipflop:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "flip-flops and state machines"
+    q: "What is the difference between a latch and a flip-flop?"
+    a: "Both store one bit. A latch follows its input for as long as its enable is active, so changes pass straight through in that time. A flip-flop takes the input only at the clock's edge and holds it until the next one. That's why most designs use flip-flops: everything changes at the same known moment, and the timing can be checked. A latch is smaller, but often appears by mistake."
+    k: ["!A latch is open while enabled", "A flip-flop samples at the clock's edge", "Edges make timing easier to check"]
+    h: ["What happens if the input changes in the middle of the active time?"]
+    fu: ["How do you build a flip-flop from two latches?"]
+    m: "A flip-flop stores two bits and a latch one."
+
+  wem_ripple_adder:
+    c: [digital_electronics]
+    d: core
+    t: tradeoff
+    f: "combinational circuits"
+    q: "Why is a ripple-carry adder slow for 64 bits, and what is the alternative?"
+    a: "Each bit must wait for the carry from the one below, so in the worst case the carry runs through all 64 stages, and the delay grows with the width. A carry-lookahead adder works out from the inputs whether groups of bits create or pass on a carry, so the delay grows only with the logarithm. The price is more gates and wiring. For few bits, the simple one is fine."
+    k: ["!The carry passes through every stage", "The delay grows with the number of bits", "Carry lookahead is faster but larger"]
+    h: ["Which input makes the carry travel the whole way?"]
+    fu: ["How do FPGAs make ordinary adders fast?"]
+    m: "It's slow because it adds decimal numbers."
+
+  wem_debounce:
+    c: [digital_electronics]
+    d: easy
+    t: debugging
+    f: "flip-flops and state machines"
+    q: "One press of a button is counted three or four times. Why, and what are two ways to solve it?"
+    a: "The metal contacts bounce: for a few milliseconds they open and close several times, and fast electronics sees each one. In software, accept a change only when the input has been stable for about 10 to 20 ms, checked from a timer. In hardware, use a resistor and a capacitor with a Schmitt trigger. Don't wait with a delay inside an interrupt, because that blocks everything else."
+    k: ["!The contacts bounce for some milliseconds", "Software: the input must be stable for a while", "Hardware: a filter and a Schmitt trigger"]
+    h: ["How long does it take the contact to settle?"]
+    fu: ["How would you tell a short press from a long one?"]
+    m: "The button is faulty and must be replaced."
+
+  wem_i2c_stuck:
+    c: [embedded_protocols]
+    d: hard
+    t: debugging
+    f: "I2C"
+    q: "On an I2C bus, no device answers, and the data line stays low. What could be the cause, and how do you get it working again?"
+    a: "A device may be in the middle of sending a 0: the controller was reset during a transfer, and the device still waits for clock pulses. Send up to nine clock pulses by hand until the line is released, then a stop condition. Also check the pull-up resistors: without them the lines never go high, because devices only pull down. Look at both lines with a logic analyser. Two devices with the same address also disturb each other."
+    k: ["!A device is stuck in the middle of a byte", "Up to nine clock pulses free the line", "Check the pull-ups and addresses"]
+    h: ["Who can pull the line up on this bus?"]
+    fu: ["How do you choose the value of the pull-up resistors?"]
+    m: "Raise the clock speed, so the devices answer faster."
+
+  wem_spi_modes:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "SPI"
+    q: "An SPI sensor answers, but all the values are shifted by one bit. What do you check?"
+    a: "The mode, first. SPI has four, from the idle level of the clock and the edge on which data is read. With the wrong edge you read a bit too early or too late. Compare the data sheet's picture with the signal on a logic analyser. Then check the bit order, whether chip select goes low before the first clock, and whether the clock is too fast for the wires. Try it slowly first."
+    k: ["!The clock's polarity and phase must match", "Check the bit order and chip select", "Look at the signal and slow the clock"]
+    h: ["On which edge does the sensor put out its data?"]
+    fu: ["How do you connect three SPI devices to one controller?"]
+    m: "The sensor must be calibrated."
+
+  wem_crc_frames:
+    c: [embedded_protocols]
+    d: core
+    t: conceptual
+    f: "choosing between them"
+    q: "You send measurements over a long serial cable, and some arrive damaged. How do you build messages so the receiver notices?"
+    a: "Give each message a clear start, a length, the data and a check value such as a CRC over all of it. The receiver works out the CRC itself and throws the message away if it differs. A simple sum misses errors that cancel each other out; a CRC finds nearly all. Add a number to each message, so a lost one is noticed, and ask again or simply wait for the next. After an error, look for the next start mark."
+    k: ["!Start, length, data and CRC", "The receiver recalculates and drops bad ones", "A number shows lost messages"]
+    h: ["How can the receiver tell where a message begins?"]
+    fu: ["What do you do if the start mark appears inside the data?"]
+    m: "Send every message three times and take the first."
+
+  wem_uart_parity:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "UART"
+    q: "What do \"115200 8N1\" and a missing common ground mean for a serial connection?"
+    a: "115200 bits a second, 8 data bits, no parity, one stop bit. With the start bit that makes 10 bits for each byte, so at most 11,520 bytes a second. Both sides need the same settings, because no clock is sent. They also need a common ground, since each measures the voltage against its own; without it you get nonsense or nothing. And transmit goes to receive, crossed over."
+    k: ["!Speed, 8 data bits, no parity, 1 stop bit", "10 bits on the line for each byte", "Both sides need a common ground"]
+    h: ["How many bits are sent for one byte in total?"]
+    fu: ["How far may the two clocks differ before errors appear?"]
+    m: "The number 115200 is the count of bytes a second."
+
+  wem_blocking_assign:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "describing hardware in an HDL"
+    q: "In Verilog, what is the difference between = and <=, and which do you use in a clocked block?"
+    a: "= is blocking: the next line sees the new value, as in a program. <= is non-blocking: all the right sides are read first, then all values change together, like real flip-flops at a clock edge. In a clocked block use <=. With =, a shift register a = in; b = a; loses a stage, because b gets the new a. For combinational logic in always @* use =. Don't mix them for one signal."
+    k: ["!= takes effect at once, <= together at the end", "<= in clocked blocks, = in combinational ones", "With = a shift register loses a stage"]
+    h: ["What does b get in the same clock cycle?"]
+    fu: ["Why can the simulation differ from the hardware when you mix them?"]
+    m: "<= means \"less than or equal\" everywhere in Verilog."
+
+  wem_inferred_latch:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "describing hardware in an HDL"
+    q: "The synthesis tool warns about an inferred latch. How did it get there, and how do you remove it?"
+    a: "In a combinational block, some path gives the signal no value, for example an if without an else, or a case without all the values. The signal must then keep its old one, so the tool builds a latch, and timing gets hard to check. Give every signal a default value at the start of the block, or add the missing else or default. In SystemVerilog, always_comb makes tools report it."
+    k: ["!A path without an assignment", "The old value must be kept, so a latch appears", "Assign a default at the top"]
+    h: ["What should the signal be when the condition is false?"]
+    fu: ["Why is an if without an else fine in a clocked block?"]
+    m: "The FPGA has too few flip-flops."
+
+  wem_reset_choice:
+    c: [fpga_and_hdl]
+    d: hard
+    t: tradeoff
+    f: "synthesis and timing"
+    q: "Would you use a synchronous or an asynchronous reset in an FPGA design?"
+    a: "An asynchronous reset works without a clock, but when it's released near a clock edge, some flip-flops can start one cycle earlier than others or go metastable. A synchronous one is timed like any other signal, but needs a running clock and may miss a very short pulse. A common answer: switch it on asynchronously and release it synchronously, through two flip-flops. Follow the vendor's advice, and don't reset what doesn't need it."
+    k: ["!Asynchronous works without a clock, but its release is risky", "Synchronous is easy to time but needs the clock", "Set at once, release in step with the clock"]
+    h: ["What happens if two flip-flops see the release in different cycles?"]
+    fu: ["Why do some registers need no reset at all?"]
+    m: "A reset isn't needed, because FPGAs always start at zero."
+
+  wem_volatile_reg:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "memory map and registers"
+    q: "A loop that waits for a hardware flag, while (!(STATUS & 1));, works without optimisation and hangs with it. Why?"
+    a: "The compiler sees no code that changes STATUS, so it reads it once and loops on that value for ever. The register changes by hardware, which the compiler can't know. Declare it volatile, so each access really reads the address. The same is needed for a variable set in an interrupt. volatile doesn't make a longer operation safe from interruption. Also add a time limit, in case the flag never comes."
+    k: ["!The compiler keeps the first value", "volatile makes it read each time", "Add a timeout"]
+    h: ["Who changes the register, and does the compiler know?"]
+    fu: ["Is a 32-bit volatile variable safe on an 8-bit chip?"]
+    m: "Optimisation is faulty and should always stay off."
+
+  wem_watchdog:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "low-power design"
+    q: "What is a watchdog timer, and where should you reset it?"
+    a: "It's a timer that restarts the chip unless the program resets it in time, so a device that hangs comes back by itself. Reset it in one place in the main loop, after checking that all the important tasks have run. Never do it from a timer interrupt, because that goes on working while the main program is stuck. After a restart, read the cause and store it, or you'll never learn about the fault."
+    k: ["!It restarts the chip when the program hangs", "Reset it after checking the real work", "Not from a timer interrupt"]
+    h: ["What still runs when the main loop is stuck?"]
+    fu: ["How do you choose the time?"]
+    m: "A watchdog finds and repairs the error in the program."
+
+  wem_adc_resolution:
+    c: [microcontrollers]
+    d: easy
+    t: practical
+    f: "analogue to digital conversion"
+    q: "A 12-bit ADC with a 3.3 V reference reads 1,240. What is the voltage, and what is the smallest step it can see?"
+    a: "12 bits give 4,096 steps, so one step is 3.3 V / 4,096, about 0.8 mV. 1,240 steps are about 1.0 V. A sensor with 10 mV for each degree can then be read to about 0.08 degrees in theory. In practice, noise and the reference limit it: if the 3.3 V is off by 1%, every reading is too. Averaging many samples helps with noise, not with a wrong reference."
+    k: ["!One step is the reference divided by 4,096", "1,240 is about 1.0 V", "The reference and noise limit the accuracy"]
+    h: ["How many different values can 12 bits hold?"]
+    fu: ["What do you do with a sensor that gives up to 5 V?"]
+    m: "12 bits means that it's exact to 12 decimals."
+
+  wem_dma_use:
+    c: [microcontrollers]
+    d: core
+    t: optimisation
+    f: "interrupts"
+    q: "Your microcontroller spends 60% of its time copying bytes from a serial port. How does DMA help, and what must you take care of?"
+    a: "DMA moves the data from the port into memory without the processor, which gets one interrupt for a full block, not one for each byte. Use a circular buffer with an interrupt at half and at the end, and work on one half while the other fills. Don't touch the part being written. On chips with a cache, make sure the processor doesn't read old data. For unknown lengths, use the idle-line interrupt."
+    k: ["!DMA copies without the processor", "One interrupt for each block", "Don't use the part being written, and mind the cache"]
+    h: ["How many interrupts are there for 1,000 bytes with and without it?"]
+    fu: ["What happens if you handle one half too slowly?"]
+    m: "DMA makes the serial port send faster."
+
+  wem_millis_rollover:
+    c: [microcontrollers]
+    d: hard
+    t: debugging
+    f: "timers and PWM"
+    q: "A controller switches a pump once an hour: if (millis() > next) { toggle(); next = millis() + HOUR; }. After 49 days the pump goes on and off wildly for a while. What is the error?"
+    a: "millis() counts milliseconds in 32 bits and goes back to 0 after about 49.7 days. Just before that, millis() + HOUR is too large for 32 bits and becomes a small number, so the check is true in every pass of the loop until the counter itself goes back to 0. Compare the difference: if (millis() - last >= HOUR), with unsigned numbers. The subtraction gives the right result across the rollover. Test it by starting the counter close to its end."
+    k: ["!A 32-bit millisecond counter wraps after 49.7 days", "The sum overflows to a small number, so the check is always true", "Compare the unsigned difference"]
+    h: ["What is the largest number that fits into 32 bits?"]
+    fu: ["Why does the unsigned subtraction still work?"]
+    m: "The hardware timer wears out after 49 days."
+
+  wem_path_planning:
+    c: [robotics_fundamentals]
+    d: core
+    t: tradeoff
+    f: "planning a path"
+    q: "When would you plan a robot's path with A*, and when with a method such as RRT?"
+    a: "A* searches a grid or a graph and finds the shortest path on it, if its estimate never overstates the distance. That suits a robot moving on a floor map. An arm with six joints would need a grid in six dimensions, which is far too large. RRT tries random points and grows a tree through free space; it finds a path quickly, but not the shortest, so it's smoothed afterwards or improved with RRT*."
+    k: ["!A* for a grid in two dimensions, with a shortest path", "RRT for many joints", "RRT's path isn't the shortest and needs smoothing"]
+    h: ["How many cells has a grid with 100 steps for each of six joints?"]
+    fu: ["What do you do when somebody walks into the planned path?"]
+    m: "RRT always gives a better path than A*."
+
+  wem_sensor_fusion:
+    c: [robotics_fundamentals]
+    d: hard
+    t: conceptual
+    f: "localisation and mapping"
+    q: "Why does a robot combine a gyroscope with an accelerometer to know its tilt?"
+    a: "Each is weak where the other is strong. The gyroscope measures the speed of turning, exact in the short run, but adding it up lets small errors grow, so it drifts. The accelerometer sees the direction of gravity and doesn't drift, but every shake disturbs it. A complementary filter trusts the gyroscope for quick changes and the accelerometer over time. A Kalman filter does it with weights from the known noise."
+    k: ["!A gyroscope drifts over time", "An accelerometer is disturbed by movement", "A filter combines the short and the long term"]
+    h: ["What happens to a small error that's added 100 times a second?"]
+    fu: ["Why can neither of them tell you where north is?"]
+    m: "Two sensors are used in case one of them breaks."
+
+  wem_stack_overflow_task:
+    c: [rtos]
+    d: hard
+    t: debugging
+    f: "tasks and scheduling"
+    q: "In an RTOS application, a task crashes at random after you add a function with a large local array. What do you suspect, and how do you check?"
+    a: "Its stack overflowed. Each task has its own fixed stack, and a large array goes there, so it writes over whatever lies beside it, and the crash shows somewhere else. Turn on the RTOS's stack check, and read the lowest amount left, such as uxTaskGetStackHighWaterMark in FreeRTOS, after the heaviest use. Give the task more, or make the array static. Interrupts can also need room."
+    k: ["!Each task has a small stack of its own", "Large local arrays overflow it into other memory", "Measure the lowest amount left, then enlarge it or move the array"]
+    h: ["Where is a local array stored?"]
+    fu: ["Why does the crash show in a different task?"]
+    m: "The processor is too slow for the new function."
+
+  wem_delay_until:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "meeting a deadline"
+    q: "A task should read a sensor every 10 ms, but its timing drifts. It calls the work and then waits for 10 ms. What is better?"
+    a: "The work's own time is added: 2 ms of work and 10 ms of waiting give 12 ms. Use a function that waits until an absolute time, such as vTaskDelayUntil in FreeRTOS, so the next start is always 10 ms after the last planned one. A task with a higher priority can still delay a single run, so give it a fitting priority. For very exact sampling, let a hardware timer start the ADC."
+    k: ["!Work time and waiting time add up", "Wait until an absolute time", "A hardware timer for exact sampling"]
+    h: ["How long is one round if the work takes 2 ms?"]
+    fu: ["What should happen if one round takes longer than 10 ms?"]
+    m: "Shorten the wait to 8 ms, and it's exact."
+
+  wem_aliasing_filter:
+    c: [signal_processing]
+    d: core
+    t: debugging
+    f: "sampling and aliasing"
+    q: "You sample a motor's vibration at 1,000 times a second and see a strong 100 Hz signal that isn't really there. The motor vibrates at 900 Hz. Explain."
+    a: "With 1,000 samples a second you can only show frequencies below 500 Hz. 900 Hz is folded back to 1,000 - 900 = 100 Hz, and after sampling nobody can tell them apart. No software can remove it later. Put an analogue low-pass filter before the converter that cuts off what lies above half the rate, or sample faster than 1,800 times a second, with some reserve."
+    k: ["!Only frequencies below half the rate can be shown", "900 Hz appears as 100 Hz", "Filter before sampling, or sample faster"]
+    h: ["What is half of the sampling rate here?"]
+    fu: ["Why does a digital filter afterwards not help?"]
+    m: "The sensor adds a 100 Hz noise of its own."
+
+  wem_moving_average:
+    c: [signal_processing]
+    d: easy
+    t: coding
+    f: "convolution"
+    q: "How does a moving average smooth a signal, what does it cost, and how would you code it efficiently?"
+    a: "Each output is the average of the last N samples, which is a convolution with N equal weights. It removes quick noise, but edges get blurred, and the output lags by about half of N. Efficiently: keep the sum, add the new sample, subtract the one that drops out, using a ring buffer, so the work is the same whatever N is. For single spikes, a median works better, because an average spreads them."
+    k: ["!The average of the last N samples", "It adds a delay and blurs edges", "Keep a running sum with a ring buffer"]
+    h: ["Do you need to add up all N samples each time?"]
+    fu: ["Why use whole numbers for the running sum on a small chip?"]
+    m: "A moving average removes noise without changing the signal."

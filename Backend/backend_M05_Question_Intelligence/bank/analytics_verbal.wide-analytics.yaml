@@ -1,0 +1,297 @@
+# =============================================================================
+#  WIDE BANK: Analytics and statistics, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: analytics_verbal
+provenance: generated
+items:
+  wan_split_unit:
+    c: [ab_testing]
+    d: core
+    t: design
+    f: "designing the experiment"
+    q: "You test a new price page. Should you split by visit, by user or by city? What decides it?"
+    a: "The same person must always see the same version, so splitting by visit is wrong: they'd see two prices. By user is the normal choice, with the version worked out from the user id. If people affect each other, such as drivers and riders sharing one market, split by city or by weeks, because one group's gain can come from the other. Fewer, larger units need a longer test."
+    k: ["!One person must see one version", "By user is the normal choice", "By city or time when users affect each other"]
+    h: ["What does a visitor think who sees two prices in one day?"]
+    fu: ["How do you treat a user who isn't signed in?"]
+    m: "By visit is best, because it gives the most data."
+
+  wan_ratio_mismatch:
+    c: [ab_testing]
+    d: hard
+    t: debugging
+    f: "reading the result"
+    q: "Your 50/50 test shows 50,000 users in A and 48,500 in B. Is that a problem?"
+    a: "Yes. With a fair split, a gap of 1,500 in 98,500 users would almost never happen by chance: the expected spread is only about 300. Something removes users from B, for example a slower page that people leave before they're counted, a redirect, or a bot filter. The groups are then no longer comparable, so don't trust the result, however good it looks. Find the cause, fix it and start again."
+    k: ["!The gap is far too large for chance", "Something loses users in one group", "Don't use the result until it's explained"]
+    h: ["How far from half would you expect chance to go?"]
+    fu: ["Which test would you use to check the split?"]
+    m: "It's about half and half, so it's fine."
+
+  wan_flat_result:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "reading the result"
+    q: "A test ran for four weeks and shows a change of +0.4% with an interval from -1% to +1.8%. The manager asks, \"Did it work?\" What do you say?"
+    a: "We can't tell. The true effect could be a small loss or a useful gain. It isn't proof that there's no effect; the test can only rule out gains above about 2% and losses worse than 1%. Then decide on other grounds: if it costs nothing and makes the code simpler, keep it; if it needs care for ever, don't. Don't look through twenty groups until one is significant."
+    k: ["!The interval includes both loss and gain", "Not significant isn't the same as no effect", "Decide on cost, not by hunting for a group"]
+    h: ["Which values are still possible?"]
+    fu: ["How long would the test have to run to find an effect of 0.4%?"]
+    m: "It isn't significant, so the change has no effect."
+
+  wan_star_schema:
+    c: [bi_dashboards]
+    d: core
+    t: design
+    f: "data models in a BI tool"
+    q: "How would you arrange the tables behind a sales dashboard, and why not one very wide table?"
+    a: "A star: one fact table with a row for each sale, holding amounts and keys, and around it small tables for date, product, store and customer. Each filter works on one small table, names are stored once, and a product's new category changes in one place. Several fact tables can share the same date table. One wide table is all right for a small, single use, but it repeats data and gets confusing when a second subject is added."
+    k: ["!One fact table with keys and amounts", "Dimension tables for filtering and names", "Shared dimensions connect several subjects"]
+    h: ["What is one row in the fact table?"]
+    fu: ["What do you do when a customer moves to another region?"]
+    m: "More tables always make a report slower."
+
+  wan_kpi_definition:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "building a dashboard people use"
+    q: "Two dashboards show different numbers of \"active users\" to the same director. How do you solve it, now and for the future?"
+    a: "Now, compare the definitions: active in 7 or in 30 days, does opening the app count, are test accounts included, which time zone? Tell the director which number answers their question. For the future, agree on one definition with an owner, write it down, and calculate it once in a shared layer that all dashboards read. Show the definition beside the number. If two versions are needed, give them different names."
+    k: ["!Compare the definitions first", "Calculate it in one shared place", "Write the definition beside the number"]
+    h: ["What exactly does a person have to do to be \"active\"?"]
+    fu: ["Who should own the definition?"]
+    m: "Take the average of the two numbers."
+
+  wan_slow_dashboard:
+    c: [bi_dashboards]
+    d: core
+    t: optimisation
+    f: "refresh and performance"
+    q: "A dashboard takes 40 seconds to open. What do you check, in which order?"
+    a: "First find out where the time goes: the query, the transfer or the drawing. Often the page loads millions of single rows only to show ten sums, so prepare a table with daily totals. Remove charts nobody uses, since each sends its own query. Filter on a column the table is partitioned or indexed by. Calculate on a schedule if the data changes once a day. Measure again after each step."
+    k: ["!Find where the time goes", "Sum up in advance instead of loading single rows", "Fewer charts, and good filters"]
+    h: ["How many rows does the page need to show ten numbers?"]
+    fu: ["When is a faster machine the right answer?"]
+    m: "Tell users to export the data to Excel."
+
+  wan_show_uncertainty:
+    c: [data_visualisation]
+    d: core
+    t: conceptual
+    f: "showing uncertainty"
+    q: "A bar chart shows team A with 82% satisfaction and team B with 78%. A has 11 answers and B has 900. What is wrong with this picture?"
+    a: "It makes both look equally certain. With 11 answers, one person more or less moves A by nine points, so 82% could easily be 60 or 95. Show the number of answers and an interval on each bar, or leave out groups that are too small. In the text, say that the two can't be told apart. A clear picture of a weak number persuades people of something that isn't known."
+    k: ["!Eleven answers make a very uncertain percentage", "Show the count and the interval", "Don't claim a difference"]
+    h: ["How much does one person's answer change A?"]
+    fu: ["How would you explain an interval to someone without statistics?"]
+    m: "A is better, because 82 is larger than 78."
+
+  wan_log_scale:
+    c: [data_visualisation]
+    d: core
+    t: tradeoff
+    f: "honest axes and scales"
+    q: "When is a logarithmic axis a good choice, and what must you watch out for?"
+    a: "When values span several sizes, such as companies with 10 to 100,000 employees, or when growth in percent matters: steady growth becomes a straight line. On it, equal distances mean equal factors, and many readers don't expect that, so say it on the axis. Don't use it for bars, whose length should show the amount, and it can't show zero. For a general audience, a small table may be clearer."
+    k: ["!Good for a wide range or for growth rates", "Equal distances mean equal factors", "Label it, and don't use it for bars"]
+    h: ["What does a straight line mean on such an axis?"]
+    fu: ["How could someone use it to mislead?"]
+    m: "A log axis makes the chart more exact."
+
+  wan_std_meaning:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "centre and spread"
+    q: "Two delivery services both take 30 minutes on average. One has a standard deviation of 3 minutes, the other of 15. Which would you choose, and what does the number tell you?"
+    a: "The standard deviation says how far values typically lie from the average. The first service nearly always takes 25 to 35 minutes; the second is often at 15 or at 50. If you promise a time to customers, take the first. The average alone hides this. Because it's sensitive to extreme values, look at the distribution too, or give the 90th percentile, which people understand easily."
+    k: ["!It measures the spread around the average", "A small one means it's predictable", "The average alone hides the difference"]
+    h: ["Which service could you make a promise with?"]
+    fu: ["Why do we square the differences in the variance?"]
+    m: "Both are the same, because the averages are equal."
+
+  wan_percentile_use:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "percentiles"
+    q: "What does it mean that the 95th percentile of the waiting time is 12 minutes, and why report it as well as the median?"
+    a: "95% of the people waited 12 minutes or less, and 5% waited longer. The median tells you about the typical person, the 95th percentile about those with a bad experience, and they're the ones who complain. Both stay put when one value is extreme, unlike the average. You can't average percentiles from several days; go back to the single values or to a histogram."
+    k: ["!95% are at or below 12 minutes", "The median is typical, the 95th shows the bad cases", "Percentiles can't be averaged"]
+    h: ["How many of 1,000 people waited longer than 12 minutes?"]
+    fu: ["What can you conclude if the median falls and the 95th rises?"]
+    m: "The average wait is 12 minutes for 95% of people."
+
+  wan_base_rate:
+    c: [descriptive_statistics]
+    d: hard
+    t: conceptual
+    f: "correlation versus causation"
+    q: "A test for a rare disease is right in 99% of cases, both for sick and for healthy people. One person in 1,000 has it. Your test is positive. How worried should you be?"
+    a: "Less than it sounds: about a 9% chance. Take 100,000 people. 100 are sick, and 99 of them test positive. 99,900 are healthy, and 1% of them, 999, test positive too. So of 1,098 positive results, only 99 are truly sick. The rarer the disease, the more the false alarms outnumber the real ones. A second, independent test raises the chance a lot."
+    k: ["!Work it out with whole numbers of people", "The false alarms from the many healthy outnumber the sick", "The chance is about 9%"]
+    h: ["How many healthy people get a positive result?"]
+    fu: ["What does the same idea mean for detecting fraud?"]
+    m: "The test is 99% right, so I'm 99% likely to be sick."
+
+  wan_xlookup_match:
+    c: [excel_analytics]
+    d: easy
+    t: debugging
+    f: "lookups and references"
+    q: "A lookup in Excel gives #N/A for customer numbers you can see in both sheets. What are the usual reasons?"
+    a: "Most often one side is text and the other a number: 1042 stored as text doesn't match 1042. Spaces at the end or invisible characters from an export do the same. Check with ISNUMBER and LEN. Convert with VALUE or Text to Columns, and clean with TRIM. Also check that the lookup range covers all rows and is fixed with $ signs. Don't hide the error with IFERROR before you know the cause."
+    k: ["!One is text, the other a number", "Spaces or hidden characters", "The range must be complete and fixed"]
+    h: ["Do both cells really hold the same kind of value?"]
+    fu: ["What does the last argument of VLOOKUP do if you leave it out?"]
+    m: "Excel can't look up numbers longer than three digits."
+
+  wan_absolute_ref:
+    c: [excel_analytics]
+    d: intro
+    t: conceptual
+    f: "lookups and references"
+    q: "What do the dollar signs in =B2*$F$1 do?"
+    a: "They fix the reference when you copy the formula. Copied one row down, B2 becomes B3, but $F$1 stays, so every row uses the same tax rate from F1. $F1 fixes only the column and F$1 only the row, which helps in tables that grow in both directions. F4 switches between them. A named cell such as TaxRate does the same and is easier to read."
+    k: ["!$ fixes a reference when copying", "Without it, the reference moves along", "Row and column can be fixed separately"]
+    h: ["What would the formula in the next row be without the dollar signs?"]
+    fu: ["How would you build a multiplication table with one formula?"]
+    m: "The dollar signs format the result as money."
+
+  wan_sumifs_count:
+    c: [excel_analytics]
+    d: easy
+    t: coding
+    f: "lookups and references"
+    q: "How do you find the total sales in the north region for March in Excel without a pivot table?"
+    a: "With SUMIFS: =SUMIFS(Amount, Region, \"North\", Date, \">=\"&DATE(2026,3,1), Date, \"<\"&DATE(2026,4,1)). The first argument is what's added up, then pairs of a range and a condition; all must be true. \"Before 1 April\" is safer than \"until 31 March\", because dates can include a time. COUNTIFS counts in the same way. Put the region and month in cells, so nobody has to edit the formula."
+    k: ["!SUMIFS with the sum range first", "Pairs of range and condition", "A start and an end for the date"]
+    h: ["Which three conditions must be true together?"]
+    fu: ["How do you handle \"North or South\"?"]
+    m: "Use SUMIF three times and add the results."
+
+  wan_messy_sheet:
+    c: [excel_analytics]
+    d: core
+    t: practical
+    f: "cleaning data in a sheet"
+    q: "You get a sheet with \"Delhi\", \"delhi \", \"New Delhi\" and dates in two styles. How do you clean it so that the work can be repeated next month?"
+    a: "Keep the original sheet untouched. Use Power Query: trim, set the case, replace names from a small table that maps each spelling to one, and set the date column's type with the right locale. The steps are saved, so next month you exchange the file and refresh. Count the rows before and after, and list values that aren't in the table. 03/04 can be March or April, so ask; don't guess."
+    k: ["!Keep the original", "Record the steps in Power Query", "A table that maps the spellings, and care with dates"]
+    h: ["What will you do when the next file arrives?"]
+    fu: ["How do you find new spellings automatically?"]
+    m: "Correct the cells by hand with Find and Replace."
+
+  wan_excel_limits:
+    c: [excel_analytics]
+    d: core
+    t: tradeoff
+    f: "building a model someone else can read"
+    q: "When is Excel the wrong tool, and what would you suggest?"
+    a: "When the data passes about a million rows, when several people change it at once, when a mistake is expensive, or when the same report is made each week by hand. Formulas are easy to break without anybody noticing, and it's hard to see who changed what. Use a database with SQL for the data, a script for steps that repeat, and a BI tool for sharing. For a quick look or a small model, Excel is still excellent."
+    k: ["!Too many rows, several editors or repeated reports", "Errors are hard to notice", "A database, a script or a BI tool instead"]
+    h: ["How would you find out who changed one formula?"]
+    fu: ["How would you move a team away from it step by step?"]
+    m: "Excel is wrong for every serious task."
+
+  wan_join_growth:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "first look at a dataset"
+    q: "After joining orders with customers, you have more rows than orders. What happened, and how do you check?"
+    a: "The key isn't unique on the customer side: some customers appear twice, so their orders are doubled, and every sum is too high. Before joining, count the rows and the distinct keys on each side. After it, compare the number of rows and the total amount with the original. Find out why there are two records, and choose one by a rule, such as the newest. A DISTINCT at the end hides it and can remove real orders."
+    k: ["!The key is repeated in the customer table", "Count rows and sums before and after", "Fix the cause, don't add DISTINCT"]
+    h: ["How often should each customer appear in their table?"]
+    fu: ["What does it mean if you have fewer rows afterwards?"]
+    m: "A join always gives more rows."
+
+  wan_spike_or_error:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "distributions and relationships"
+    q: "The number of orders doubles on one day in your chart. How do you find out if it's real?"
+    a: "Look for simple reasons first. Was a file loaded twice? Compare order ids and count duplicates. Did time zones or a delayed load move orders from the day before? Then see where the rise is: one city, one product, one customer, one minute. Ask the people who know whether there was a sale or a festival. Compare with another source, such as payments. Write down the answer, so nobody asks again."
+    k: ["!Check for duplicates and shifted dates", "See in which part the rise lies", "Compare with another source, and ask"]
+    h: ["What would a file loaded twice look like?"]
+    fu: ["What do you do with the day if it's an error you can't correct?"]
+    m: "Remove the day, because it's an outlier."
+
+  wan_confidence_interval:
+    c: [hypothesis_testing]
+    d: core
+    t: conceptual
+    f: "confidence intervals"
+    q: "A survey says that 40% support a plan, with a 95% confidence interval from 36% to 44%. What does the 95% mean?"
+    a: "It's about the method: if you repeated the survey many times and built an interval each time, about 95% of them would contain the true share. Roughly, values from 36 to 44 fit the data well. It covers only chance from the sample, not mistakes such as asking the wrong people. For half the width you need about four times as many answers."
+    k: ["!95% of such intervals would contain the true value", "It covers chance only, not a biased sample", "Half the width needs four times the data"]
+    h: ["What would change if you did the survey again?"]
+    fu: ["Is a 99% interval wider or narrower?"]
+    m: "95% of the people lie between 36 and 44."
+
+  wan_many_tests:
+    c: [hypothesis_testing]
+    d: hard
+    t: debugging
+    f: "p-values and what they are not"
+    q: "A colleague compared 20 features between two groups and found one with p = 0.04. How do you react?"
+    a: "If nothing at all differed, each test would still have a 5% chance of a false alarm, so among 20 you'd expect one. The chance of at least one is about 64%. So this proves little. Correct for the number of tests, with Bonferroni, which asks for p below 0.0025 here, or with a method that limits the share of false findings. Better, take it as an idea and test it on new data."
+    k: ["!One in 20 is expected by chance", "Correct for the number of tests", "Confirm it on new data"]
+    h: ["How many false alarms do you expect in 20 tests at 5%?"]
+    fu: ["Why must you report all 20, not only the one?"]
+    m: "p is below 0.05, so the finding is real."
+
+  wan_big_sample:
+    c: [hypothesis_testing]
+    d: core
+    t: conceptual
+    f: "p-values and what they are not"
+    q: "With two million users, a change raises time on the site by half a second, with p = 0.0001. Should you be excited?"
+    a: "Not yet. A very small p-value says that the effect probably isn't zero. It doesn't say it's large. With millions of users, tiny differences become significant. Look at the size: half a second on a visit of five minutes is 0.2%. Is it worth the cost? Report the effect with its interval, and decide before the test which size would matter to you."
+    k: ["!Significant doesn't mean important", "Large samples find tiny effects", "Judge the size of the effect"]
+    h: ["How much is half a second out of five minutes?"]
+    fu: ["Can an important effect be missed by a small sample?"]
+    m: "The smaller the p-value, the larger the effect."
+
+  wan_cte_steps:
+    c: [sql_for_analytics]
+    d: easy
+    t: practical
+    f: "CTEs"
+    q: "What is a CTE in SQL, and when is it better than a subquery or a temporary table?"
+    a: "A CTE is a named result at the top of a query: WITH monthly AS (SELECT ...). It lets you read a long query from top to bottom, step by step, and use a step twice. A subquery does the same, but nested. A temporary table is better when the step is expensive and used by several queries, because it's really stored. Whether a CTE is calculated once or merged into the query depends on the database."
+    k: ["!A named step within one query", "Easier to read than nested subqueries", "A temporary table for expensive steps used often"]
+    h: ["How would you name the steps of your calculation?"]
+    fu: ["What is a recursive CTE for?"]
+    m: "A CTE is stored in the database for later."
+
+  wan_funnel_sql:
+    c: [sql_for_analytics]
+    d: hard
+    t: coding
+    f: "cohorts and funnels in SQL"
+    q: "How would you use SQL to see how many users viewed a product, added it to the cart and paid, in that order, within seven days?"
+    a: "Take the first view for each user. Join the first add to the cart that comes after it, then the first payment after that, both within seven days of the view, with LEFT JOINs so nobody is lost. Then count the users at each step and divide by the step before. Without the condition on the order, somebody who paid last month and viewed today would count. Decide whether it must be the same product."
+    k: ["!The first event of each step for each user", "Each step must come after the one before, within seven days", "LEFT JOIN, then count"]
+    h: ["Does a payment before the view count?"]
+    fu: ["How would you compare the funnel between phones and laptops?"]
+    m: "Count the events of each type and compare the three numbers."
+
+  wan_missing_days:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "dates and time zones"
+    q: "A chart of daily sign-ups leaves out days without any, so the line looks too good. How do you solve it in SQL?"
+    a: "GROUP BY only returns days that have rows. Make a list of all the days, from a calendar table or with generate_series in PostgreSQL, LEFT JOIN the sign-ups to it, and use COUNT(user_id), which gives 0 for the empty days. COUNT(*) would give 1. Put conditions about the sign-ups in the ON part, because in WHERE they'd remove the empty days again. The same problem affects averages for each day."
+    k: ["!GROUP BY can't return days without rows", "Start from a list of all days and LEFT JOIN", "Count a column of the joined table, not *"]
+    h: ["Where would a row for an empty day come from?"]
+    fu: ["What does this mistake do to the average for each day?"]
+    m: "Add ORDER BY date, and the missing days appear."

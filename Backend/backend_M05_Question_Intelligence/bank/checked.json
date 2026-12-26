@@ -1571,6 +1571,38 @@
   "virtual_memory__vm_02": {
    "print": "a0cb7686a3bdbfde",
    "read": "2026-12-26"
+  },
+  "wdl_batchnorm_mode": {
+   "print": "c791ef849197b207",
+   "read": "2026-12-26"
+  },
+  "wdl_conv_shape": {
+   "print": "92eef7e29e190930",
+   "read": "2026-12-26"
+  },
+  "wdl_embedding_size": {
+   "print": "6654992612ad7239",
+   "read": "2026-12-26"
+  },
+  "wdl_freeze_transfer": {
+   "print": "8e3eeebc11f2f2fb",
+   "read": "2026-12-26"
+  },
+  "wdl_learning_rate": {
+   "print": "8f56c4503a29d20c",
+   "read": "2026-12-26"
+  },
+  "wdl_loss_list": {
+   "print": "889d9c322fc3e244",
+   "read": "2026-12-26"
+  },
+  "wdl_positional": {
+   "print": "35eed15729aaaa8c",
+   "read": "2026-12-26"
+  },
+  "wdl_softmax_loss": {
+   "print": "63355ab6e37d4759",
+   "read": "2026-12-26"
   }
  }
 }
