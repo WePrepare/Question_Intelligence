@@ -1,0 +1,453 @@
+# =============================================================================
+#  WIDE BANK: Mobile development, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: mobile_verbal
+provenance: generated
+items:
+  wmo_viewmodel_survive:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "activity and fragment lifecycle"
+    q: "What does a ViewModel survive on Android, and what does it not survive?"
+    a: "It survives a configuration change such as turning the phone: the activity is created again and gets the same ViewModel. It doesn't survive when the system ends the app's process to free memory, and it's cleared when the user leaves the screen for good. For small things that must survive that too, such as a search text, use SavedStateHandle; for real data, use a database."
+    k: ["!It survives rotation", "It's lost when the process is ended", "SavedStateHandle or a database for what must survive"]
+    h: ["What happens to the app's memory when Android ends its process?"]
+    fu: ["How would you test that your screen survives the end of its process?"]
+    m: "A ViewModel keeps its data until the app is uninstalled."
+
+  wmo_fragment_observer:
+    c: [kotlin_android]
+    d: hard
+    t: debugging
+    f: "activity and fragment lifecycle"
+    q: "After going back and forth between two fragments, one update from a LiveData runs three times. What is the cause?"
+    a: "The observer was added with the fragment itself as owner. A fragment can live on while its view is destroyed and made again, so each return adds another observer to the same fragment. Use viewLifecycleOwner in onViewCreated: the observer then goes when the view goes. For the same reason, clear the view binding in onDestroyView, or the old view stays in memory."
+    k: ["!The fragment outlives its view", "Each new view adds one more observer", "Use viewLifecycleOwner"]
+    h: ["Which lives longer: the fragment or its view?"]
+    fu: ["What leaks if you keep the binding after onDestroyView?"]
+    m: "LiveData always sends each value three times."
+
+  wmo_kotlin_null:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What do ?., ?: and !! do in Kotlin, and which one should you avoid?"
+    a: "A type such as String can't be null; String? can, and then the compiler makes you deal with it. ?. calls a method only if the value isn't null, otherwise the result is null. ?: gives another value in that case. !! says \"I'm sure it isn't null\" and throws a NullPointerException if you're wrong. Avoid !!, because it gives up the protection."
+    k: ["?. is a safe call", "?: gives a fallback", "!! throws when the value is null, so avoid it"]
+    h: ["Which of the two types may hold no value at all?"]
+    fu: ["Why can a value from Java code still be null in Kotlin?"]
+    m: "!! turns a null into an empty value."
+
+  wmo_dispatchers:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What are Dispatchers.Main, IO and Default for in Kotlin coroutines?"
+    a: "Main is the thread that draws the screen, so only quick work and changes to the screen belong there. IO has many threads for work that waits, such as the network, files or a database. Default has about one thread per core for heavy calculation, such as sorting a large list. withContext(Dispatchers.IO) moves one block there and comes back. Libraries such as Retrofit and Room already switch by themselves in suspend functions."
+    k: ["!Main for the screen", "IO for waiting work", "Default for calculation", "withContext switches for one block"]
+    h: ["Which thread must never be kept busy?"]
+    fu: ["Why should you pass the dispatcher in rather than write it in the class?"]
+    m: "A suspend function always runs in the background."
+
+  wmo_stateflow_choice:
+    c: [kotlin_android]
+    d: core
+    t: tradeoff
+    f: "Kotlin null safety and coroutines"
+    q: "You need to send a \"show message\" event and the list on the screen from a ViewModel. Would you use StateFlow for both?"
+    a: "StateFlow holds one current value and gives it to every new collector, which suits the list: after a rotation the screen gets it again. An event is different, because the message would show again after each rotation. Either use a channel or a SharedFlow without replay, or keep the message in the state and remove it once it has been shown. Collect with repeatOnLifecycle, so nothing runs in the background."
+    k: ["!StateFlow keeps the latest value, good for screen state", "An event would repeat after rotation", "Use a channel, or clear it after showing"]
+    h: ["What does a new collector get at once from a StateFlow?"]
+    fu: ["What does repeatOnLifecycle do when the app goes to the background?"]
+    m: "StateFlow remembers all earlier values."
+
+  wmo_compose_state:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Jetpack Compose"
+    q: "In Jetpack Compose you write var count = 0 and a button that adds one, but the text never changes. Why?"
+    a: "Compose draws again only when a state it has read changes, and a plain variable isn't watched. Also, the function runs again from the start each time, so the variable would go back to 0. Write var count by remember { mutableStateOf(0) }. mutableStateOf makes it watched, and remember keeps it between runs. rememberSaveable keeps it after a rotation as well."
+    k: ["!Compose only watches state objects", "remember keeps the value between runs", "rememberSaveable also survives rotation"]
+    h: ["How would Compose find out that count has changed?"]
+    fu: ["Where would you put this state if two screens needed it?"]
+    m: "You have to call a refresh function after each change."
+
+  wmo_compose_effect:
+    c: [kotlin_android]
+    d: hard
+    t: debugging
+    f: "Jetpack Compose"
+    q: "A composable calls viewModel.load() directly in its body, and the server gets hundreds of requests. What is wrong?"
+    a: "A composable can run very often, for each change it reads, in any order. Calling something with an outside effect there repeats it each time, and if loading changes the state, it runs again without end. Put it in LaunchedEffect(userId), which runs once and again only when the key changes, or start loading in the ViewModel. The body should only describe the screen."
+    k: ["!The body runs many times", "Side effects belong in LaunchedEffect or the ViewModel", "The key decides when it runs again"]
+    h: ["How often can Compose run your function?"]
+    fu: ["What does LaunchedEffect(Unit) mean?"]
+    m: "Composables run only once, like onCreate."
+
+  wmo_workmanager:
+    c: [kotlin_android]
+    d: core
+    t: tradeoff
+    f: "background work"
+    q: "Photos must be uploaded even if the user closes the app. Would you use a coroutine, a foreground service or WorkManager?"
+    a: "WorkManager: it stores the job, runs it when conditions such as Wi-Fi are met, tries again after a failure, and continues after a restart. The system decides the exact time. A coroutine ends with the screen or the process. A foreground service is for work the user is aware of right now, such as navigation or music, and must show a notification."
+    k: ["!WorkManager survives closing and restarts", "It waits for conditions and retries", "A foreground service is for work the user sees now"]
+    h: ["What must happen if the phone restarts during the upload?"]
+    fu: ["What is the shortest interval for a repeating job in WorkManager?"]
+    m: "A background thread goes on running after the app is closed."
+
+  wmo_anr_freeze:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "background work"
+    q: "Users see \"App isn't responding\". What causes it, and how do you find the place?"
+    a: "The main thread was busy, so the app didn't react to a touch within about five seconds. Typical causes are a database or network call, reading a large file, or waiting for a lock on the main thread. Look at the stack of the main thread in the Play Console's ANR reports, use StrictMode while developing, and record a trace in Android Studio. Move the work to a coroutine on IO or Default."
+    k: ["!The main thread is blocked for about five seconds", "Look at its stack in the ANR report", "Move the work off the main thread"]
+    h: ["Which thread handles touches?"]
+    fu: ["How can a lock held by a background thread cause it?"]
+    m: "The phone has too little memory."
+
+  wmo_permission_flow:
+    c: [kotlin_android]
+    d: easy
+    t: practical
+    f: "activity and fragment lifecycle"
+    q: "Your app needs the camera to scan a code. How do you ask for the permission properly?"
+    a: "Ask when the user taps \"Scan\", not when the app starts, so the reason is clear. Declare it in the manifest and ask with the activity result API. If they refuse, explain in a sentence and offer another way, such as typing the code. If they refuse for good, the system doesn't ask again, so show where to change it in Settings. The rest of the app must work without it."
+    k: ["!Ask at the moment it's needed", "Offer another way after a refusal", "The app must still work without it"]
+    h: ["When does the user understand why you need the camera?"]
+    fu: ["Which system tools let the user pick a photo without any permission?"]
+    m: "Ask for every permission at the first start, so it's done."
+
+  wmo_mvvm_layers:
+    c: [mobile_app_architecture]
+    d: easy
+    t: conceptual
+    f: "navigation and state"
+    q: "How would you split a screen that shows orders into layers, and what does each one do?"
+    a: "The screen only draws what it's given and passes on taps. A ViewModel holds the state, loading, orders or error, and reacts to events. A repository gives the orders and decides whether they come from the network or the local database. So you can test the ViewModel without a phone, and change the API without touching the screen. For a tiny app, fewer layers are fine."
+    k: ["!The screen draws and passes on events", "The ViewModel holds the state", "The repository knows where the data comes from"]
+    h: ["Who should know whether the orders come from the network?"]
+    fu: ["What does the screen do while the data is loading?"]
+    m: "The screen should call the API directly to be faster."
+
+  wmo_single_source:
+    c: [mobile_app_architecture]
+    d: core
+    t: design
+    f: "working offline"
+    q: "The order list shows one status and the detail screen another. How do you design the app so this can't happen?"
+    a: "Keep one source of truth. Network answers are written to the local database, and both screens watch the database, not the answer they fetched. When the status changes, it changes in one place, and both screens update. Two copies in two screens drift apart. It also gives you offline reading. Show when the data was last updated if it can be old."
+    k: ["!One source of truth, usually the local database", "All screens watch it", "The network only updates it"]
+    h: ["How many copies of the order are in memory now?"]
+    fu: ["What do you show when the update from the network fails?"]
+    m: "Load the order again on each screen, and they'll always match."
+
+  wmo_deep_link:
+    c: [mobile_app_architecture]
+    d: core
+    t: design
+    f: "navigation and state"
+    q: "A link in a message should open one product in your app. What do you have to think about?"
+    a: "If the app is installed, a verified link (App Links on Android, Universal Links on iOS) opens it directly; if not, the same address opens the website. The product screen must load from the id alone, because no earlier screen ran. Back should lead to a sensible place, such as the home screen. If the user must sign in first, remember the link and continue there. Treat the link's content as unsafe input."
+    k: ["!Verified links open the app, or else the website", "The screen must load from the id alone", "Handle back and signing in"]
+    h: ["Which screens have run before the product screen in this case?"]
+    fu: ["Why is a custom scheme such as myapp:// weaker?"]
+    m: "A link can only open the first screen of an app."
+
+  wmo_push_path:
+    c: [mobile_app_architecture]
+    d: core
+    t: conceptual
+    f: "battery and network limits"
+    q: "How does a push notification get from your server to a phone, and why can't you rely on it?"
+    a: "The app gets a token from Apple's or Google's service and sends it to your server. Your server sends the message with the token to that service, which delivers it over the one connection the phone keeps. It may arrive late or never: the user turned notifications off, the phone is offline, or the battery saver is on. So use it as a hint and load the real data when the app opens. Tokens change, so update them."
+    k: ["!A token, your server, Apple's or Google's service, the phone", "Delivery isn't guaranteed", "Load the real state when the app opens"]
+    h: ["Does your server talk to the phone directly?"]
+    fu: ["What do you do when the service says a token is no longer valid?"]
+    m: "Your server keeps a connection open to each phone."
+
+  wmo_token_storage:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "battery and network limits"
+    q: "Where should a mobile app store the login token, and what do people often do wrong?"
+    a: "In the system's protected storage: the Keychain on iOS, or data encrypted with a key from the Keystore on Android. Common mistakes are UserDefaults or SharedPreferences in plain text, which end up in backups and are easy to read on a rooted phone, and writing the token to the log. Use short-lived tokens with a refresh, and delete them on sign-out. Never put a secret key for your server in the app: anyone can take it out."
+    k: ["!Keychain or Keystore", "Not in plain preferences or logs", "No server secrets in the app"]
+    h: ["Who can read a file in the app's folder on a rooted phone?"]
+    fu: ["What does the app do when the refresh token has run out too?"]
+    m: "The app's code can't be read, so a key in it is safe."
+
+  wmo_old_versions:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "releasing an app"
+    q: "You want to change an API, but a third of your users still have a version of the app from last year. What do you do?"
+    a: "You can't update their phones, so the old API must go on working. Add fields and don't remove or rename any, or add a new version of the endpoint next to the old. Measure which app versions still call it. Build in a minimum version from the start: the server can tell a very old app to ask for an update. Announce a date, and switch off the old one when few are left."
+    k: ["!Old apps stay in use for a long time", "Add to the API, don't break it", "Have a way to ask for an update"]
+    h: ["Can you force everyone to update tonight?"]
+    fu: ["How would you test that an old version still works?"]
+    m: "Everyone updates in a few days, so just change it."
+
+  wmo_crash_rate:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "releasing an app"
+    q: "After a release, crashes go up from 0.2% to 2% of sessions. What do you do in the first hour?"
+    a: "Stop the rollout, so nobody else gets it; that's why you release to a few percent first. In the crash tool, group by stack trace, version, phone model and system version, and find the one that's new. If it's behind a feature flag, turn it off from the server. You can't roll back an app that's installed: you release a fixed version with a higher number. Afterwards add a test for it."
+    k: ["!Stop the rollout", "Group crashes by trace, device and version", "Switch off by flag or release a fix, because there's no rollback"]
+    h: ["How many users have the new version already?"]
+    fu: ["Why do you need to upload the symbol or mapping files?"]
+    m: "Go back to the old version in the store, and all phones follow."
+
+  wmo_list_images:
+    c: [mobile_app_architecture]
+    d: hard
+    t: debugging
+    f: "battery and network limits"
+    q: "A feed with large photos uses more and more memory and then crashes. What would you check?"
+    a: "A photo of 4000 by 3000 pixels takes about 48 MB once decoded, however small the file is. So load it at the size it's shown, best by asking the server for a small version. Reuse the list's rows, so only the visible ones exist, and cancel loading for rows that have gone. Use a library with a limited cache, such as Coil or Kingfisher. Then check with the memory tool that closed screens are really gone."
+    k: ["!Decoded size depends on the pixels, not the file", "Load at the size shown", "Reuse rows and limit the cache"]
+    h: ["How many bytes does one pixel take in memory?"]
+    fu: ["Why keep a cache on disk as well as in memory?"]
+    m: "Compressing the JPEG more reduces its memory use on screen."
+
+  wmo_stateless_stateful:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "widgets and components"
+    q: "What is the difference between a StatelessWidget and a StatefulWidget in Flutter?"
+    a: "A StatelessWidget only depends on what it's given, and is drawn again when its parent gives it something new. A StatefulWidget has a State object that lives on between builds and can change by itself; setState tells Flutter to build it again. A label is stateless; a checkbox that remembers its tick is stateful. Keep the state as low in the tree as you can, so less is built again."
+    k: ["!Stateless depends only on its inputs", "Stateful keeps a State object between builds", "setState starts a new build"]
+    h: ["Who remembers whether the box is ticked?"]
+    fu: ["When would you move the state up to a parent?"]
+    m: "A StatelessWidget can never change on the screen."
+
+  wmo_future_in_build:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "A Flutter screen with a FutureBuilder flickers and calls the API again each time the keyboard opens. Why?"
+    a: "The future is created inside build: FutureBuilder(future: api.load()). Opening the keyboard changes the size, build runs again, a new future is made, and the loading sign shows again. Create the future once, in initState, and keep it in a field, or use a state library such as Riverpod or Bloc. build must be able to run at any time without an effect."
+    k: ["!build can run many times", "Each run makes a new request", "Create the future once in initState"]
+    h: ["What makes Flutter call build again?"]
+    fu: ["How would you add a \"pull to refresh\" then?"]
+    m: "FutureBuilder loads the data every second."
+
+  wmo_set_state_dispose:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "You see \"setState() called after dispose()\" in Flutter. What happened, and what is the right solution?"
+    a: "The screen was closed while a request was still running, and its answer then tried to update a State that's gone. Checking if (mounted) before setState stops the error. Better is to stop the work: cancel timers, stream subscriptions and controllers in dispose, and keep long work outside the widget. After an await, also check mounted before you use the context."
+    k: ["!The answer came after the screen was closed", "Check mounted before setState", "Cancel timers and subscriptions in dispose"]
+    h: ["What was still running when the user went back?"]
+    fu: ["What leaks if you forget to cancel a stream subscription?"]
+    m: "Flutter closed the screen too early, so add a delay."
+
+  wmo_flutter_keys:
+    c: [react_native_and_flutter]
+    d: hard
+    t: conceptual
+    f: "widgets and components"
+    q: "In a Flutter list of rows with checkboxes, you delete the first row, and the tick jumps to the wrong one. What do keys have to do with it?"
+    a: "Without keys, Flutter matches old and new widgets by position and type. After the deletion, the second row takes the first position and gets the first one's State, so the tick stays in place while the texts move up. A ValueKey with the item's id lets Flutter match them by identity. The index is no use as a key, because it changes. Better still, keep the tick in the data."
+    k: ["!Without keys, matching goes by position", "The state stays with the position", "Use a key made from the item's id"]
+    h: ["How does Flutter know which State belongs to which row?"]
+    fu: ["What is a GlobalKey for, and why is it expensive?"]
+    m: "Keys are needed only to make lists faster."
+
+  wmo_flatlist_scroll:
+    c: [react_native_and_flutter]
+    d: easy
+    t: optimisation
+    f: "performance on a phone"
+    q: "In React Native, a list of 2,000 items in a ScrollView opens slowly. What do you use, and what do you set?"
+    a: "ScrollView creates all the rows at once. FlatList creates only those near the screen. Give keyExtractor a stable id, wrap the row in React.memo, and don't create new functions or objects for it on each render. If all rows have the same height, getItemLayout saves measuring. Load further pages with onEndReached. FlashList is a faster alternative that reuses rows."
+    k: ["!ScrollView makes all rows at once", "FlatList makes only what's near the screen", "Stable keys and memoised rows"]
+    h: ["How many rows are visible at one time?"]
+    fu: ["How would you find out which rows are rendered again?"]
+    m: "A phone can't show 2,000 items in React Native."
+
+  wmo_effect_deps:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "A React Native screen loads a user in useEffect. When you move to another user, the first one's data still shows. What could be wrong?"
+    a: "Probably the list of dependencies: with [], the effect runs only once, so a new userId isn't noticed. Put userId in the list. Also two requests can overlap, and the slower, older one can arrive last. In the cleanup function, abort the old request or ignore its answer. A library such as TanStack Query handles both, together with caching."
+    k: ["!userId is missing in the dependencies", "An old answer can arrive last", "Abort or ignore it in the cleanup"]
+    h: ["When does an effect with an empty list run again?"]
+    fu: ["What happens if you leave out the list completely?"]
+    m: "useEffect runs whenever anything on the screen changes."
+
+  wmo_rn_architecture:
+    c: [react_native_and_flutter]
+    d: hard
+    t: conceptual
+    f: "platform channels and native modules"
+    q: "What was the bridge in React Native, and what changed with the new architecture?"
+    a: "JavaScript and native code used to talk through the bridge: messages were turned into JSON, put in a queue and handled later. Many small ones, as in a drag gesture, piled up, and the screen lagged. In the new architecture, JavaScript can hold native objects and call them directly through JSI. Native modules load when they're needed, and the new renderer can measure and draw in the same step when it must."
+    k: ["!The bridge sent JSON messages asynchronously", "Many messages made gestures lag", "JSI allows direct calls"]
+    h: ["What had to happen to an object before it crossed the bridge?"]
+    fu: ["Why are animations better run on the native side?"]
+    m: "React Native turns JavaScript into Swift and Kotlin when it's built."
+
+  wmo_native_or_cross:
+    c: [react_native_and_flutter]
+    d: core
+    t: tradeoff
+    f: "how cross-platform rendering works"
+    q: "A company asks whether its banking app should be native or cross-platform. What would you ask, and how would you decide?"
+    a: "Ask who will build it, how much differs between the two systems, and which phone features it needs. Lists, forms and an API suit one shared code base, which costs less and keeps both in step. Heavy use of new system features, widgets or very fine animation speaks for native. For a bank, also check that the security libraries support it. You still need people who know both systems."
+    k: ["!Ask about the team, the features and the lifetime", "Shared code suits forms and lists", "Native for deep system features", "Native knowledge is still needed"]
+    h: ["What do the screens of a banking app mostly consist of?"]
+    fu: ["How could you try it out before deciding?"]
+    m: "Cross-platform is always half the price."
+
+  wmo_dart_async:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "widgets and components"
+    q: "Dart runs your code on one thread. How can a Flutter app load data without freezing, and when does it freeze anyway?"
+    a: "While await waits for the network, the thread is free and goes on drawing. So waiting is no problem. Calculating is: parsing 20 MB of JSON keeps the thread busy, and no frame is drawn meanwhile. Send that to another isolate with compute or Isolate.run. An isolate has its own memory, so the data is passed as a message."
+    k: ["!await frees the thread while waiting", "Heavy calculation blocks drawing", "Use another isolate for it"]
+    h: ["What does the thread do while the server is thinking?"]
+    fu: ["How long may one frame take at 60 frames a second?"]
+    m: "async makes the function run on another thread."
+
+  wmo_hot_reload:
+    c: [react_native_and_flutter]
+    d: intro
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "What does hot reload do in Flutter, and why does a change sometimes not show?"
+    a: "It puts the changed code into the running app and draws the screen again, and the state is kept, so you stay on the same screen. Code that has already run doesn't run again: main, initState, or the first value of a global variable. For those, use hot restart, which starts the app fresh and loses the state. After changing native code or adding a plugin, build the app again."
+    k: ["!New code goes into the running app", "The state is kept", "What already ran doesn't run again, so restart"]
+    h: ["Does initState run again after a hot reload?"]
+    fu: ["Why isn't hot reload available in the app your users have?"]
+    m: "Hot reload builds the complete app again very fast."
+
+  wmo_ios_states:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "the app lifecycle on iOS"
+    q: "Which states does an iOS app go through, and what should you do when it goes to the background?"
+    a: "Not running, inactive, active, background and suspended. Going to the background gives you a few seconds: save what the user typed, stop timers and the camera, and hide private data, since the system takes a picture for the app switcher. Then the app is suspended: it's in memory but runs no code. The system may end it without telling you, so save early."
+    k: ["!Active, background and suspended are the main ones", "Save and stop work on leaving", "It may be ended without a warning"]
+    h: ["Does a suspended app run any code?"]
+    fu: ["How do you finish an upload that started just before?"]
+    m: "An app in the background goes on running as usual."
+
+  wmo_struct_class:
+    c: [swift_ios]
+    d: core
+    t: tradeoff
+    f: "optionals and value types"
+    q: "When do you use a struct and when a class in Swift?"
+    a: "A struct is a value: assigning or passing it gives an independent copy, so a change in one place can't surprise another. Use it by default for data, such as an address or a message. A class is shared by reference: use it when several places must see the same object, such as a download manager, or when you need inheritance. Swift's arrays and strings are structs, and they copy their content only when one is changed."
+    k: ["!A struct is copied, a class is shared", "Structs by default for data", "Classes for shared identity or inheritance"]
+    h: ["What happens to the second variable when you change the first?"]
+    fu: ["Why is copying a large array not slow?"]
+    m: "Structs can't have methods."
+
+  wmo_guard_let:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "optionals and value types"
+    q: "What is the difference between if let and guard let?"
+    a: "Both take the value out of an optional when there is one. With if let, the value is available only inside the braces, so several checks nest deeper and deeper. guard let handles the missing case first and must leave the function, with return or throw; after it, the value can be used in the rest of the function. So guard suits conditions at the start, and the main path stays flat."
+    k: ["!Both unwrap safely", "if let's value lives inside the braces", "guard must exit, and its value is usable afterwards"]
+    h: ["Where can you use the value after each of them?"]
+    fu: ["What does ?? do?"]
+    m: "guard let crashes when the value is nil."
+
+  wmo_weak_unowned:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "memory and ARC"
+    q: "What do weak and unowned mean, and when do you write [weak self] in a closure?"
+    a: "Swift counts strong references and frees an object at zero. weak and unowned don't add to the count. weak becomes nil when the object goes; unowned doesn't, and using it afterwards crashes. Write [weak self] when self keeps the closure, directly or through something it owns, such as a timer, because then both hold each other. For a closure that runs once and is let go, it isn't needed to avoid a leak."
+    k: ["!Neither adds to the count", "weak becomes nil, unowned crashes when used too late", "[weak self] when self holds the closure"]
+    h: ["Who holds the closure, and whom does the closure hold?"]
+    fu: ["What would you see in the memory graph if there's a cycle?"]
+    m: "Every closure needs [weak self]."
+
+  wmo_swiftui_state:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "SwiftUI and UIKit"
+    q: "What are @State and @Binding in SwiftUI, and how do they work together?"
+    a: "@State is a value the view owns; SwiftUI stores it outside the view, and draws again when it changes. @Binding is a connection to a value somebody else owns, which can read and write it. A form has @State var isOn, and passes $isOn to a switch that takes a @Binding. So there's one value, not two. Make @State private. For shared objects, use an observable model."
+    k: ["!@State is owned by the view", "@Binding reads and writes another's value", "There is one source of truth"]
+    h: ["Who owns the value the switch changes?"]
+    fu: ["Why is the state kept although the view struct is created again?"]
+    m: "@Binding makes a copy of the value."
+
+  wmo_main_actor:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "An iOS screen sometimes updates seconds after the data has arrived, or shows a purple warning. What is wrong?"
+    a: "The interface is changed from a background thread, for example in the answer of URLSession. All changes to the interface must happen on the main thread; otherwise they show late, look wrong or crash. Go back with DispatchQueue.main.async, or mark the model with @MainActor and use async and await. Newer Swift versions find many of these mistakes when compiling."
+    k: ["!The interface may only be changed on the main thread", "Network answers arrive on another one", "Use @MainActor or DispatchQueue.main"]
+    h: ["On which thread does the answer arrive?"]
+    fu: ["Why must you not call DispatchQueue.main.sync from the main thread?"]
+    m: "The network is slow, so the update comes late."
+
+  wmo_cell_reuse:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "In a scrolling table on iOS, wrong pictures appear for a moment in some rows. Why?"
+    a: "Rows are reused: a cell that leaves at the top comes back at the bottom with its old picture. A download that was started for the old row may also finish late and put its picture in the new one. Clear the picture and cancel the download in prepareForReuse, and check that the cell still stands for the same item before setting it. Image libraries do this for you."
+    k: ["!Cells are reused with their old content", "A late download can hit the wrong row", "Reset and cancel in prepareForReuse"]
+    h: ["How many cells exist for a list of 1,000 rows?"]
+    fu: ["Why does the table reuse cells at all?"]
+    m: "The server sends the pictures in the wrong order."
+
+  wmo_codable_missing:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "optionals and value types"
+    q: "Decoding an API answer with Codable fails for some users with \"keyNotFound\". How do you deal with it?"
+    a: "A field your struct requires isn't in their answer. If it can really be missing, make it optional, or give a default in a custom init(from:). If names differ, set CodingKeys or the snake case strategy. Print the error itself, because it names the field and the path. One bad entry makes the whole list fail, so you may want to decode entries one by one. Agree with the backend which fields are always there."
+    k: ["!A required field is missing", "Make it optional or give a default", "The error names the field and its path"]
+    h: ["Is the field always sent by the server?"]
+    fu: ["What does Codable do with extra fields you haven't declared?"]
+    m: "Codable ignores missing fields by itself."
+
+  wmo_swift_task_cancel:
+    c: [swift_ios]
+    d: hard
+    t: practical
+    f: "memory and ARC"
+    q: "A search field sends a request for each letter typed, and results jump about. How would you do it properly with Swift's async and await?"
+    a: "Keep the current Task. On each new letter, cancel it and start another that first sleeps for about 300 ms, then searches. If the user types on, the sleep throws because of the cancellation, and nothing is sent. URLSession stops too when its task is cancelled. Check Task.isCancelled before showing the result, so an old answer can't replace a new one. In SwiftUI, .task(id: text) does the cancelling for you."
+    k: ["!Cancel the last task on each letter", "Wait briefly before sending", "Don't show an old answer"]
+    h: ["Which of the requests does the user still care about?"]
+    fu: ["What happens if a task never checks whether it was cancelled?"]
+    m: "Cancelling a task stops it at once, wherever it is."

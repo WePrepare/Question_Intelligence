@@ -1,0 +1,225 @@
+# =============================================================================
+#  WIDE BANK: Cybersecurity, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: security_verbal
+provenance: generated
+items:
+  wse_salt_slow:
+    c: [applied_cryptography]
+    d: core
+    t: conceptual
+    f: "storing passwords"
+    q: "Why isn't SHA-256 good enough for storing passwords, and what do a salt and a slow hash add?"
+    a: "SHA-256 is built to be fast, so someone with a stolen table can try billions of guesses a second on graphics cards. A salt, a random value for each user stored beside the hash, means that equal passwords look different and tables made in advance are useless. Functions such as Argon2, scrypt or bcrypt are slow on purpose and can be made slower over the years. Use a library, and don't invent your own."
+    k: ["!Fast hashes allow billions of guesses", "A salt makes each hash unique", "Argon2, scrypt or bcrypt are slow on purpose"]
+    h: ["How many guesses a second can an attacker make?"]
+    fu: ["How do you move old hashes to a better function?"]
+    m: "The salt must be kept secret, or it has no effect."
+
+  wse_tls_certificate:
+    c: [applied_cryptography]
+    d: core
+    t: conceptual
+    f: "signatures and certificates"
+    q: "How does your browser know that it's really talking to your bank?"
+    a: "The bank's server sends a certificate with its name and public key, signed by an authority the browser already trusts. The browser checks the signature, the name and the dates, and the server proves that it holds the private key. Only then is the connection encrypted with a key agreed on for this session. The lock doesn't say that a site is honest: a fake site with a similar name can have a valid certificate too."
+    k: ["!A trusted authority signed the certificate", "The name, dates and private key are checked", "A lock doesn't mean the site is honest"]
+    h: ["Who vouches for the bank's public key?"]
+    fu: ["What does a warning about an expired certificate mean for a user?"]
+    m: "The lock means the site has been checked and is safe."
+
+  wse_ecb_nonce:
+    c: [applied_cryptography]
+    d: hard
+    t: debugging
+    f: "symmetric and asymmetric keys"
+    q: "A developer encrypts data with AES, but equal records give equal ciphertexts. What is wrong, and what would you use?"
+    a: "They probably use ECB mode, which encrypts each block by itself, so patterns stay visible, or they use the same nonce each time. Use a mode that also detects changes, such as AES-GCM, with a new nonce for every message; the same nonce twice with one key breaks GCM badly. Take it from a well-known library with safe defaults, and keep the key in a key management service, not in the code."
+    k: ["!ECB shows equal blocks", "Use AES-GCM with a fresh nonce for each message", "Use a proven library and store the key separately"]
+    h: ["What can an attacker see without decrypting anything?"]
+    fu: ["What does the tag in GCM protect against?"]
+    m: "AES is broken, so a longer key is needed."
+
+  wse_security_groups:
+    c: [cloud_security]
+    d: core
+    t: design
+    f: "network boundaries"
+    q: "How would you lay out the network for a web app with a database in the cloud?"
+    a: "Only the load balancer has a public address. The app servers sit in private subnets and accept traffic only from it, and the database accepts only its port from the app servers. Going out, allow what's needed. Administrators connect through a managed session service, not an open SSH port. Refer to groups, not to addresses, so rules stay right when servers change. Keep flow logs, and test from outside what can be reached."
+    k: ["!Only the load balancer is public", "The database accepts only the app servers", "No open SSH to the internet"]
+    h: ["Which part must be reached by strangers?"]
+    fu: ["Why should outgoing traffic be limited too?"]
+    m: "The database is safe with a public address if its password is strong."
+
+  wse_cloud_keys:
+    c: [cloud_security]
+    d: core
+    t: debugging
+    f: "identities and policies"
+    q: "You find a long-lived cloud access key with administrator rights on a build server. Why is this dangerous, and what replaces it?"
+    a: "Anybody who gets into the server, a log or a build script owns the whole account, and the key works until someone notices. Give the server a role, so it receives credentials that run out within hours. For an outside CI system, use OpenID Connect to take on a role without a stored key. Allow only what the build needs. Then delete the old key, and look in the audit log at what it was used for."
+    k: ["!A stolen key gives full access for a long time", "Roles give short-lived credentials", "Least rights, then delete the key and check the log"]
+    h: ["How long does a stolen key keep working?"]
+    fu: ["How do you find other keys like it across the company?"]
+    m: "Change the key once a year, and it's safe."
+
+  wse_access_review:
+    c: [identity_and_access_management]
+    d: core
+    t: practical
+    f: "auditing access"
+    q: "How would you check whether people in a company have more access than they need?"
+    a: "List who can reach what, starting with the most sensitive systems. Compare it with their job, and with what they've really used in the last 90 days; unused rights can go. Look for people who changed teams and kept the old rights, shared accounts, and service accounts without an owner. Let the owner of each system confirm the list, not only IT. Repeat it every few months, and tie rights to roles, so it gets easier."
+    k: ["!Compare rights with the job and real use", "Look for old rights, shared and unowned accounts", "System owners confirm it regularly"]
+    h: ["What happens to old rights when somebody changes teams?"]
+    fu: ["What is separation of duties, and where does it matter?"]
+    m: "Remove everyone's access and wait for complaints."
+
+  wse_rbac_abac:
+    c: [identity_and_access_management]
+    d: core
+    t: tradeoff
+    f: "auditing access"
+    q: "What is the difference between role-based and attribute-based access control, and when do you need the second?"
+    a: "With roles, a person gets rights through a role such as doctor or nurse. It's easy to understand and check. With attributes, a rule looks at properties of the person, the record and the situation: a doctor may read a record if they treat this patient and are on duty. Roles alone would need one for each ward and shift. Many systems start with roles, and add a rule such as \"only your own patients\"."
+    k: ["!Roles bundle rights", "Attributes decide by properties and situation", "Start with roles, and add rules where they aren't enough"]
+    h: ["Can the role \"doctor\" say which patient's record?"]
+    fu: ["How would you test such rules?"]
+    m: "Attribute-based control needs no roles or users."
+
+  wse_phishing_click:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "detect triage contain recover"
+    q: "An employee tells you they typed their password into a fake login page ten minutes ago. What do you do, in which order?"
+    a: "Thank them, since speed depends on people telling you. End all sessions and change the password at once, because a stolen session can live on after a password change. Check for new sign-in methods, forwarding rules in the mailbox and sign-ins from strange places. Find out who else got the mail, remove it, and block the address. If anything was read, follow the plan for telling those affected. Then ask how to make it harder, for example with security keys."
+    k: ["!End the sessions as well as changing the password", "Look for forwarding rules and new sign-in methods", "Find the others who got the mail"]
+    h: ["Does a new password end a session that's already open?"]
+    fu: ["Why shouldn't you punish the employee?"]
+    m: "Tell them to change the password by tomorrow."
+
+  wse_evidence_keep:
+    c: [incident_response]
+    d: hard
+    t: tradeoff
+    f: "detect triage contain recover"
+    q: "A server has been broken into. Should you switch it off, disconnect it or leave it running?"
+    a: "Usually disconnect it from the network and leave it on: the attacker is cut off, and the memory, with running programs and connections, is kept. Switching it off loses that. Copy the memory and the disk before cleaning, and write down who did what and when. If data is being destroyed right now, stopping it at once matters more. Then build it anew from a clean source; don't just remove what you found."
+    k: ["!Cut the network, keep the memory", "Copy memory and disk before changing anything", "Rebuild from a clean source"]
+    h: ["What is lost when the power goes?"]
+    fu: ["Why isn't deleting the malicious file enough?"]
+    m: "Switch it off and restore yesterday's backup right away."
+
+  wse_use_after_free:
+    c: [memory_corruption_and_exploitation]
+    d: hard
+    t: conceptual
+    f: "stack and heap overflows"
+    q: "What is a use-after-free bug, and why can it be a security problem and not just a crash?"
+    a: "The program frees a block of memory but keeps a pointer to it and uses it later. In the meantime the memory may have been given to something else, perhaps filled with data from outside. The program then treats that data as its own object, and if the object holds a function pointer, control can go astray. Tools such as AddressSanitizer find it in tests. Smart pointers with clear ownership, or a language such as Rust, prevent it."
+    k: ["!A pointer is used after its memory was freed", "The memory may now hold somebody else's data", "Sanitizers find it, clear ownership prevents it"]
+    h: ["What could be in that memory by now?"]
+    fu: ["Why does setting the pointer to null help only partly?"]
+    m: "After free, the memory is empty, so nothing can happen."
+
+  wse_path_traversal:
+    c: [secure_coding]
+    d: core
+    t: debugging
+    f: "never trusting input"
+    q: "A download page takes a file name from the address: /download?file=report.pdf. What can go wrong, and how do you write it safely?"
+    a: "Someone can ask for ../../etc/passwd and get files outside the folder. Removing \"../\" isn't enough, because it can be written in other ways. Best is not to accept a path: use an id, and look up the file in the database, with a check that this user may see it. If a name is needed, work out the full path and check that it still lies in the allowed folder. Run the service with rights to that folder only."
+    k: ["!The name can point outside the folder", "Use an id and check the rights", "Or check the resolved path against the folder"]
+    h: ["What does \"..\" mean in a path?"]
+    fu: ["What could go wrong with the name of an uploaded file?"]
+    m: "Checking that the name ends in .pdf solves it."
+
+  wse_ssrf_fetch:
+    c: [secure_coding]
+    d: hard
+    t: debugging
+    f: "never trusting input"
+    q: "Your app loads a picture from an address the user gives. Why is this dangerous in the cloud?"
+    a: "Your server makes the request, from inside your network. An attacker can name an internal address, such as an admin page or the cloud's metadata service, which can give out credentials. This is server-side request forgery. Allow only https and known hosts if you can. Otherwise resolve the name and refuse private addresses, also after a redirect. Send such requests from a separate place without access to internal systems, and on AWS require the newer metadata service, IMDSv2."
+    k: ["!The request comes from inside your network", "Internal pages and cloud credentials can be reached", "Allow known hosts, block private addresses and check redirects"]
+    h: ["What can your server reach that the user can't?"]
+    fu: ["Why isn't checking the host name once enough?"]
+    m: "It only shows a wrong picture, so there's no risk."
+
+  wse_least_privilege_db:
+    c: [security_fundamentals]
+    d: easy
+    t: practical
+    f: "least privilege"
+    q: "A reporting tool connects to the main database as administrator. How would you change this, and why?"
+    a: "Create its own user that may only read the tables or views it needs, best on a replica. If the tool is broken into or has a bug, the damage is then limited to reading those tables: nothing can be deleted, and salaries aren't visible. A separate user also shows in the log who did what. Give more rights only when there's a need, and look at them again later."
+    k: ["!Its own user that can only read", "Only the tables it needs", "It limits the damage, and the log shows who did it"]
+    h: ["What does a report need to do with the data?"]
+    fu: ["How would you hide one column from it?"]
+    m: "The tool is internal, so its rights don't matter."
+
+  wse_risk_words:
+    c: [security_fundamentals]
+    d: easy
+    t: conceptual
+    f: "threats and attack surface"
+    q: "What is the difference between a threat, a vulnerability and a risk? Use one example."
+    a: "A vulnerability is a weakness: a laptop's disk isn't encrypted. A threat is something that could use it: a thief on a train. The risk combines how likely that is with how much it would hurt: a laptop with customer data is a high risk, one with only public slides a low one. You can lower the risk by encrypting it, avoid it by keeping no data there, insure it, or accept it knowingly."
+    k: ["!A vulnerability is a weakness", "A threat could make use of it", "Risk is likelihood and damage together"]
+    h: ["Which of the three can you fix yourself?"]
+    fu: ["Who should decide to accept a risk?"]
+    m: "They're three words for a security hole."
+
+  wse_recon_scope:
+    c: [vulnerability_assessment]
+    d: core
+    t: practical
+    f: "reconnaissance and scanning"
+    q: "In an authorised test of a company's website, what do you find out before you try anything, and why?"
+    a: "Confirm the scope in writing first. Then collect what's public: domains and subdomains, the technologies in use, old versions, and names in documents or public code. Then see which services answer. This shows forgotten systems, such as an old test server, which are often the weakest point. Go gently with scans, because a fragile system can fail. Report a critical finding at once; don't wait for the final report."
+    k: ["!Written scope first", "Public information shows forgotten systems", "Careful scans, and critical findings at once"]
+    h: ["Which system would nobody in the company think of?"]
+    fu: ["What do you do if you find a system that isn't in the scope?"]
+    m: "Begin with the strongest attack to save time."
+
+  wse_xss_kinds:
+    c: [web_application_security]
+    d: core
+    t: conceptual
+    f: "cross-site scripting"
+    q: "What are stored, reflected and DOM-based cross-site scripting, and what protects against all three?"
+    a: "Stored: the script is saved, as in a comment, and runs for everyone who opens the page. Reflected: it's in a link, and the server sends it back in the page. DOM-based: the page's own JavaScript puts text from the address into the page unsafely. The main protection is output that fits the place, which modern frameworks do by default, so avoid innerHTML with foreign text. A content security policy and HttpOnly cookies limit the damage."
+    k: ["!Stored in the data, reflected from a link, or caused in the browser", "Encode output for its place", "A policy and HttpOnly cookies as a second line"]
+    h: ["Where does the script come from in each case?"]
+    fu: ["Why does an HttpOnly cookie not stop the attack itself?"]
+    m: "Only stored cross-site scripting is dangerous."
+
+  wse_idor_invoice:
+    c: [web_application_security]
+    d: easy
+    t: debugging
+    f: "broken access control"
+    q: "You are signed in and change /invoice/1041 to /invoice/1042, and see another customer's invoice. What is this, and how is it fixed?"
+    a: "It's broken access control, often called IDOR: the server checks that you're signed in, but not that the invoice is yours. The fix is on the server, for each request: load the invoice by its id and the customer of the session, or check the owner before answering. Long random ids make guessing harder, but don't replace the check. Add a test in which user A asks for user B's record."
+    k: ["!Signed in isn't the same as allowed", "Check the owner on the server for each request", "Random ids are no replacement"]
+    h: ["Which question did the server forget to ask?"]
+    fu: ["What do you do if you find this on a real company's site?"]
+    m: "Hide the number in the address, and the problem is solved."
+
+  wse_jwt_mistakes:
+    c: [web_application_security]
+    d: hard
+    t: debugging
+    f: "broken access control"
+    q: "What mistakes do teams make with JWTs for logging in?"
+    a: "They believe the content without checking the signature, or let the token itself say which algorithm to use. They give it a life of weeks, and then can't take it back when it's stolen. They put private data in it, although anybody can read it, since it's only encoded. They store it where any script can reach it. Better: fix the algorithm, check the issuer, audience and expiry, keep it short with a refresh token that can be withdrawn."
+    k: ["!Check the signature with a fixed algorithm", "Short life, because it can't be withdrawn", "The content is readable by anybody"]
+    h: ["Can you read the content of a JWT without the key?"]
+    fu: ["When is an ordinary session cookie the better choice?"]
+    m: "A JWT is encrypted, so its content is secret."

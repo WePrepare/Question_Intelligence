@@ -1,0 +1,381 @@
+# =============================================================================
+#  WIDE BANK: Testing and QA, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: testing_verbal
+provenance: generated
+items:
+  wqa_status_codes_test:
+    c: [api_testing]
+    d: easy
+    t: practical
+    f: "negative and boundary cases"
+    q: "An API returns 200 with {\"error\": \"not found\"} for a missing user. Is that a bug, and what would your test check?"
+    a: "I'd report it. A client that looks only at the status thinks it worked, and so do monitoring and caches. It should be a 404 with a clear body. The test checks the status, the content type, and that the body has the agreed error form without internal details such as a stack trace. If the team decided on this style on purpose, test the agreement and write it down."
+    k: ["!200 for an error misleads clients and monitoring", "Expect 404 with an agreed body", "No internal details in the error"]
+    h: ["What does a client look at first?"]
+    fu: ["Which status would you expect for a user you may not see?"]
+    m: "If there's an answer, the API works."
+
+  wqa_idempotent_test:
+    c: [api_testing]
+    d: core
+    t: practical
+    f: "negative and boundary cases"
+    q: "How would you test that sending the same payment request twice doesn't charge the customer twice?"
+    a: "Send the same request twice with the same idempotency key and check that both answers show the same payment and only one exists in the system. Then send both at the same moment, because a check followed by an insert often fails only then. Also try the same key with a different amount, which should be refused, and a new key, which should create a second payment. Check the stored data, not only the answers."
+    k: ["!Same key twice gives one payment", "Also send both at the same time", "Check the stored data as well"]
+    h: ["What does a phone do when the answer gets lost on the way?"]
+    fu: ["How long should the server remember a key?"]
+    m: "Send it twice slowly, and if the second fails, it's fine."
+
+  wqa_schema_check:
+    c: [api_testing]
+    d: core
+    t: conceptual
+    f: "what to assert on a response"
+    q: "What does checking an answer against a schema give you, and what does it not?"
+    a: "It finds fields that are missing, renamed or of the wrong type, in every test at once, without writing each check by hand. It doesn't say whether the values are right: a total of 0 or somebody else's order still fits the schema. So use both: the schema for the form, and a few exact checks for the meaning. Keep the schema in one place, such as the OpenAPI file."
+    k: ["!It finds missing fields and wrong types", "It doesn't check that the values are right", "Combine it with checks of the content"]
+    h: ["Would a total of zero fit the schema?"]
+    fu: ["Should the test fail when a new field appears?"]
+    m: "If the schema fits, the answer is correct."
+
+  wqa_test_data_api:
+    c: [api_testing]
+    d: core
+    t: design
+    f: "what to assert on a response"
+    q: "Your API tests pass alone and fail when they run together. What do you change?"
+    a: "They share data: one deletes the user another needs, or expects exactly three orders. Let each test create its own data through the API or the database, with unique names, and check only that. Clean up afterwards, or run each in a transaction or a fresh database. Tests must not depend on their order. Running them in a random order in CI shows such links early."
+    k: ["!The tests share data", "Each creates its own, with unique names", "They must run in any order"]
+    h: ["What does one test leave behind for the next?"]
+    fu: ["What's wrong with one large fixed set of test data?"]
+    m: "Give the tests numbers, so they run in the right order."
+
+  wqa_auth_matrix:
+    c: [api_testing]
+    d: hard
+    t: design
+    f: "authentication in tests"
+    q: "An API has guests, users and admins, and 40 endpoints. How do you test the access rights without writing 120 tests by hand?"
+    a: "Make a table with the expected result for each role and endpoint, and let one test go through it. For each user endpoint, add the most important case: user A asks for user B's record by its id, and must get 403 or 404. Let the test compare the table with the list of routes, so a new endpoint without a line in it fails. Also try expired and changed tokens."
+    k: ["!A table of role, endpoint and expected result", "Another user's record by id", "A new endpoint must appear in the table"]
+    h: ["Which mistake lets one customer read another's data?"]
+    fu: ["Should it be 403 or 404 for another user's record?"]
+    m: "Test each endpoint once as an admin."
+
+  wqa_mock_server:
+    c: [api_testing]
+    d: core
+    t: tradeoff
+    f: "contract testing"
+    q: "Your service calls an outside weather API. Do your tests call the real one?"
+    a: "Not in every run: it's slow, may have limits, and fails for reasons outside your code. Use a stand-in that answers like it, and also test the bad cases: an error, a timeout, nonsense. The risk is that the real one changes and your stand-in doesn't, so run a few tests against the real API once a day, and check that the form still fits."
+    k: ["!Use a stand-in for speed and stability", "Test errors and timeouts too", "Check against the real one regularly"]
+    h: ["What happens to your build when the weather service is down?"]
+    fu: ["How would you record real answers for use in tests?"]
+    m: "Tests with a stand-in prove that the real API works."
+
+  wqa_what_to_measure:
+    c: [performance_testing]
+    d: easy
+    t: conceptual
+    f: "choosing what to measure"
+    q: "What do you measure in a load test, besides how long the answers take?"
+    a: "Throughput, the requests handled each second; the share of errors; and what the system uses: processor, memory, database connections and waiting queues. Response time alone misleads: a server that quickly answers with errors looks fast. Watch them together while the load goes up. The point where throughput stops growing and times rise shows the limit. Note the version and data size, so runs can be compared."
+    k: ["!Throughput, errors and resources, as well as time", "Fast errors look like good times", "Look where throughput stops growing"]
+    h: ["What if half of the answers are errors?"]
+    fu: ["Why should you also watch the machine that creates the load?"]
+    m: "Response time is the only number users feel, so it's enough."
+
+  wqa_realistic_load:
+    c: [performance_testing]
+    d: core
+    t: design
+    f: "load stress and soak tests"
+    q: "How would you plan a load test for a college's exam results page?"
+    a: "Find out the real pattern: perhaps 10,000 students in the first five minutes after an announcement, most asking for one page. Build a steep rise, not a slow one. Use different roll numbers, so not everything comes from the cache, with pauses like real people's. Test on a system like the real one, with the full amount of data. Agree on a goal first, for example 95% under one second and errors below 0.1%."
+    k: ["!Copy the real pattern, a sudden peak", "Different users and realistic data", "Set the goal before testing"]
+    h: ["What happens in the first minute after the results are out?"]
+    fu: ["What would you prepare in case the goal can't be met?"]
+    m: "Send the same request in a loop as fast as possible."
+
+  wqa_soak_leak:
+    c: [performance_testing]
+    d: core
+    t: debugging
+    f: "load stress and soak tests"
+    q: "A service passes a one-hour load test but gets slow after three days in production. Which test was missing, and what would you look for?"
+    a: "A soak test: a normal load over many hours or days. Look for things that only grow: memory after each collection, open files and connections, threads, the size of tables and logs, and a cache without a limit. If memory climbs steadily under a steady load, something is kept. To save time, raise the load moderately and watch how steep the line is, and don't wait for the crash."
+    k: ["!A soak test with a steady load for a long time", "Look for what grows and never shrinks", "Memory, connections, files and tables"]
+    h: ["What can fill up slowly over three days?"]
+    fu: ["Why do restarts every night hide this problem?"]
+    m: "A stress test with ten times the load would have shown it."
+
+  wqa_db_pool:
+    c: [performance_testing]
+    d: hard
+    t: debugging
+    f: "finding the bottleneck"
+    q: "Under load, requests take five seconds, though the database answers each query in 5 ms and the processors are idle. What could be happening?"
+    a: "Requests are waiting for something limited, most often a connection from the pool. If the pool has 10 connections and each request holds one while it calls a slow outside service, the others stand in line. Compare the time spent waiting for a connection with the time of the query. Hold connections only for the query, shorten transactions, and set a limit on waiting. A larger pool can just move the problem to the database."
+    k: ["!They wait for a connection, not for the query", "Holding one during a slow call blocks others", "Release early before making the pool larger"]
+    h: ["What does a request need before it can send its query?"]
+    fu: ["How would you see the waiting time in a trace?"]
+    m: "The database is too slow, so add an index."
+
+  wqa_locator_choice:
+    c: [selenium]
+    d: easy
+    t: tradeoff
+    f: "locators and waits"
+    q: "Which locators do you choose in Selenium, and which do you avoid?"
+    a: "Best is something made for tests or that rarely changes: a data-testid, a unique id, or a name. Next come the visible label or a short CSS selector. Avoid long XPaths such as /html/body/div[3]/div[2]/button, which break with each change of layout, and class names that a build tool generates. If a page has nothing stable, ask the developers to add test ids; it's a small change."
+    k: ["!A test id, id or name first", "Avoid long XPaths and generated classes", "Ask developers for stable ids"]
+    h: ["What happens to a full XPath when a box is added at the top?"]
+    fu: ["When is XPath really useful?"]
+    m: "XPath from the root is the most exact, so it's the safest."
+
+  wqa_wait_types:
+    c: [selenium]
+    d: core
+    t: conceptual
+    f: "locators and waits"
+    q: "What is the difference between Thread.sleep, an implicit wait and an explicit wait?"
+    a: "sleep always waits the full time, so it's slow and still sometimes too short. An implicit wait applies to every search for an element: it looks again until it's found or the time is over. An explicit wait waits for one condition, such as being clickable or a text appearing, and goes on at once when it's true. Prefer explicit waits. Don't mix the two, because the times can add up in unexpected ways."
+    k: ["!sleep wastes time and is still unreliable", "Implicit: for finding any element", "Explicit: for one condition, and preferred"]
+    h: ["Is an element ready to click as soon as it exists?"]
+    fu: ["Which condition would you wait for after a click on Save?"]
+    m: "An implicit wait also waits until an element can be clicked."
+
+  wqa_stale_element:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "flaky UI tests"
+    q: "What does StaleElementReferenceException mean, and how do you solve it?"
+    a: "You found an element, then the page replaced it, for example when a list was drawn again after a filter. Your variable points to the old one, which is no longer in the page. Search again right before you use it, and wait for the change to finish first. Page objects help, if they store the locator and not the element. Catching the exception and trying again only hides the timing problem."
+    k: ["!The element was replaced after you found it", "Find it again just before using it", "Store locators, not elements"]
+    h: ["Is the element on the screen the same one you found before?"]
+    fu: ["How would you wait until a table has been drawn again?"]
+    m: "The locator was wrong from the start."
+
+  wqa_iframe_window:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "locators and waits"
+    q: "Selenium can't find a card number field that you can clearly see. What could be the reason?"
+    a: "It may be inside an iframe, as payment forms usually are. Selenium searches only the current document, so switch to the frame first, and back with defaultContent afterwards. Other reasons: it's in a shadow root, in another tab or window, or it isn't loaded yet. Check in the browser's tools whether an iframe or a shadow root lies above it. The same locator works after the switch."
+    k: ["!It's probably in an iframe", "Switch to the frame, and back afterwards", "Shadow root, another window or timing are other reasons"]
+    h: ["Is the field part of the same document as the page?"]
+    fu: ["How do you switch to a window that a click has opened?"]
+    m: "Selenium can't test payment forms."
+
+  wqa_login_every_test:
+    c: [selenium]
+    d: core
+    t: optimisation
+    f: "flaky UI tests"
+    q: "150 UI tests each log in through the form, and that takes half of the time. What do you do?"
+    a: "Test the login form itself in one or two tests. For the others, get the session through the API and set the cookie or the storage in the browser, so each starts signed in. Use different users for tests that run at the same time, so they don't disturb each other. If the login changes, one helper changes. Then look at which UI tests could be API tests altogether."
+    k: ["!Test the form once", "Set the session through the API for the others", "Separate users for parallel tests"]
+    h: ["What does the 149th login through the form tell you?"]
+    fu: ["What is the risk if all tests share one session?"]
+    m: "Run all tests in one long session, one after the other."
+
+  wqa_headless_diff:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "flaky UI tests"
+    q: "A UI test passes on your laptop and fails on the CI server. What do you compare?"
+    a: "The window size first: without a screen it's often small, so a menu is folded away or a button isn't visible. Set it explicitly. Then the browser and driver version, the language and time zone, and the speed: a slower machine shows missing waits. Save a screenshot, the page source and the console log when a test fails, or a video. Run the same container locally to see it yourself."
+    k: ["!Window size, browser version, time zone and speed", "Save a screenshot and logs on failure", "Run the same container locally"]
+    h: ["What does the page look like in a very small window?"]
+    fu: ["What would you do if it fails only once in twenty runs?"]
+    m: "CI servers are unreliable, so run it again until it passes."
+
+  wqa_playwright_compare:
+    c: [selenium]
+    d: core
+    t: tradeoff
+    f: "running in a grid"
+    q: "Why do some teams move from Selenium to Playwright or Cypress, and why do others stay?"
+    a: "The newer tools wait for elements by themselves, are quicker to set up, and record a trace you can step through, so tests fail less often for reasons of timing. Selenium supports the most browsers and languages, follows a W3C standard that Appium also uses for phones, and runs on large grids. A large suite that works isn't worth rewriting only for fashion. Try the new tool on new tests first."
+    k: ["!Newer tools wait by themselves and give good traces", "Selenium has the widest support", "Don't rewrite a working suite without a reason"]
+    h: ["What is the most common reason for a failing UI test?"]
+    fu: ["What does a move cost, besides rewriting the tests?"]
+    m: "Selenium is no longer developed, so everyone must move."
+
+  wqa_what_to_automate:
+    c: [test_automation]
+    d: easy
+    t: tradeoff
+    f: "the test pyramid"
+    q: "Which tests would you automate first, and which would you leave to people?"
+    a: "First what runs often, is boring and has a clear result: the main paths such as signing in and paying, and the checks repeated before each release. Then calculations with many cases. Leave to people what needs judgement: whether a new screen is understandable, how it looks, and exploring. Don't automate a feature that still changes every week. Count the care each test needs, not only the time to write it."
+    k: ["!Automate frequent checks with a clear result", "People for judgement and exploring", "Tests need care, so count that too"]
+    h: ["How often will this test run in a year?"]
+    fu: ["How do you show your manager that automation pays off?"]
+    m: "The goal is to automate 100% of the tests."
+
+  wqa_coverage_meaning:
+    c: [test_automation]
+    d: core
+    t: conceptual
+    f: "the test pyramid"
+    q: "The team has 90% code coverage and still ships bugs. What does coverage tell you, and what not?"
+    a: "It tells you which lines ran during the tests, not whether anything checked the result. A test without an assertion raises it. It also can't show code that's missing, such as a case nobody thought of. Use it the other way round: lines that never run are certainly untested. To see whether tests would notice a mistake, try mutation testing, which changes the code and looks for a failing test."
+    k: ["!It shows which lines ran, not that they were checked", "It can't show missing cases", "Low coverage tells you more than high"]
+    h: ["Would the number change if you deleted all the assertions?"]
+    fu: ["Why is a fixed target such as 90% risky?"]
+    m: "90% coverage means that 90% of the bugs are found."
+
+  wqa_flaky_policy:
+    c: [test_automation]
+    d: core
+    t: behavioural
+    f: "flaky tests"
+    q: "Your team has got used to pressing \"run again\" when a test fails. What is the danger, and what would you do?"
+    a: "Real failures get ignored, because nobody believes a red build. Say clearly that a test that passes on the second try isn't fine. Keep a list, move the unreliable ones to a separate run so they don't block, give each an owner and a date, and fix or delete them. Look for the common cause: timing, shared data or the clock. If you've done this, give the numbers before and after."
+    k: ["!People stop believing the tests", "Separate them, with an owner and a date", "Fix the common cause, or delete them"]
+    h: ["What do people do when a real bug makes the build red?"]
+    fu: ["What if the owner says the test is not important?"]
+    m: "Set the system to repeat each test three times automatically."
+
+  wqa_pipeline_stages:
+    c: [test_automation]
+    d: core
+    t: design
+    f: "tests in a pipeline"
+    q: "A pull request waits 50 minutes for its tests. How would you get it below ten without losing safety?"
+    a: "Measure which tests take the time. Run lint and unit tests first, so simple mistakes show within two minutes. Split the slow ones over several machines. Run only the tests affected by the change on the pull request, and all of them after merging or at night. Cache dependencies. Move checks from UI tests to API tests. A test that has never failed in two years may not be worth its minutes."
+    k: ["!Fast tests first", "Run in parallel, and cache", "The complete set after merging or at night"]
+    h: ["Which tests give the answer soonest?"]
+    fu: ["What do you do when the night run fails?"]
+    m: "Delete the slowest half of the tests."
+
+  wqa_test_names:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "page objects and maintainability"
+    q: "What makes an automated test easy to understand for someone who sees it fail a year later?"
+    a: "Its name says the situation and the expected result, such as refuses_order_when_stock_is_zero. The body has three visible parts: prepare, do, check. The data that matters is in the test, not hidden in a shared file. It checks one behaviour, and the message shows what was expected and what came. No ifs or loops. If you must debug the test itself, it's too clever."
+    k: ["!The name tells the situation and the result", "Prepare, do, check", "One behaviour, with the important data visible"]
+    h: ["What do you know from the name test_order_3?"]
+    fu: ["When is a loop over many inputs all right?"]
+    m: "A test should check as many things as possible."
+
+  wqa_decision_table:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "equivalence classes and boundaries"
+    q: "Free delivery applies to orders over 500 rupees or for members, but never for furniture. How do you find the test cases?"
+    a: "Make a decision table: three conditions, each true or false, give eight combinations, and write the expected result beside each. Furniture makes four of them \"no\", whatever the rest is, so these merge into one, and five cases are left. Then add the borders: 499, 500 and 501. The table also shows what's unclear, for example whether exactly 500 counts, and that question is worth asking before testing."
+    k: ["!List all combinations of the conditions", "Merge those with the same result", "Add the border values, and ask about unclear ones"]
+    h: ["How many combinations do three yes-or-no conditions have?"]
+    fu: ["What do you do with ten conditions?"]
+    m: "Test one order of 600 rupees and one of 400."
+
+  wqa_state_transition:
+    c: [test_design]
+    d: core
+    t: design
+    f: "equivalence classes and boundaries"
+    q: "An order can be placed, paid, shipped, delivered or cancelled. How do you design tests for it?"
+    a: "Draw the states and the allowed steps between them. Test each allowed step at least once, then the forbidden ones: paying a cancelled order, or cancelling one that's delivered. These are where bugs hide. Add repeated events, such as two payment messages, and events in the wrong order, such as \"delivered\" before \"shipped\". Check that a refused step changes nothing, not even half of it."
+    k: ["!Each allowed step once", "Then the forbidden steps", "Repeated and wrongly ordered events"]
+    h: ["What should happen when a delivered order is cancelled?"]
+    fu: ["How many tests would you need to cover every pair of steps?"]
+    m: "Test the normal way from placed to delivered."
+
+  wqa_pairwise:
+    c: [test_design]
+    d: hard
+    t: optimisation
+    f: "equivalence classes and boundaries"
+    q: "An app runs on 5 browsers, 4 systems, 3 languages and 3 roles. You can't test all 180 combinations. What do you do?"
+    a: "Most mistakes need only one or two factors together, so pairwise testing covers each pair of values at least once; a tool brings 180 down to about 20. Leave out what doesn't exist, such as Safari on Windows, and always add the combinations most users have, from your statistics. It doesn't find a mistake that needs three factors, so where the risk is high, test more."
+    k: ["!Most bugs need one or two factors", "Pairwise covers every pair with few tests", "Add the most used combinations"]
+    h: ["How many factors does it usually take to cause a bug?"]
+    fu: ["How do you get the numbers for real use?"]
+    m: "Pick 20 of the 180 at random."
+
+  wqa_severity_priority:
+    c: [test_design]
+    d: easy
+    t: conceptual
+    f: "writing a bug report"
+    q: "What is the difference between the severity and the priority of a bug? Give an example where they differ."
+    a: "Severity says how bad the effect is; priority says how soon to fix it. The company's name misspelt on the home page is minor in effect but urgent. A crash that happens only with a printer nobody uses any more is severe, but can wait. The tester usually judges the severity; the priority is decided with the product owner, who knows the plans and the customers."
+    k: ["!Severity: how bad the effect is", "Priority: how soon to fix", "A misspelt name on the home page is low and urgent"]
+    h: ["Who decides what gets fixed this week?"]
+    fu: ["What do you do when a developer closes your bug as \"won't fix\"?"]
+    m: "A severe bug always has the highest priority."
+
+  wqa_smoke_sanity:
+    c: [test_design]
+    d: easy
+    t: conceptual
+    f: "levels of testing"
+    q: "What are smoke tests and regression tests, and when do you run each?"
+    a: "A smoke test is short, a few minutes: does the build start, can you sign in, does the main page open? It runs after each deployment and decides whether more testing is worth it. A regression test checks that what worked before still does after a change, so it's wide and runs before a release or each night. If the smoke test fails, stop and send the build back."
+    k: ["!Smoke: short, does it basically work", "Regression: old features still work", "A failed smoke test stops the rest"]
+    h: ["Is it worth testing everything if nobody can sign in?"]
+    fu: ["What would be in the smoke test of a shopping site?"]
+    m: "Smoke testing checks each feature a little."
+
+  wqa_risk_based:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "regression testing"
+    q: "You have two days to test a release that needs five. How do you decide, and what do you tell the team?"
+    a: "Rank the areas by how likely a failure is and how much it would hurt: changed code, complicated parts, money and data first. Test those deeply, others only on the main path, and some not at all. Tell the team in writing what was tested, what wasn't and which risk remains, so the decision to release is made with open eyes. Afterwards, ask why there were only two days."
+    k: ["!Rank by likelihood and damage", "Test the riskiest parts first", "Say clearly what wasn't tested"]
+    h: ["What would hurt most if it broke?"]
+    fu: ["What do you say if a manager wants you to report \"all tested\"?"]
+    m: "Work faster and test everything a little."
+
+  wqa_cannot_reproduce:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "writing a bug report"
+    q: "A developer answers your bug report with \"works on my machine\". What do you do next?"
+    a: "Repeat it yourself with the exact steps, and note what differs: version, browser, user account, data, language, network speed. Try to narrow it down to the smallest case. Send a short video, the console log and the request with its time, so they can find it in the server's log. Offer to show it together for five minutes. Stay with the facts; both want the bug gone. If it happens rarely, say how often in how many tries."
+    k: ["!Narrow down what differs", "Send logs, a video and the time", "Look at it together"]
+    h: ["What is different between your machine and theirs?"]
+    fu: ["What if you can't repeat it either?"]
+    m: "Mark it as urgent, so the developer has to look at it."
+
+  wqa_charter_explore:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "exploratory testing"
+    q: "How is exploratory testing different from clicking around without a plan?"
+    a: "It has a goal and a limit: for example, 60 minutes to find out how the upload copes with unusual files. You learn, think of the next test and carry it out at the same time, and you take notes of what you tried and found. At the end you report the bugs, the questions and what's left. Things worth repeating become fixed tests. Clicking around leaves nothing you could repeat or report."
+    k: ["!A goal and a time limit", "Learn and choose the next test as you go", "Take notes, and report what was covered"]
+    h: ["What could you show somebody after the hour?"]
+    fu: ["Which kinds of bugs does it find that scripts don't?"]
+    m: "Exploratory testing needs no notes, because it's free."
+
+  wqa_done_testing:
+    c: [test_design]
+    d: core
+    t: behavioural
+    f: "regression testing"
+    q: "When do you know that you have tested enough?"
+    a: "You never prove there are no bugs; you decide that the remaining risk is acceptable. Signs are: the important paths and risks are covered, new bugs are few and minor, all serious ones are fixed and checked again, and what's untested is known and accepted. Agree on such points before you start, not when the date is near. An example helps: a release you held back, or one you let go with a known problem."
+    k: ["!Testing can't prove there are no bugs", "Stop when the remaining risk is acceptable", "Agree the conditions at the start"]
+    h: ["Can a test ever show that there are no bugs?"]
+    fu: ["Who makes the final decision to release?"]
+    m: "You've finished when all the test cases have passed."

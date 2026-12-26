@@ -1,0 +1,105 @@
+# =============================================================================
+#  WIDE BANK: Applied AI, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ai_apps_verbal
+provenance: generated
+items:
+  wai_agent_success:
+    c: [ai_agents]
+    d: hard
+    t: design
+    f: "evaluating an agent"
+    q: "How would you measure whether an agent that books travel is good enough to give to customers?"
+    a: "Build a set of real tasks with a checkable end: is the right ticket booked, within the budget, on the right date? Look at the final state, not at how good the answer sounds. Run each task several times, because results vary, and report how often it succeeds. Also count steps, cost, wrong tool calls, and above all harmful actions, such as booking twice. Add tasks it should refuse. Start with a person confirming each payment."
+    k: ["!Tasks with an end state you can check", "Several runs of each, because results vary", "Count harmful actions and cost, not only success"]
+    h: ["How do you know that the ticket is really booked?"]
+    fu: ["What would you do with a success rate of 85%?"]
+    m: "Ask the agent whether it completed the task."
+
+  wai_few_shot:
+    c: [prompt_engineering]
+    d: easy
+    t: practical
+    f: "instructions and examples"
+    q: "When do examples in a prompt help more than instructions, and how do you choose them?"
+    a: "They help when the form or the style is hard to describe, or when cases lie on the border: three examples show what \"urgent\" means better than a paragraph. Choose different ones, with some difficult cases and one where the right answer is \"none of these\". Models copy patterns, so don't make them all the same length or all the same class. Try the prompt without them as well; each costs tokens with every call."
+    k: ["!Examples show form and borderline cases", "Choose varied ones, with a difficult case", "The model copies unwanted patterns too"]
+    h: ["How would you explain to a new colleague what \"urgent\" means?"]
+    fu: ["What can happen if all your examples have the label \"positive\"?"]
+    m: "The more examples, the better the result always is."
+
+  wai_tuned_worse:
+    c: [llm_fine_tuning]
+    d: hard
+    t: debugging
+    f: "evaluating the tuned model"
+    q: "After fine-tuning, a model is better on your task but worse at following normal instructions. What happened, and how do you notice it early?"
+    a: "It learned your narrow data so strongly that it lost some of its general ability; this is called catastrophic forgetting. Test not only the new task but also a fixed set of general ones, before and after. To reduce it, train for fewer steps with a lower learning rate, mix in some general instruction examples, or use LoRA, which leaves the original weights unchanged and can be switched off. Often a better prompt would have been enough."
+    k: ["!The model forgot general abilities", "Test general tasks before and after", "Fewer steps, mixed data or LoRA"]
+    h: ["What does the training data no longer contain?"]
+    fu: ["Why can you go back easily with LoRA?"]
+    m: "Fine-tuning only adds knowledge, so the test must be wrong."
+
+  wai_conversation_memory:
+    c: [llm_frameworks]
+    d: core
+    t: design
+    f: "tools and memory"
+    q: "A chat app sends the whole conversation to the model each time. What goes wrong with long chats, and what are your options?"
+    a: "Cost and delay grow with each message, important facts get lost in the middle, and at some point the limit is reached. Options: keep only the last few turns, sum up the older ones, or store facts such as the order number separately and always include them. Search old messages when needed. A summary can lose or change details, so keep the full text for people. Reusing the unchanged beginning with prompt caching lowers the cost."
+    k: ["!Cost, delay and lost details grow with the length", "Keep recent turns, sum up older ones", "Store important facts separately"]
+    h: ["Which parts of the conversation does the model need now?"]
+    fu: ["How would you test whether your summary keeps the important facts?"]
+    m: "The model remembers earlier calls, so you only send the new message."
+
+  wai_promote_model:
+    c: [ml_pipelines]
+    d: core
+    t: practical
+    f: "registries and promotion"
+    q: "How should a newly trained model get into production, and how do you go back if it's worse?"
+    a: "Store it in a registry with its version, data, code and scores. Compare it with the current one on the same test set, and also for important groups. Let it run beside the old one first without using its answers, then give it a small share of the traffic. Going back must be one step: point the service to the last version, which is still there. Remember that the preparation of the data belongs to the model and must change with it."
+    k: ["!A registry with version, data and scores", "Run it in the shadow, then with a small share", "Going back means pointing to the last version"]
+    h: ["What do you need to know about a model six months later?"]
+    fu: ["Who should approve the change?"]
+    m: "Replace the file on the server, and keep the new one if nobody complains."
+
+  wai_distill_prune:
+    c: [model_optimisation]
+    d: core
+    t: conceptual
+    f: "pruning and distillation"
+    q: "What is the difference between pruning and distillation as ways to make a model smaller?"
+    a: "Pruning removes parts of an existing model that add little: single weights, or whole channels and heads. Single zeros save space, but make it faster only with special support; removing whole channels really reduces the work. Distillation trains a new, smaller model to copy the large one's outputs, including how sure it is between classes, which teaches more than the bare label. It needs training time and data, but gives a plain small model. The two can be combined."
+    k: ["!Pruning removes parts of a model", "Distillation trains a small model on the large one's outputs", "Only removing whole parts makes ordinary hardware faster"]
+    h: ["Is a matrix with many zeros faster to multiply on normal hardware?"]
+    fu: ["What does the large model's uncertainty teach the small one?"]
+    m: "Both only store the weights with fewer bits."
+
+  wai_ner_task:
+    c: [nlp_fundamentals]
+    d: easy
+    t: conceptual
+    f: "classic NLP tasks"
+    q: "You need the names of medicines and doses from doctors' notes. What kind of task is this, and how would you begin?"
+    a: "It's named-entity recognition: marking pieces of text and giving each a type. Begin simply: a list of medicines and a pattern for doses such as \"500 mg\" already finds a lot, and shows where it fails, such as misspellings and short forms. Then label a few hundred notes and train a model, or let a language model propose and people check. Measure whole names found, not single words. Such notes are private, so remove names and check where the data may go."
+    k: ["!Named-entity recognition: find pieces and give them a type", "Begin with lists and patterns", "Measure whole entities, and protect the data"]
+    h: ["What could a simple list of medicines already find?"]
+    fu: ["How would you connect each dose to its medicine?"]
+    m: "It's text classification, because each note belongs to one medicine."
+
+  wai_contour_count:
+    c: [opencv]
+    d: core
+    t: coding
+    f: "contours"
+    q: "How would you count coins in a photo with OpenCV, and what do you do when they touch?"
+    a: "Turn it to grey, blur it slightly, and separate coins from background with Otsu's threshold. findContours gives the outlines; leave out those that are too small. Coins that touch become one outline. Then use the distance transform: its peaks lie in the middle of each coin and serve as starting points for the watershed, which draws the borders. For round objects, HoughCircles is another way. Even light helps more than any setting."
+    k: ["!Grey, blur, threshold, then contours", "Leave out small outlines", "Distance transform and watershed for touching coins"]
+    h: ["Where in a coin is the distance to the background largest?"]
+    fu: ["How would you tell a five-rupee coin from a ten-rupee one?"]
+    m: "Count the pixels and divide by a number you guess."

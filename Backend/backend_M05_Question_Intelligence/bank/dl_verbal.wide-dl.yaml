@@ -1,0 +1,98 @@
+# =============================================================================
+#  WIDE BANK: Deep learning, topic by topic (2026-12-26). A topic job postings ask for, taken past
+#  fifty questions so a student can practise it again and again.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dl_verbal
+provenance: generated
+items:
+  wdl_positional:
+    c: [attention_and_transformers]
+    d: core
+    t: conceptual
+    q: "Why does a transformer need positional information, and what happens without it?"
+    a: "Attention compares every token with every other and adds up the results, and the order plays no part. Without positions, \"dog bites man\" and \"man bites dog\" would give each word the same representation. So the model adds something that depends on the position: fixed sine waves, learned vectors, or rotary embeddings, which turn the queries and keys by an angle. A recurrent network doesn't need it, because it reads in order."
+    k: ["!Attention itself ignores order", "Positions are added or built into the queries and keys", "Without them, sentences with the same words look alike"]
+    h: ["Does the sum in attention change if you shuffle the words?"]
+    fu: ["What can go wrong with texts longer than those in training?"]
+    m: "The transformer reads the words one after another, so it knows the order."
+
+  wdl_conv_shape:
+    c: [convolutional_networks]
+    d: easy
+    t: practical
+    q: "An image of 32 by 32 with 3 channels goes through 16 filters of size 5 by 5, stride 1, no padding. What is the output size, and how many parameters are there?"
+    a: "The output is 28 by 28 by 16: each side is 32 - 5 + 1 = 28, and each filter gives one channel. A filter has 5 x 5 x 3 weights and one bias, 76, so 16 filters have 1,216 parameters. With padding of 2, the size stays 32. The number of parameters doesn't depend on the size of the image, which is a big advantage over a fully connected layer."
+    k: ["!Each side is 32 - 5 + 1 = 28", "16 filters give 16 channels", "(5 x 5 x 3 + 1) x 16 = 1,216 parameters"]
+    h: ["How deep is each filter when the image has 3 channels?"]
+    fu: ["What does a stride of 2 do to the output?"]
+    m: "Each filter has 25 weights, whatever the number of channels."
+
+  wdl_softmax_loss:
+    c: [neural_network_basics]
+    d: core
+    t: debugging
+    q: "A classifier with ten classes starts with a loss of about 2.3 and stays there. What does the number tell you, and what do you check?"
+    a: "2.3 is the natural logarithm of 10, the loss of guessing all ten classes equally. So the network has learned nothing. Try to overfit ten examples first: if that fails, the code is wrong. Check that the labels match the images after shuffling, that the inputs are scaled, that softmax isn't applied twice, since PyTorch's cross-entropy already includes it, and that the learning rate isn't far too low or too high."
+    k: ["!ln(10) is the loss of pure guessing", "Try to overfit a few examples", "Check labels, scaling, a double softmax and the learning rate"]
+    h: ["What loss does equal guessing among ten classes give?"]
+    fu: ["What would a loss above 2.3 at the start suggest?"]
+    m: "A loss of 2.3 means that the accuracy is 2.3%."
+
+  wdl_learning_rate:
+    c: [optimisers]
+    d: easy
+    t: debugging
+    q: "How can you tell from the loss curve that a learning rate is too high or too low?"
+    a: "Too high: the loss jumps up and down, stays at a high level, or becomes NaN. Too low: it falls evenly but very slowly. A good one falls quickly and then flattens. To find a start, raise the rate step by step over a few hundred batches and take a value somewhat below the point where the loss begins to climb. Then lower it during training. If you change the batch size, look at it again."
+    k: ["!Too high: jumps or NaN", "Too low: very slow and steady", "Try a range, then lower it during training"]
+    h: ["What does a step that's too large do near a minimum?"]
+    fu: ["Why do transformers often start with a warm-up?"]
+    m: "A higher learning rate always gets to the same result faster."
+
+  wdl_batchnorm_mode:
+    c: [training_deep_networks]
+    d: core
+    t: debugging
+    q: "What does batch normalisation do differently in training and in use, and what bug comes from this?"
+    a: "In training it uses the mean and variance of the current batch, and keeps a running average on the side. In use it takes that average, so one input's result doesn't depend on the others. If you forget to switch to evaluation mode, predictions change with whatever is in the batch, and a batch of one fails or gives nonsense. Very small batches in training give poor estimates; group or layer normalisation avoids that."
+    k: ["!Batch statistics in training, running averages in use", "Forgetting the switch makes predictions depend on the batch", "Small batches are a problem"]
+    h: ["Should the prediction for one image depend on the others in the batch?"]
+    fu: ["Which other layer also behaves differently in the two modes?"]
+    m: "Batch normalisation is only used in training and removed afterwards."
+
+  wdl_loss_list:
+    c: [pytorch]
+    d: core
+    t: debugging
+    f: "writing a training loop"
+    q: "In a PyTorch validation loop, someone adds the loss tensor of each batch to a list, and the GPU memory fills up. Why?"
+    a: "Without no_grad, PyTorch records every calculation in case you want gradients. The loss is tied to that graph and its intermediate results. In validation, backward is never called, so nothing frees them, and the list keeps one graph for each batch. Use torch.no_grad() or inference_mode, so no graph is built, and store loss.item(), which is a plain number. Memory that grows a little with each step is the typical sign."
+    k: ["!The loss tensor holds the graph of its batch", "Nothing frees it without backward", "Use no_grad, and store loss.item()"]
+    h: ["What does PyTorch keep so that it can compute gradients?"]
+    fu: ["Why does calling item() very often slow training down?"]
+    m: "PyTorch never frees GPU memory until the program ends."
+
+  wdl_freeze_transfer:
+    c: [transfer_learning]
+    d: core
+    t: practical
+    q: "You fine-tune a pretrained image model on 2,000 photos. In what order would you go about it?"
+    a: "Prepare the photos exactly as the model was trained: size and normalisation. Replace the last layer, freeze the rest and train the new one until it stops improving. Then unfreeze the upper layers with a learning rate 10 to 100 times lower, so the learned features aren't destroyed. Keep the frozen batch normalisation in evaluation mode. Watch a validation set, stop early, and use augmentation. Compare with the simple version: often the first step is enough."
+    k: ["!Same preprocessing as the original", "First the new last layer with the rest frozen", "Then the upper layers with a much lower learning rate"]
+    h: ["What would large random gradients from the new layer do to the old ones?"]
+    fu: ["What if your photos are very different from the original ones, such as X-rays?"]
+    m: "Start by training all the layers with a high learning rate."
+
+  wdl_embedding_size:
+    c: [embeddings]
+    d: core
+    t: conceptual
+    q: "Why use an embedding for a column such as \"city\" with 5,000 values, and not one-hot encoding?"
+    a: "One-hot gives 5,000 columns, nearly all zero, and every city is equally far from every other. An embedding gives each city a short vector, perhaps 32 numbers, learned with the task, so cities that behave alike end up close, and what's learned about one helps the others. It needs enough examples for each city. Put rare and unknown ones into a common \"other\". The vectors can also be used in another model."
+    k: ["!One-hot is wide and treats all values as unrelated", "An embedding is a short learned vector", "Similar values come close, and unknown ones need a common place"]
+    h: ["How far apart are Mumbai and Pune in one-hot form?"]
+    fu: ["How would you choose the length of the vector?"]
+    m: "An embedding is a compressed form of one-hot that anyone can calculate without training."
