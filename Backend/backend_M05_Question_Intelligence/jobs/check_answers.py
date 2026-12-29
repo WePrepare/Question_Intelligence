@@ -64,7 +64,8 @@ def in_files() -> dict[str, dict]:
     """Every item by the name it has in its file, as it is written there."""
     out: dict[str, dict] = {}
     for path in sorted(bank_module.BANK_DIR.glob("*.yaml")):
-        out |= (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("items") or {}
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=bank_module.YAML_LOADER)  # noqa: S506
+        out |= (raw or {}).get("items") or {}
     return out
 
 
