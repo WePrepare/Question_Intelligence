@@ -1,0 +1,53 @@
+# =============================================================================
+#  DEEP BANK: HR and behavioural, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: behavioural
+provenance: generated
+items:
+  tq_handling_interrupt_phone_rings_middle_online:
+    c: [handling_interruptions]
+    d: hard
+    t: scenario
+    q: "Your phone rings in the middle of an online interview, and then someone comes into the room. How do you deal with it?"
+    a: "Calmly and briefly: \"Excuse me, one moment\", turn off the sound, close the door, back within ten seconds. Then \"thank you, I was at ...\" and go on. No long story about who it was. Nobody marks me down for an interruption; what they notice is how I handle it. Beforehand I tell those at home, put the phone on silent and hang a note on the door, so that it's rarer."
+    k: ["!Short apology, solve it, go on", "No long explanations", "Prevent it beforehand"]
+    h: ["What's your sentence when you're back?"]
+    fu: ["What do you do if the line itself breaks off?"]
+    m: "Pretend that nothing happened."
+
+  tq_quantifying_impact_find_number_work_hardly:
+    c: [quantifying_impact]
+    d: easy
+    t: scenario
+    q: "How do you find a number for work that can hardly be measured, such as helping in a club?"
+    a: "I ask what's different because of me, and look for something countable: how many came, how many hours it took before and after, how many came back, how many questions fewer. \"Forty people came instead of fifteen, after I'd changed the invitation.\" If there's really no number, a sentence by someone else or a concrete example is honest evidence too. I don't squeeze a number out of something where it means nothing."
+    k: ["!What's different because of me", "Countable things, before and after", "An example if there's no number"]
+    h: ["What would've been different without you?"]
+    fu: ["Which number would mean nothing here?"]
+    m: "Say \"very successful\"."
+
+  tq_project_storytelli_asked_project_finished_years:
+    c: [project_storytelling]
+    d: easy
+    t: scenario
+    q: "You're asked about a project that you finished two years ago, and you've forgotten the details. What do you do?"
+    a: "In the interview: say honestly what I remember for sure and what not: \"I don't recall the exact library; the problem was that ...\" The decisions and difficulties usually stay longer than the names. Beforehand is better: I look at each project in my résumé again, run it once, and note the hard point, one number and what I'd do differently. What I can't talk about any more doesn't belong in the résumé."
+    k: ["!Honest about what's certain", "Refresh each project beforehand", "Remove what can't be explained"]
+    h: ["What do you still know without looking it up?"]
+    fu: ["Which project in your résumé needs refreshing?"]
+    m: "Make up the details, nobody will check."
+
+  tq_closing_questions_second_offer_deadline_friday:
+    c: [closing_questions]
+    d: core
+    t: scenario
+    q: "You have a second offer with a deadline on Friday. Do you mention it at the end of the interview, and how?"
+    a: "Yes, factually and without pressure: \"I should tell you that I have to give another company an answer by Friday. I'd very much like to hear from you before that. Is it possible?\" It's true and helps them plan. I don't name the other's pay unless asked, and I never make up an offer. If they can't be quicker, I ask the other one for a few more days."
+    k: ["!Say it openly with the date", "No threat, no invention", "Ask for more time elsewhere"]
+    h: ["How do you say it without sounding like a threat?"]
+    fu: ["What if they say it'll take two weeks?"]
+    m: "Say that you have five offers."

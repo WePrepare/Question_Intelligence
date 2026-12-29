@@ -1,0 +1,681 @@
+# =============================================================================
+#  DEEP BANK: HR and behavioural, stories (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: behavioural
+provenance: generated
+items:
+  tq_prioritisation_und_monday_morning_manager_client:
+    c: [prioritisation_under_pressure]
+    d: easy
+    t: scenario
+    f: "competing deadlines"
+    q: "It's Monday morning. Your manager, a client and a colleague each want something from you \"by noon\". What do you do in the first ten minutes?"
+    a: "I ask each one short question: what happens if it comes at four? Often only one of the three is truly tied to noon. I estimate the time for each, then tell all three what they get and when. If two are really due at noon, my manager decides which goes first, since they see more than I do. Then I start and don't keep reading messages."
+    k: ["!Ask what the deadline depends on", "Tell all three what comes when", "Manager decides a true clash"]
+    h: ["Which of the three would really be harmed by four o'clock?"]
+    fu: ["What if your manager says \"both\"?"]
+    m: "Do the manager's task first, always."
+
+  tq_prioritisation_und_drop_three_features_days:
+    c: [prioritisation_under_pressure]
+    d: core
+    t: scenario
+    f: "deciding what to drop"
+    q: "You have to drop one of three features two days before the release. How do you choose?"
+    a: "I ask what the release is for, and which feature users can't do without. Then how finished and how risky each is: a half-tested one is a candidate even if it's nice. I compare what it costs to deliver it a week later. I suggest one with reasons to whoever decides, and we tell those who were promised it. Leaving one out cleanly is better than delivering three shaky ones."
+    k: ["!Purpose of the release first", "State and risk of each", "Suggest with reasons and tell those affected"]
+    h: ["Which one would users miss on the first day?"]
+    fu: ["How do you hide a half-finished feature safely?"]
+    m: "Drop the one that's the most work."
+
+  tq_prioritisation_und_told_people_early_something:
+    c: [prioritisation_under_pressure]
+    d: core
+    t: behavioural
+    f: "telling people early"
+    q: "Tell me about a time you told people early that something would be late. How did they take it?"
+    a: "A good answer names what was promised, when the person saw it wouldn't work, and that they spoke up well before the date. They brought a new date and a choice, not just bad news. The reaction is told honestly: perhaps annoyed at first, then glad to be able to plan. At the end stands what they do since, for example checking half way through whether the date holds."
+    k: ["!Told before the date", "New date or a choice with it", "Honest about the reaction"]
+    h: ["How many days before the date did you say it?"]
+    fu: ["What would have happened if you'd waited?"]
+    m: "I've never been late."
+
+  tq_prioritisation_und_working_twelve_hours_day:
+    c: [prioritisation_under_pressure]
+    d: core
+    t: scenario
+    f: "sustaining quality under pressure"
+    q: "You're working twelve hours a day, and mistakes are creeping in. What do you do?"
+    a: "I take the mistakes as the sign that more hours no longer bring more. I write down what's open, and strike or move what isn't needed this week. For the important parts I use a checklist or ask someone to look over it. I tell my manager with an example: \"yesterday I sent the wrong file, I need to move X\". Then sleep. If it's like that every week, it's a matter of planning and not of effort."
+    k: ["!Mistakes as a signal", "Cut and move, checks on what matters", "Tell the manager with an example"]
+    h: ["What did the last mistake cost?"]
+    fu: ["What would you say if it's been like this for months?"]
+    m: "Work more to correct the mistakes."
+
+  tq_prioritisation_und_urgent_important_give_example:
+    c: [prioritisation_under_pressure]
+    d: easy
+    t: scenario
+    f: "competing deadlines"
+    q: "How do you tell \"urgent\" from \"important\"? Give an example from your studies."
+    a: "Urgent has a date close by, important has a large effect. A message that's blinking is urgent and often unimportant. Beginning the final project early is important but not urgent, and gets pushed aside until it's both. So each week I fix two or three hours for such things before anything else goes into the calendar. And with urgent things I ask whether they need me at all."
+    k: ["!Date against effect", "Important without a date gets pushed aside", "Fixed time for it"]
+    h: ["What on your list is important and has no date?"]
+    fu: ["What do you do with urgent things that aren't important?"]
+    m: "What's urgent is always important."
+
+  tq_prioritisation_und_something_good_gave_because:
+    c: [prioritisation_under_pressure]
+    d: core
+    t: behavioural
+    f: "deciding what to drop"
+    q: "Tell me about something good that you gave up because there wasn't enough time."
+    a: "A good answer names something the person really wanted, such as a place in the college play or a nice extra in a project. It says what stood against it and why that weighed more. They told the others in time and didn't just stay away. It's honest that it hurt. And looking back: would they decide the same way today? Someone who claims they always managed everything hasn't answered."
+    k: ["!Something that mattered to them", "Clear reason", "Told others in good time"]
+    h: ["What did you win by it?"]
+    fu: ["Whom did you have to disappoint?"]
+    m: "I always find time for everything."
+
+  tq_prioritisation_und_colleague_promise_customer_means:
+    c: [prioritisation_under_pressure]
+    d: hard
+    t: scenario
+    f: "telling people early"
+    q: "A colleague's promise to a customer means that you'd have to finish two weeks of work in four days. What do you do?"
+    a: "Not blame first, but clear up what was really promised and what the customer needs on that day. Often it's a part. I work out what's possible in four days with good quality, and go to my colleague with it: \"this by Friday, the rest on the 20th\". We talk to the customer together, before the date. Afterwards we agree that dates are only promised once the one who does the work has been asked."
+    k: ["!Find out what's needed on that day", "Honest offer of a part", "Rule for next time"]
+    h: ["Which part does the customer need on Friday?"]
+    fu: ["What if your colleague doesn't want to call the customer?"]
+    m: "Refuse, as I didn't promise anything."
+
+  tq_conflict_resolutio_teammate_wants_library_want:
+    c: [conflict_resolution]
+    d: easy
+    t: scenario
+    f: "a disagreement over a decision"
+    q: "Your teammate wants library A, you want library B, and you've been arguing for two days. How do you end this?"
+    a: "We write down what matters for this project, for instance speed, documentation and who'll maintain it, before we name a favourite. Then each builds the same small thing with their library in two hours. Mostly it's clear afterwards. If it isn't, both are good enough, and whoever has to look after it decides. After that I support the decision, also if it's not mine. Two days of arguing often cost more than the wrong library."
+    k: ["!Agree on what matters first", "Small trial", "Decide and support it"]
+    h: ["What would have to be true for A to be the better one?"]
+    fu: ["How do you act if B's weaknesses show up later?"]
+    m: "The older one decides."
+
+  tq_conflict_resolutio_someone_couldn_get_along:
+    c: [conflict_resolution]
+    d: core
+    t: behavioural
+    f: "a difficult person"
+    q: "Tell me about someone you couldn't get along with at first, and what became of it."
+    a: "A good answer describes behaviour and not character: \"answered every message with one word\" and not \"was arrogant\". It shows that the person tried to understand why, for example over a coffee, and what they changed in themselves. The result may be modest: no friendship, but good work. Whoever only tells how impossible the other one was shows more about themselves than they intend."
+    k: ["!Describes behaviour, not character", "Own step towards them", "Honest result"]
+    h: ["What might the other person have said about you?"]
+    fu: ["What did you change yourself?"]
+    m: "They left, so the problem was solved."
+
+  tq_conflict_resolutio_had_boring_tasks_three:
+    c: [conflict_resolution]
+    d: core
+    t: scenario
+    f: "conflict over workload"
+    q: "You notice that you've had the boring tasks for three months while a colleague gets the interesting ones. How do you raise it?"
+    a: "First I check: is it so, or does it only feel like it? I look at the last ten tasks. Then I talk to whoever hands them out, alone and without accusing my colleague: \"eight of my last ten were corrections; I'd like to do a feature from start to end next\". Perhaps there's a reason I don't know of. I suggest something concrete and ask when we'll look at it again."
+    k: ["!Check the facts first", "Talk to whoever decides, not against the colleague", "Concrete wish and a date"]
+    h: ["What do the last ten tasks look like in numbers?"]
+    fu: ["What if the answer is, \"You're just good at corrections\"?"]
+    m: "Do the boring tasks badly."
+
+  tq_conflict_resolutio_colleague_sends_angry_message:
+    c: [conflict_resolution]
+    d: core
+    t: scenario
+    f: "a difficult person"
+    q: "A colleague sends you an angry message in the group where everybody can read it. What do you do?"
+    a: "I don't answer angrily in the group. A short sentence there: \"I see it, I'll come to you\", so that everybody knows it's being dealt with. Then I call or go over and ask what happened. Perhaps they've got a point, then I say so. I also say that I'd like to hear such things directly next time. When it's settled, one of us writes the result in the group."
+    k: ["!No argument in the group", "Talk directly and look for the true part", "Result back in the group"]
+    h: ["What do you write in the group in the first five minutes?"]
+    fu: ["What do you do if it happens again?"]
+    m: "Answer in the same tone, so that they learn."
+
+  tq_conflict_resolutio_colleague_made_after_argument:
+    c: [conflict_resolution]
+    d: core
+    t: scenario
+    f: "what changed afterwards"
+    q: "You and a colleague have made up after an argument. How do you make sure that it stays that way?"
+    a: "We put into words what it was really about, often an unclear task and not the person. From that comes one small agreement, such as \"whoever changes the interface says so the day before\". After two weeks I ask briefly whether it works. I don't warm up the old argument again, not in front of others either. And I soon do something with them that goes well, since that helps more than words."
+    k: ["!Name the real cause", "One small agreement", "Check after some time"]
+    h: ["What was behind it, besides the day itself?"]
+    fu: ["How do you notice that something's still smouldering?"]
+    m: "Avoid each other from now on."
+
+  tq_conflict_resolutio_people_whose_judgement_trust:
+    c: [conflict_resolution]
+    d: hard
+    t: scenario
+    f: "a disagreement over a decision"
+    q: "Two people whose judgement you trust give you opposite advice on your design. You have to decide today. How?"
+    a: "I ask both for the reason and not only the opinion: often they start from different assumptions, such as 1,000 or 1 million users. Then the question is which assumption is right, and that can be found out. If it stays open, I choose the way that's easier to undo. I tell both what I decided and why, before they hear it elsewhere. The decision is mine, and so are the consequences."
+    k: ["!Compare the assumptions", "Choose what can be undone", "Tell both with the reason"]
+    h: ["What does each of them assume?"]
+    fu: ["What if the one you didn't follow turns out to be right?"]
+    m: "Mix both, so that nobody's offended."
+
+  tq_conflict_resolutio_conflict_handle_differently_today:
+    c: [conflict_resolution]
+    d: core
+    t: behavioural
+    f: "what changed afterwards"
+    q: "Describe a conflict that you'd handle differently today."
+    a: "A good answer has a real mistake of one's own: said nothing for too long, wrote instead of talking, or wanted to be right in front of others. It says what this led to. Then what they'd do now, and ideally a later situation in which they did it that way. That's stronger than any resolution. The other person comes off fairly in the story, even if they weren't easy."
+    k: ["!Own mistake in the conflict", "What it led to", "Later example of doing it better"]
+    h: ["What was the moment when you could have turned it round?"]
+    fu: ["Have you ever talked about it with the other person since?"]
+    m: "None, I'd do everything the same."
+
+  tq_leadership_and_ini_project_group_five_leader:
+    c: [leadership_and_initiative]
+    d: easy
+    t: scenario
+    f: "leading without a title"
+    q: "Your project group of five has no leader, and after a week nothing's been decided. What do you do?"
+    a: "I don't declare myself the boss, but do what's missing: suggest a short meeting, bring a list of the three open decisions, and note who does what by when. I ask each what they'd like to take on. Then I ask briefly in the middle of the week how it's going. If somebody else would rather do that, fine. Leading here means that things move forward, not that I decide everything."
+    k: ["!Do what's missing, no claim to power", "Names and dates", "Ask others what they want to take on"]
+    h: ["Which three things need to be decided?"]
+    fu: ["What if two people don't come to the meeting?"]
+    m: "Decide everything myself and hand it out."
+
+  tq_leadership_and_ini_something_improved_nobody_had:
+    c: [leadership_and_initiative]
+    d: core
+    t: behavioural
+    f: "starting something nobody asked for"
+    q: "Tell me about something you improved that nobody had complained about."
+    a: "A good answer begins with something the person noticed themselves: each new member needed two days to set things up, for example. They checked whether others found it troublesome too, tried something small and showed it. Then the effect, best with a number, \"now two hours\". Also whether it's still used, and who looks after it. An idea alone, without anything having been done, isn't enough here."
+    k: ["!Noticed it themselves", "Small trial, shown to others", "Effect and whether it lasted"]
+    h: ["How did you know that it bothered others too?"]
+    fu: ["What would have been a reason to leave it?"]
+    m: "I had many ideas, but nobody listened."
+
+  tq_leadership_and_ini_show_new_intern_work:
+    c: [leadership_and_initiative]
+    d: core
+    t: scenario
+    f: "mentoring"
+    q: "You're to show a new intern the work, but have hardly any time yourself. How do you do it?"
+    a: "I choose a small real task that can be finished in two days, and write down how to begin and whom to ask. Fifteen fixed minutes in the morning and in the afternoon rather than constant questions. I let them try first and then explain, and I don't take over the keyboard. I say what was good and one thing to do better. Those half hours come back after two weeks, when the intern works on their own."
+    k: ["!Small real task", "Fixed short times", "Let them do it, not do it for them"]
+    h: ["What should they be able to do alone after a week?"]
+    fu: ["How do you notice that someone's too shy to ask?"]
+    m: "Give them something to read for the first week."
+
+  tq_leadership_and_ini_decide_evening_half_information:
+    c: [leadership_and_initiative]
+    d: hard
+    t: scenario
+    f: "leading without a title"
+    q: "You have to decide by this evening, and half of the information is missing. How do you go about it?"
+    a: "First: can it be undone? If so, I decide quickly and look at it again soon. If not, I find out what one piece of information would change my mind and get only that. I write down in three lines what I assume and what I decide. I tell those affected, including how sure I am. And I set a sign at which we turn round. Not deciding would also be a decision, often the dearest."
+    k: ["!Can it be undone?", "Get the one piece that matters", "Assumption and turning point written down"]
+    h: ["What would make you choose differently?"]
+    fu: ["What happens if you decide nothing?"]
+    m: "Wait until all the information's there."
+
+  tq_leadership_and_ini_idea_improving_things_but:
+    c: [leadership_and_initiative]
+    d: core
+    t: scenario
+    f: "starting something nobody asked for"
+    q: "You have an idea for improving things, but your lead says, \"We've always done it this way.\" What next?"
+    a: "I ask what the present way is good for, since there's often a reason, such as an audit. Then I offer a small trial that costs little and can be ended: \"may I do it the new way with this one report for two weeks?\" I measure before and after. If it brings something, the numbers speak. If the answer's still no, I accept it for now and may bring it up again when there's a fresh cause."
+    k: ["!Understand the reason for the old way", "Small trial with an end", "Numbers, and accept a no"]
+    h: ["What is the old way protecting against?"]
+    fu: ["When is it time to let it go?"]
+    m: "Do it secretly and show it afterwards."
+
+  tq_leadership_and_ini_someone_who_got_better:
+    c: [leadership_and_initiative]
+    d: core
+    t: behavioural
+    f: "mentoring"
+    q: "Tell me about someone who got better because of you."
+    a: "A good answer has one person and one ability: a junior who was afraid of speaking, a friend in mathematics. What did they do: practise together, give hints and not solutions, be patient? How did one see the progress? And what did the person learn themselves by it? The success belongs to the other one, and the answer lets this be heard. \"I explained it to them\" alone is too little."
+    k: ["!One person, one ability", "How they helped without taking over", "Progress that could be seen"]
+    h: ["How did you know that it was helping?"]
+    fu: ["What did you learn about explaining?"]
+    m: "I solved the tasks for them."
+
+  tq_leadership_and_ini_lead_small_project_without:
+    c: [leadership_and_initiative]
+    d: hard
+    t: scenario
+    f: "leading without a title"
+    q: "You lead a small project without a title, and one member openly says, \"You're not my boss.\" How do you react?"
+    a: "They're right, and I say so: \"True. I'm trying to see that we're done by the 15th. How would you like us to do it?\" Then I ask what's bothering them: perhaps they weren't asked, or see a mistake in the plan. If they take over a part with their own decisions, that often settles it. If they block everything, I say calmly what that means for the group, and we decide together and not I alone."
+    k: ["!No power struggle", "Ask what's behind it", "Give them a part of their own"]
+    h: ["What might have annoyed this person?"]
+    fu: ["What do you do if they go on blocking?"]
+    m: "Complain to the teacher at once."
+
+  tq_learning_from_fail_something_failed_because_didn:
+    c: [learning_from_failure]
+    d: easy
+    t: scenario
+    f: "a real failure and your part in it"
+    q: "Is there something you failed at because you didn't prepare well enough? What was it?"
+    a: "A good answer names it plainly: an exam, a talk, a first interview. It doesn't look for excuses in the others or the questions. It says what was lacking in the preparation, for example only reading and never practising aloud. Then what they did the next time and how that turned out. A small honest failure is better than a big one that's really a success in disguise."
+    k: ["!Names it without excuses", "What was lacking", "What was different the next time"]
+    h: ["What exactly hadn't you practised?"]
+    fu: ["How did you know the next time that you were ready?"]
+    m: "I work too hard, that's my failure."
+
+  tq_learning_from_fail_habit_changed_because_something:
+    c: [learning_from_failure]
+    d: core
+    t: behavioural
+    f: "what you changed"
+    q: "Tell me about a habit you've changed because something went wrong."
+    a: "A good answer links three things: what happened, what habit was behind it, and what they do today. For instance: lost a day's work, since then a commit before each lunch break. The habit is so concrete that one could film it. \"I'm more careful now\" doesn't count. Best is a sign that it holds: \"that was two years ago, and since then it's saved me twice\"."
+    k: ["!Event, habit, new habit", "Concrete enough to see", "Has lasted"]
+    h: ["What do you do today that you didn't do then?"]
+    fu: ["Have you ever slipped back?"]
+    m: "I'm now more careful with everything."
+
+  tq_learning_from_fail_had_five_rejections_row:
+    c: [learning_from_failure]
+    d: core
+    t: scenario
+    f: "bouncing back"
+    q: "You've had five rejections in a row after interviews. How do you deal with that?"
+    a: "A day's disappointment is allowed. Then I sort them: at which stage did it end? If always at the coding round, I practise that; if it's before the interview, it's the résumé. I ask for feedback, even if few answer. After each interview I write down the questions that same evening. I do practice interviews with someone who's honest. And I look after things that go well, so that not everything hangs on this."
+    k: ["!Sort by stage", "Targeted practice and feedback", "Look after oneself"]
+    h: ["At which stage does it end most often?"]
+    fu: ["What would you change first?"]
+    m: "The companies don't know what they want."
+
+  tq_learning_from_fail_interview_asked_failure_think:
+    c: [learning_from_failure]
+    d: core
+    t: scenario
+    f: "a real failure and your part in it"
+    q: "In an interview you're asked about a failure, and you think of one that sounds really bad. Do you tell it?"
+    a: "I weigh it up: is it over, did I learn something from it, does it concern only me? Then yes, short and factual. I don't tell things that break someone's trust or put a colleague in a bad light. Nor something that touches the core of the new job unless I can show it's been solved. A quarter of the time for what happened, the rest for what I did afterwards. Too harmless isn't good either; it looks like dodging."
+    k: ["!Over, learned, own part", "Nobody else exposed", "Most of the time on the afterwards"]
+    h: ["What would the interviewer remember of it?"]
+    fu: ["Which failure would you not tell?"]
+    m: "Better say that I've never failed."
+
+  tq_learning_from_fail_failed_although_done_everything:
+    c: [learning_from_failure]
+    d: hard
+    t: behavioural
+    f: "what you changed"
+    q: "Tell me about a time when you failed although you'd done everything right."
+    a: "A good answer shows that the person can tell decision and result apart: the choice was sensible with what was known, and yet it went wrong, for example a sponsor who pulled out. It nevertheless looks for what could have been different, such as a second sponsor. But it doesn't blame itself for everything. It says how they got the others going again. Bitterness or \"bad luck\" as the only explanation is too little."
+    k: ["!Good decision, bad result", "Still looks for something to learn", "Went on afterwards"]
+    h: ["What did you know at that time, and what not?"]
+    fu: ["How would you guard against such luck now?"]
+    m: "Then I hadn't done everything right, there's no such thing."
+
+  tq_learning_from_fail_first_hour_after_something:
+    c: [learning_from_failure]
+    d: easy
+    t: scenario
+    f: "bouncing back"
+    q: "What do you do in the first hour after something important has gone wrong?"
+    a: "First limit the harm: who has to know, what can be stopped? Then tell those affected, briefly and honestly. I don't look for the guilty one, not even if it's me. If nothing's burning, I take a short walk before I write anything. In the evening I note what happened while it's still fresh, without judging. The analysis comes the next day with a clear head."
+    k: ["!Limit harm and inform", "No search for the guilty", "Note today, analyse tomorrow"]
+    h: ["Who has to know at once?"]
+    fu: ["Why not analyse at once?"]
+    m: "Think about who's to blame."
+
+  tq_learning_from_fail_goal_didn_reach_although:
+    c: [learning_from_failure]
+    d: core
+    t: behavioural
+    f: "a real failure and your part in it"
+    q: "Tell me about a goal you didn't reach, although others were counting on you."
+    a: "A good answer says who was counting on them and what it meant for these people. It tells when the person knew and whether they said it in time; if not, that's the lesson. They made up for it as far as possible: took over work, apologised without \"but\". Then what they promise today and what not. It must be felt that the others mattered to them, not only their own picture."
+    k: ["!Effect on the others", "Own part, no \"but\"", "How they made up for it"]
+    h: ["What did you say to them?"]
+    fu: ["Do these people still count on you today?"]
+    m: "The goal was unrealistic from the start."
+
+  tq_adaptability_and_l_start_monday_team_language:
+    c: [adaptability_and_learning]
+    d: easy
+    t: scenario
+    f: "learning something fast"
+    q: "You start on Monday in a team with a language you've never used. What's your plan for the first week?"
+    a: "A small real task as the aim, not a whole course. Day one: get the project running and change a text. Then the basics in the evening, two hours, by the official tour. By day I read the code of a finished feature and copy its pattern. I collect questions and ask them bundled twice a day. By Friday a small change is to be live, and I've noted what differs from the language I know."
+    k: ["!Small real change as the aim", "Read existing code", "Questions bundled"]
+    h: ["What could you finish by Friday?"]
+    fu: ["What from your old language would mislead you?"]
+    m: "Read a book on the language first."
+
+  tq_adaptability_and_l_three_weeks_before_end:
+    c: [adaptability_and_learning]
+    d: core
+    t: scenario
+    f: "a change of plan"
+    q: "Three weeks before the end, the customer changes the most important requirement. What do you do with your plan and your mood?"
+    a: "I allow myself five minutes' annoyance. Then I ask why it's changed, since the reason shows what's still right. I sort what's done: usable, adaptable, gone. With the customer: what must be there in three weeks, and what later? The team hears the reason from me and not only the new task. I save the old state. Often about half can be used, more than it seems in the first moment."
+    k: ["!Understand the reason", "Sort what's usable", "New agreement on three weeks"]
+    h: ["What of the work so far still holds?"]
+    fu: ["How do you tell the team?"]
+    m: "Finish the old plan, as that's what was agreed."
+
+  tq_adaptability_and_l_manager_says_something_our:
+    c: [adaptability_and_learning]
+    d: core
+    t: scenario
+    f: "working with ambiguity"
+    q: "Your manager says, \"Do something about our onboarding.\" Nothing more. How do you begin?"
+    a: "I find out what lies behind it: what's happened, who complained, what would be better in three months? Then I talk to three people who've started recently, and watch one of them. After two or three days I come back with one page: this is the problem as I understand it, this is what I'd do first, and this is what I'm leaving out. A quick yes or no on it is easier for my manager than an open question."
+    k: ["!Ask for cause and goal", "Talk to those affected", "Back soon with a one-page suggestion"]
+    h: ["Who's started recently?"]
+    fu: ["How long do you work before you show something?"]
+    m: "Wait for an exact task."
+
+  tq_adaptability_and_l_learned_last_three_months:
+    c: [adaptability_and_learning]
+    d: core
+    t: behavioural
+    f: "learning something fast"
+    q: "What have you learned in the last three months, without anybody asking you to?"
+    a: "A good answer is specific and recent: not \"Python\" but \"how to write a test for a web page, because mine kept breaking\". It says how the person learned: tried it, built something small, asked someone. And what they can do now that they couldn't then. It may also be something outside of work, such as cooking or a language. If nothing comes to mind, that says something as well."
+    k: ["!Specific and recent", "How it was learned", "What they can do now"]
+    h: ["What could you show me of it?"]
+    fu: ["What gave you the most trouble?"]
+    m: "I read a lot on the internet."
+
+  tq_adaptability_and_l_tool_been_expert_years:
+    c: [adaptability_and_learning]
+    d: hard
+    t: scenario
+    f: "a change of plan"
+    q: "The tool you've been the expert in for two years is being replaced. What does that do to you, and what do you do?"
+    a: "Honestly: it stings, since something I'm good at is losing value. But what I know about the task remains, such as the odd cases and what users really do. I volunteer for the changeover, because that's where this knowledge is needed, and I learn the new one early. I speak up about real gaps in the new tool, with examples, and don't defend the old one because it's mine."
+    k: ["!Honest about the feeling", "Knowledge of the task remains", "Takes part in the change"]
+    h: ["Which of your knowledge isn't tied to the tool?"]
+    fu: ["How do you notice that you're only defending the old one out of habit?"]
+    m: "Show everybody what the new one does worse."
+
+  tq_adaptability_and_l_had_work_weeks_without:
+    c: [adaptability_and_learning]
+    d: core
+    t: behavioural
+    f: "working with ambiguity"
+    q: "Describe a time you had to work for weeks without knowing if you were on the right way."
+    a: "A good answer shows how they dealt with it: small steps, each answering a question; talking to someone regularly; writing down what they assumed. It names one assumption that turned out to be wrong and how early it was noticed. It's honest that it was uncomfortable. \"I just carried on\" isn't enough, since that would've been luck. At the end stands what they'd check sooner today."
+    k: ["!Small steps with a question", "Assumptions written down and checked", "Honest about the discomfort"]
+    h: ["Which assumption was wrong?"]
+    fu: ["How did you decide when to stop?"]
+    m: "I was sure the whole time."
+
+  tq_adaptability_and_l_learn_better_videos_colleague:
+    c: [adaptability_and_learning]
+    d: easy
+    t: scenario
+    f: "learning something fast"
+    q: "You learn better from videos, your colleague from books, and the team only has bad notes. How do you still get going quickly?"
+    a: "I don't wait for the perfect material. The quickest way is usually a person: thirty minutes with someone who knows it, with questions I've prepared. While they show me, I write it down in proper form, and so the notes get better for the next one. Then I try it out myself and note where I got stuck. What style of learning suits me matters less than whether I try it soon."
+    k: ["!Ask a person with prepared questions", "Improve the notes while learning", "Try it out soon"]
+    h: ["Who knows this best in the team?"]
+    fu: ["What do you do with the improved notes?"]
+    m: "Say that you can't learn without videos."
+
+  tq_customer_focus_user_writes_please_add:
+    c: [customer_focus]
+    d: easy
+    t: scenario
+    f: "understanding what the customer needed"
+    q: "A user writes, \"Please add an export to Excel.\" What do you ask before building it?"
+    a: "What do they do with it afterwards? Perhaps they add up a column each month and send it to the boss, and then a ready report by mail would be better. How often, how many rows, which columns? What do they do today? I ask three other users as well. Maybe Excel is just right, then I build it, but now with the right columns. The wish names a solution, and I want to know the task."
+    k: ["!What's it for", "How often, today's way", "Wish isn't yet the need"]
+    h: ["What do they do in Excel with the numbers?"]
+    fu: ["What if each of the three wants something else?"]
+    m: "Build it, the user knows what they want."
+
+  tq_customer_focus_customer_shouts_phone_because:
+    c: [customer_focus]
+    d: core
+    t: scenario
+    f: "an unhappy customer"
+    q: "A customer shouts at you on the phone because an order is late. How do you conduct this conversation?"
+    a: "I let them finish and don't defend myself. Then: \"You needed it for today, and it isn't there. That's annoying, I'm sorry.\" I say what I know and what I'm going to find out, and when I'll call back, and I do. I offer something that helps now, such as a replacement. I don't take the anger personally. If it becomes insulting, I say calmly that I want to help, but not like this."
+    k: ["!Let them finish, take it seriously", "Next step with a time, and keep it", "Calm limits for insults"]
+    h: ["What does this customer need today?"]
+    fu: ["What do you say if you don't know the reason yet?"]
+    m: "Explain that it's the carrier's fault."
+
+  tq_customer_focus_users_want_feature_brings:
+    c: [customer_focus]
+    d: core
+    t: scenario
+    f: "a trade-off made for the user"
+    q: "Your users want a feature that brings clicks, but you believe it's bad for them, such as endless scrolling. What do you do?"
+    a: "I put it into numbers and words: what does the user want to achieve, and does this help them? I suggest a middle way, such as \"you've seen everything new\" with a button for more, and a trial that measures not only clicks but whether people come back and are satisfied. I say openly in the team what I think is wrong and why. The decision may go against me, but not without this point having been on the table."
+    k: ["!What does it do for the user's aim", "Middle way and another measure", "Say it openly"]
+    h: ["How would you measure if it does them good?"]
+    fu: ["What would you not build at all?"]
+    m: "Clicks are what users want."
+
+  tq_customer_focus_found_out_users_really:
+    c: [customer_focus]
+    d: core
+    t: behavioural
+    f: "understanding what the customer needed"
+    q: "How have you found out what users really do, as opposed to what they say?"
+    a: "A good answer has something watched: they sat beside someone and said nothing, looked at recordings or numbers, or read through messages to support. There was a surprise in it: \"everybody said they used the filter, but nobody found it\". And something was changed because of it. A survey alone is weak, since people say what they think they do. It may also be a small project with three users."
+    k: ["!Watched, not only asked", "A surprise", "Something was changed"]
+    h: ["What surprised you?"]
+    fu: ["How many people did you watch?"]
+    m: "I sent out a survey."
+
+  tq_customer_focus_customer_thanks_but_writes:
+    c: [customer_focus]
+    d: easy
+    t: scenario
+    f: "an unhappy customer"
+    q: "A customer thanks you, but then writes, \"One small thing, though ...\". How do you deal with the small thing?"
+    a: "I take it seriously, since behind small things there's often something that bothers many, and most don't write. I answer the same day: thanks, understood, and what'll happen with it, honestly, also if it's \"not this month\". I note it and look whether others have mentioned it. If it's a five-minute job, I do it and write back. Few things please people as much as that."
+    k: ["!Small thing taken seriously", "Quick honest answer", "See if others have it too"]
+    h: ["How many have the same trouble and don't write?"]
+    fu: ["What do you write if it's never going to be done?"]
+    m: "Be glad about the thanks and ignore the rest."
+
+  tq_customer_focus_biggest_customer_wants_something:
+    c: [customer_focus]
+    d: hard
+    t: scenario
+    f: "a trade-off made for the user"
+    q: "Your biggest customer wants something special that makes the product worse for all the others. How do you decide?"
+    a: "First find out what they need it for; often there's a way that doesn't disturb the others, such as a setting or an interface they connect to. If not, I put figures on the table: income from this customer, cost of building and of maintaining it for years, harm to the others. I'd rather say a clear no with an alternative than a yes that we regret later. It's a decision for whoever's in charge, and I bring them the options."
+    k: ["!Need behind the wish", "Way without harm to others", "Cost over years, options for the decision"]
+    h: ["What would the others notice of it?"]
+    fu: ["How do you say no without losing the customer?"]
+    m: "The biggest customer is always right."
+
+  tq_customer_focus_made_somebody_happy_who:
+    c: [customer_focus]
+    d: core
+    t: behavioural
+    f: "an unhappy customer"
+    q: "Tell me about a time you made somebody happy who'd been dissatisfied at first."
+    a: "A good answer begins with what was wrong from the person's point of view. Then what was done: listened, put it right quickly, kept a promise, perhaps a bit more than was asked. The change is visible: the person came back, wrote something, recommended it. It may be from a fest, a shop, or helping a neighbour. And what was changed so that the next one isn't dissatisfied at all?"
+    k: ["!The other person's view first", "Kept promise", "Sign of the change, and the cause mended"]
+    h: ["How did you notice that the mood had changed?"]
+    fu: ["What did you change for the next person?"]
+    m: "I gave them a discount."
+
+  tq_integrity_and_ethi_find_exam_questions_shared:
+    c: [integrity_and_ethics]
+    d: easy
+    t: scenario
+    f: "an ethical dilemma"
+    q: "You find the exam questions in a shared folder one day before the exam. What do you do?"
+    a: "I close it, don't use it and tell the teacher the same day, with the place where they are. It's uncomfortable, since others may have seen them, and some may be angry with me. But otherwise the exam's unfair to everyone who doesn't know. I don't pass them on and don't name anyone. If I've already read a question, I say that too. How it's then dealt with is up to the teacher."
+    k: ["!Not use, not pass on", "Report the same day", "Say honestly what was seen"]
+    h: ["Who'd be harmed if you said nothing?"]
+    fu: ["What do you say to friends who ask about it?"]
+    m: "Look at them, since everybody else will."
+
+  tq_integrity_and_ethi_deadline_today_colleague_suggests:
+    c: [integrity_and_ethics]
+    d: core
+    t: scenario
+    f: "saying no to a shortcut"
+    q: "The deadline's today, and a colleague suggests marking the tests as \"passed\" without running them. What do you say?"
+    a: "\"I won't sign that, but let's see what we can do.\" Then I look for an honest way: which tests are the most important and can be run in an hour? What's left is stated openly as \"not tested\". Whoever decides on the release then knows what they're deciding. A false tick can harm people, and it stays with us. If someone's been told to do that from above, I raise it with my manager."
+    k: ["!Clear no without a sermon", "Honest way: run the most important, state the rest", "Decision with open eyes"]
+    h: ["What happens if one of these tests would have failed?"]
+    fu: ["What if your manager suggested it themselves?"]
+    m: "Do it just this once."
+
+  tq_integrity_and_ethi_friend_asks_look_company:
+    c: [integrity_and_ethics]
+    d: core
+    t: scenario
+    f: "protecting user data"
+    q: "A friend asks you to look up in the company's system whether an acquaintance is a customer. How do you react?"
+    a: "No, and I say why: \"I may see this only for my work, and I wouldn't want anybody to look you up either.\" Even a yes or no is personal information. Such look-ups are recorded, and people have lost their jobs over them, but that isn't the main reason. If the friend has a real concern, there's an official way. I don't feel I have to apologise for it."
+    k: ["!No, not even yes or no", "Access only for the task", "Friendly but clear"]
+    h: ["How would you feel if someone did this with your data?"]
+    fu: ["What if it's your sister who asks?"]
+    m: "Just a quick look doesn't harm anybody."
+
+  tq_integrity_and_ethi_discover_team_report_been:
+    c: [integrity_and_ethics]
+    d: hard
+    t: scenario
+    f: "reporting a problem"
+    q: "You discover that your team's report has been showing better figures than the real ones for months. Your lead knows. What do you do?"
+    a: "First I check that I'm right and note what I saw, with dates. Then I ask my lead openly, as there may be an explanation: \"I get other figures, can you help me understand?\" If the answer's \"leave it\", I go to the next place meant for it: their manager, compliance or a reporting line. I don't tell colleagues in the corridor. I know it can have a price, and get advice before I go further."
+    k: ["!Check and note", "Ask openly first", "Then the proper channel, no gossip"]
+    h: ["What explanation might there be?"]
+    fu: ["Whom does it harm if the figures stay as they are?"]
+    m: "It's my lead's responsibility, not mine."
+
+  tq_integrity_and_ethi_being_honest_cost_something:
+    c: [integrity_and_ethics]
+    d: core
+    t: behavioural
+    f: "an ethical dilemma"
+    q: "Tell me about a time when being honest cost you something."
+    a: "A good answer has a real price: a mark, an order, somebody's favour. For instance: reported an adding-up mistake in my favour and lost four marks. It tells it without making itself a hero, and admits to having hesitated. What spoke for keeping quiet? Why did they decide otherwise? And would they do it again? An example in which honesty brought only praise isn't an answer to this question."
+    k: ["!A real price", "Hesitation admitted", "Reason for the decision"]
+    h: ["What spoke for keeping quiet?"]
+    fu: ["How did the others react?"]
+    m: "I'm always honest, so there's nothing to tell."
+
+  tq_integrity_and_ethi_project_want_names_pictures:
+    c: [integrity_and_ethics]
+    d: core
+    t: scenario
+    f: "protecting user data"
+    q: "For your project you want to use names and pictures of fellow students. What do you see to?"
+    a: "I ask each one beforehand and say what for, for how long and who'll see it; \"it's only college\" isn't a permission. I take only what I need, perhaps initials will do. It isn't put in a public folder. Who says no has no disadvantage, and who changes their mind is taken out. After the project I delete it. For a demonstration, invented people are often the simplest and best."
+    k: ["!Ask first, with purpose and time", "Only what's needed", "Delete it, or use invented data"]
+    h: ["Do you need real names at all?"]
+    fu: ["What do you do if a picture has already been shared?"]
+    m: "They're on social media anyway."
+
+  tq_integrity_and_ethi_tool_write_part_assignment:
+    c: [integrity_and_ethics]
+    d: hard
+    t: scenario
+    f: "saying no to a shortcut"
+    q: "You're using an AI tool to write a part of your assignment. Where's the line for you, and how do you say so?"
+    a: "The line is first drawn by the rules of the college or company, so I read them. For me: help with understanding, looking for mistakes and wording is fine if it's allowed; handing in what I can't explain isn't. I state what I've used it for. I check facts and sources, since the mistake is mine if it's wrong. And nothing confidential goes into it. If the rules are unclear, I ask before and not after."
+    k: ["!Rules first", "Only what I can explain", "State it, check it, nothing confidential"]
+    h: ["Could you defend each line without the tool?"]
+    fu: ["What do you do if everyone else uses it secretly?"]
+    m: "As long as nobody notices, it's fine."
+
+  tq_motivation_and_rol_minute_introduce_yourself_leave:
+    c: [motivation_and_role_fit]
+    d: easy
+    t: scenario
+    f: "tell me about yourself"
+    q: "You have one minute to introduce yourself. What do you leave out?"
+    a: "Everything that's in the résumé and has no bearing on this job: school marks, hobbies in a list, parents' jobs. Three parts stay: what I do now, one thing I've achieved that fits the job, and why I'm here. \"I'm in my last year of computer science; I built an attendance app that 300 students use; I'd like to work on something with real users.\" It ends so that the other person can ask something."
+    k: ["!Now, one achievement, why here", "Leaves out what isn't relevant", "Ends with an opening"]
+    h: ["Which one thing should they remember?"]
+    fu: ["What would you say differently for another job?"]
+    m: "My name is ..., I was born in ..."
+
+  tq_motivation_and_rol_don_quite_fit_posting:
+    c: [motivation_and_role_fit]
+    d: core
+    t: scenario
+    f: "why this role"
+    q: "You don't quite fit the posting: they ask for three years, and you've one. How do you answer \"Why should we take you?\""
+    a: "I don't hide it: \"I've one year and not three.\" Then what covers it: which of the tasks I've already done, with an example and a result; how quickly I learned something similar; what I'd be able to do in the first month. I don't belittle others and don't beg. Perhaps I offer a small trial task. They've invited me although they know my résumé, so something in it appeals to them, and I may ask what."
+    k: ["!Say it openly", "Evidence of similar tasks and learning", "What's possible in the first month"]
+    h: ["Which of their tasks have you already done?"]
+    fu: ["What would you still have to learn?"]
+    m: "I'm a quick learner and very hard-working."
+
+  tq_motivation_and_rol_not_our_competitor_prepare:
+    c: [motivation_and_role_fit]
+    d: core
+    t: scenario
+    f: "why this company"
+    q: "Why us and not our competitor? How do you prepare for that?"
+    a: "I try the product, read two recent news items and what employees tell, and look at who'd be on my team. From this I take one thing that's only true here: \"you publish your outage reports, and I'd like to learn in a team that deals with mistakes that way\". One can test the sentence: if it'd fit the competitor just as well, it's too general. I don't talk the competitor down. And one honest question about it is part of this."
+    k: ["!Found out something specific", "Doesn't fit the competitor", "Links with their own aim"]
+    h: ["Would your sentence also be right for another company?"]
+    fu: ["What did you notice when trying the product?"]
+    m: "You're a market leader with a good reputation."
+
+  tq_motivation_and_rol_see_yourself_five_years:
+    c: [motivation_and_role_fit]
+    d: core
+    t: scenario
+    f: "where you are heading"
+    q: "\"Where do you see yourself in five years?\" You honestly don't know. What do you say?"
+    a: "I say it honestly with a direction: \"I don't know the title. I'd like to be the one whom others ask about data problems, and to have built something from start to end that's in use.\" Then what of it I could learn here in the first two years. I don't say \"in your chair\" and not \"abroad, studying\". Interviewers mostly want to know whether the job fits in with what I want, not a prophecy."
+    k: ["!Direction instead of a title", "Link to this job", "Honest, no phrases"]
+    h: ["What would you like to be asked for advice about?"]
+    fu: ["What if your direction changes after a year?"]
+    m: "As a manager."
+
+  tq_motivation_and_rol_offered_jobs_pays_more:
+    c: [motivation_and_role_fit]
+    d: core
+    t: scenario
+    f: "why this role"
+    q: "You're offered two jobs: one pays more, in the other you'd learn more. How do you decide?"
+    a: "First what I need: loans, family, rent. If the lower one covers this, I weigh up. I look at what I'd be able to do after two years with each, who I'd learn from, and I talk to someone who works there. A difference of ten percent is small against that; a difference of double isn't. I may tell both honestly that I'm deciding. I set a date and don't look back afterwards."
+    k: ["!Own needs first", "What can I do in two years", "Talk to people there"]
+    h: ["Who'd you learn from in each?"]
+    fu: ["What amount would change your mind?"]
+    m: "Always the higher pay."
+
+  tq_motivation_and_rol_kind_work_makes_forget:
+    c: [motivation_and_role_fit]
+    d: easy
+    t: scenario
+    f: "tell me about yourself"
+    q: "What kind of work makes you forget the time? How does that fit with this job?"
+    a: "A good answer is concrete: \"looking for a mistake until I understand it\" and not \"challenges\". It has a small example, when that last happened. Then an honest link: where does this occur in the job, and which parts of the job will be harder for me? Someone who claims to love everything isn't believable. If the thing doesn't occur in the job at all, that's worth knowing for both sides."
+    k: ["!Concrete activity with an example", "Honest link to the job", "Names a less loved part"]
+    h: ["When did that last happen?"]
+    fu: ["Which part of this job would you enjoy least?"]
+    m: "I like every kind of work."
+
+  tq_motivation_and_rol_had_break_year_sum:
+    c: [motivation_and_role_fit]
+    d: core
+    t: scenario
+    f: "why this company"
+    q: "You've had a break of a year in your résumé. How do you speak about it?"
+    a: "Short, true and without a guilty tone: \"I looked after my father for a year; since May that's been settled, and since then I've done this course and this project.\" One sentence for the reason, two for what I've done and can do now. I needn't tell private details, and may say so politely. If I was simply searching, I say that too. Then I lead over to the job. The gap is no secret, but it's not the main thing either."
+    k: ["!Short and true", "What's been done since", "May keep private things private"]
+    h: ["Which one sentence is enough for the reason?"]
+    fu: ["What do you say if they keep asking?"]
+    m: "Change the dates a little so that it doesn't show."
