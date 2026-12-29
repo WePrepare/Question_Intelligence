@@ -1468,6 +1468,694 @@
    "print": "ff64048642a649bd",
    "read": "2026-12-26"
   },
+  "tq_bias_variance_trad_bagging_boosting_act_bias": {
+   "print": "00836a63497c0647",
+   "read": "2026-12-29"
+  },
+  "tq_bias_variance_trad_bias_variance_look_dartboard": {
+   "print": "025226ced2830b69",
+   "read": "2026-12-29"
+  },
+  "tq_bias_variance_trad_model_error_training_validation": {
+   "print": "4493502b33f93373",
+   "read": "2026-12-29"
+  },
+  "tq_bias_variance_trad_nearest_neighbours_move_bias": {
+   "print": "94fa68b74806d89f",
+   "read": "2026-12-29"
+  },
+  "tq_bias_variance_trad_write_out_words_expected": {
+   "print": "ac59efbcc3df7248",
+   "read": "2026-12-29"
+  },
+  "tq_class_imbalance_class_imbalance_mean_always": {
+   "print": "19704706ce623a8e",
+   "read": "2026-12-29"
+  },
+  "tq_class_imbalance_class_weights_set": {
+   "print": "7400fd9131fcec39",
+   "read": "2026-12-29"
+  },
+  "tq_class_imbalance_oversampled_rare_class_before": {
+   "print": "42e32df4238273fc",
+   "read": "2026-12-29"
+  },
+  "tq_class_imbalance_positives_treat_problem_anomaly": {
+   "print": "b2d9325499741bee",
+   "read": "2026-12-29"
+  },
+  "tq_class_imbalance_smote_work_more_harm": {
+   "print": "bacfdf8438d8fb95",
+   "read": "2026-12-29"
+  },
+  "tq_classification_met_classifier_precision_fell_new": {
+   "print": "9049c0d5fa1cfeb8",
+   "read": "2026-12-29"
+  },
+  "tq_classification_met_classify_photos_five_animals": {
+   "print": "095aa5213e8ee5e9",
+   "read": "2026-12-29"
+  },
+  "tq_classification_met_model_flags_emails_spam": {
+   "print": "a883a94e1aef3fe4",
+   "read": "2026-12-29"
+  },
+  "tq_classification_met_roc_auc_mean_plain": {
+   "print": "43d513c33eee7f87",
+   "read": "2026-12-29"
+  },
+  "tq_clustering_clustering_different_classification": {
+   "print": "99eda0cfcfee8b5d",
+   "read": "2026-12-29"
+  },
+  "tq_clustering_dbscan_work_better_means": {
+   "print": "7333b9d4972822de",
+   "read": "2026-12-29"
+  },
+  "tq_clustering_marketing_wants_customer_segments": {
+   "print": "3cddffda24ce7c76",
+   "read": "2026-12-29"
+  },
+  "tq_clustering_runs_means_same_data": {
+   "print": "159cee5415d56d37",
+   "read": "2026-12-29"
+  },
+  "tq_clustering_silhouette_score_measure_doesn": {
+   "print": "38cbb6188bca5436",
+   "read": "2026-12-29"
+  },
+  "tq_cross_validation_cross_validate_model_data": {
+   "print": "7a321cfc3bc9a860",
+   "read": "2026-12-29"
+  },
+  "tq_cross_validation_fold_fold_leave_out": {
+   "print": "6de57baff4b80061",
+   "read": "2026-12-29"
+  },
+  "tq_cross_validation_nested_cross_validation_worth": {
+   "print": "163ec174e8a5cbde",
+   "read": "2026-12-29"
+  },
+  "tq_cross_validation_stratified_fold_need": {
+   "print": "8086a13f33271ff2",
+   "read": "2026-12-29"
+  },
+  "tq_data_leakage_encoded_cities_average_sales": {
+   "print": "925d9bf1d4dd6a87",
+   "read": "2026-12-29"
+  },
+  "tq_data_leakage_give_simple_example_data": {
+   "print": "60028c877bff833d",
+   "read": "2026-12-29"
+  },
+  "tq_data_leakage_model_recognises_skin_cancer": {
+   "print": "687d6118827d74af",
+   "read": "2026-12-29"
+  },
+  "tq_data_leakage_signs_make_suspect_leakage": {
+   "print": "16b4b836bf501782",
+   "read": "2026-12-29"
+  },
+  "tq_data_leakage_steps_preparation_must_done": {
+   "print": "41ab1a5b635dd117",
+   "read": "2026-12-29"
+  },
+  "tq_decision_trees_calculate_gini_impurity_node": {
+   "print": "860bb12751ad5cdf",
+   "read": "2026-12-29"
+  },
+  "tq_decision_trees_decision_tree_make_prediction": {
+   "print": "4898e81b5ea9b50c",
+   "read": "2026-12-29"
+  },
+  "tq_decision_trees_decision_tree_predict_value": {
+   "print": "723db87ce07f86ae",
+   "read": "2026-12-29"
+  },
+  "tq_decision_trees_tree_gives_great_importance": {
+   "print": "5f0922e8809d5f1d",
+   "read": "2026-12-29"
+  },
+  "tq_decision_trees_trees_handle_missing_values": {
+   "print": "1bcb65e7dfb833d7",
+   "read": "2026-12-29"
+  },
+  "tq_dimensionality_red_many_pca_components_keep": {
+   "print": "dfceff3c75057870",
+   "read": "2026-12-29"
+  },
+  "tq_dimensionality_red_must_not_read_sne": {
+   "print": "5e1ec68b79a66f26",
+   "read": "2026-12-29"
+  },
+  "tq_dimensionality_red_pca_autoencoder_compressing_data": {
+   "print": "c1a91fa8adb81c67",
+   "read": "2026-12-29"
+  },
+  "tq_dimensionality_red_ran_pca_salary_tens": {
+   "print": "80b2cf1bc16dccc5",
+   "read": "2026-12-29"
+  },
+  "tq_dimensionality_red_want_fewer_dimensions_data": {
+   "print": "14810f87c20cbe51",
+   "read": "2026-12-29"
+  },
+  "tq_ensemble_methods_five_mediocre_models_together": {
+   "print": "63c5b4d49cbe3705",
+   "read": "2026-12-29"
+  },
+  "tq_ensemble_methods_gradient_boosting_build_model": {
+   "print": "eddf9086af0359e5",
+   "read": "2026-12-29"
+  },
+  "tq_ensemble_methods_stacking_avoid_leakage_build": {
+   "print": "62d1e64e159ae65a",
+   "read": "2026-12-29"
+  },
+  "tq_ensemble_methods_xgboost_model_training_error": {
+   "print": "41eb0b0276aaf96d",
+   "read": "2026-12-29"
+  },
+  "tq_feature_engineerin_added_number_support_calls": {
+   "print": "5ecdf1b8494f7e68",
+   "read": "2026-12-29"
+  },
+  "tq_feature_engineerin_columns_suspect_combinations_matter": {
+   "print": "40a03f795db6bfee",
+   "read": "2026-12-29"
+  },
+  "tq_feature_engineerin_encode_hour_day_close": {
+   "print": "3b382ceb5091828c",
+   "read": "2026-12-29"
+  },
+  "tq_feature_engineerin_feature_engineering_give_examples": {
+   "print": "9ae435c5856f7e78",
+   "read": "2026-12-29"
+  },
+  "tq_feature_engineerin_models_need_scaled_features": {
+   "print": "4eb06112675ba5e3",
+   "read": "2026-12-29"
+  },
+  "tq_gradient_descent_gradient_descent_hiker_fog": {
+   "print": "04b917131e96887e",
+   "read": "2026-12-29"
+  },
+  "tq_gradient_descent_momentum_adam_add_plain": {
+   "print": "41c470516d44dd51",
+   "read": "2026-12-29"
+  },
+  "tq_gradient_descent_step_gradient_descent_hand": {
+   "print": "22419548ab7259c8",
+   "read": "2026-12-29"
+  },
+  "tq_gradient_descent_training_loss_suddenly_becomes": {
+   "print": "e46c1f651b7485b0",
+   "read": "2026-12-29"
+  },
+  "tq_hyperparameter_tun_after_tuning_days_score": {
+   "print": "a1dceba1846ddf53",
+   "read": "2026-12-29"
+  },
+  "tq_hyperparameter_tun_best_value_search_found": {
+   "print": "3725b1858432e8a8",
+   "read": "2026-12-29"
+  },
+  "tq_hyperparameter_tun_random_search_often_better": {
+   "print": "767413ae959d7e05",
+   "read": "2026-12-29"
+  },
+  "tq_hyperparameter_tun_scale_search_learning_rate": {
+   "print": "7b8a33608bb6f28f",
+   "read": "2026-12-29"
+  },
+  "tq_k_nearest_neighbou_curse_dimensionality_hit_hard": {
+   "print": "0c40b99f64242c23",
+   "read": "2026-12-29"
+  },
+  "tq_k_nearest_neighbou_good_choice_modern_system": {
+   "print": "a011b292d0469e90",
+   "read": "2026-12-29"
+  },
+  "tq_k_nearest_neighbou_nearest_neighbours_decide_training": {
+   "print": "aa4d7518c135d04e",
+   "read": "2026-12-29"
+  },
+  "tq_k_nearest_neighbou_uses_age_income_results": {
+   "print": "8081e17f73792c89",
+   "read": "2026-12-29"
+  },
+  "tq_k_nearest_neighbou_weighting_neighbours_distance_bring": {
+   "print": "4492dac035da5579",
+   "read": "2026-12-29"
+  },
+  "tq_linear_algebra_for_difference_between_euclidean_distance": {
+   "print": "a8e8a79580622c96",
+   "read": "2026-12-29"
+  },
+  "tq_linear_algebra_for_eigenvectors_eigenvalues_meet_machine": {
+   "print": "b855810fce89a37b",
+   "read": "2026-12-29"
+  },
+  "tq_linear_algebra_for_get_shapes_not_aligned": {
+   "print": "d60fbca0a58b939e",
+   "read": "2026-12-29"
+  },
+  "tq_linear_algebra_for_vector_machine_learning_give": {
+   "print": "e2ea2dc338fa4471",
+   "read": "2026-12-29"
+  },
+  "tq_linear_regression_assumptions_linear_regression_make": {
+   "print": "12447ce0518c263c",
+   "read": "2026-12-29"
+  },
+  "tq_linear_regression_features_weight_kilograms_weight": {
+   "print": "f8e8118bd5e4e4fb",
+   "read": "2026-12-29"
+  },
+  "tq_linear_regression_linear_regression_rent_size": {
+   "print": "887c33e4a1259ef9",
+   "read": "2026-12-29"
+  },
+  "tq_linear_regression_normal_equations_gradient_descent": {
+   "print": "9629ac5aee337daf",
+   "read": "2026-12-29"
+  },
+  "tq_linear_regression_put_category_such_district": {
+   "print": "18382d286132b1ab",
+   "read": "2026-12-29"
+  },
+  "tq_logistic_regressio_decision_boundary_logistic_regression": {
+   "print": "2c0383aeeba2ac66",
+   "read": "2026-12-29"
+  },
+  "tq_logistic_regressio_logistic_regression_three_more": {
+   "print": "0fd197d539b45797",
+   "read": "2026-12-29"
+  },
+  "tq_logistic_regressio_logistic_regression_weight_discount": {
+   "print": "ec4132d940aacf76",
+   "read": "2026-12-29"
+  },
+  "tq_logistic_regressio_still_choose_logistic_regression": {
+   "print": "a4e00c68b5dba919",
+   "read": "2026-12-29"
+  },
+  "tq_loss_functions_calculate_cross_entropy_loss": {
+   "print": "1d496d9f8bff553f",
+   "read": "2026-12-29"
+  },
+  "tq_loss_functions_focal_loss_class_weights": {
+   "print": "abd0535394a2e973",
+   "read": "2026-12-29"
+  },
+  "tq_loss_functions_huber_loss": {
+   "print": "27eb12eb2616d310",
+   "read": "2026-12-29"
+  },
+  "tq_loss_functions_loss_function_different_metric": {
+   "print": "f143783a98cd5527",
+   "read": "2026-12-29"
+  },
+  "tq_loss_functions_quantile_loss_warehouse_want": {
+   "print": "ce4a57a3f219a471",
+   "read": "2026-12-29"
+  },
+  "tq_markov_decision_pr_agent_controls_moving_ball": {
+   "print": "9f3c36c431dfc326",
+   "read": "2026-12-29"
+  },
+  "tq_markov_decision_pr_calculate_best_value_state": {
+   "print": "9c06605596c61f3e",
+   "read": "2026-12-29"
+  },
+  "tq_markov_decision_pr_difference_between_state_value": {
+   "print": "ddf1cc3aa4764f0a",
+   "read": "2026-12-29"
+  },
+  "tq_markov_decision_pr_model_vacuum_robot_markov": {
+   "print": "0f2d64bbe153e227",
+   "read": "2026-12-29"
+  },
+  "tq_markov_decision_pr_state_action_reward_child": {
+   "print": "0e9a6d02e9f96f3d",
+   "read": "2026-12-29"
+  },
+  "tq_ml_problem_framing_baseline_predicting_tomorrow_sales": {
+   "print": "03fb503cb5f15cc0",
+   "read": "2026-12-29"
+  },
+  "tq_ml_problem_framing_model_predicts_well_customers": {
+   "print": "c03a4ef97c54a29e",
+   "read": "2026-12-29"
+  },
+  "tq_ml_problem_framing_predict_good_candidates_past": {
+   "print": "bf5c0767653b5568",
+   "read": "2026-12-29"
+  },
+  "tq_ml_problem_framing_should_not_machine_learning": {
+   "print": "267c8b195c01ff55",
+   "read": "2026-12-29"
+  },
+  "tq_monte_carlo_method_choose_monte_carlo_learning": {
+   "print": "b160e8c98789e13b",
+   "read": "2026-12-29"
+  },
+  "tq_monte_carlo_method_estimate_simulation_chance_winning": {
+   "print": "f40d2438fcbe527b",
+   "read": "2026-12-29"
+  },
+  "tq_monte_carlo_method_first_visit_every_visit": {
+   "print": "c918a27fcc48ac5e",
+   "read": "2026-12-29"
+  },
+  "tq_monte_carlo_method_monte_carlo_estimates_jump": {
+   "print": "25841be4607948bb",
+   "read": "2026-12-29"
+  },
+  "tq_multi_armed_bandit_bandit_chose_version_first": {
+   "print": "9add491c0171d402",
+   "read": "2026-12-29"
+  },
+  "tq_multi_armed_bandit_epsilon_greedy_work_weakness": {
+   "print": "445c133ed4a89d18",
+   "read": "2026-12-29"
+  },
+  "tq_multi_armed_bandit_name_multi_armed_bandit": {
+   "print": "f7de92e4ac66a068",
+   "read": "2026-12-29"
+  },
+  "tq_multi_armed_bandit_regret_mean_bandits_growth": {
+   "print": "256b4ea57135c331",
+   "read": "2026-12-29"
+  },
+  "tq_multi_armed_bandit_thompson_sampling_versions_button": {
+   "print": "7d512ec187bad3da",
+   "read": "2026-12-29"
+  },
+  "tq_n_step_bootstrappi_calculate_step_return_rewards": {
+   "print": "4d2f89a4e9e12fa3",
+   "read": "2026-12-29"
+  },
+  "tq_n_step_bootstrappi_choose_step_learning": {
+   "print": "0a12da23e49ee430",
+   "read": "2026-12-29"
+  },
+  "tq_n_step_bootstrappi_generalised_advantage_estimation_gae": {
+   "print": "8aa7c2d94f1f239e",
+   "read": "2026-12-29"
+  },
+  "tq_n_step_bootstrappi_might_help_look_several": {
+   "print": "bec9171fdece3545",
+   "read": "2026-12-29"
+  },
+  "tq_naive_bayes_free_appears_spam_normal": {
+   "print": "13cf62a41ed80cb4",
+   "read": "2026-12-29"
+  },
+  "tq_naive_bayes_laplace_smoothing_problem_solve": {
+   "print": "ec89ea7c7aae5cf1",
+   "read": "2026-12-29"
+  },
+  "tq_naive_bayes_naive_bayes_news_topics": {
+   "print": "e48a0e9141ea93af",
+   "read": "2026-12-29"
+  },
+  "tq_naive_bayes_naive_bayes_says_sure": {
+   "print": "660f061d03c003d5",
+   "read": "2026-12-29"
+  },
+  "tq_naive_bayes_naive_bayes_variants_know": {
+   "print": "556cde730171b1bf",
+   "read": "2026-12-29"
+  },
+  "tq_overfitting_learning_curve_show_decide": {
+   "print": "39f7d7f33b2138e7",
+   "read": "2026-12-29"
+  },
+  "tq_overfitting_name_four_ways_reduce": {
+   "print": "7f2d50d62af99680",
+   "read": "2026-12-29"
+  },
+  "tq_overfitting_overfitting_someone_without_technical": {
+   "print": "241d0d2594737141",
+   "read": "2026-12-29"
+  },
+  "tq_overfitting_very_large_neural_networks": {
+   "print": "e0dfc4764cfe0194",
+   "read": "2026-12-29"
+  },
+  "tq_pandas_numpy_difference_between_agg_transform": {
+   "print": "df033dc4632affe4",
+   "read": "2026-12-29"
+  },
+  "tq_pandas_numpy_difference_between_loc_iloc": {
+   "print": "e4ea5026d0ba8be4",
+   "read": "2026-12-29"
+  },
+  "tq_pandas_numpy_numpy_broadcasting_work_shapes": {
+   "print": "5d0b2d898e9b9a16",
+   "read": "2026-12-29"
+  },
+  "tq_pandas_numpy_pandas_shows_settingwithcopywarning_change": {
+   "print": "e93c163e7511f99c",
+   "read": "2026-12-29"
+  },
+  "tq_planning_with_mode_agent_brilliant_own_learned": {
+   "print": "078c34b202f22053",
+   "read": "2026-12-29"
+  },
+  "tq_planning_with_mode_mean_agent_plans": {
+   "print": "336816c0683f5e0c",
+   "read": "2026-12-29"
+  },
+  "tq_planning_with_mode_model_predictive_control_everyday": {
+   "print": "8092439f238ab540",
+   "read": "2026-12-29"
+  },
+  "tq_planning_with_mode_navigation_plans_perfect_route": {
+   "print": "d39c08623e8692b8",
+   "read": "2026-12-29"
+  },
+  "tq_planning_with_mode_only_real_tries_robot": {
+   "print": "270bcde9a26a6acb",
+   "read": "2026-12-29"
+  },
+  "tq_policy_and_value_i_imagine_map_fields_treasure": {
+   "print": "ff37bcc432a95265",
+   "read": "2026-12-29"
+  },
+  "tq_policy_and_value_i_know_full_model_warehouse": {
+   "print": "3e452d307737ecd3",
+   "read": "2026-12-29"
+  },
+  "tq_policy_and_value_i_policy_iteration_never_finishes": {
+   "print": "cfca7df71e92cd12",
+   "read": "2026-12-29"
+  },
+  "tq_policy_and_value_i_step_value_iteration_state": {
+   "print": "bfb09a62a49945fa",
+   "read": "2026-12-29"
+  },
+  "tq_policy_and_value_i_value_iteration_always_arrive": {
+   "print": "060dff141c8226c8",
+   "read": "2026-12-29"
+  },
+  "tq_probability_for_ml_conditional_probability_everyday_example": {
+   "print": "0e8e8e573ac7c816",
+   "read": "2026-12-29"
+  },
+  "tq_probability_for_ml_expected_value_help_decide": {
+   "print": "f63c67ac3e70ce3b",
+   "read": "2026-12-29"
+  },
+  "tq_probability_for_ml_log_probabilities_code_rather": {
+   "print": "a226b057a4954154",
+   "read": "2026-12-29"
+  },
+  "tq_probability_for_ml_maximum_likelihood_mean_loss": {
+   "print": "45cee622e0d7c644",
+   "read": "2026-12-29"
+  },
+  "tq_probability_for_ml_rare_event_chance_per": {
+   "print": "8a1fa4618a5d573c",
+   "read": "2026-12-29"
+  },
+  "tq_q_learning_and_sar_action_steering_angle_between": {
+   "print": "93b83dc8a0d209dc",
+   "read": "2026-12-29"
+  },
+  "tq_q_learning_and_sar_experience_replay_target_network": {
+   "print": "bb42d923974eef07",
+   "read": "2026-12-29"
+  },
+  "tq_q_learning_and_sar_learning_update_reward_next": {
+   "print": "655b9c8fae839b5b",
+   "read": "2026-12-29"
+  },
+  "tq_q_learning_and_sar_table_give_small_example": {
+   "print": "1ff972938a989e2c",
+   "read": "2026-12-29"
+  },
+  "tq_recommender_system_large_platforms_recommend_million": {
+   "print": "5189c78b03533209",
+   "read": "2026-12-29"
+  },
+  "tq_recommender_system_matrix_factorisation_work_recommending": {
+   "print": "0a789b527fb2c206",
+   "read": "2026-12-29"
+  },
+  "tq_recommender_system_precision_ndcg_measure_list": {
+   "print": "538e855fd460a601",
+   "read": "2026-12-29"
+  },
+  "tq_recommender_system_recommender_mostly_suggests_bestsellers": {
+   "print": "5f66ade7bf90e538",
+   "read": "2026-12-29"
+  },
+  "tq_regression_metrics_mae_rmse_errors": {
+   "print": "0bdd848d15180bd1",
+   "read": "2026-12-29"
+  },
+  "tq_regression_metrics_mape_average_percentage_error": {
+   "print": "bfdbebc4f392866c",
+   "read": "2026-12-29"
+  },
+  "tq_regression_metrics_mean_negative": {
+   "print": "76a41539ee1013a6",
+   "read": "2026-12-29"
+  },
+  "tq_regression_metrics_price_model_mae_sounds": {
+   "print": "3cd8221348e23a01",
+   "read": "2026-12-29"
+  },
+  "tq_regression_metrics_train_logarithm_sales_turn": {
+   "print": "fc2881edf8b33739",
+   "read": "2026-12-29"
+  },
+  "tq_regularisation_name_forms_regularisation_aren": {
+   "print": "552cdeaa700b0cb8",
+   "read": "2026-12-29"
+  },
+  "tq_regularisation_nearly_identical_features_ridge": {
+   "print": "431b08916487e530",
+   "read": "2026-12-29"
+  },
+  "tq_regularisation_push_weights_exactly_zero": {
+   "print": "31b7cbe92c18e1fd",
+   "read": "2026-12-29"
+  },
+  "tq_regularisation_strength_regularisation_lambda_choose": {
+   "print": "d6a650a6d018a233",
+   "read": "2026-12-29"
+  },
+  "tq_rl_foundations_agent_learned_nothing_after": {
+   "print": "7672569c0b1aba7d",
+   "read": "2026-12-29"
+  },
+  "tq_rl_foundations_calculate_discounted_return_rewards": {
+   "print": "f9bea82c6c6c7827",
+   "read": "2026-12-29"
+  },
+  "tq_rl_foundations_difference_between_policy_value": {
+   "print": "0d6e766ef942be4c",
+   "read": "2026-12-29"
+  },
+  "tq_rl_foundations_reinforcement_learning_wrong_tool": {
+   "print": "0bdb7131b5380f5e",
+   "read": "2026-12-29"
+  },
+  "tq_rl_foundations_robot_learns_walk_simulator": {
+   "print": "d3df196262a45252",
+   "read": "2026-12-29"
+  },
+  "tq_scikit_learn_fit_transform_predict_scikit": {
+   "print": "d7428eb902528d5c",
+   "read": "2026-12-29"
+  },
+  "tq_scikit_learn_gridsearchcv_runs_but_parameter": {
+   "print": "9bbf3f8a8df822de",
+   "read": "2026-12-29"
+  },
+  "tq_scikit_learn_need_compare_five_model": {
+   "print": "411e7c7ac0843df0",
+   "read": "2026-12-29"
+  },
+  "tq_scikit_learn_saved_model_gives_slightly": {
+   "print": "b59563525045975d",
+   "read": "2026-12-29"
+  },
+  "tq_scikit_learn_treat_numeric_text_columns": {
+   "print": "578b858cb8ac2a44",
+   "read": "2026-12-29"
+  },
+  "tq_support_vector_mac_gamma_svm_rbf_kernel": {
+   "print": "ae29a8454a138965",
+   "read": "2026-12-29"
+  },
+  "tq_support_vector_mac_kernel_trick_svm_example": {
+   "print": "d6082edd9e93f7ae",
+   "read": "2026-12-29"
+  },
+  "tq_support_vector_mac_svm_gives_probabilities_itself": {
+   "print": "33a07a9025188a47",
+   "read": "2026-12-29"
+  },
+  "tq_support_vector_mac_svm_separates_classes_five": {
+   "print": "8b0c89c1097747e1",
+   "read": "2026-12-29"
+  },
+  "tq_support_vector_mac_training_rbf_svm_rows": {
+   "print": "abcc980cb510f961",
+   "read": "2026-12-29"
+  },
+  "tq_temporal_differenc_agent_values_grow_without": {
+   "print": "e8ad082693c90fcf",
+   "read": "2026-12-29"
+  },
+  "tq_temporal_differenc_choose_learning_rate_learning": {
+   "print": "91a3a2460a58fcc6",
+   "read": "2026-12-29"
+  },
+  "tq_temporal_differenc_temporal_difference_learning_daily": {
+   "print": "2fa7c64dad89cc55",
+   "read": "2026-12-29"
+  },
+  "tq_temporal_differenc_update_reward_next_state": {
+   "print": "877a5252581ecae9",
+   "read": "2026-12-29"
+  },
+  "tq_time_series_foreca_forecast_mape_compare_before": {
+   "print": "b3826f38bb3780c8",
+   "read": "2026-12-29"
+  },
+  "tq_time_series_foreca_give_planner_forecast_uncertainty": {
+   "print": "700086acb73c05aa",
+   "read": "2026-12-29"
+  },
+  "tq_time_series_foreca_sales_yesterday_feature_but": {
+   "print": "a16804765d485c26",
+   "read": "2026-12-29"
+  },
+  "tq_time_series_foreca_trend_seasonality_before_arima": {
+   "print": "b2a6b7b9f2148dda",
+   "read": "2026-12-29"
+  },
+  "tq_train_test_split_data_shops_want_model": {
+   "print": "3b468ed24447c48f",
+   "read": "2026-12-29"
+  },
+  "tq_train_test_split_random_state_split_should": {
+   "print": "ef362b5d73df380f",
+   "read": "2026-12-29"
+  },
+  "tq_train_test_split_split_data_training_test": {
+   "print": "f6f4a192327b209b",
+   "read": "2026-12-29"
+  },
+  "tq_train_test_split_test_set_turns_out": {
+   "print": "c0be5df7c503e355",
+   "read": "2026-12-29"
+  },
   "train_test_split__q1": {
    "print": "97126031cdd08b2f",
    "read": "2026-12-26"

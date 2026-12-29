@@ -1,0 +1,98 @@
+# =============================================================================
+#  DEEP BANK: Machine learning, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ml_verbal
+provenance: generated
+items:
+  tq_support_vector_mac_svm_separates_classes_five:
+    c: [support_vector_machines]
+    d: intro
+    t: scenario
+    q: "An SVM separates two classes. How do you use it to tell five kinds of fruit apart?"
+    a: "Build several two-class SVMs. One-versus-rest: five models, each \"apple or not\", and the largest distance wins. One-versus-one: a model for each pair, so ten, and they vote; each one trains on only two classes, so it's small and quick. scikit-learn's SVC does one-versus-one by itself, LinearSVC one-versus-rest. One needn't write any of it by hand. The distances of different models aren't strictly comparable, which is a weakness of one-versus-rest."
+    k: ["!One-versus-rest: five models", "One-versus-one: ten models that vote", "The library does it for you"]
+    h: ["How many pairs are there with ten classes?"]
+    fu: ["Why is each pair model quick to train?"]
+    m: "An SVM can only be used with two classes."
+
+  tq_naive_bayes_naive_bayes_news_topics:
+    c: [naive_bayes]
+    d: intro
+    t: debugging
+    q: "Your Naive Bayes for news topics puts nearly everything into \"sport\". 80% of the training articles are sport. What's the reason, and what can you change?"
+    a: "Naive Bayes multiplies by how frequent each class is, so sport begins with a large lead, and short texts with few telling words can't make it up. If the real mix is different, set the class priors to the real shares, or to equal ones. Collect more examples of the other topics, as their word counts are thin. Also look at a confusion matrix: maybe only one topic, such as \"health\", is mistaken for sport."
+    k: ["!Prior favours the frequent class", "Set priors to the real mix", "More examples of the others"]
+    h: ["When is the 80% prior quite right?"]
+    fu: ["Why are short texts hit the most?"]
+    m: "Sport articles contain better words."
+
+  tq_rl_foundations_robot_learns_walk_simulator:
+    c: [rl_foundations]
+    d: intro
+    t: debugging
+    q: "A robot learns to walk in a simulator and gets +1 for every second it stays upright. It just stands still. What would you change?"
+    a: "It does precisely what's rewarded: standing is the safest way to collect points. Reward what I want: forward distance per second, with a small cost for energy and a penalty for falling. End the episode when it falls. Then watch it again, since it may find the next trick, such as sliding on its knees. So look at videos and not only at the reward curve, which was rising nicely all the time."
+    k: ["!It optimises the reward given", "Reward forward movement", "Watch the behaviour, not just the curve"]
+    h: ["What trick might it find next?"]
+    fu: ["Why end the episode when it falls?"]
+    m: "The robot needs a larger network."
+
+  tq_multi_armed_bandit_name_multi_armed_bandit:
+    c: [multi_armed_bandits]
+    d: intro
+    t: practical
+    q: "Where does the name \"multi-armed bandit\" come from, and where is it used in practice?"
+    a: "From slot machines, called one-armed bandits: several machines, each pays out differently, and one doesn't know which is best. One wants to win while finding out. In practice: which headline, which advert, which recommendation, which dose in an adaptive trial. It fits when feedback comes quickly and each decision stands alone. If today's choice changes tomorrow's situation, it's no longer a bandit but a full reinforcement learning problem."
+    k: ["!Several slot machines with unknown payout", "Adverts, headlines, recommendations", "Each decision stands alone"]
+    h: ["When is it no longer a bandit problem?"]
+    fu: ["Why should feedback come quickly?"]
+    m: "A program that steals data with several arms."
+
+  tq_markov_decision_pr_state_action_reward_child:
+    c: [markov_decision_processes]
+    d: intro
+    t: debugging
+    q: "Explain \"state\", \"action\" and \"reward\" with a child learning to ride a bicycle."
+    a: "State: speed, tilt, direction, what's ahead. Action: pedal, brake, steer left or right. Reward: joy at each metre ridden, pain when falling. The child tries, falls, and changes what it does in similar situations. The reward doesn't say what would have been right, only how good it was. And a fall may come from a mistake two seconds earlier; working out which action was to blame is the hard part."
+    k: ["!State: situation", "Action: what it can do", "Reward: how good, not what was right"]
+    h: ["What would have to be in the state for riding in traffic?"]
+    fu: ["Why is it hard to find the guilty action?"]
+    m: "The reward is the bicycle at the end."
+
+  tq_policy_and_value_i_imagine_map_fields_treasure:
+    c: [policy_and_value_iteration]
+    d: intro
+    t: scenario
+    q: "Imagine a map with fields and a treasure. How does the value spread over the map in value iteration?"
+    a: "At first all fields are 0 except the treasure. After the first round its neighbours get a value, say 9 for a treasure of 10 with gamma 0.9. After the second, their neighbours get 8.1, and so on, like rings in water. When nothing changes any more, one follows the largest value from any field and arrives by the shortest way. Walls block the rings, so detours appear by themselves."
+    k: ["!Value spreads outwards ring by ring", "10, 9, 8.1", "Follow the largest neighbour"]
+    h: ["What value does a field three steps away have?"]
+    fu: ["How many rounds does a field ten steps away wait?"]
+    m: "All fields get the value 10 at once."
+
+  tq_planning_with_mode_navigation_plans_perfect_route:
+    c: [planning_with_models]
+    d: intro
+    t: debugging
+    q: "Your navigation plans a perfect route, but a road has been closed since this morning. What does this show about planning with a model?"
+    a: "A plan is only as good as the model, here the map. As soon as reality differs, one has to notice it (I'm not where I should be, or the traffic report says so), correct the model and plan again. So good systems plan often and trust old information less. An agent that never tries another road wouldn't find out either that a closed one is open again. Now and then it should check."
+    k: ["!Plan is as good as the model", "Notice, correct, plan again", "Check old knowledge now and then"]
+    h: ["How does the agent notice that the road is open again?"]
+    fu: ["How often should one plan afresh?"]
+    m: "Then planning isn't worth it."
+
+  tq_scikit_learn_need_compare_five_model:
+    c: [scikit_learn]
+    d: hard
+    t: scenario
+    f: "model selection"
+    q: "You need to compare five model types fairly in scikit-learn. How do you set it up?"
+    a: "The same splits for all: one StratifiedKFold object with a fixed seed. For each model a pipeline with its own preparation, since an SVM needs scaling and a forest doesn't. The same tuning effort, for example 30 random tries each, inside the training folds. Report mean and spread, not only the best number, and training and prediction time. Compare fold by fold, as the folds differ in difficulty. The winner is measured once on the untouched test set."
+    k: ["!Same splits, own pipelines", "Same tuning effort", "Spread, time, final test set"]
+    h: ["Why do you compare fold by fold?"]
+    fu: ["What do you choose if two are equally good?"]
+    m: "Train each with default settings and take the best."

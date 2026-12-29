@@ -1,0 +1,754 @@
+# =============================================================================
+#  DEEP BANK: Machine learning, rest (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ml_verbal
+provenance: generated
+items:
+  tq_support_vector_mac_kernel_trick_svm_example:
+    c: [support_vector_machines]
+    d: easy
+    t: conceptual
+    q: "What does the kernel trick do in an SVM, with an example?"
+    a: "Points in a ring around others can't be separated by a line. Add x² + y² as a third dimension, and the inner points lie lower than the outer ones, so a flat plane separates them. A kernel gives the products in such a larger space without calculating the new coordinates. That works since an SVM only needs products between points. The usual ones are the RBF kernel, which measures closeness, and the polynomial one."
+    k: ["!Separable in a higher space", "Products without the coordinates", "RBF, polynomial"]
+    h: ["Why is it enough to know the products?"]
+    fu: ["What would you use for text with 50,000 word columns?"]
+    m: "It removes the points that can't be separated."
+
+  tq_support_vector_mac_gamma_svm_rbf_kernel:
+    c: [support_vector_machines]
+    d: core
+    t: scenario
+    q: "What do C and gamma do in an SVM with an RBF kernel, and how do you tune them?"
+    a: "C is the price for points on the wrong side: large C fits the training data tightly, small C allows mistakes and gives a wider street. Gamma says how far one point's influence reaches: large gamma means only very near, so little islands around single points. Both too large: overfitting. Search both together on a logarithmic grid, for example C from 0.1 to 100 and gamma from 0.001 to 1, and scale the features first."
+    k: ["!C: price of mistakes", "Gamma: reach of a point", "Tune together on a log scale, scaled features"]
+    h: ["What does a very large gamma look like in a drawing?"]
+    fu: ["Why must the features be scaled?"]
+    m: "C is the number of classes."
+
+  tq_support_vector_mac_training_rbf_svm_rows:
+    c: [support_vector_machines]
+    d: core
+    t: debugging
+    q: "Training an RBF SVM on 500,000 rows doesn't finish. Why, and what do you use instead?"
+    a: "The effort grows between the square and the cube of the number of rows: ten times more rows take 100 to 1,000 times longer. So kernel SVMs suit up to some ten thousand rows. For more: a linear SVM (LinearSVC or SGD with hinge loss), which grows roughly linearly; or approximate the kernel by random features and then a linear model; or gradient boosting, which is usually the better choice on tables anyway. Or train on a good sample."
+    k: ["!Cost grows with rows squared to cubed", "Linear SVM or approximate kernel", "Boosting or a sample"]
+    h: ["How much longer does it take with twice as many rows?"]
+    fu: ["Is prediction slow as well?"]
+    m: "The computer needs more memory, then it works."
+
+  tq_support_vector_mac_svm_gives_probabilities_itself:
+    c: [support_vector_machines]
+    d: hard
+    t: tradeoff
+    q: "An SVM gives no probabilities by itself. What can you do if you need them?"
+    a: "It returns a distance from the boundary. Platt scaling puts a small logistic curve over these distances, learned on held-out data; CalibratedClassifierCV in scikit-learn does this with cross-validation, so it costs several trainings. With more data, isotonic calibration works too. If probabilities are the main thing, logistic regression or calibrated boosting is the more natural choice. If only an order is needed, the distance is enough."
+    k: ["!Distance, not probability", "Platt or isotonic on held-out data", "Otherwise use another model"]
+    h: ["Why must the calibration use held-out data?"]
+    fu: ["When is the distance itself enough?"]
+    m: "The distance is the probability."
+
+  tq_k_nearest_neighbou_nearest_neighbours_decide_training:
+    c: [k_nearest_neighbours]
+    d: intro
+    t: scenario
+    q: "How does k-nearest neighbours decide, and what does \"training\" mean here?"
+    a: "For a new flat, find the five most similar known flats and take their average price; for classes, let them vote. Training just means storing the data, as nothing is learned. The work comes with each question, when all distances are calculated. So it's quick to set up and slow to use with much data. It's easy to explain: \"Your flat costs about this, because these five similar ones did.\""
+    k: ["!Look at the k most similar", "Training only stores", "Work happens at prediction"]
+    h: ["What do you need so that \"similar\" makes sense?"]
+    fu: ["Why is it easy to explain?"]
+    m: "It learns weights for each neighbour."
+
+  tq_k_nearest_neighbou_uses_age_income_results:
+    c: [k_nearest_neighbours]
+    d: easy
+    t: debugging
+    q: "Your k-NN uses age (20 to 70) and income (20,000 to 90,000). Its results look as if age didn't exist. Why?"
+    a: "A difference of 1,000 in income counts as 1,000, while 40 years count only as 40, so income alone decides. Scale the features first, for example mean 0 and deviation 1, learned on the training data. Then one can also choose weights on purpose, if age should count more. For categories, one-hot or a special distance is needed. Distance-based methods always need this care; trees don't."
+    k: ["!Large numbers dominate the distance", "Standardise first", "Weights can be chosen on purpose"]
+    h: ["What would you do with a column \"city\"?"]
+    fu: ["Which other methods have this problem?"]
+    m: "Age has no influence on the result in reality."
+
+  tq_k_nearest_neighbou_curse_dimensionality_hit_hard:
+    c: [k_nearest_neighbours]
+    d: core
+    t: conceptual
+    q: "What is the curse of dimensionality, and why does it hit k-NN so hard?"
+    a: "With many features all points are about equally far apart, so \"nearest\" loses its meaning. To keep 10% of the data in a cube, one needs 10% of the side in one dimension, but in 10 dimensions about 79% of each side: that's no longer a neighbourhood. Each useless feature adds noise to the distance. Remedies: choose features, reduce dimensions with PCA or learned vectors, or take a model that ignores useless columns, such as trees."
+    k: ["!Distances become alike", "10% of data needs 79% of each side in 10 dimensions", "Fewer features or embeddings"]
+    h: ["What share of each side do you need in 100 dimensions?"]
+    fu: ["Why do embeddings with 300 numbers still work?"]
+    m: "Too many dimensions make the computer slow, that's all."
+
+  tq_k_nearest_neighbou_weighting_neighbours_distance_bring:
+    c: [k_nearest_neighbours]
+    d: core
+    t: scenario
+    q: "What does weighting the neighbours by distance bring?"
+    a: "A neighbour at distance 1 should count more than one at 10. With weights=\"distance\" each gets 1 / distance. So a larger k does less harm, and there are hardly any ties. Example: neighbours with class A at 1, B at 4 and B at 5: the plain vote says B, the weighted one 1 against 0.45, so A. The disadvantage: a very near point with a wrong label decides alone. Compare both by cross-validation."
+    k: ["!Nearer ones count more", "Softens the choice of k", "Sensitive to near wrong labels"]
+    h: ["What happens if a neighbour has distance 0?"]
+    fu: ["How do ties arise in the plain vote?"]
+    m: "It makes far points more important."
+
+  tq_k_nearest_neighbou_good_choice_modern_system:
+    c: [k_nearest_neighbours]
+    d: hard
+    t: scenario
+    q: "When is k-NN a good choice in a modern system?"
+    a: "When good vectors already exist: with embeddings from a trained network, finding the nearest examples is a strong, simple classifier. New classes work at once by adding a few examples, with no training, for instance in face recognition or for matching support tickets. It also gives the examples as the reason. With millions of vectors an approximate index such as HNSW is needed. On raw tables with many columns, boosting is nearly always better."
+    k: ["!On top of good embeddings", "New classes without training", "Approximate index at scale"]
+    h: ["How do you add a new class?"]
+    fu: ["What does the approximate index give up?"]
+    m: "Never, it's a teaching example only."
+
+  tq_naive_bayes_free_appears_spam_normal:
+    c: [naive_bayes]
+    d: easy
+    t: scenario
+    q: "\"Free\" appears in 40% of spam and 2% of normal mails; 30% of all mails are spam. How likely is a mail with \"free\" to be spam?"
+    a: "Bayes: spam and \"free\": 0.3 x 0.4 = 0.12. Normal and \"free\": 0.7 x 0.02 = 0.014. So 0.12 / 0.134, about 90%. With several words Naive Bayes multiplies such factors as if they were independent. One word already gives a strong hint, since it's twenty times more frequent in spam. But 10% normal mails remain, so one shouldn't delete them on a single word."
+    k: ["!0.12 against 0.014", "About 90%", "Factor of twenty between the classes"]
+    h: ["What is it if only 5% of all mails are spam?"]
+    fu: ["How does a second word come in?"]
+    m: "40%, as the word appears in 40% of spam."
+
+  tq_naive_bayes_laplace_smoothing_problem_solve:
+    c: [naive_bayes]
+    d: core
+    t: conceptual
+    q: "What is Laplace smoothing, and which problem does it solve in Naive Bayes?"
+    a: "If a word never occurred in normal mails, its probability is 0, and multiplying makes the whole mail impossible as normal, whatever the other words say. So one adds 1 to each count: (0 + 1) / (10,000 + 5,000) for 10,000 words and a vocabulary of 5,000. Small but not zero. The amount alpha can be tuned; smaller values such as 0.1 often do better with large vocabularies. Words that are entirely unknown are skipped."
+    k: ["!Zero count wipes out everything", "Add one to each count", "alpha can be tuned"]
+    h: ["What happens to a word that's in no training mail at all?"]
+    fu: ["What does a very large alpha do?"]
+    m: "It smooths the curve of the results."
+
+  tq_naive_bayes_naive_bayes_says_sure:
+    c: [naive_bayes]
+    d: core
+    t: debugging
+    q: "Your Naive Bayes says \"99.99% sure\" for nearly everything, though it's right only 90% of the time. Why?"
+    a: "It counts related words as independent evidence: \"win\", \"prize\" and \"winner\" say nearly the same, but it multiplies three times. So the probabilities go to extremes. The order and the chosen class are often still fine. If probabilities are needed, calibrate them on held-out data, or take logistic regression, which learns weights together and shares the effect between related words. Never take a decision on costs from the raw values."
+    k: ["!Related words counted several times", "Class often right, probability extreme", "Calibrate or logistic regression"]
+    h: ["Why is the chosen class often right nevertheless?"]
+    fu: ["How do you check the calibration?"]
+    m: "99.99% just means that it's a very good model."
+
+  tq_naive_bayes_naive_bayes_variants_know:
+    c: [naive_bayes]
+    d: hard
+    t: scenario
+    q: "Which Naive Bayes variants do you know, and which fits which data?"
+    a: "Multinomial: counts, such as how often each word occurs; the standard for texts. Bernoulli: yes or no per word, which also uses that a word is absent; good for short texts. Gaussian: numbers, assuming a bell curve per class and feature. Complement: made for unbalanced classes in texts. The assumption should fit: Gaussian on strongly skewed amounts works badly, so take the logarithm first or cut into ranges. All train in a single pass over the data."
+    k: ["!Multinomial for counts, Bernoulli for yes/no, Gaussian for numbers", "Complement for imbalance", "One pass over the data"]
+    h: ["Which one uses absent words?"]
+    fu: ["How would you deal with skewed amounts?"]
+    m: "They're the same formula with different names."
+
+  tq_clustering_clustering_different_classification:
+    c: [clustering]
+    d: intro
+    t: scenario
+    q: "What is clustering, and how is it different from classification?"
+    a: "Clustering groups similar things without anybody saying which groups exist: a shop finds groups such as \"weekend bulk buyers\" in its data. Classification has known labels and learns to assign them. So with clustering there's no right answer to compare with; whether groups are useful, people have to judge. The names come from us: the method only says \"group 3\". And it always finds groups, even in data without any."
+    k: ["!No labels given", "Usefulness judged by people", "Always finds something"]
+    h: ["How would you check that the groups are real?"]
+    fu: ["Who gives the groups their names?"]
+    m: "Clustering is classification with more classes."
+
+  tq_clustering_dbscan_work_better_means:
+    c: [clustering]
+    d: easy
+    t: scenario
+    q: "How does DBSCAN work, and when is it better than k-means?"
+    a: "A point with at least, say, 5 neighbours within a radius is a core point; cores near each other form a cluster, and it grows on along them. Points in no dense area are noise. So the number of clusters needn't be given, shapes can be winding, and outliers are marked. k-means wants round groups of similar size and assigns every point. DBSCAN has trouble when densities differ, as one radius doesn't fit both."
+    k: ["!Dense areas grow into clusters", "No k, any shape, marks noise", "Trouble with different densities"]
+    h: ["How would you choose the radius?"]
+    fu: ["What does k-means do with outliers?"]
+    m: "It's a faster version of k-means."
+
+  tq_clustering_runs_means_same_data:
+    c: [clustering]
+    d: core
+    t: debugging
+    q: "Two runs of k-means on the same data give quite different clusters. Why, and what do you do?"
+    a: "It starts from random centres and only finds a nearby best solution. Remedies: k-means++ places the starting centres far apart; several starts (n_init = 10) and keep the one with the smallest sum of squared distances. If the results still jump about, the data has no clear groups or k doesn't fit: a warning, not a technical detail. Measure how well two runs agree, for example with the adjusted Rand index."
+    k: ["!Random start, local optimum", "k-means++ and several starts", "Instability can mean no clear groups"]
+    h: ["How do you compare two groupings when the numbers differ?"]
+    fu: ["What does fixing the random seed not solve?"]
+    m: "One of the two runs has a bug."
+
+  tq_clustering_silhouette_score_measure_doesn:
+    c: [clustering]
+    d: core
+    t: conceptual
+    q: "What does the silhouette score measure, and what doesn't it tell?"
+    a: "For each point: a, the mean distance to its own cluster, b, to the nearest other one; the score is (b - a) / max(a, b). With a = 2 and b = 8 that's 0.75, so it sits well; near 0 it lies between two, negative in the wrong one. The average helps in comparing values of k. It prefers round clusters, so it can rate a good DBSCAN result badly. And it doesn't say if the groups are any use."
+    k: ["!(b - a)", "max(a, b)", "Near 1 good, 0 between, negative wrong", "Prefers round clusters"]
+    h: ["What's the score with a = 5 and b = 5?"]
+    fu: ["Why does it judge ring-shaped clusters badly?"]
+    m: "It says how many clusters there really are."
+
+  tq_clustering_marketing_wants_customer_segments:
+    c: [clustering]
+    d: hard
+    t: scenario
+    q: "Marketing wants \"the customer segments\". How do you go about it so that something useful comes out?"
+    a: "Ask first what'll be done differently for each group: other letters, other offers? This decides the features: buying behaviour rather than age, if offers are the aim. Few, scaled, meaningful features; logarithm for amounts. Try k from 3 to 8, look at sizes and typical members, and give plain names together with marketing. Check stability on another month. Finally test whether an action per group does better than the same for all; otherwise the segments are just a nice slide."
+    k: ["!Start with the action", "Few meaningful features, check stability", "Test the benefit"]
+    h: ["What would you do if one segment has 1% of customers?"]
+    fu: ["How do you show that the segments bring something?"]
+    m: "Run k-means on all columns and hand over the result."
+
+  tq_dimensionality_red_want_fewer_dimensions_data:
+    c: [dimensionality_reduction]
+    d: intro
+    t: scenario
+    q: "Why would you want fewer dimensions in your data?"
+    a: "To see something: 50 columns can't be drawn, two can. To calculate faster and store less. To remove noise and repetition: height in centimetres and in inches is one piece of information. And because distances mean little in very many dimensions. There are two ways: choose some columns, or make a few new ones out of all of them, as PCA does. The new ones are harder to explain, as they mix everything."
+    k: ["!Seeing, speed, less repetition", "Choose columns or make new ones", "Mixed ones are harder to explain"]
+    h: ["When would you choose columns instead of making new ones?"]
+    fu: ["What gets lost?"]
+    m: "Fewer dimensions always give a better model."
+
+  tq_dimensionality_red_ran_pca_salary_tens:
+    c: [dimensionality_reduction]
+    d: easy
+    t: debugging
+    q: "You ran PCA on salary (tens of thousands) and years of experience (0 to 40), and the first component explains 99.9%. Is that a great result?"
+    a: "No, it's only the scale: the variance of salary is a million times larger, so the first component is simply salary. PCA looks for the most variance, and that depends on the unit. Standardise first; then with two columns the shares might be 85% and 15%, which says that they're strongly related. Only when all columns have the same unit, such as pixels, may one leave it out."
+    k: ["!Largest unit dominates", "Standardise first", "Same units: may be left out"]
+    h: ["What would you get if salary were in thousands?"]
+    fu: ["What does 50:50 with two standardised columns mean?"]
+    m: "Yes, one column is enough then."
+
+  tq_dimensionality_red_many_pca_components_keep:
+    c: [dimensionality_reduction]
+    d: core
+    t: scenario
+    q: "How many PCA components do you keep?"
+    a: "Depends on the purpose. For drawing, two or three. For storing, as many as explain 95% of the variance: the cumulative curve shows it, for example 40 of 500. Ahead of a model, treat the number as a hyperparameter and choose by validation score, as variance isn't the same as usefulness: a component with 1% can hold just what separates the classes. Learn PCA only on the training data, inside the pipeline."
+    k: ["!Purpose decides", "Cumulative variance, e.g. 95%", "For models tune it by validation"]
+    h: ["Why can a small component be important?"]
+    fu: ["Where in the pipeline does PCA belong?"]
+    m: "Always two."
+
+  tq_dimensionality_red_must_not_read_sne:
+    c: [dimensionality_reduction]
+    d: core
+    t: conceptual
+    q: "What must you not read from a t-SNE or UMAP picture?"
+    a: "Distances between the clusters: far apart in the picture needn't mean very different. Sizes: a wide cloud isn't more scattered. And even the clusters: with a low perplexity, groups appear in pure noise. What they do keep is who's near whom. So try several settings and random starts, colour by known features, and confirm a group in the original data. For new points, UMAP can place them; t-SNE can't by itself."
+    k: ["!Not distances between groups, not sizes", "Groups can be made up", "Confirm in the original data"]
+    h: ["How would you check a group you see there?"]
+    fu: ["Which one can place new points?"]
+    m: "The axes show the two most important features."
+
+  tq_dimensionality_red_pca_autoencoder_compressing_data:
+    c: [dimensionality_reduction]
+    d: hard
+    t: scenario
+    q: "PCA or an autoencoder for compressing data: how do you decide?"
+    a: "PCA is linear, quick, has one best solution and is easy to turn back; it's the first thing to try. An autoencoder is a neural network that squeezes the data through a narrow layer and can follow curved structures, so it needs fewer numbers for pictures or sound. In return it needs much data, tuning and a GPU, and results differ between runs. A linear autoencoder ends up in the same space as PCA. Compare the reconstruction error at the same size."
+    k: ["!PCA linear and quick, try first", "Autoencoder for curved structure and much data", "Compare the error at equal size"]
+    h: ["What does a linear autoencoder learn?"]
+    fu: ["How do you use the reconstruction error to find unusual cases?"]
+    m: "Autoencoders are always better, since they're deep."
+
+  tq_rl_foundations_calculate_discounted_return_rewards:
+    c: [rl_foundations]
+    d: easy
+    t: scenario
+    q: "Calculate the discounted return for rewards 1, 0, 10 with gamma 0.9."
+    a: "1 + 0.9 x 0 + 0.81 x 10 = 9.1. The reward of 10 counts only 8.1, as it comes two steps later. With gamma 0 only the 1 would count, with gamma 1 the sum is 11. Calculating backwards is practical: 10, then 0 + 0.9 x 10 = 9, then 1 + 0.9 x 9 = 9.1. That's how programs do it, in a single pass."
+    k: ["!1 + 0 + 8.1 = 9.1", "Later rewards count less", "Calculate backwards"]
+    h: ["What's the return from the second step on?"]
+    fu: ["What is it with gamma 0.5?"]
+    m: "11 x 0.9 = 9.9."
+
+  tq_rl_foundations_difference_between_policy_value:
+    c: [rl_foundations]
+    d: core
+    t: conceptual
+    q: "What's the difference between a policy, a value function and a model of the environment?"
+    a: "The policy says what to do: in this state, go left. The value function says how good it is to be somewhere, or to do something there, counted over all future rewards. The model says what will happen: which state and reward follow. An agent can have one, two or all three. Q-learning has only values and derives the policy; policy gradient methods learn the policy directly; a chess program also uses the rules as its model."
+    k: ["!Policy: what to do", "Value: how good", "Model: what happens next"]
+    h: ["Which of the three does Q-learning have?"]
+    fu: ["How do you get a policy from action values?"]
+    m: "The policy is the reward function."
+
+  tq_rl_foundations_agent_learned_nothing_after:
+    c: [rl_foundations]
+    d: core
+    t: debugging
+    q: "Your agent has learned nothing after a million steps, and the reward is only given when it reaches the goal. What's the problem?"
+    a: "Sparse rewards: by chance it never reaches the goal, so all it sees are zeros. Start near the goal and move the start further away bit by bit; make the task easier and then harder; learn from examples by people; reward exploring new places. Extra rewards for progress help but are risky, as the agent may collect only these. The safe form is based on a potential: gamma x new closeness minus old closeness."
+    k: ["!Goal never found by chance", "Curriculum, demonstrations, curiosity", "Extra rewards with care"]
+    h: ["How can extra rewards be misused?"]
+    fu: ["How would you check that the environment itself works?"]
+    m: "Let it run for ten million steps."
+
+  tq_rl_foundations_reinforcement_learning_wrong_tool:
+    c: [rl_foundations]
+    d: hard
+    t: scenario
+    q: "When is reinforcement learning the wrong tool for a business problem?"
+    a: "When an action has no effect on later states: then it's a prediction or a bandit problem. When no simulator exists and mistakes are dear, as it learns from failures. When the reward can't be measured or comes a year later. When known optimisation works, such as for route plans or stock levels. It suits many repeated decisions with consequences and cheap attempts: games, robots in simulation, cooling. In most companies a forecast plus a rule is better and easier to check."
+    k: ["!No later consequences: bandit or prediction", "No simulator, dear mistakes", "Good for many cheap repeated decisions"]
+    h: ["What would you try first for stock levels?"]
+    fu: ["What makes a simulator so valuable?"]
+    m: "Reinforcement learning is the most advanced, so always use it."
+
+  tq_multi_armed_bandit_epsilon_greedy_work_weakness:
+    c: [multi_armed_bandits]
+    d: easy
+    t: scenario
+    q: "How does epsilon-greedy work, and what's its weakness?"
+    a: "With probability epsilon, for example 10%, pick an option at random, otherwise the one that has done best so far. Simple and often good enough. Weakness: it also tries clearly bad options for ever, and never stops at 10%. Remedy: let epsilon fall over time. And with random tries it makes no difference between \"bad for certain\" and \"hardly tried\"; UCB and Thompson sampling do. With 4 options and 10%, the best gets 92.5% of the tries."
+    k: ["!Random with epsilon, else the best", "Keeps trying bad options", "Decrease epsilon"]
+    h: ["Why does the best one get 92.5% and not 90%?"]
+    fu: ["What happens if epsilon is 0?"]
+    m: "Epsilon is the reward per try."
+
+  tq_multi_armed_bandit_thompson_sampling_versions_button:
+    c: [multi_armed_bandits]
+    d: core
+    t: scenario
+    q: "Explain Thompson sampling with two versions of a button."
+    a: "For each button keep a picture of its possible click rate: after 10 clicks in 100 views, probably near 10%, but uncertain. For each visitor draw one value from each picture and show the button with the higher one. Uncertain ones sometimes draw high, so they get tried; clearly worse ones hardly ever. For clicks the picture is a Beta distribution: Beta(1 + clicks, 1 + no clicks). It needs hardly any tuning and copes well with delayed feedback."
+    k: ["!Draw from each option's belief, show the highest", "Uncertain ones get tried", "Beta(1+clicks, 1+misses)"]
+    h: ["What does the distribution look like after 1,000 views?"]
+    fu: ["What happens to a clearly worse button?"]
+    m: "It shows both equally often until the test is finished."
+
+  tq_multi_armed_bandit_bandit_chose_version_first:
+    c: [multi_armed_bandits]
+    d: core
+    t: debugging
+    q: "Your bandit chose version B in the first hour and has hardly shown A since. Later it turns out that A is better. What went wrong?"
+    a: "A had bad luck with its first few views, and a greedy method never gave it another chance. Or the time of day mattered: in the morning B was better. So demand a minimum of views for each, keep some exploration for good, and let old data fade if behaviour changes. If time of day or device matters, use a contextual bandit, which takes these as inputs. In logs, save how probable each choice was, so it can be evaluated later."
+    k: ["!Too little exploration after bad luck", "Changes over the day", "Minimum tries, fading, context"]
+    h: ["Why should you log the probability of each choice?"]
+    fu: ["How do you let old data fade?"]
+    m: "Bandits don't work with websites."
+
+  tq_multi_armed_bandit_regret_mean_bandits_growth:
+    c: [multi_armed_bandits]
+    d: hard
+    t: conceptual
+    q: "What does \"regret\" mean with bandits, and what growth is good?"
+    a: "The sum of what was lost compared with always taking the best option. If the best has 10% and I show one with 7% a thousand times, the regret is 30 clicks. Fixed epsilon-greedy goes on losing at a constant rate, so regret grows linearly. UCB and Thompson sampling grow only with the logarithm of the time: they lose at first and hardly at all later, and no method can do fundamentally better. In reality the best option is unknown, so regret is measured in simulation."
+    k: ["!Loss against always the best", "Fixed epsilon: linear", "UCB, Thompson: logarithmic"]
+    h: ["How much regret does fixed epsilon collect per 1,000 views here with two versions and 10%?"]
+    fu: ["Why can't it be measured directly in production?"]
+    m: "It's the number of wrong decisions."
+
+  tq_markov_decision_pr_model_vacuum_robot_markov:
+    c: [markov_decision_processes]
+    d: easy
+    t: scenario
+    q: "Model a vacuum robot as a Markov decision process."
+    a: "States: position, battery level, which rooms are dirty. Actions: move, suck, go to the charger. Transitions: moving mostly works, sometimes it gets stuck; the battery falls. Rewards: +10 for each cleaned spot, -1 per step, -100 for an empty battery away from the charger. Discount: 0.99. Leaving out the battery would break the Markov property: the same position would be good or bad for a reason that the state doesn't show."
+    k: ["!States, actions, transitions, rewards, discount", "Battery belongs in the state", "State must contain all that matters"]
+    h: ["What happens if the -1 per step is missing?"]
+    fu: ["What else might need to be in the state?"]
+    m: "The state is only the position."
+
+  tq_markov_decision_pr_agent_controls_moving_ball:
+    c: [markov_decision_processes]
+    d: core
+    t: debugging
+    q: "Your agent controls a moving ball from single pictures and can't learn to catch it. What's missing from the state?"
+    a: "The speed and direction: one still picture doesn't show whether the ball is going up or down, so the same state needs different actions. The Markov property doesn't hold. Give it the last four pictures together, as was done for Atari games, or a network with memory, or the speed directly. General test: could a person decide with just this information? If not, something's missing from the state."
+    k: ["!Velocity isn't in one picture", "Stack several frames or add memory", "Could a person decide from it?"]
+    h: ["Why four pictures and not forty?"]
+    fu: ["When would you use a network with memory?"]
+    m: "The network needs more layers."
+
+  tq_markov_decision_pr_difference_between_state_value:
+    c: [markov_decision_processes]
+    d: core
+    t: conceptual
+    q: "What's the difference between the state value V and the action value Q, and how are they connected?"
+    a: "V(s): expected return from state s if I follow the policy. Q(s, a): the same, but first doing a and then following the policy. V is the average of the Q values, weighted by how often the policy takes each action; for the best policy it's the largest Q. Q is handy as it shows the best action without a model: simply take the largest. With V alone, one needs to know where each action leads."
+    k: ["!V: following the policy", "Q: first action a", "V is the policy's average of Q"]
+    h: ["What's V if Q is 4 and 8 and the policy picks each half the time?"]
+    fu: ["Why can't you choose an action from V alone?"]
+    m: "Q is the value of the previous state."
+
+  tq_markov_decision_pr_calculate_best_value_state:
+    c: [markov_decision_processes]
+    d: hard
+    t: optimisation
+    q: "Calculate the best value of a state where \"stay\" gives reward 1 and remains there for ever, with gamma 0.9."
+    a: "Staying: 1 + 0.9 + 0.81 + ... = 1 / (1 - 0.9) = 10. From the Bellman equation it comes directly: V = 1 + 0.9 V, so 0.1 V = 1, V = 10. If there were also \"leave\" with a single reward of 8, staying would be better; with gamma 0.8 staying is worth only 5, and leaving would be right. So the discount can turn the best decision round."
+    k: ["!1", "(1 - gamma) = 10", "From V = 1 + 0.9 V", "A different gamma can change the best action"]
+    h: ["At which gamma are both equally good?"]
+    fu: ["What happens with gamma = 1?"]
+    m: "Infinitely much, as it goes on for ever."
+
+  tq_policy_and_value_i_step_value_iteration_state:
+    c: [policy_and_value_iteration]
+    d: easy
+    t: scenario
+    q: "Do one step of value iteration: from state A you can reach the goal (reward 10, ends) or stay (reward 1). V(A) is 0 at first, gamma 0.9."
+    a: "Goal: 10 + 0 = 10. Stay: 1 + 0.9 x 0 = 1. The maximum is 10, so V(A) = 10. Next round: goal 10, stay 1 + 0.9 x 10 = 10, so equal. V stays at 10, and it has converged. One keeps going until the largest change is below a small limit. In the end read off the policy: in each state the action with the largest value."
+    k: ["!Maximum over reward plus discounted next value", "V(A) = 10", "Stop when changes are small"]
+    h: ["What if staying gave a reward of 2?"]
+    fu: ["How do you get the policy at the end?"]
+    m: "Take the average of both: 5.5."
+
+  tq_policy_and_value_i_value_iteration_always_arrive:
+    c: [policy_and_value_iteration]
+    d: core
+    t: conceptual
+    q: "Why does value iteration always arrive at the right values, whatever you start with?"
+    a: "Each round shrinks the largest error by the factor gamma: with 0.9, an error of 100 becomes at most 90, then 81. The technical word is contraction, and it has exactly one fixed point, the best values. To get from 100 to 1 takes about 44 rounds. With gamma 0.99 it's about 460, so it's slower. With gamma 1 this guarantee is gone, and one needs tasks that surely come to an end."
+    k: ["!Error shrinks by gamma each round", "One fixed point", "Slower as gamma nears 1"]
+    h: ["How many rounds do you need for 0.001 instead of 1?"]
+    fu: ["What helps when gamma is 0.999?"]
+    m: "Because it tries every policy."
+
+  tq_policy_and_value_i_policy_iteration_never_finishes:
+    c: [policy_and_value_iteration]
+    d: core
+    t: debugging
+    q: "Policy iteration never finishes: the policy jumps back and forth between two actions. Why, and how do you fix it?"
+    a: "The two actions are equally good, and tiny rounding differences make now one and now the other look better. So only change an action if it's better by more than a small amount, or keep the old one if it's among the best; or stop when the values no longer change instead of the policy. That's a known trap, even in textbook pseudocode. The theory says it finishes, as there are finitely many policies and each gets no worse."
+    k: ["!Ties between equal actions", "Only change if clearly better", "Or stop when values are stable"]
+    h: ["Why does theory promise an end?"]
+    fu: ["Where do rounding differences come from?"]
+    m: "Policy iteration doesn't converge in general."
+
+  tq_policy_and_value_i_know_full_model_warehouse:
+    c: [policy_and_value_iteration]
+    d: hard
+    t: scenario
+    q: "You know the full model of a warehouse with 1 million states. How would you still make value iteration practical?"
+    a: "Store the transitions sparsely, as each state leads to only a few others: with 5 actions and 4 followers, 20 million entries. Update in place instead of keeping two copies, which spreads news faster. Work first on the states whose value would change most (prioritised sweeping). Calculate in parallel. Start from last night's values, not from zero. If states resemble each other, combine them. From a hundred million on, one approximates the values."
+    k: ["!Sparse transitions", "In-place and prioritised updates", "Warm start"]
+    h: ["How many numbers would a full table for one action need?"]
+    fu: ["Why does starting from yesterday's values help?"]
+    m: "A million states are impossible."
+
+  tq_monte_carlo_method_first_visit_every_visit:
+    c: [monte_carlo_methods]
+    d: easy
+    t: scenario
+    q: "First-visit and every-visit Monte Carlo: what's the difference?"
+    a: "Both average the returns after visiting a state. If a state occurs twice in one episode, first-visit takes only the return from the first time, every-visit both. First-visit values are independent between episodes and right on average; every-visit has more data but slightly dependent and biased at first; both arrive at the true value. In practice every-visit is easier to extend to approximations. With short episodes that never return to a state they're the same."
+    k: ["!First only, or each occurrence", "Both converge", "Same if states never repeat"]
+    h: ["When do the two give identical results?"]
+    fu: ["Which one uses more data?"]
+    m: "Every-visit is wrong, since it counts twice."
+
+  tq_monte_carlo_method_estimate_simulation_chance_winning:
+    c: [monte_carlo_methods]
+    d: intro
+    t: scenario
+    q: "How would you estimate by simulation the chance of winning a simple dice game?"
+    a: "Play it a hundred thousand times on the computer and count: wins divided by games. That's the Monte Carlo idea, replacing a calculation by many random tries. With 100,000 games and a chance near 50%, the estimate is accurate to about 0.3 points (95%). For ten times more accuracy it needs a hundred times more games. In reinforcement learning one plays with a strategy and averages the rewards."
+    k: ["!Play often, take the share", "Accuracy about 0.3 points", "10 times more accurate: 100 times more games"]
+    h: ["How accurate is it with 1,000 games?"]
+    fu: ["When is an exact calculation better?"]
+    m: "It must be calculated, computers can't guess."
+
+  tq_monte_carlo_method_monte_carlo_estimates_jump:
+    c: [monte_carlo_methods]
+    d: core
+    t: debugging
+    q: "Your Monte Carlo estimates jump about wildly from run to run. What reduces the scatter?"
+    a: "The return of a whole episode adds up many random things. More episodes help, but only with the square root. Better: subtract a baseline, such as the usual value of the state; a smaller gamma, which cuts off the far future; compare strategies with the same random numbers, so luck hits both alike. Or switch to TD or n-step methods, which look only a few steps ahead, at the price of a small bias."
+    k: ["!Many random steps add up", "Baseline, common random numbers", "n-step or TD instead"]
+    h: ["Why do common random numbers help in a comparison?"]
+    fu: ["How many more episodes halve the scatter?"]
+    m: "Fix the random seed, then it no longer jumps."
+
+  tq_monte_carlo_method_choose_monte_carlo_learning:
+    c: [monte_carlo_methods]
+    d: hard
+    t: scenario
+    q: "When would you choose Monte Carlo over TD learning in a reinforcement learning problem?"
+    a: "When episodes are short and the result counts only at the end, as in card games. When the state doesn't show everything: Monte Carlo doesn't rely on the Markov property, as it takes real returns and not estimates of later states. When only a few states interest me: I can start there and ignore the rest. Not when tasks never end or are very long, as one learns only at the end of an episode."
+    k: ["!Short episodes", "Less reliant on the Markov property", "Not for endless tasks"]
+    h: ["Why does an incomplete state harm TD more?"]
+    fu: ["What do you do with a task that never ends?"]
+    m: "Never, TD is always better."
+
+  tq_temporal_differenc_update_reward_next_state:
+    c: [temporal_difference_learning]
+    d: easy
+    t: scenario
+    q: "Do one TD update: V(A) = 5, reward 2, next state V(B) = 10, gamma 0.9, learning rate 0.1."
+    a: "Target: 2 + 0.9 x 10 = 11. TD error: 11 - 5 = 6. New V(A) = 5 + 0.1 x 6 = 5.6. So a tenth of the way towards the target. V(B) is itself only an estimate, and that's called bootstrapping. The update works right after this step, without waiting for the end of the episode. A positive error means it went better than expected."
+    k: ["!Target 11, error 6", "V(A) = 5.6", "Uses an estimate of the next state"]
+    h: ["What's the update if B is the end of the episode?"]
+    fu: ["What does a negative TD error mean?"]
+    m: "V(A) becomes 11."
+
+  tq_temporal_differenc_temporal_difference_learning_daily:
+    c: [temporal_difference_learning]
+    d: intro
+    t: scenario
+    q: "Explain temporal-difference learning with your daily way home."
+    a: "I expect 30 minutes. After 10 minutes I'm at the station and see that the train is late; from there I now expect 35 more. So I correct at once: from the office it's more like 45, without waiting to get home. Monte Carlo would only correct after arriving, with the real total. TD learns from the difference between two estimates that follow each other, so it learns on the way."
+    k: ["!Correct the estimate on the way", "Difference between two estimates", "Monte Carlo waits until the end"]
+    h: ["What would the TD error be here in minutes?"]
+    fu: ["What if my estimate at the station is wrong?"]
+    m: "You learn only when you're at home."
+
+  tq_temporal_differenc_choose_learning_rate_learning:
+    c: [temporal_difference_learning]
+    d: core
+    t: scenario
+    q: "How do you choose the learning rate in TD learning?"
+    a: "With a constant one, such as 0.1, the value goes on swinging around the right one but follows changes; good if the environment changes. If it falls over time, for example 1 / number of visits, it settles down exactly, but later hardly learns anything new. Large at first, smaller later is a sound middle way. With a table and random rewards 0.1 is a usual beginning; with neural networks more like 0.0001. Watch the curve of the TD error."
+    k: ["!Constant: follows changes, keeps swinging", "Falling: settles", "Networks need far smaller ones"]
+    h: ["What happens with a learning rate of 1?"]
+    fu: ["What would you do if the environment changes slowly?"]
+    m: "Always 1, to learn as fast as possible."
+
+  tq_temporal_differenc_agent_values_grow_without:
+    c: [temporal_difference_learning]
+    d: hard
+    t: debugging
+    q: "Your TD agent's values grow without end. What do you check?"
+    a: "With gamma 1 and no end, the sums are really infinite. Then the end of an episode: its next value must be 0; a missing \"done\" check adds the value of a state that doesn't exist. If episodes are only cut off by a time limit, on the other hand, one should still add the next value. Then the reward's scale, and the learning rate. With networks, off-policy learning together with bootstrapping may diverge: use a target network and clip."
+    k: ["!Terminal states must have value 0", "Gamma below 1", "Target network, clipping, reward scale"]
+    h: ["What's the difference between a real end and a time limit?"]
+    fu: ["How large can values be with rewards up to 1 and gamma 0.99?"]
+    m: "Growing values mean that it's learning well."
+
+  tq_q_learning_and_sar_learning_update_reward_next:
+    c: [q_learning_and_sarsa]
+    d: easy
+    t: scenario
+    q: "Do one Q-learning update: Q(s, a) = 4, reward 1, the next state's action values are 3, 7 and 5, gamma 0.9, learning rate 0.5."
+    a: "The target uses the best next action: 1 + 0.9 x 7 = 7.3. The error is 3.3, and half of it is added: 4 + 1.65 = 5.65. SARSA would use the action that was really taken next: if this was the 3, the target is 3.7 and the new value 3.85. So the only difference is max or actual next action. That's why Q-learning can learn from old data by another policy."
+    k: ["!Target 7.3 with the maximum", "New value 5.65", "SARSA uses the action really taken"]
+    h: ["What does SARSA give if the next action is the 5?"]
+    fu: ["Why can Q-learning use someone else's data?"]
+    m: "The average of 3, 7 and 5 goes into the target."
+
+  tq_q_learning_and_sar_table_give_small_example:
+    c: [q_learning_and_sarsa]
+    d: intro
+    t: scenario
+    q: "What is a Q-table? Give a small example."
+    a: "A table with one row for each state and one column for each action; each field says how good the action is there. In a grid of 5 x 5 fields with four directions, that's 25 rows and 4 columns, so 100 numbers. At first all are 0; with each step one field gets better. To act, look at the row and take the largest number. For chess it wouldn't work, there are far too many states."
+    k: ["!State rows, action columns", "Largest value in the row", "Only for few states"]
+    h: ["How large is the table for a 10 x 10 grid?"]
+    fu: ["What do you use when there are too many states?"]
+    m: "A list of the questions that the agent asks."
+
+  tq_q_learning_and_sar_experience_replay_target_network:
+    c: [q_learning_and_sarsa]
+    d: core
+    t: conceptual
+    q: "What do experience replay and a target network do in DQN?"
+    a: "Replay: store steps in a large buffer and learn from random samples. Consecutive steps are very alike; mixing breaks this up, and each experience is used several times. Target network: a copy that's only updated now and then calculates the targets. Otherwise the network chases a goal that moves with every step. Without both, deep Q-learning often becomes unstable. The price: memory, and learning from data by older policies, which Q-learning allows."
+    k: ["!Replay mixes and reuses", "Target network keeps targets still", "Without them unstable"]
+    h: ["Why may Q-learning use old experience?"]
+    fu: ["How often would you update the copy?"]
+    m: "They make the network smaller and faster."
+
+  tq_q_learning_and_sar_action_steering_angle_between:
+    c: [q_learning_and_sarsa]
+    d: hard
+    t: optimisation
+    q: "Your action is a steering angle between -30 and 30 degrees. Why doesn't Q-learning fit directly, and what do you use?"
+    a: "It has to find the largest Q over all actions, and with a continuous angle there are endlessly many. Option one: cut into steps, for example 13 angles every 5 degrees; fine for one dimension, but with six joints 13 to the power of 6 is nearly 5 million. Option two: actor-critic methods such as DDPG, TD3 or SAC, in which a second network proposes the action and the critic rates it. PPO also works with continuous actions."
+    k: ["!Maximum over infinitely many actions", "Discretise for one dimension", "Actor-critic or PPO"]
+    h: ["How many combinations do two dimensions with 13 steps have?"]
+    fu: ["What does the actor learn from the critic?"]
+    m: "Round the angle to an integer, then it works for all."
+
+  tq_n_step_bootstrappi_calculate_step_return_rewards:
+    c: [n_step_bootstrapping]
+    d: easy
+    t: scenario
+    q: "Calculate the 2-step return: rewards 1 and 2, then a state with V = 10, gamma 0.9."
+    a: "1 + 0.9 x 2 + 0.81 x 10 = 1 + 1.8 + 8.1 = 10.9. So two real rewards and then the estimate, discounted twice. One-step TD would take 1 + 0.9 x V of the next state. Monte Carlo would only add real rewards to the end. The larger n, the less it depends on the possibly wrong estimate, and the more chance comes in."
+    k: ["!1 + 1.8 + 8.1 = 10.9", "n real rewards, then an estimate", "Between TD and Monte Carlo"]
+    h: ["What's the 1-step return if V of the next state is 9?"]
+    fu: ["What happens if the episode ends after the first step?"]
+    m: "1 + 2 + 10 = 13."
+
+  tq_n_step_bootstrappi_might_help_look_several:
+    c: [n_step_bootstrapping]
+    d: intro
+    t: scenario
+    q: "Why might it help to look several steps ahead before correcting an estimate?"
+    a: "Say a reward comes at the end of a long corridor. With one step, the news moves back by one field per run: with ten fields, it takes ten runs until the start knows of it. With five steps it moves five fields at a time, so two runs. On the other hand, each additional real step brings its chance with it, so the corrections scatter more. A middle value such as 3 to 5 is often good."
+    k: ["!News of the reward spreads faster", "More steps: more chance", "Middle values often good"]
+    h: ["How many runs does it take with n = 2?"]
+    fu: ["When is a large n harmful?"]
+    m: "Because the agent then needs less memory."
+
+  tq_n_step_bootstrappi_choose_step_learning:
+    c: [n_step_bootstrapping]
+    d: core
+    t: scenario
+    q: "How would you choose n in n-step learning?"
+    a: "It's a hyperparameter: try 1, 3, 5, 10 with several random seeds each. Rare rewards and poor early estimates speak for larger n; very random environments for smaller. With off-policy data large n gets worse, as the steps in between come from an old policy. Longer n also means waiting: the update comes n steps later. With gamma 0.99, 3 to 5 is a common start; PPO usually mixes many lengths by GAE with lambda 0.95."
+    k: ["!Tune with several seeds", "Sparse rewards: larger, much chance: smaller", "Off-policy limits it"]
+    h: ["What does lambda in GAE control?"]
+    fu: ["Why several random seeds?"]
+    m: "As large as memory permits."
+
+  tq_n_step_bootstrappi_generalised_advantage_estimation_gae:
+    c: [n_step_bootstrapping]
+    d: hard
+    t: conceptual
+    q: "What is generalised advantage estimation (GAE), and what do lambda = 0 and lambda = 1 mean?"
+    a: "The advantage says how much better an action was than usual. GAE adds up the TD errors that follow, each weighted by (gamma x lambda) to the power of its distance. Lambda 0: only the next TD error, so little scatter but dependent on the value estimate. Lambda 1: the full return minus the estimate, so no bias from later estimates but much scatter. 0.95 is usual. It's calculated backwards in one pass through the collected steps."
+    k: ["!Weighted sum of TD errors", "0: one step, 1: full return", "0.95 usual, backwards in one pass"]
+    h: ["What weight does a TD error ten steps later have with 0.99 and 0.95?"]
+    fu: ["What is an advantage of zero?"]
+    m: "Lambda is the learning rate of the critic."
+
+  tq_planning_with_mode_mean_agent_plans:
+    c: [planning_with_models]
+    d: intro
+    t: scenario
+    q: "What does it mean that an agent \"plans\"?"
+    a: "It thinks through what would happen before doing it, like a chess player: \"if I go there, they'll go here\". For this it needs a model of the world: rules, or something learned from experience. The advantage: mistakes in the head cost nothing, and it needs fewer real tries. The disadvantage: if the model is wrong, the plan is wrong too. An agent without planning reacts from habit, by what has proved itself."
+    k: ["!Trying out in the head", "Needs a model of the world", "Wrong model, wrong plan"]
+    h: ["Where does a chess program's model come from?"]
+    fu: ["When is habit better than planning?"]
+    m: "It writes a schedule for the day."
+
+  tq_planning_with_mode_model_predictive_control_everyday:
+    c: [planning_with_models]
+    d: easy
+    t: scenario
+    q: "What is model predictive control, in everyday terms?"
+    a: "Like driving in fog: look ahead as far as you see, plan the next ten steps, do only the first, then look and plan again. So mistakes in the model are corrected all the time by looking at reality. It's used for heating, cars and robots. It takes computing time in every step, and the plan's length matters: too short overlooks a wall, too long adds up model errors."
+    k: ["!Plan several steps, do one, plan again", "Corrects model errors constantly", "Length of the plan matters"]
+    h: ["Why not carry out the whole plan?"]
+    fu: ["What limits how far ahead it can plan?"]
+    m: "It predicts the model's accuracy."
+
+  tq_planning_with_mode_agent_brilliant_own_learned:
+    c: [planning_with_models]
+    d: core
+    t: debugging
+    q: "Your agent is brilliant in its own learned world model and fails in reality. Why, and what do you do?"
+    a: "It has found gaps in the model: places where the model is wrong in its favour, such as passing through a wall. The harder it optimises, the more surely it finds them. Remedies: only short imagined stretches starting from real states; several models, with a penalty where they disagree; collect new real data where the policy now goes, and train the model again; and mix in real experience. Judge the agent only in reality."
+    k: ["!Exploits errors of the model", "Short rollouts, several models", "Fresh real data"]
+    h: ["How do several models show uncertainty?"]
+    fu: ["Why do long imagined stretches get worse?"]
+    m: "Reality is too random for planning."
+
+  tq_planning_with_mode_only_real_tries_robot:
+    c: [planning_with_models]
+    d: hard
+    t: scenario
+    q: "You have only 500 real tries with a robot arm. Model-based or model-free, and how do you go about it?"
+    a: "Model-based, or start from demonstrations: model-free methods often need hundreds of thousands of tries. Learn a model with a measure of uncertainty from the first 50, plan with it, do 50 more, improve. If there's a simulator, train there with varied friction, weight and light (domain randomisation), and use the 500 for fine adjustment. Limit force and space for safety. Keep some tries for testing. And check whether ordinary control technology already solves it."
+    k: ["!Model-based or demonstrations", "Simulator with random variation", "Safety limits, tries kept for testing"]
+    h: ["What do you vary in the simulator?"]
+    fu: ["What would make you give up on learning here?"]
+    m: "Model-free, as it needs no model."
+
+  tq_time_series_foreca_forecast_mape_compare_before:
+    c: [time_series_forecasting]
+    d: easy
+    t: scenario
+    f: "forecast error"
+    q: "Your forecast's MAPE is 12%. What do you compare it with before calling it good?"
+    a: "With a simple method on the same period: the same day last week, or last year. If that gives 13%, my model brings little; if 25%, a lot. MASE does the comparison directly: my mean error divided by the naive method's, and below 1 is better. Also by horizon: tomorrow is easier than in four weeks. And with the business: does an error of 12% lead to empty shelves? Then look at too high and too low separately."
+    k: ["!Naive seasonal forecast as comparison", "MASE below 1", "By horizon and direction"]
+    h: ["What does a MASE of 0.8 mean?"]
+    fu: ["Which naive method suits daily sales?"]
+    m: "12% is a good value everywhere."
+
+  tq_time_series_foreca_trend_seasonality_before_arima:
+    c: [time_series_forecasting]
+    d: core
+    t: scenario
+    f: "trend and seasonality"
+    q: "What do you do about trend and seasonality before using ARIMA?"
+    a: "ARIMA wants a series whose mean and scatter stay the same (stationary). Trend: take differences, today minus yesterday. Seasonality: difference against the same month last year, or use SARIMA, which has this built in. If the swings grow with the level, take the logarithm first. Check with a chart and the ADF test. Don't difference too often: twice too many adds noise. At the end, turn everything back in reverse order."
+    k: ["!Difference the trend, seasonal difference", "Logarithm for growing swings", "Check stationarity, don't overdo it"]
+    h: ["How do you see from a chart that you need the logarithm?"]
+    fu: ["What does the d in ARIMA(p, d, q) mean?"]
+    m: "Remove the months that don't fit."
+
+  tq_time_series_foreca_sales_yesterday_feature_but:
+    c: [time_series_forecasting]
+    d: core
+    t: debugging
+    f: "validating without leakage"
+    q: "You use \"sales yesterday\" as a feature but must forecast 14 days ahead. What goes wrong?"
+    a: "On day 14, yesterday's sales don't exist yet. In training the feature was always there, so the result looks far too good. Either use only values at least 14 days old (lag 14, 21, 28), or one model for each horizon, or put your own forecasts back in step by step, with which errors add up. In the test, do exactly as in real life: stand on one day, forecast 14 days, then move on."
+    k: ["!Feature isn't known at the horizon", "Lags of at least 14 days", "Test as in real use"]
+    h: ["What are the advantages of one model per horizon?"]
+    fu: ["Which features are known in the future?"]
+    m: "Nothing, sales yesterday is the best feature."
+
+  tq_time_series_foreca_give_planner_forecast_uncertainty:
+    c: [time_series_forecasting]
+    d: hard
+    t: scenario
+    f: "classical versus ML forecasting"
+    q: "How do you give a planner a forecast with uncertainty, and how do you check it?"
+    a: "Give a range: \"between 80 and 130 pieces, most likely 100\", for example the 10% and 90% quantiles, by quantile regression or from past errors at the same horizon. It gets wider with distance. Check by counting: about 80% of the true values should lie within it; if it's 60%, the range is too narrow, which is the common case. For orders, name the quantile that fits the costs: 90% if an empty shelf is dear."
+    k: ["!Quantiles instead of one number", "Coverage should match", "Choose the quantile by costs"]
+    h: ["What do you do when only 60% lie within the range?"]
+    fu: ["Why does the range get wider with time?"]
+    m: "Give one number, ranges confuse people."
+
+  tq_pandas_numpy_difference_between_loc_iloc:
+    c: [pandas_numpy]
+    d: easy
+    t: scenario
+    f: "indexing and selection"
+    q: "What's the difference between loc and iloc in pandas?"
+    a: "loc picks by label, iloc by position. After sorting or filtering, the row at the top may carry the label 57: iloc[0] gives the first row, loc[0] the one labelled 0, wherever it stands, or an error if it's gone. Slices differ too: loc[\"a\":\"c\"] includes the end, iloc[0:3] doesn't. For setting values by a condition: df.loc[df.age > 60, \"group\"] = \"senior\". reset_index numbers the rows afresh."
+    k: ["!Label against position", "loc slices include the end", "Set values with loc and a condition"]
+    h: ["What does loc[0] do after filtering?"]
+    fu: ["What does reset_index do?"]
+    m: "loc is for rows, iloc for columns."
+
+  tq_pandas_numpy_pandas_shows_settingwithcopywarning_change:
+    c: [pandas_numpy]
+    d: core
+    t: debugging
+    f: "indexing and selection"
+    q: "pandas shows SettingWithCopyWarning, and your change doesn't arrive. What happened?"
+    a: "You chose twice: df[df.x > 0][\"y\"] = 1. The first part may produce a copy, and the change goes into this copy, which is thrown away at once. Do it in a single step: df.loc[df.x > 0, \"y\"] = 1. If a part is to be a table of its own, say .copy(). In pandas 3 with copy-on-write, such chained assignments never reach the original, so the habit pays off."
+    k: ["!Chained selection changes a copy", "Single step with loc", "Explicit .copy() for a separate table"]
+    h: ["When do you need .copy()?"]
+    fu: ["Why does it sometimes work by chance?"]
+    m: "It's only a warning, so ignore it."
+
+  tq_pandas_numpy_difference_between_agg_transform:
+    c: [pandas_numpy]
+    d: core
+    t: conceptual
+    f: "groupby and joins"
+    q: "What's the difference between agg and transform after a groupby in pandas?"
+    a: "agg gives one row per group: mean salary per department. transform gives a result as long as the original, with each row receiving its group's value: so one can calculate salary minus department mean in one line, without a merge. filter keeps or drops entire groups. apply can do everything but is slow, as it calls Python for every group. Note that groupby drops rows with a missing key unless dropna=False is set."
+    k: ["!agg: one row per group", "transform: same length as the original", "apply is slow; missing keys are dropped"]
+    h: ["How do you calculate each person's share of their department's salary?"]
+    fu: ["What happens to rows without a department?"]
+    m: "transform changes the column's data type."
+
+  tq_pandas_numpy_numpy_broadcasting_work_shapes:
+    c: [pandas_numpy]
+    d: hard
+    t: practical
+    f: "missing values"
+    q: "How does NumPy broadcasting work? What shapes come from (3, 1) + (4,) and from (3, 4) + (3,)?"
+    a: "Compare the shapes from the right: sizes must be equal, or one of them 1, or missing. (3, 1) and (4,): the 1 stretches to 4, the missing one to 3, giving (3, 4). (3, 4) and (3,): 4 against 3 doesn't fit, so an error; with [:, None] the second becomes (3, 1), and then it works. It copies nothing, so it's quick. Dangerous: (n,) minus (n, 1) silently gives an n x n matrix."
+    k: ["!Compare from the right, equal or 1", "(3, 4) and an error", "(n,) with (n, 1) gives n x n"]
+    h: ["What shape do (5, 1, 3) and (2, 1) give?"]
+    fu: ["How do you guard against the silent n x n?"]
+    m: "Shapes must always be the same."
