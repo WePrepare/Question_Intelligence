@@ -1,0 +1,909 @@
+# =============================================================================
+#  DEEP BANK: DevOps and cloud, run (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: devops_verbal
+provenance: generated
+items:
+  tq_kubernetes_problem_kubernetes_solve_docker:
+    c: [kubernetes]
+    d: intro
+    t: conceptual
+    f: "pods deployments and services"
+    q: "What problem does Kubernetes solve that Docker alone doesn't?"
+    a: "Docker starts a container on one machine. Kubernetes looks after many containers on many machines: I say \"three copies of this image\", and it finds room, restarts what dies, spreads requests, and replaces versions step by step. If a machine fails, it starts the copies elsewhere. It constantly compares what I want with what is. For one small app on one server that's more than it needs."
+    k: ["!Many containers on many machines", "Wanted state is compared with the real one", "Restart, spread, replace"]
+    h: ["What happens if a machine with one of three copies fails?"]
+    fu: ["When is it too much?"]
+    m: "It's a faster Docker."
+
+  tq_kubernetes_don_create_pods_directly:
+    c: [kubernetes]
+    d: easy
+    t: conceptual
+    f: "pods deployments and services"
+    q: "Why don't you create Pods directly but by a Deployment?"
+    a: "A Pod by itself isn't replaced: if its machine dies, it's gone. The Deployment says \"three of this kind\" and creates new ones through a ReplicaSet when some are missing. With a new version it swaps them gradually and can go back: kubectl rollout undo. Pods are thrown away and get new names and addresses each time. For databases there's StatefulSet with fixed names, for one on each machine DaemonSet, for a task that ends Job."
+    k: ["!Single Pod isn't replaced", "Deployment keeps the number and swaps versions", "StatefulSet, DaemonSet, Job for others"]
+    h: ["What does a Pod keep when it's replaced?"]
+    fu: ["What would you use for a log collector on every machine?"]
+    m: "Pods are only for testing."
+
+  tq_kubernetes_service_kubernetes_types:
+    c: [kubernetes]
+    d: core
+    t: conceptual
+    f: "pods deployments and services"
+    q: "What's a Service in Kubernetes, and which types are there?"
+    a: "A fixed name and address in front of Pods that come and go. It picks them by labels, such as app=web. ClusterIP: only inside the cluster, the default. NodePort: also by a port on each machine. LoadBalancer: gets an address outside from the cloud, which costs money for each. For several web services, one Ingress with rules by name and path is cheaper. Inside, one calls http://web:80, resolved by the cluster's DNS."
+    k: ["!Fixed name before changing Pods", "ClusterIP, NodePort, LoadBalancer", "Chosen by labels"]
+    h: ["How does the Service know which Pods belong to it?"]
+    fu: ["Why not a LoadBalancer for each of ten services?"]
+    m: "A Service is the program in the container."
+
+  tq_kubernetes_service_exists_pods_running:
+    c: [kubernetes]
+    d: core
+    t: debugging
+    f: "pods deployments and services"
+    q: "Your Service exists and the Pods are running, but requests get no answer. What do you check?"
+    a: "kubectl get endpoints: if it's empty, the Service finds no Pods. Then either the labels don't match the selector, or the Pods aren't ready, as the readiness check fails. If there are endpoints: is targetPort the port on which the app listens, and does it listen on 0.0.0.0 and not only on localhost? I try from another Pod with curl, first the Pod's address, then the Service. Perhaps a network policy blocks it."
+    k: ["!Look at the endpoints", "Labels and readiness", "targetPort and listening address"]
+    h: ["What does an empty list of endpoints mean?"]
+    fu: ["How do you try it from inside the cluster?"]
+    m: "Restart all Pods."
+
+  tq_kubernetes_pod_stays_pending_reasons:
+    c: [kubernetes]
+    d: core
+    t: debugging
+    f: "scheduling and resources"
+    q: "A Pod stays in \"Pending\". What are the reasons, and where do you see them?"
+    a: "kubectl describe pod, at the bottom under Events. Most often: \"Insufficient cpu\" or memory, no machine has as much free as is requested. Then lower the request if it's too high, or add machines. Also: a storage volume that isn't there or lies in another zone, a node selector that fits no machine, a taint without a toleration. Pending means that it's got no place yet, so there are no logs."
+    k: ["!Events in describe", "Requests don't fit", "Volume, selector, taints"]
+    h: ["Why does \"kubectl logs\" show nothing?"]
+    fu: ["What counts for placing: the request or real use?"]
+    m: "The image is too large."
+
+  tq_kubernetes_container_goes_memory_limit:
+    c: [kubernetes]
+    d: core
+    t: conceptual
+    f: "scheduling and resources"
+    q: "A container goes over its memory limit, and another over its CPU limit. What happens in each case?"
+    a: "Memory: it's killed, OOMKilled with code 137, and restarted, since memory can't be taken back. CPU: it's only slowed down, it gets its share and waits for the next period. So a tight CPU limit shows as odd slow answers and not as an error. Many teams set memory requests equal to limits, and for CPU only a request. The right numbers come from measuring under load."
+    k: ["!Memory: killed", "CPU: throttled", "Values from measuring"]
+    h: ["How do you see that a container's being throttled?"]
+    fu: ["What happens if there are no requests at all?"]
+    m: "Both are ended."
+
+  tq_kubernetes_difference_between_configmap_secret:
+    c: [kubernetes]
+    d: easy
+    t: scenario
+    f: "configuration and secrets"
+    q: "What's the difference between a ConfigMap and a Secret, and how safe is a Secret?"
+    a: "Both hold settings outside the image and come in as environment variables or files. ConfigMap for harmless things, Secret for passwords. By default a Secret is only base64 encoded, not encrypted: whoever may read it sees it. So: strict rights, encryption in etcd switched on, never in plain form in Git. Better still, take them from a vault with the External Secrets operator, or encrypt them for Git with SOPS or Sealed Secrets."
+    k: ["!Settings outside the image", "base64 isn't encryption", "Rights, encryption, vault"]
+    h: ["Who can read Secrets in your cluster?"]
+    fu: ["How do you get it into Git safely?"]
+    m: "A Secret is encrypted and thus safe."
+
+  tq_kubernetes_changed_configmap_but_app:
+    c: [kubernetes]
+    d: core
+    t: debugging
+    f: "configuration and secrets"
+    q: "You changed a ConfigMap, but the app still uses the old value. Why?"
+    a: "As an environment variable it's read only when the container starts. As a file it's updated after about a minute, but the app has to read it again; with subPath it isn't updated at all. So restart: kubectl rollout restart deployment web. Better: a hash of the content in the name or in an annotation of the Pod, as Helm and Kustomize do. Then every change starts a normal rollout, and one can go back."
+    k: ["!Variables only at the start", "Files later, app has to reread", "Hash triggers a rollout"]
+    h: ["When does your app read its settings?"]
+    fu: ["What advantage has a new name with each change?"]
+    m: "Kubernetes needs an hour for this."
+
+  tq_kubernetes_liveness_readiness_startup_probes:
+    c: [kubernetes]
+    d: easy
+    t: conceptual
+    f: "scaling and probes"
+    q: "What are liveness, readiness and startup probes for?"
+    a: "Liveness: is the container hanging? If it fails, it's restarted. Readiness: can it take requests now? If it fails, it gets none but keeps running. Startup: gives slow starters time before the others begin. Liveness should be simple and never check the database: if that's down, all Pods would restart, and that helps nobody. Readiness may include what it really can't do without, but with care."
+    k: ["!Liveness restarts", "Readiness takes it out of traffic", "No outside things in liveness"]
+    h: ["What happens if the liveness check asks the database?"]
+    fu: ["What do you need for an app that takes 90 seconds to start?"]
+    m: "They're three names for the same check."
+
+  tq_kubernetes_release_app_kubernetes_errors:
+    c: [kubernetes]
+    d: core
+    t: debugging
+    f: "scaling and probes"
+    q: "At each release of your app in Kubernetes there are some errors for a few seconds, though it's a rolling update. Why?"
+    a: "Two gaps. New Pods get requests before they're ready: a readiness check that's true only when it can really answer. Old Pods are ended while requests still arrive: on SIGTERM the app must finish what's running, and since the removal from the list takes a moment, a preStop with sleep 5 helps. terminationGracePeriodSeconds must be long enough. And maxUnavailable: 0. Then test it under load with a release."
+    k: ["!Readiness for new ones", "SIGTERM and preStop for old ones", "Test under load"]
+    h: ["What does your app do on SIGTERM?"]
+    fu: ["Why does a short sleep help here?"]
+    m: "Some errors are normal."
+
+  tq_kubernetes_horizontal_pod_autoscaler_work:
+    c: [kubernetes]
+    d: core
+    t: scenario
+    f: "scaling and probes"
+    q: "How does the Horizontal Pod Autoscaler work, and what has to be right for it to help?"
+    a: "It looks every 15 seconds at a figure, such as CPU at 60 percent of the request, and works out how many Pods are needed: 4 Pods at 90 percent give 6. So requests must be set, or there's no percentage. New Pods must start quickly, and there must be room, for which the Cluster Autoscaler adds machines. If the database is the limit, more Pods only make it worse. For workers, the length of the queue is the better figure."
+    k: ["!Figure against target gives the number", "Requests are needed", "Doesn't help if something else is the limit"]
+    h: ["How many Pods does it make of 4 at 90 percent?"]
+    fu: ["Which figure suits a worker on a queue?"]
+    m: "It makes the Pods larger."
+
+  tq_kubernetes_ingress_need_besides_ingress:
+    c: [kubernetes]
+    d: core
+    t: conceptual
+    f: "networking and ingress"
+    q: "What does an Ingress do, and what do you need besides the Ingress object?"
+    a: "It describes rules for HTTP from outside: shop.example.com goes to Service shop, /api to Service api, with TLS. The object alone does nothing; a controller has to carry it out, such as Traefik or the cloud provider's own. Certificates are fetched by cert-manager. So one load balancer serves many services. The newer Gateway API can do more and separates who looks after the entrance from who looks after the routes."
+    k: ["!Rules by host and path", "Needs a controller", "One entrance for many, TLS"]
+    h: ["What happens if no controller is installed?"]
+    fu: ["How do you get certificates renewed?"]
+    m: "A firewall for the cluster."
+
+  tq_kubernetes_default_pod_cluster_talk:
+    c: [kubernetes]
+    d: hard
+    t: scenario
+    f: "networking and ingress"
+    q: "By default, can any Pod in a cluster talk to any other? How do you limit that?"
+    a: "Yes, across all namespaces. With NetworkPolicies I allow only what's needed: the database takes connections only from Pods with app=api on port 5432. One begins with \"all forbidden\" in a namespace and then opens up, not forgetting DNS. The network plugin must support it, or the rules are silently without effect. So test it: a Pod that mustn't get through really can't. For encryption between them, a service mesh."
+    k: ["!All open by default", "Allow by label and port, deny first", "Plugin must support it, test"]
+    h: ["What happens if you forget to allow DNS?"]
+    fu: ["How do you prove that a rule works?"]
+    m: "Namespaces separate the network."
+
+  tq_kubernetes_kubectl_commands_app_kubernetes:
+    c: [kubernetes]
+    d: easy
+    t: scenario
+    f: "pods deployments and services"
+    q: "Which kubectl commands do you use when an app in Kubernetes isn't running properly?"
+    a: "kubectl get pods shows the state. describe pod shows events: image not found, no room, check failed. logs, and with --previous those of the crashed one before. exec -it ... -- sh to look inside, if there's a shell; otherwise kubectl debug. port-forward to call the app directly. top pod for memory and processor. In this order, mostly the first three are enough."
+    k: ["!get, describe, logs with --previous", "exec or debug, port-forward", "Usual order from outside to inside"]
+    h: ["What does --previous show?"]
+    fu: ["What does \"ImagePullBackOff\" tell you?"]
+    m: "Delete the Pod and see."
+
+  tq_kubernetes_team_four_services_users:
+    c: [kubernetes]
+    d: core
+    t: tradeoff
+    f: "pods deployments and services"
+    q: "A team of four has two services and 500 users. Kubernetes or something simpler?"
+    a: "Something simpler: a container service of the cloud, such as Cloud Run or ECS, or one server with Compose. Kubernetes needs someone who knows about upgrades, network, rights and storage, every few months anew. It's worth it with many services, several teams, or needs that simple services don't cover. If the images are built cleanly, moving later is no big thing. \"Everyone uses it\" isn't a reason; \"we have this problem\" is one."
+    k: ["!Simple service first", "Upkeep of a cluster", "Reasons: many services and teams"]
+    h: ["Who upgrades the cluster?"]
+    fu: ["What would be a real reason for you?"]
+    m: "Kubernetes from the start, for later."
+
+  tq_kubernetes_keep_machine_failure_taking:
+    c: [kubernetes]
+    d: core
+    t: scenario
+    f: "scheduling and resources"
+    q: "How do you keep a machine failure from taking down all copies of your app at once?"
+    a: "Spread them: topologySpreadConstraints or anti-affinity, so that the copies lie on different machines and zones. Without this, all three may by chance be on one. A PodDisruptionBudget says that during maintenance at least two must stay. At least two or three copies, and enough free room on the others. Then try it: drain a machine and see if users notice something."
+    k: ["!Spread over machines and zones", "Disruption budget for maintenance", "Try it out"]
+    h: ["Where are your three copies right now?"]
+    fu: ["What's not covered by a disruption budget?"]
+    m: "Kubernetes spreads them evenly, always."
+
+  tq_kubernetes_run_database_kubernetes_should:
+    c: [kubernetes]
+    d: hard
+    t: scenario
+    f: "configuration and secrets"
+    q: "How do you run a database in Kubernetes, and should you?"
+    a: "Possible with a StatefulSet: fixed names, a volume of its own for each, start in order. But then come backups, failover, upgrades, and that's the hard part. An operator such as CloudNativePG does much of it. If the cloud has a managed database, I take that nearly always, and leave the cluster for things without state. Within the cluster for tests, or if there's no choice. Then I practise restoring before it counts."
+    k: ["!StatefulSet with volumes", "Operator for running it", "Managed service mostly better"]
+    h: ["What happens to the data if the Pod moves to another machine?"]
+    fu: ["When have you last tested restoring?"]
+    m: "A Deployment with three copies of PostgreSQL."
+
+  tq_kubernetes_namespaces_kubernetes_don_they:
+    c: [kubernetes]
+    d: core
+    t: conceptual
+    f: "pods deployments and services"
+    q: "What do namespaces in Kubernetes do, and what don't they do?"
+    a: "They divide a cluster by names: team-a, staging. Names must be unique only inside. Rights can be given per namespace, and quotas for CPU and memory set. They don't separate the network, and all share the same machines and the same version of Kubernetes. So production and testing are better in two clusters if a mistake would be dear. Some things, such as machines and volumes, belong to no namespace at all."
+    k: ["!Divide names, rights, quotas", "No network separation", "Production rather in its own cluster"]
+    h: ["How does a Pod reach a Service in another namespace?"]
+    fu: ["What could a test do to production in the same cluster?"]
+    m: "A namespace is a virtual machine."
+
+  tq_kubernetes_helm_rather_kustomize:
+    c: [kubernetes]
+    d: core
+    t: scenario
+    f: "configuration and secrets"
+    q: "What's Helm, and when would you rather use Kustomize?"
+    a: "Helm: packages with templates and values, versions, and one command to install and go back. Good for foreign software, such as Prometheus, with 50 settings. Kustomize: normal YAML files as a base and small changes for each environment on top, without a template language; it's built into kubectl. Good for own services with few differences. Templates with many ifs become hard to read. Both should be applied from Git and not by hand."
+    k: ["!Helm: packages with values", "Kustomize: base plus changes", "From Git"]
+    h: ["How many settings differ between staging and production?"]
+    fu: ["What does \"helm template\" show you?"]
+    m: "Helm is needed to use Kubernetes."
+
+  tq_kubernetes_cluster_costs_dollars_month:
+    c: [kubernetes]
+    d: hard
+    t: optimisation
+    f: "scheduling and resources"
+    q: "Your cluster costs 9,000 dollars a month, and the machines are used at 15 percent. What do you do?"
+    a: "What's reserved costs, not what's used. So compare requests with real use over two weeks and lower them, the largest first; the Vertical Pod Autoscaler makes suggestions. Then the cluster autoscaler can remove machines, or Karpenter picks fitting ones. Test environments are off at night. Work that can be interrupted goes on spot machines. Look at cost per team with Kubecost or OpenCost. Not everything to the edge: peaks and failures need room."
+    k: ["!Requests far above use", "Fewer, fitting machines", "Spot, nights off, cost per team"]
+    h: ["What does the scheduler go by: use or requests?"]
+    fu: ["How much spare room do you keep?"]
+    m: "Take smaller limits for all."
+
+  tq_kubernetes_pod_shows_crashloopbackoff_word:
+    c: [kubernetes]
+    d: core
+    t: debugging
+    f: "scaling and probes"
+    q: "A Pod shows \"CrashLoopBackOff\". What does the word mean, and what are the usual causes?"
+    a: "The container ends again and again, and Kubernetes waits longer before each new try, up to five minutes. So it's a symptom and not the cause. logs --previous mostly shows it: a missing setting, wrong password, database not reachable. Other causes: a program that's simply finished, a liveness check that's too strict, OOMKilled, a wrong command. The exit code in describe helps: 1 is an error of the app, 137 killed, 0 finished."
+    k: ["!Restart with growing waits", "logs --previous and exit code", "Setting, check, memory, finished program"]
+    h: ["What does exit code 0 tell you here?"]
+    fu: ["Why does it wait longer and longer?"]
+    m: "The machine is broken."
+
+  tq_kubernetes_three_teams_should_share:
+    c: [kubernetes]
+    d: hard
+    t: design
+    f: "networking and ingress"
+    q: "Three teams should share one cluster. What do you set up?"
+    a: "A namespace per team, with rights only for their own by RBAC and groups from the company login. Quotas for CPU and memory, and default values for Pods without requests. Network: closed by default. Rules for Pods: no root, no access to the host, images only from our registry, checked by Pod Security Admission or Kyverno. A template for a new service with everything in it. Changes through Git. And one person or team who's responsible for the platform."
+    k: ["!Namespace, rights, quotas", "Closed network, rules for Pods", "Template and Git"]
+    h: ["What happens if one team has a memory leak?"]
+    fu: ["What do you do if a team needs an exception?"]
+    m: "All get cluster-admin, that's quickest."
+
+  tq_linux_fundamentals_rwxr_mean_linux_file:
+    c: [linux_fundamentals]
+    d: intro
+    t: conceptual
+    f: "files and permissions"
+    q: "What does -rwxr-x--- mean on a Linux file?"
+    a: "The first character is the kind: a dash for a file, d for a directory. Then three groups: the owner may read, write and execute; the group read and execute; all others nothing. As a number, 750, with 4 for reading, 2 for writing, 1 for executing. chmod 750 file sets it, chown the owner. For a directory, x means that one may enter it, and r that one may list it."
+    k: ["!Owner, group, others", "750 = 7, 5, 0", "x on a directory: enter"]
+    h: ["What does 644 mean?"]
+    fu: ["What can you do with a directory that has r but not x?"]
+    m: "rwx stands for the name of the owner."
+
+  tq_linux_fundamentals_chmod_bad_answer_permission:
+    c: [linux_fundamentals]
+    d: easy
+    t: conceptual
+    f: "files and permissions"
+    q: "Why is chmod 777 a bad answer to \"permission denied\"?"
+    a: "Then everybody on the system may change the file and run it, also a program that's been broken into. And often it hides the real cause: wrong owner, or a missing x on a directory above. I look with ls -l and namei -l at who owns it and who needs access, then chown or a common group. SSH even refuses to work if the key file is open to all. 777 is seldom ever right."
+    k: ["!All may change and run it", "Find the right owner or group", "Look at directories above"]
+    h: ["Under which user does your web server run?"]
+    fu: ["What does SSH say about a key with 644?"]
+    m: "It's all right on your own server."
+
+  tq_linux_fundamentals_looking_all_files_var:
+    c: [linux_fundamentals]
+    d: easy
+    t: scenario
+    f: "files and permissions"
+    q: "You're looking for all files over 100 MB under /var. How do you do that on the command line?"
+    a: "find /var -xdev -type f -size +100M -exec ls -lh {} + . Or by directory: du -h --max-depth=1 /var | sort -h, and then go on into the largest. -xdev stays on this file system. If df shows full but du finds little, a deleted file is still being held open: lsof +L1 shows which process, and restarting it frees the space. inodes can also run out: df -i."
+    k: ["!find with -size", "du and sort", "Deleted but open files, inodes"]
+    h: ["What if df and du say different things?"]
+    fu: ["What uses up inodes?"]
+    m: "ls -R /var and read."
+
+  tq_linux_fundamentals_disk_full_delete_log:
+    c: [linux_fundamentals]
+    d: core
+    t: debugging
+    f: "files and permissions"
+    q: "The disk is full, you delete a 20 GB log file, but df still shows 100 percent. Why?"
+    a: "A process still has the file open. rm removes only the name; the space becomes free when nobody holds it any more. lsof +L1 shows deleted files that are open. Restart the process or make it reopen its log. Next time, empty the file rather than delete it: truncate -s 0 app.log. And so that it doesn't come back: logrotate, with a limit on size and number."
+    k: ["!Name gone, file still open", "lsof +L1, restart", "truncate and logrotate"]
+    h: ["Who's holding the file?"]
+    fu: ["What does logrotate do?"]
+    m: "df needs some hours to notice."
+
+  tq_linux_fundamentals_process_top_kill:
+    c: [linux_fundamentals]
+    d: easy
+    t: conceptual
+    f: "processes and services"
+    q: "What's a process, and what do ps, top and kill do?"
+    a: "A running program with its own number, the PID, owner and memory. ps aux lists all at this moment, top or htop shows continuously who uses the most. kill sends a signal: by default SIGTERM, \"please stop\", which the program can use to tidy up. kill -9 (SIGKILL) ends it at once and can't be caught, so files may be left half written. So first without -9, wait, and only then with it."
+    k: ["!Running program with a PID", "ps and top show, kill sends a signal", "TERM first, then KILL"]
+    h: ["What can a program do on SIGTERM?"]
+    fu: ["Which process can't even be ended with -9?"]
+    m: "kill always ends a program at once."
+
+  tq_linux_fundamentals_systemd_make_app_start:
+    c: [linux_fundamentals]
+    d: core
+    t: conceptual
+    f: "processes and services"
+    q: "What does systemd do, and how do you make your app start by itself after a reboot?"
+    a: "It's the first process and starts and watches all services. I write /etc/systemd/system/app.service with ExecStart, User, WorkingDirectory, Restart=on-failure and After=network-online.target. Then systemctl daemon-reload, systemctl enable --now app. enable means \"at each start\", start only \"now\". systemctl status shows the state, journalctl -u app -f the output. It should run as its own user and not as root."
+    k: ["!Service file with ExecStart, User, Restart", "enable against start", "journalctl for the output"]
+    h: ["What happens after a reboot if you only used start?"]
+    fu: ["What does Restart=on-failure do?"]
+    m: "Put it in .bashrc."
+
+  tq_linux_fundamentals_start_program_ssh_close:
+    c: [linux_fundamentals]
+    d: easy
+    t: scenario
+    f: "processes and services"
+    q: "You start a program over SSH, close the laptop, and it's gone. Why, and what do you do?"
+    a: "When the connection closes, the shell sends SIGHUP to its children, and they end. For a one-off thing: tmux, then I can come back to it later, even from another computer. nohup ./job > log 2>&1 & also works. For something that should run all the time, neither is right but a systemd service, which restarts it. For a long migration I always start tmux first, before I type anything."
+    k: ["!SIGHUP when the connection closes", "tmux or nohup", "Permanent: systemd"]
+    h: ["What can tmux do that nohup can't?"]
+    fu: ["How do you find a job again that you started with nohup?"]
+    m: "The server switches off with you."
+
+  tq_linux_fundamentals_shell:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "shell scripting"
+    q: "What do |, >, >> and 2>&1 do in the shell?"
+    a: "| passes the output of one program on as input to the next: ps aux | grep nginx. > writes into a file and replaces its content, >> appends. 2> is for error messages, and 2>&1 sends them to where the normal output goes. So command > all.log 2>&1 has both in the file; the other way round, 2>&1 > all.log, the errors stay on the screen, as it's read from left to right."
+    k: ["!Pipe, replace, append", "2 is the error output", "Order counts"]
+    h: ["What's in the file after two runs with >?"]
+    fu: ["What does tee do?"]
+    m: "> and >> are the same."
+
+  tq_linux_fundamentals_set_euo_pipefail_start:
+    c: [linux_fundamentals]
+    d: core
+    t: practical
+    f: "shell scripting"
+    q: "What does \"set -euo pipefail\" at the start of a shell script do?"
+    a: "-e: stop at the first command that fails, in place of going on. -u: an unknown variable is an error, so rm -rf \"$DIR/\" with an empty DIR doesn't go wild. pipefail: a pipe counts as failed if any part fails and not only the last. It isn't a full protection: -e doesn't work inside an if, for example. In addition: quote variables, shellcheck, and trap for tidying up."
+    k: ["!Stop at errors, unknown variables, in pipes", "Protects from rm with an empty variable", "Not in every place"]
+    h: ["What would rm -rf \"$DIR/\" do with an empty DIR?"]
+    fu: ["What does shellcheck find?"]
+    m: "It makes the script faster."
+
+  tq_linux_fundamentals_write_words_liner_finds:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "shell scripting"
+    q: "Write in words a one-liner that finds the ten IP addresses with the most requests in a web server's log."
+    a: "awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10. awk takes the first column, sort puts equal ones next to each other, as uniq only counts neighbours, uniq -c counts, sort -rn sorts by number from the top, head takes ten. For a compressed log, zcat. For only the errors, first awk '$9 >= 500'. With very large files, counting in awk itself is quicker, since it needs no sorting."
+    k: ["!Column, sort, uniq -c, sort -rn, head", "uniq needs sorted input", "Filter before"]
+    h: ["Why does sort come before uniq?"]
+    fu: ["How do you take only answers with 500?"]
+    m: "Open it in Excel."
+
+  tq_linux_fundamentals_commands_server_port_reached:
+    c: [linux_fundamentals]
+    d: easy
+    t: scenario
+    f: "networking tools"
+    q: "Which commands tell you if a server's port can be reached and what's listening on it?"
+    a: "On the server: ss -tlnp shows which process listens on which port and address. If it says 127.0.0.1:8080, it can be reached only from the server itself; 0.0.0.0 means from everywhere. From outside: nc -zv host 8080 or curl -v. \"refused\": nobody's listening; no answer: probably a firewall. dig host for the name, ip a for addresses, traceroute for the way. So one works from one end to the other."
+    k: ["!ss -tlnp on the server", "nc or curl from outside", "Refused against no answer"]
+    h: ["What does 127.0.0.1:8080 in the list mean?"]
+    fu: ["What do you check if the name points to the wrong address?"]
+    m: "ping shows if the port's open."
+
+  tq_linux_fundamentals_set_ssh_access_safely:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "networking tools"
+    q: "How do you set up SSH access safely?"
+    a: "Keys in place of passwords: ssh-keygen -t ed25519 with a passphrase, and the public part to ~/.ssh/authorized_keys. In sshd_config: PasswordAuthentication no, PermitRootLogin no. Access only from known addresses or through a VPN. Each person has their own key and account, so that one can be taken away. Before closing the session I test in a second window whether I still get in. Changing the port only makes the log quieter."
+    k: ["!Keys, no passwords, no root", "Own key per person", "Test in a second window"]
+    h: ["Why keep the first window open?"]
+    fu: ["How do you take access away from someone who's leaving?"]
+    m: "A long password for root."
+
+  tq_linux_fundamentals_load_average_mean_machine:
+    c: [linux_fundamentals]
+    d: core
+    t: conceptual
+    f: "logs and troubleshooting"
+    q: "What does \"load average: 8.0, 4.0, 1.0\" mean on a machine with four cores?"
+    a: "The average number of processes that were running or waiting, over 1, 5 and 15 minutes. With four cores, 4 means fully used. 8 means that half are waiting, and the order shows that it's rising quickly. On Linux, waiting for the disk counts as well, so a high value with an idle processor points to the disk: see vmstat or iostat. Compare with the number of cores (nproc), or the figure says nothing."
+    k: ["!Running and waiting processes", "Compare with the cores", "Disk waits count on Linux"]
+    h: ["Is it getting better or worse here?"]
+    fu: ["What does it mean if the processor is idle at a load of 8?"]
+    m: "8 percent of the processor."
+
+  tq_linux_fundamentals_server_slow_free_shows:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "logs and troubleshooting"
+    q: "A server's slow, and \"free -h\" shows hardly any free memory. Is it short of memory?"
+    a: "Not necessarily: Linux uses free memory for files it has read and gives it back when needed. The column \"available\" counts. Really short is when available is near zero and swapping is going on: vmstat 1 shows movement under si and so. In dmesg you find \"Out of memory: Killed process\", and then the kernel has already ended something. ps aux --sort=-%mem | head shows the largest."
+    k: ["!\"available\" counts, not \"free\"", "Swapping in vmstat", "OOM entries in dmesg"]
+    h: ["What's in the memory shown under buff/cache?"]
+    fu: ["What does the kernel do when really nothing's left?"]
+    m: "Yes, buy more memory at once."
+
+  tq_linux_fundamentals_find_logs_linux_server:
+    c: [linux_fundamentals]
+    d: easy
+    t: scenario
+    f: "logs and troubleshooting"
+    q: "Where do you find logs on a Linux server, and how do you search them?"
+    a: "journalctl for all services under systemd: -u nginx for one, --since \"1 hour ago\", -p err only errors, -f to follow. Many programs also write to /var/log, such as nginx/access.log and error.log, or auth.log for logins. grep -C 3 shows lines around the hit, zgrep looks into compressed ones. dmesg for the kernel: disks, memory. I begin with the time at which the trouble began, not with the word \"error\"."
+    k: ["!journalctl with filters", "/var/log", "Start with the time"]
+    h: ["How do you see only the last ten minutes of one service?"]
+    fu: ["Where do you see failed logins?"]
+    m: "Everything's in /var/log/errors."
+
+  tq_linux_fundamentals_script_works_run_but:
+    c: [linux_fundamentals]
+    d: core
+    t: debugging
+    f: "shell scripting"
+    q: "A script works when you run it, but not from cron. What are the usual reasons?"
+    a: "cron starts with a nearly empty environment: another PATH, none of my variables, another working directory, often sh and not bash. So use full paths, set variables in the script, cd at the start. Output is lost: >> /var/log/job.log 2>&1. It may run as another user without the rights. And the time zone of the server is often UTC. I test with env -i /bin/sh -c \"...\" . systemd timers are easier to look at."
+    k: ["!Other PATH, folder, variables", "Write the output to a log", "User and time zone"]
+    h: ["Which PATH does cron have?"]
+    fu: ["How do you see if it ran at all?"]
+    m: "cron only runs at night."
+
+  tq_linux_fundamentals_should_sudo_not_log:
+    c: [linux_fundamentals]
+    d: easy
+    t: scenario
+    f: "processes and services"
+    q: "Why should you use sudo and not log in as root?"
+    a: "With sudo, each such command is recorded under my name, and only single steps have full rights, so a typing error does less harm. One can allow exactly what someone needs: only restart nginx. There's no shared root password that someone who's left still knows. Whoever has full sudo is root in fact, so the list is kept short. visudo checks the file before saving, so one doesn't lock oneself out."
+    k: ["!Recorded by person", "Only single commands with full rights", "Can be limited"]
+    h: ["What stands in the log after a sudo?"]
+    fu: ["Why edit the file only with visudo?"]
+    m: "sudo is quicker."
+
+  tq_linux_fundamentals_server_doesn_react_anything:
+    c: [linux_fundamentals]
+    d: hard
+    t: debugging
+    f: "logs and troubleshooting"
+    q: "A server doesn't react to anything for some seconds, again and again. top shows a high \"wa\". What do you do?"
+    a: "wa is time spent waiting for the disk. iotop or pidstat -d shows which process reads or writes so much, iostat -x how busy the disk is and how long an access takes. Often it's a backup, a log, a database without an index, or swapping since memory's short. In the cloud, the disk may have used up its credit: the graphs of the provider show it. Then move the job, limit it with ionice, or take a quicker disk."
+    k: ["!wa: waiting for the disk", "iotop, iostat -x", "Backup, swap, cloud limits"]
+    h: ["Which process writes the most?"]
+    fu: ["How would you tell swapping from normal reading?"]
+    m: "Kill the process with the most CPU."
+
+  tq_linux_fundamentals_copy_folder_another_server:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "networking tools"
+    q: "How do you copy a 50 GB folder to another server if the connection breaks off now and then?"
+    a: "rsync -avP --partial source/ user@host:/target/. After a break I start it again, and it goes on where it was, sending only what's missing. In tmux, so that it goes on without me. With --bwlimit so as not to fill the line. A slash at the end of the source means the content and not the folder itself. At the end once more with --checksum -n to see if there are differences. scp would start from the beginning each time."
+    k: ["!rsync goes on after a break", "In tmux, with a limit", "Check at the end"]
+    h: ["What does the slash at the end of the source change?"]
+    fu: ["What would you do if the files are changing meanwhile?"]
+    m: "scp -r, and again if it breaks off."
+
+  tq_linux_fundamentals_environment_variables_set_just:
+    c: [linux_fundamentals]
+    d: easy
+    t: conceptual
+    f: "shell scripting"
+    q: "What are environment variables, and how do you set one for just one command, for the session, and permanently?"
+    a: "Named values that a process gets from its parent: PATH, HOME. For one command: DEBUG=1 ./app. For this shell and what's started from it: export DEBUG=1. For each of my shells: into ~/.bashrc. For a service: Environment= or EnvironmentFile= in the systemd file, since that doesn't read .bashrc. A child can't change the parent's. Other users see little, but root sees all, so they aren't a safe for secrets."
+    k: ["!Passed from parent to child", "Before the command, export, .bashrc", "Services have their own"]
+    h: ["Why does your service not see what's in .bashrc?"]
+    fu: ["What's the effect of \"export\" in a script after it's finished?"]
+    m: "They apply to all users at once."
+
+  tq_linux_fundamentals_give_three_people_write:
+    c: [linux_fundamentals]
+    d: core
+    t: scenario
+    f: "files and permissions"
+    q: "How would you give three people write access to a common folder without letting everybody in?"
+    a: "Create a group, groupadd web, and put the three in it: usermod -aG web ann. Then chgrp -R web /srv/site and chmod 2770. The 2 (setgid) makes new files belong to the group too. If new files aren't writable for the group, it's the umask. The three must log in again to be in the group. For finer rules there are ACLs: setfacl. The -a with usermod matters, or the other groups are gone."
+    k: ["!Group with rights", "setgid for new files", "-aG, and log in again"]
+    h: ["What does the 2 in 2770 do?"]
+    fu: ["What happens with usermod -G without -a?"]
+    m: "chmod 777, it's only three people."
+
+  tq_ci_cd_difference_between_continuous_integration:
+    c: [ci_cd]
+    d: intro
+    t: conceptual
+    f: "what a pipeline does on each commit"
+    q: "What's the difference between continuous integration, delivery and deployment?"
+    a: "Integration: all merge their work often, at least daily, and each time a machine builds and tests it. Delivery: each version that's passed could go live at any time, and a person presses the button. Deployment: it goes live by itself without a button. Each step needs trust in the tests of the one before. Many teams are happy with delivery. The benefit: small changes, so few surprises, and mistakes are found quickly."
+    k: ["!Merge and test often", "Delivery: ready, button", "Deployment: by itself"]
+    h: ["Who presses the button in your team?"]
+    fu: ["What do you need before you can do without it?"]
+    m: "CI is a server with Jenkins."
+
+  tq_ci_cd_order_put_steps_pipeline:
+    c: [ci_cd]
+    d: easy
+    t: scenario
+    f: "what a pipeline does on each commit"
+    q: "In which order do you put the steps of a pipeline, and why?"
+    a: "What's quick and often fails comes first: format and linter in seconds, then types and unit tests, then building the image, then tests with a database, then a few in the browser. So most mistakes are reported in two minutes. What doesn't depend on each other runs at the same time. After merging: deploy to staging, a short check, production. Slow ones, such as load tests, at night. Every step has a time limit."
+    k: ["!Quick and frequent failures first", "Parallel where possible", "Slow ones at night"]
+    h: ["How long until a developer hears of a typing error?"]
+    fu: ["What must run before merging, in any case?"]
+    m: "Deploy first, then test."
+
+  tq_ci_cd_must_fulfilled_pipeline_before:
+    c: [ci_cd]
+    d: core
+    t: scenario
+    f: "stages and gates"
+    q: "What must be fulfilled in your pipeline before something goes to production?"
+    a: "Tests green on the merged state, one review by another person, a scan for known holes and secrets, the image signed or at least from our own build. Then staging with a few real calls. The change to the database is compatible with the old version. For risky things an approval by someone named. After the release the pipeline watches the error rate for some minutes and goes back by itself. Each gate has a reason, or it's removed."
+    k: ["!Tests, review, scans", "Staging check, approval by risk", "Watching afterwards"]
+    h: ["Which gate has never stopped anything?"]
+    fu: ["What do you do in an emergency at night?"]
+    m: "A meeting on Thursday."
+
+  tq_ci_cd_pipeline_red_main_but:
+    c: [ci_cd]
+    d: core
+    t: debugging
+    f: "stages and gates"
+    q: "A pipeline is red on main, but the tests were green on the branch. How can this be?"
+    a: "The branch was behind: someone else's change was merged meanwhile, and the two don't fit together, though Git saw no conflict. Or main runs more tests, has other secrets, or a test depends on the time of day. Remedy: branches must be up to date before merging, or a merge queue, which tests each together with those before it. First, though, make main green: revert, then search calmly."
+    k: ["!Two changes that don't fit together", "Merge queue", "Revert first"]
+    h: ["What did the branch not have in it?"]
+    fu: ["What does a merge queue cost?"]
+    m: "Start it again until it's green."
+
+  tq_ci_cd_deal_secrets_pipeline_such:
+    c: [ci_cd]
+    d: core
+    t: scenario
+    f: "artefacts and environments"
+    q: "How do you deal with secrets in a pipeline, such as the access to the cloud?"
+    a: "Best none that last: with OIDC, GitHub gets a short-lived token from the cloud for this one job, tied to repository and branch. Otherwise as secrets of the platform, only for the environment that needs them. They mustn't be in the log or in the image. Pull requests from forks don't get any. Foreign actions are pinned to a hash and not a tag, as they run with my rights. If something leaks: change it at once."
+    k: ["!Short-lived tokens by OIDC", "Only for the needed environment", "Forks none, pin foreign actions"]
+    h: ["What can a foreign action see in your pipeline?"]
+    fu: ["What would you do if a key showed up in the log?"]
+    m: "In a file .env in the repository."
+
+  tq_ci_cd_name_versions_artefact_know:
+    c: [ci_cd]
+    d: core
+    t: conceptual
+    f: "artefacts and environments"
+    q: "How do you name versions of an artefact so that you know later what's running?"
+    a: "By the commit: the image gets the Git hash as its tag, web:3f2a9c1, and never overwrites one. In addition perhaps a readable version, 2.4.1. The app gives it on /version and in each log line. So from an error in production I get to the exact code in a minute. latest says nothing. For libraries semantic versioning: the first number for breaking changes, the second for additions, the third for fixes."
+    k: ["!Commit hash as an unchangeable tag", "App shows its version", "Semantic versions for libraries"]
+    h: ["How do you find out right now what's running in production?"]
+    fu: ["What does a change from 2.4.1 to 3.0.0 mean?"]
+    m: "Always \"latest\", so it's always up to date."
+
+  tq_ci_cd_works_staging_fails_production:
+    c: [ci_cd]
+    d: core
+    t: debugging
+    f: "artefacts and environments"
+    q: "It works in staging and fails in production, with the same image. Where do you look?"
+    a: "The image is the same, so it's what's around it: settings and secrets, amount and kind of data, versions of the database, network rules, rights, the number of copies, real load. I compare the settings of both by a list. Then make staging more like production: created from the same code, with a similar amount of invented data. What can never be the same is real users, so release in small steps and watch."
+    k: ["!Surroundings differ: settings, data, rights, load", "Create both from the same code", "Small steps"]
+    h: ["Which differences do you know of already?"]
+    fu: ["How many rows does staging have, compared with production?"]
+    m: "Then the image must be different after all."
+
+  tq_ci_cd_pipeline_takes_minutes_building:
+    c: [ci_cd]
+    d: hard
+    t: optimisation
+    f: "keeping the pipeline fast"
+    q: "Your pipeline takes 30 minutes. Building the image takes 12, tests 15, the rest 3. What do you do first?"
+    a: "Run build and tests side by side: then it's 15 and 3, so 18 minutes. Then divide the tests over four machines: about four minutes plus overhead, and now the build with 12 is the longest. There the cache for layers and packages helps, perhaps to three. So always the longest chain first, and measure after every step. Buying faster machines comes last. Below ten minutes people wait for it, above they start something else."
+    k: ["!Side by side: 18 minutes", "Split tests, then cache the build", "Always the longest chain"]
+    h: ["What's the longest chain after each step?"]
+    fu: ["How much would halving the \"rest\" bring?"]
+    m: "Leave out tests."
+
+  tq_ci_cd_pipeline_fails_once_ten:
+    c: [ci_cd]
+    d: core
+    t: debugging
+    f: "keeping the pipeline fast"
+    q: "Your pipeline fails about once in ten runs, for reasons that have nothing to do with the change. What does that do to the team, and what do you do?"
+    a: "People press \"again\" without reading, and so real errors slip through. I collect the failures of the last weeks and sort them: a test that depends on time, a download from the internet, too little memory. The most frequent first. Flaky tests go into a separate group that doesn't block, with a name and a date for repair. Repeating automatically only for downloads. Own copies of packages. Each week the rate is looked at."
+    k: ["!Red loses its meaning", "Sort causes, most frequent first", "Separate flaky ones with an owner"]
+    h: ["How often do people press \"again\" in your team?"]
+    fu: ["When is repeating automatically all right?"]
+    m: "That's normal with computers."
+
+  tq_ci_cd_set_pipeline_repository_ten:
+    c: [ci_cd]
+    d: core
+    t: scenario
+    f: "what a pipeline does on each commit"
+    q: "How would you set up a pipeline in a repository that has ten services?"
+    a: "Only build and test what's changed: by path, or with a tool such as Nx, Turborepo or Bazel that knows the dependencies. If the common library changes, then all that use it. One template for all, so that ten don't drift apart. Each service has its own version and can go live by itself. On main at night, everything once, in case the detection missed something."
+    k: ["!Only what's affected", "Common template", "Each can be released alone"]
+    h: ["What happens when the common library changes?"]
+    fu: ["How do you notice that the detection is wrong?"]
+    m: "Always build all ten, to be safe."
+
+  tq_ci_cd_smoke_test_after_release:
+    c: [ci_cd]
+    d: easy
+    t: scenario
+    f: "stages and gates"
+    q: "What's a \"smoke test\" after a release, and what would it check?"
+    a: "A few quick calls that show if the most important thing works at all: start page answers, login with a test user works, a read from the database, the version's the right one. In a minute, against the real environment, without leaving anything behind. If it fails, the pipeline goes back by itself. It doesn't replace the other tests; it finds what only exists there: missing settings, rights, certificates."
+    k: ["!Few quick calls against the real thing", "Finds missing settings and rights", "Failure means going back"]
+    h: ["Which three calls would you take?"]
+    fu: ["What mustn't it do in production?"]
+    m: "A test for heavy load."
+
+  tq_ci_cd_should_production_live_itself:
+    c: [ci_cd]
+    d: core
+    t: tradeoff
+    f: "stages and gates"
+    q: "Should production go live by itself after green tests, or should someone press a button?"
+    a: "By itself if the tests are trustworthy, changes are small, and one notices errors within minutes and can go back. That brings discipline: nothing half-finished gets in. A button if there are fixed times, a law that demands approval, or trust in the tests isn't there yet. A button pressed without looking is only a delay. A middle way: by itself to five percent of users, further only with good figures."
+    k: ["!By itself with good tests and quick rollback", "Button for legal or timing reasons", "Gradual as a middle way"]
+    h: ["What does the person look at before pressing?"]
+    fu: ["What's missing in your team for doing it without?"]
+    m: "A button is always safer."
+
+  tq_ci_cd_colleague_builds_releases_laptop:
+    c: [ci_cd]
+    d: core
+    t: design
+    f: "artefacts and environments"
+    q: "A colleague builds releases on their laptop and copies them to the server by hand. How do you persuade them to change?"
+    a: "Not with a lecture but with a case: \"last week the uncommitted file was in the release, and nobody could rebuild it.\" What if they're on holiday? I offer to build it with them in an afternoon: the same commands, just written in a file and run on a server. First only build, copying stays as it is. When that runs well, the copying too. The gain for them: no more \"can you quickly release for me?\"."
+    k: ["!Name real risks", "Small steps, together", "Benefit for the person"]
+    h: ["What happens when the laptop breaks?"]
+    fu: ["What would be the first small step?"]
+    m: "Forbid it and block access."
+
+  tq_ci_cd_new_version_library_nobody:
+    c: [ci_cd]
+    d: core
+    t: debugging
+    f: "artefacts and environments"
+    q: "A new version of a library that nobody asked for broke your build overnight. How do you prevent this?"
+    a: "Fix the versions: lock file in Git, and in the build npm ci or pip install with hashes, which takes exactly those. Base images by a fixed version or digest, actions as well. So the same commit builds the same thing tomorrow. Updates then come on purpose: Dependabot or Renovate makes a pull request, the tests run, and one sees what's changed. Without updates at all, one collects security holes instead."
+    k: ["!Lock file and exact installation", "Images and actions fixed too", "Updates as pull requests"]
+    h: ["What does \"npm install\" do differently from \"npm ci\"?"]
+    fu: ["How often do you merge updates?"]
+    m: "Never update anything again."
+
+  tq_ci_cd_find_out_slow_pipeline:
+    c: [ci_cd]
+    d: core
+    t: scenario
+    f: "keeping the pipeline fast"
+    q: "How do you find out what's slow in your pipeline, and which numbers would you track over months?"
+    a: "The platform shows the time of each step; I make a table of the last 100 runs, with the middle and the slow ones. Often the waiting for a free machine counts too. Over months: time from merge to live, how often we release, how many releases cause trouble, how quickly it's repaired. These four are known as the DORA metrics. They're for the team, to see if something helps, and not for comparing people."
+    k: ["!Time by step, including waiting", "Four figures over months", "For learning, not for grading"]
+    h: ["How long does a change take from merge to user today?"]
+    fu: ["What happens if a boss rewards the number of releases?"]
+    m: "The number of lines per day."
+
+  tq_ci_cd_make_sure_running_production:
+    c: [ci_cd]
+    d: hard
+    t: scenario
+    f: "stages and gates"
+    q: "How do you make sure that what's running in production really came from your pipeline and not from somewhere else?"
+    a: "Images are only taken from our registry, and only the pipeline can write there. The pipeline signs them, for instance with cosign, and the cluster refuses what isn't signed. A list of contents (SBOM) and a record of which commit it came from belong to it. People have no write access to production; changes come through Git. An alarm for anything started by hand. This also helps when a hole becomes known: where's this library running?"
+    k: ["!Only the pipeline can write", "Sign and check before starting", "List of contents and origin"]
+    h: ["Who could push an image today?"]
+    fu: ["How would you find all services with a certain library?"]
+    m: "We'd notice that."
+
+  tq_observability_difference_between_monitoring_observability:
+    c: [observability]
+    d: intro
+    t: conceptual
+    f: "metrics logs and traces"
+    q: "What's the difference between monitoring and observability?"
+    a: "Monitoring watches known things: is the disk full, is the error rate above two percent? It answers questions I had beforehand. Observability means I can also answer new questions without changing the code: \"why is it slow just for customers in Kerala on Android?\" For that I need detailed data that can be put together: traces and logs with fields such as customer, version and region. One needs both: alarms for the known, data for the unknown."
+    k: ["!Known questions against new ones", "Detailed data with fields", "Both are needed"]
+    h: ["Which question couldn't you answer the last time?"]
+    fu: ["Which fields would have helped?"]
+    m: "Observability is a newer word for logs."
+
+  tq_observability_difference_between_counter_gauge:
+    c: [observability]
+    d: easy
+    t: scenario
+    f: "metrics logs and traces"
+    q: "What's the difference between a counter, a gauge and a histogram?"
+    a: "A counter only rises: number of requests; one looks at how fast it rises. A gauge goes up and down: memory, number in the queue. A histogram counts in classes: how many took up to 100 ms, up to 200, and so on, and from this one estimates percentiles. After a restart a counter begins at zero, which rate() in Prometheus takes into account. For answer times always a histogram and not just an average."
+    k: ["!Only rising, up and down, classes", "rate for counters", "Times as a histogram"]
+    h: ["Which would you take for logged-in users?"]
+    fu: ["Why is a histogram better than an average?"]
+    m: "Three colours in the graph."
+
+  tq_observability_shouldn_user_number_label:
+    c: [observability]
+    d: core
+    t: conceptual
+    f: "metrics logs and traces"
+    q: "Why shouldn't you use the user's number as a label in Prometheus?"
+    a: "Every combination of labels is its own time series, which takes memory. 100,000 users times ten paths times five states are five million series, and Prometheus dies of it. Labels should have few values: method, state, service. Who exactly it was belongs in the log or in the trace. The same with paths: /users/{id} as a pattern and not /users/4711. It's called high cardinality."
+    k: ["!Each combination is a series", "Labels with few values", "Single cases into logs and traces"]
+    h: ["How many series do 100,000 users times ten paths make?"]
+    fu: ["Where do you look for one single user?"]
+    m: "Because of data protection only."
+
+  tq_observability_trace_show_get_through:
+    c: [observability]
+    d: core
+    t: scenario
+    f: "metrics logs and traces"
+    q: "What does a trace show, and how does it get through several services?"
+    a: "The course of one request as a tree of sections: gateway 420 ms, of this orders 380, of this database 350. One sees at once where the time goes and what runs one after another. A number goes along in the header traceparent, and each service adds its section to it. OpenTelemetry does that for many libraries by itself. As there are too many, one keeps a sample, but all with errors or that were slow."
+    k: ["!Tree of times for one request", "Number travels in the header", "Sample, but keep errors and slow ones"]
+    h: ["What do you see that isn't in the logs?"]
+    fu: ["What happens if one service in the middle doesn't pass on the header?"]
+    m: "All log lines sorted by time."
+
+  tq_observability_makes_good_alarm:
+    c: [observability]
+    d: easy
+    t: scenario
+    f: "what to alert on"
+    q: "What makes a good alarm?"
+    a: "Someone has to do something now, and knows what. It reports something users notice: orders fail, pages are slow, and not \"CPU at 85 percent\". The text says what's wrong, since when, how bad, with a link to the graph and to a page on what to do. If nobody had to act on the last ten, it's changed or deleted. What can wait until tomorrow becomes a ticket and not a call at night."
+    k: ["!Something must be done now", "Symptoms for users", "Text with steps, clean up regularly"]
+    h: ["What would you do on \"CPU at 85 percent\" at night?"]
+    fu: ["What belongs on the page behind the link?"]
+    m: "The more, the safer."
+
+  tq_observability_sli_slo_error_budget:
+    c: [observability]
+    d: core
+    t: conceptual
+    f: "what to alert on"
+    q: "What are SLI, SLO and error budget?"
+    a: "SLI is what I measure: the share of requests answered well within 500 ms. SLO is the aim: 99.9 percent in 30 days. The error budget is what's left: 0.1 percent, about 43 minutes of full outage. As long as there's some left, we may release boldly; if it's used up, reliability comes first. So the argument between new and stable gets a number. 100 percent isn't a sensible aim: too dear, and users don't notice."
+    k: ["!Measure, aim, allowed rest", "43 minutes in 30 days", "Decides between new and stable"]
+    h: ["How much is it with 99.99 percent?"]
+    fu: ["What do you do when the budget is used up on the tenth?"]
+    m: "It's the money for errors."
+
+  tq_observability_night_alarms_arrive_within:
+    c: [observability]
+    d: core
+    t: debugging
+    f: "what to alert on"
+    q: "At night, 60 alarms arrive within a minute since the database is down. How do you improve this?"
+    a: "One cause, one alarm. Group by service and time, as Alertmanager does, and suppress the dependent ones: if the database is down, \"API errors\" is silent. Better still, alarm on what users notice and use the rest just for searching. Put at the top what probably started it. The person on duty should see one message, \"orders fail, probably database\", and not 60. After the night, we go through which ones helped."
+    k: ["!Group and suppress dependent ones", "One alarm for what users notice", "Review afterwards"]
+    h: ["Which of the 60 would you have liked to see?"]
+    fu: ["What if the grouping hides a second fault?"]
+    m: "Switch the phone off."
+
+  tq_observability_average_percentiles_ten_servers:
+    c: [observability]
+    d: core
+    t: conceptual
+    f: "latency percentiles"
+    q: "Why can't you average the 99th percentiles of ten servers?"
+    a: "A percentile says how many lie below it, and that's lost in averaging. If nine servers have 100 ms and one 2,000, the average of the percentiles is 290, but that's no user's experience and not the percentile of all. If the slow one has a tenth of the traffic, the true value is near 2,000. So collect the classes of the histograms, add them up and compute the percentile from that."
+    k: ["!Averages of percentiles mean nothing", "Add the histograms first", "Weight by traffic"]
+    h: ["What does 290 ms describe here?"]
+    fu: ["What do you need from each server instead?"]
+    m: "Take the highest one, that's right."
+
+  tq_observability_p95_mean_better_average:
+    c: [observability]
+    d: easy
+    t: scenario
+    f: "latency percentiles"
+    q: "What does \"p95 = 800 ms\" mean, and why's it better than the average?"
+    a: "95 of 100 requests were answered in 800 ms or less, five took longer. The average hides these five and is pulled by single extreme values. If a page makes 20 requests, a user has a probability of 64 percent of meeting at least one of these slow ones. So the slow ones concern many people. I look at p50 for the usual and p95 or p99 for the bad experience."
+    k: ["!95 percent are at least as fast", "Average hides slow ones", "Pages with many requests hit them often"]
+    h: ["How likely is a slow one with 20 requests?"]
+    fu: ["What would you look at besides p95?"]
+    m: "95 percent of the servers take 800 ms."
+
+  tq_observability_users_say_app_slow:
+    c: [observability]
+    d: core
+    t: scenario
+    f: "finding a fault from the outside"
+    q: "Users say, \"The app's slow\", but all your servers are fine. How do you find it?"
+    a: "Measure where the users are. Real measurements from the browser: loading time by country, device, network, version. Perhaps it's a big image, a foreign script for advertising, the DNS, or the network path. A test from outside from several cities. Then compare: is it slow for everyone, or only on mobile in one region? Traces that begin in the browser show how much is the network and how much the server. My servers only see their own part."
+    k: ["!Measure in the user's browser", "Split by region, device, version", "Tests from outside"]
+    h: ["What does your server not see?"]
+    fu: ["How would you find out if a foreign script is the cause?"]
+    m: "Servers are fine, so it's the users' phones."
+
+  tq_observability_log_costs_higher_servers:
+    c: [observability]
+    d: core
+    t: debugging
+    f: "metrics logs and traces"
+    q: "Your log costs are higher than the servers. What do you do?"
+    a: "See who writes the most: often it's one service with debug on, or health checks every second. Then: info in place of debug, leave out successful health checks, keep only a sample of the normal requests but all errors. What I count belongs in a metric and not in a log line. Keep it for 14 days for searching, after that cheaply in a store. Fields rather than long texts. But leave the traces of important actions alone."
+    k: ["!Find the largest sources", "Sample, levels, metrics instead", "Short storage, then cheap"]
+    h: ["Which log line has nobody ever searched for?"]
+    fu: ["What must you keep by law?"]
+    m: "Switch off logging."
+
+  tq_observability_take_service_without_monitoring:
+    c: [observability]
+    d: core
+    t: practical
+    f: "metrics logs and traces"
+    q: "You take over a service without any monitoring. What do you build in the first week?"
+    a: "Day one: a test from outside every minute, \"does the page answer?\", with a message. Then the four: number of requests, errors, times, fullness, on one page. Logs in one place with a request number. An alarm on the error rate that users notice, and one for the disk and the certificate, as these come silently. Then a page \"what to do if\". Traces after that. I ask support what goes wrong most often."
+    k: ["!Check from outside first", "Four figures and logs in one place", "Few alarms, then traces"]
+    h: ["What would you want to know tonight if it fails?"]
+    fu: ["What breaks silently?"]
+    m: "200 graphs, then we'll see."
+
+  tq_observability_customer_reports_yesterday_order:
+    c: [observability]
+    d: hard
+    t: scenario
+    f: "finding a fault from the outside"
+    q: "A customer reports that yesterday at 14:32 an order \"hung\". How do you find out what happened?"
+    a: "I look for this customer's requests at that time in the logs, take the trace number and open the trace: where did the time go? For instance 28 seconds in the call to the payment provider, which then ran into the time limit. Then: was it only this one, or did others have it too at 14:30? Compare with the version and other events. For that, the customer number must be in the logs and the trace kept. If it's missing, that's the task afterwards."
+    k: ["!By customer and time to the trace", "See if others were affected", "Needed fields in the logs"]
+    h: ["What do you do if the trace wasn't kept?"]
+    fu: ["How do you find others with the same thing?"]
+    m: "Ask the customer to try it again."
+
+  tq_observability_dashboard_good_makes_bad:
+    c: [observability]
+    d: easy
+    t: scenario
+    f: "what to alert on"
+    q: "What's a dashboard good for, and what makes a bad one?"
+    a: "A good one answers a question in ten seconds: is all well right now? At the top what users notice, below it the causes, with marks for releases, and the normal range beside it. A bad one has 40 graphs without a question, axes without units, and nobody knows what's normal. One overview for each service, all built alike, and details behind a click. If nobody has opened one for three months, it's deleted."
+    k: ["!Answers a question quickly", "Users' view on top, releases marked", "Few, alike, tidied up"]
+    h: ["Which question does yours answer?"]
+    fu: ["How do you see what \"normal\" is?"]
+    m: "It should show everything that can be measured."
+
+  tq_observability_service_p50_p99_seconds:
+    c: [observability]
+    d: hard
+    t: optimisation
+    f: "latency percentiles"
+    q: "Your service has p50 = 40 ms and p99 = 3 seconds. What are possible reasons for such a gap, and how do you go on?"
+    a: "Most are fine, one in a hundred meets something different. Candidates: customers with very much data, a missing cache entry, pauses of the garbage collector, waiting for a connection or lock, a cold start, repeats after a time limit. I look at 20 traces of slow requests and look for what they have in common: always the same customer, the same server, the same query? Then exactly this cause. Making the 40 ms faster would bring nothing."
+    k: ["!Special cases, not the general one", "Look at slow traces for common features", "Repair this cause"]
+    h: ["What do the slow ones have in common?"]
+    fu: ["What would a retry after three seconds look like here?"]
+    m: "The servers are too weak."
+
+  tq_observability_belongs_log_line_write:
+    c: [observability]
+    d: easy
+    t: conceptual
+    f: "metrics logs and traces"
+    q: "What belongs in a log line, and how do you write it so that a machine can search it?"
+    a: "As JSON with fixed fields: time in UTC, level, service, version, request number, event, and what's needed: {\"event\":\"payment_failed\",\"order\":4711,\"code\":\"51\",\"ms\":830}. So one can filter by order or count by code. A fixed event name, and not a sentence with values in the middle, which one can only search with patterns. No passwords, tokens or full card numbers. Errors with their stack trace in one entry and not spread over 40."
+    k: ["!JSON with fixed fields", "Event name plus values", "No secrets, one entry per error"]
+    h: ["How do you count all payment errors by code?"]
+    fu: ["What's the drawback of a nicely worded sentence?"]
+    m: "As much text as possible, so that it's readable."

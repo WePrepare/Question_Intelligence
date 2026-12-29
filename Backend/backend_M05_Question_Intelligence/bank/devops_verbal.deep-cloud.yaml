@@ -1,0 +1,1017 @@
+# =============================================================================
+#  DEEP BANK: DevOps and cloud, cloud (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: devops_verbal
+provenance: generated
+items:
+  tq_deployment_strateg_rolling_update_work_demand:
+    c: [deployment_strategies]
+    d: easy
+    t: scenario
+    f: "rolling blue-green and canary"
+    q: "How does a rolling update work, and what does it demand of the new version?"
+    a: "The copies are replaced a few at a time: one new one starts, is checked, then an old one ends, until all are new. It needs no extra servers. But for some minutes both versions run at once, with the same database and the same users. So the new one must cope with old data and old calls, and the other way round. A user may land on the new one and then on the old one again."
+    k: ["!Replace step by step", "Both versions at once", "Compatible in both directions"]
+    h: ["What happens if the new version writes a new field?"]
+    fu: ["How does it stop when the new one is broken?"]
+    m: "All servers are switched at the same moment."
+
+  tq_deployment_strateg_blue_green_mean_cost:
+    c: [deployment_strategies]
+    d: core
+    t: conceptual
+    f: "rolling blue-green and canary"
+    q: "What does blue-green mean, and what does it cost?"
+    a: "Two complete environments: blue is live, green gets the new version and is tested in peace. Then the load balancer switches over, at once for all. If something's wrong, switch back in seconds. Cost: twice the servers for that time. The database is mostly shared, so its changes must fit both. Requests that are still running on blue have to finish. And long sessions or websockets must be moved over."
+    k: ["!Two environments, one switch", "Back in seconds", "Double cost, shared database"]
+    h: ["What's not doubled as a rule?"]
+    fu: ["How long do you keep blue after the switch?"]
+    m: "Two teams build two versions."
+
+  tq_deployment_strateg_canary_release_five_percent:
+    c: [deployment_strategies]
+    d: core
+    t: scenario
+    f: "rolling blue-green and canary"
+    q: "You do a canary release: five percent of users get the new version. How do you decide if it goes on?"
+    a: "Compare the five percent with the rest at the same time, not with yesterday: error rate, times, and a business figure such as completed orders. There must be enough requests, or chance decides: with 1,000 requests and one percent errors, that's only ten. Steps such as 5, 25, 50, 100 with 15 minutes each. The limits are set beforehand, and going back happens by itself. Some mistakes show only after days, such as leaks."
+    k: ["!Compare with the rest at the same time", "Enough requests", "Limits beforehand, automatic return"]
+    h: ["How many errors do you expect in 1,000 requests at one percent?"]
+    fu: ["Which mistakes does a canary not find?"]
+    m: "If nobody complains, go on."
+
+  tq_deployment_strateg_after_release_error_rate:
+    c: [deployment_strategies]
+    d: core
+    t: debugging
+    f: "rolling back"
+    q: "After a release the error rate rises from 0.1 to 3 percent. What do you do in the first five minutes?"
+    a: "Go back, and don't search first. The old version is known to be good, and users are being harmed now. Before that a short look: did the release change something that prevents it, such as the database? If yes, switch off the feature by its flag. I say in the channel what I'm doing. When the rate's back to normal, I search with the logs of those minutes. Whoever wants to \"quickly fix it\" often makes a second mistake."
+    k: ["!Roll back first", "Check if the database allows it", "Search afterwards, tell others"]
+    h: ["What stops you from going back?"]
+    fu: ["How long does going back take with you?"]
+    m: "Find the mistake and release a repair."
+
+  tq_deployment_strateg_roll_forward_mean_better:
+    c: [deployment_strategies]
+    d: core
+    t: conceptual
+    f: "rolling back"
+    q: "What does \"roll forward\" mean, and when is it better than rolling back?"
+    a: "Mending the mistake with a new version instead of going to the old one. Better when the way back is closed: the database was changed, users have already created new data, partners have switched. Or when the repair is a single line and the pipeline takes five minutes. Otherwise going back is quicker and surer. For this reason I keep changes that can't be undone, such as deleting a column, in a release of their own."
+    k: ["!New version with the repair", "When the way back is closed", "Keep irreversible changes separate"]
+    h: ["What of your last release couldn't have been undone?"]
+    fu: ["How long does your pipeline take in an emergency?"]
+    m: "It's a nicer name for not testing."
+
+  tq_deployment_strateg_feature_flag_new_checkout:
+    c: [deployment_strategies]
+    d: core
+    t: scenario
+    f: "feature flags"
+    q: "How do you use a feature flag for a new checkout, from the first line of code to the end?"
+    a: "The new code goes live switched off. First only for the team, then five percent, chosen by user number so that everybody stays with the same version, then more. In between I compare completed purchases. If something's wrong, I turn it off in seconds without a release. When all have it, the flag and the old code are deleted, with a date from the start. Otherwise, after a year there are 80 flags, and nobody knows which combination runs."
+    k: ["!Off, team, few, all", "Same user stays with the same", "Delete the flag at the end"]
+    h: ["How do you make sure that a user doesn't jump back and forth?"]
+    fu: ["What happens if the flag service is down?"]
+    m: "Leave it in for ever, in case."
+
+  tq_deployment_strateg_want_rename_column_table:
+    c: [deployment_strategies]
+    d: core
+    t: scenario
+    f: "changing a database without downtime"
+    q: "You want to rename a column in a table that's in use, without a break. In which steps?"
+    a: "Never rename directly, since the old code is still running. One: add the new column. Two: the code writes both and reads the old. Three: copy the old rows in small batches. Four: read the new one. Five: stop writing the old. Six: delete it some days later. Each step is its own release and can be undone. That's long for a name, so I first ask if it's worth it, or if a new name in the code is enough."
+    k: ["!Add, write both, copy, read new, remove", "Each step its own release", "Is it worth it?"]
+    h: ["Which code is running while the change is being made?"]
+    fu: ["What do you do about reports that read the old column?"]
+    m: "ALTER TABLE RENAME at night."
+
+  tq_deployment_strateg_migration_adds_index_locked:
+    c: [deployment_strategies]
+    d: core
+    t: debugging
+    f: "changing a database without downtime"
+    q: "A migration that adds an index locked the orders table for eight minutes. How do you avoid this?"
+    a: "In PostgreSQL: CREATE INDEX CONCURRENTLY, which lets writing go on, takes longer and can't run in a transaction. Similarly dangerous are changing a type, or a new check on all rows; for this NOT VALID first, then VALIDATE. Set lock_timeout to a few seconds, so that the migration gives up rather than making all others queue. Try it on a copy with real amounts first, and look at how long it takes."
+    k: ["!CONCURRENTLY", "lock_timeout", "Try on a copy with real amounts"]
+    h: ["What happens to other queries while the migration waits for its lock?"]
+    fu: ["What do you do if CONCURRENTLY breaks off half way?"]
+    m: "Do it at night, then it doesn't matter."
+
+  tq_deployment_strateg_maintenance_window_right_choice:
+    c: [deployment_strategies]
+    d: easy
+    t: scenario
+    f: "rolling blue-green and canary"
+    q: "What's a \"maintenance window\", and when is it the right choice?"
+    a: "An announced time when the system's off, for example Sunday from two to three. Right if a change without a break would cost weeks of work, few use it at night, and it's an exception. It needs: notice some days before, a page that says so, a plan with times, a point at which we go back, and someone who tests. For a shop with customers around the world there's no such hour. Honest and short is better than a \"break-free\" change that goes wrong."
+    k: ["!Announced break, plan with a way back", "For rare, difficult changes", "Not for world-wide use"]
+    h: ["What's the time at which you decide to go back?"]
+    fu: ["What do users see in this hour?"]
+    m: "Never, today everything has to run without a break."
+
+  tq_deployment_strateg_kinds_feature_flags_difference:
+    c: [deployment_strategies]
+    d: core
+    t: conceptual
+    f: "feature flags"
+    q: "What kinds of feature flags are there, and why does the difference matter?"
+    a: "Release flags: hide unfinished things, live for weeks. Experiment flags: compare two versions, until the result's clear. Emergency switches: turn off something dear when there's trouble, and stay for ever. Permission flags: only for paying customers, also permanent. The difference says who may change it, how long it lives and how it's tested. A release flag that's still there after a year is a debt; an emergency switch that's never been tried is a risk."
+    k: ["!Release, experiment, emergency, permission", "Different lifetimes", "Tidy up or practise"]
+    h: ["Which of your flags should be gone already?"]
+    fu: ["When did you last try the emergency switch?"]
+    m: "A flag is a flag, no difference."
+
+  tq_deployment_strateg_release_takes_three_hours:
+    c: [deployment_strategies]
+    d: hard
+    t: optimisation
+    f: "rolling blue-green and canary"
+    q: "Your release takes three hours, with a list of 40 steps by hand. How do you get it to ten minutes?"
+    a: "I go through the list the next time and note for each step: why, how long, what can go wrong. Some are no longer needed. The rest goes into a script one by one, beginning with those that take longest or go wrong most often; the list calls the script. Checks by eye become automatic checks. After a few releases only the button's left. Then release more often, since small ones need fewer checks. Not everything at once."
+    k: ["!Question each step", "Automate one by one", "Smaller and more frequent releases"]
+    h: ["Which step goes wrong most often?"]
+    fu: ["What does releasing twice a year do to the list?"]
+    m: "Release less often, then it matters less."
+
+  tq_deployment_strateg_run_app_phones_new:
+    c: [deployment_strategies]
+    d: hard
+    t: scenario
+    f: "rolling back"
+    q: "You run an app on phones, and the new version has a serious fault. What can you do, as \"going back\" isn't possible?"
+    a: "What's installed stays installed. So prepare: features behind flags that the server can turn off, a check for the minimum version that asks to update, releases to one percent first with a stop button in the store. Now: stop the rollout, turn it off by flag, soften it on the server if possible, submit a corrected version with an urgent review. The server must bear old versions for months. Without a flag, one can only wait."
+    k: ["!Installed stays installed", "Flags and gradual release beforehand", "Stop, soften on the server, new version"]
+    h: ["How many users still have a version from half a year ago?"]
+    fu: ["What can the server do for a broken client?"]
+    m: "Take the app out of the store, then it's gone."
+
+  tq_deployment_strateg_release_new_version_program:
+    c: [deployment_strategies]
+    d: core
+    t: scenario
+    f: "rolling blue-green and canary"
+    q: "How do you release a new version of a program that does long jobs, some of them taking two hours?"
+    a: "Don't kill them. The old one takes no more jobs on SIGTERM and finishes what it's doing; the new one starts beside it and takes the next. The waiting time is set accordingly. Better: jobs in small steps with a saved state, so any version can go on after a break. Then a crash is no drama either. The format of the jobs in the queue must be understood by both versions."
+    k: ["!No new jobs, finish the current one", "Save progress", "Format understood by both"]
+    h: ["What's lost if the server crashes after an hour?"]
+    fu: ["How long do you wait at most?"]
+    m: "Break them off and begin again."
+
+  tq_deployment_strateg_bad_put_unfinished_code:
+    c: [deployment_strategies]
+    d: easy
+    t: scenario
+    f: "feature flags"
+    q: "Is it bad to put unfinished code into the main branch?"
+    a: "No, if it's switched off and tested as far as it goes. It's better than a branch that lives for six weeks and then doesn't fit. Conditions: the flag is off in production, nothing old changes, the tests run with the flag on and off. Changes to the database are only additions. The others see early where it's heading. What isn't good: half-finished things that can be reached by a direct address though the button's hidden."
+    k: ["!Fine if off and harmless", "Better than long branches", "Hide on the server too"]
+    h: ["What if someone calls the address directly?"]
+    fu: ["Which tests run in both positions?"]
+    m: "Yes, main must contain only finished things."
+
+  tq_deployment_strateg_before_release_colleague_asks:
+    c: [deployment_strategies]
+    d: core
+    t: practical
+    f: "rolling blue-green and canary"
+    q: "Before each release, a colleague asks, \"What do you look at?\" Name your short list."
+    a: "What's changing, in one sentence? Can it be undone, and how? Does it touch the database or an interface others use? Is it behind a flag? Which figure will show in ten minutes that it's working? Who's there for the next hour? Is it a bad moment, such as Friday evening or the day of a sale? If I can answer these seven, I press. If the change is so large that I can't say it in one sentence, I split it."
+    k: ["!What, way back, database, figure", "Someone's there", "Split if too large"]
+    h: ["Which figure shows that it's working?"]
+    fu: ["What's a bad moment in your business?"]
+    m: "That the tests are green, that's enough."
+
+  tq_deployment_strateg_shadow_release_new_version:
+    c: [deployment_strategies]
+    d: core
+    t: conceptual
+    f: "rolling blue-green and canary"
+    q: "What's a \"shadow\" release, where the new version gets real requests but nobody sees its answers?"
+    a: "Each request goes to the old version, and a copy to the new one. The user only gets the old answer; the new one is compared and thrown away. So one tests with real data and real load, without risk to users. Good for a new search or a rewritten calculation. Watch out: the new one mustn't have any effect, no mail, no booking. It costs double the capacity, and the copy must never slow down the original."
+    k: ["!Copy of real requests, answer is only compared", "No side effects", "Double load"]
+    h: ["What happens if the new version sends mails?"]
+    fu: ["What do you do with differences in one in 1,000?"]
+    m: "A release at night without telling anyone."
+
+  tq_infrastructure_as_infrastructure_code_mean_gain:
+    c: [infrastructure_as_code]
+    d: intro
+    t: conceptual
+    f: "declaring infrastructure"
+    q: "What does infrastructure as code mean, and what do you gain by it?"
+    a: "Servers, networks and databases are described in files and created by a tool, not clicked together. The files lie in Git: one sees who changed what and why, can review it and go back. A second environment is made in minutes, and after a disaster one can rebuild. It also shows what there is. The price: small things take longer than a click, and nobody may click on the side any more."
+    k: ["!Described in files, created by a tool", "Review, repeat, rebuild", "No more clicking on the side"]
+    h: ["How would you rebuild your environment if it were gone tomorrow?"]
+    fu: ["What's lost if someone clicks something in between?"]
+    m: "Scripts that click in the console."
+
+  tq_infrastructure_as_difference_between_declarative_imperative:
+    c: [infrastructure_as_code]
+    d: easy
+    t: conceptual
+    f: "declaring infrastructure"
+    q: "What's the difference between declarative and imperative, with Terraform and a shell script?"
+    a: "Declarative: I describe what should be there, \"three servers\", and the tool works out the steps. If there are already two, it makes one. Imperative: I write the steps, \"create three servers\", and on the second run there are six unless I check. So the declarative one can be run again and again with the same result, which is called idempotent. For steps with an order, such as moving data, a script suits better."
+    k: ["!What against how", "Repeatable without harm", "Script for sequences"]
+    h: ["What happens when you run each of them twice?"]
+    fu: ["How would you make the script repeatable?"]
+    m: "Terraform is a shell script in another language."
+
+  tq_infrastructure_as_terraform_state_store_team:
+    c: [infrastructure_as_code]
+    d: core
+    t: conceptual
+    f: "state and drift"
+    q: "What's the Terraform state for, and how do you store it in a team?"
+    a: "It notes which entry in the code belongs to which real thing, such as \"web\" to i-0abc. Without it Terraform would want to create everything anew. In a team it lies in a common place, for example an S3 bucket with versions and encryption, and with a lock so that two don't write at once. Not in Git: it contains passwords in plain text and would have conflicts. One never edits it by hand but with terraform state commands or import."
+    k: ["!Links code and reality", "Common store with lock, encrypted", "Not in Git, contains secrets"]
+    h: ["What happens if the state is lost?"]
+    fu: ["Who may read the state?"]
+    m: "It's a cache and can be deleted."
+
+  tq_infrastructure_as_terraform_plan_shows_database:
+    c: [infrastructure_as_code]
+    d: core
+    t: debugging
+    f: "state and drift"
+    q: "terraform plan shows that the database will be \"destroyed and then created\". What do you do?"
+    a: "Stop. It says \"forces replacement\" at the line which can't be changed in place, for example a name, the encryption, or a changed resource name in the code. If only the name in the code changed: a moved block or terraform state mv. If the setting really demands it: snapshot, plan a move. For databases, prevent_destroy = true and deletion protection at the provider. The pipeline should mark each \"destroy\" in red, so that nobody misses it."
+    k: ["!Find the reason at \"forces replacement\"", "moved or state mv for renaming", "Protection against deletion"]
+    h: ["What was changed in the code?"]
+    fu: ["How would you have noticed it without reading the plan?"]
+    m: "Apply, it'll be created again after all."
+
+  tq_infrastructure_as_module_web_service_makes:
+    c: [infrastructure_as_code]
+    d: core
+    t: scenario
+    f: "modules and environments"
+    q: "You've a module for a web service. What makes it a good module, and when is a module too much?"
+    a: "It makes something with a meaning: \"web service with load balancer, alarms and rights\". Few inputs with sensible defaults, clear outputs, a version, an example. Whoever uses it needn't know the inside. Too much is a module around a single resource that only passes on 30 settings: then one can take the resource itself. I build it when the third copy appears. Changes to a widely used module come as a new version, not to all at once."
+    k: ["!Something with a meaning, few inputs", "Versioned", "Not around one resource"]
+    h: ["How many settings must a user give?"]
+    fu: ["What happens to ten users if you change the module?"]
+    m: "Everything in a module, always."
+
+  tq_infrastructure_as_should_change_infrastructure_idea:
+    c: [infrastructure_as_code]
+    d: core
+    t: scenario
+    f: "reviewing an infrastructure change"
+    q: "How should a change to the infrastructure go from idea to production?"
+    a: "Change in a branch, the pipeline runs fmt, validate, a security scan such as tfsec or Checkov, and plan, and puts the plan into the pull request. The reviewer reads the plan more than the code: what's destroyed, what's opened? After approval exactly this plan is applied, first in staging and then in production, by the pipeline with its own rights. People have read access only. For emergencies there's a guarded way, and afterwards the code is brought into line."
+    k: ["!Plan in the pull request", "Read the plan, apply exactly that", "Only the pipeline has rights"]
+    h: ["What do you look for first in a plan?"]
+    fu: ["What if between plan and apply something has changed?"]
+    m: "Each runs apply from their laptop."
+
+  tq_infrastructure_as_emergency_night_somebody_changed:
+    c: [infrastructure_as_code]
+    d: core
+    t: debugging
+    f: "state and drift"
+    q: "In an emergency at night somebody changed the size of the server by hand. What do you do the next morning?"
+    a: "plan shows the difference: Terraform wants to go back to the small size. The emergency was right, so I take it into the code, and plan then shows no change. Not simply apply, or the outage comes back. In general: a daily plan reports deviations before they surprise somebody. For values that change by themselves, such as the number of servers with autoscaling, ignore_changes. Nobody's told off for the night."
+    k: ["!Take the change into the code", "Not apply blindly", "Daily check for drift"]
+    h: ["What would apply do now?"]
+    fu: ["Which values should Terraform ignore?"]
+    m: "Run apply, so that all is in order again."
+
+  tq_infrastructure_as_terraform_ansible_many_both:
+    c: [infrastructure_as_code]
+    d: core
+    t: conceptual
+    f: "declaring infrastructure"
+    q: "What do Terraform and Ansible do, and why do many use both?"
+    a: "Terraform creates things at the provider: networks, servers, databases, and remembers them in the state. Ansible sets up what's inside a server: packages, files, services, over SSH, with no state. So first Terraform, then Ansible. With containers one needs the second much less, since everything's in the image. Each can do a bit of the other's work, but it gets awkward. The principle in both is the same: describe, repeat without harm."
+    k: ["!Create resources against setting up machines", "State against none", "Containers replace much of it"]
+    h: ["Who installs nginx in your case?"]
+    fu: ["What changes if you use only containers?"]
+    m: "They're competitors, one chooses one."
+
+  tq_infrastructure_as_keep_passwords_out_terraform:
+    c: [infrastructure_as_code]
+    d: core
+    t: scenario
+    f: "modules and environments"
+    q: "How do you keep passwords out of your Terraform code and still create a database?"
+    a: "The password isn't written in the code or in a tfvars in Git. Either the provider creates and manages it itself, such as manage_master_user_password with RDS, or random_password and put it in the secret store. But note: values that pass through Terraform are in the state, so guard that strictly. Newer versions have ephemeral values that aren't stored. The app fetches it from the store at the start with its own role."
+    k: ["!Create it at the provider or in the store", "State contains values, protect it", "App fetches it by its role"]
+    h: ["Where might the password still appear?"]
+    fu: ["How do you change it later?"]
+    m: "In a variable marked \"sensitive\", then it's safe."
+
+  tq_infrastructure_as_terraform_plan_takes_minutes:
+    c: [infrastructure_as_code]
+    d: core
+    t: optimisation
+    f: "modules and environments"
+    q: "terraform plan takes 12 minutes, as everything is in one state with 3,000 resources. What do you do?"
+    a: "Split it by what changes together and who's responsible: network, database, each service. Then a plan takes seconds, and a mistake in one service can't touch the network. They get each other's values through outputs or a parameter store. Move with moved, removed and import, with a plan that shows \"no changes\" at the end. Not too small either, or one has to apply ten in the right order. As a stopgap, -refresh=false."
+    k: ["!Split by responsibility and rate of change", "Smaller blast radius", "Plan without changes as proof"]
+    h: ["What could a typing error destroy today?"]
+    fu: ["How do the parts find each other's values?"]
+    m: "Use a faster computer."
+
+  tq_infrastructure_as_find_cloud_project_been:
+    c: [infrastructure_as_code]
+    d: easy
+    t: scenario
+    f: "declaring infrastructure"
+    q: "You find a cloud project that's been clicked together over three years. How do you turn it into code?"
+    a: "Not everything at once. First what's important and changes often. An import block for each existing thing, and Terraform can generate a first draft of the code. I tidy it until plan shows no difference. Then the next one. What nobody uses is switched off rather than described: tags and access logs help to find it. From that moment on, this part is changed only by code. Networks and databases need the most care."
+    k: ["!Step by step with import", "Until plan shows no difference", "Remove what's unused"]
+    h: ["What would you begin with?"]
+    fu: ["How do you find out what's still used?"]
+    m: "Delete it all and create it anew."
+
+  tq_infrastructure_as_reviewer_sees_terraform_change:
+    c: [infrastructure_as_code]
+    d: core
+    t: scenario
+    f: "reviewing an infrastructure change"
+    q: "A reviewer sees in a Terraform change: cidr_blocks = [\"0.0.0.0/0\"] on port 22. What do they say?"
+    a: "That opens SSH to the whole internet, and within minutes the first attempts come. I ask what it's for: mostly someone wants to get onto the server from home. Better the session manager of the cloud or a VPN, or at least the one address with /32. A rule in the pipeline should block this in general, so it doesn't depend on a reviewer's attention. For port 443 of a public website, 0.0.0.0/0 is right."
+    k: ["!SSH open to all", "Other access or one address", "Automatic rule"]
+    h: ["What's the need behind it?"]
+    fu: ["When is 0.0.0.0/0 correct?"]
+    m: "It's fine, as SSH needs a password."
+
+  tq_infrastructure_as_keep_staging_production_alike:
+    c: [infrastructure_as_code]
+    d: core
+    t: conceptual
+    f: "modules and environments"
+    q: "How do you keep staging and production alike without copying the code?"
+    a: "The same modules, only other values: size, number, names. One folder for each environment with a short file that calls the modules, each with its own state and, best, its own account. A new version of a module goes first to staging and then to production. Workspaces are possible, but one sees less clearly where one is, and a mistake quickly hits the wrong one. Deliberate differences, such as fewer copies, are written down."
+    k: ["!Same modules, own values and state", "Version goes through one after the other", "Separate accounts"]
+    h: ["How do you notice that you're in the wrong environment?"]
+    fu: ["Which differences are on purpose?"]
+    m: "An if for production in each resource."
+
+  tq_infrastructure_as_apply_broke_off_half:
+    c: [infrastructure_as_code]
+    d: hard
+    t: scenario
+    f: "state and drift"
+    q: "An apply broke off half way, and now it says that the state is locked. How do you proceed?"
+    a: "First make sure that nobody's really running: who holds the lock, since when? It's in the message. If it was my broken run: terraform force-unlock with the id. Then plan: what was already created is in the state, the rest is missing, and apply goes on. If something was created but isn't in the state, import it or delete it. Before that, look at the versions of the state in the bucket. Never unlock while a colleague's run is still going."
+    k: ["!Check who holds the lock", "force-unlock, then plan", "Import what's missing in the state"]
+    h: ["What could happen with two runs at the same time?"]
+    fu: ["How do you get back an earlier state?"]
+    m: "Delete the state and begin again."
+
+  tq_cloud_fundamentals_cloud_explained_someone_who:
+    c: [cloud_fundamentals]
+    d: intro
+    t: conceptual
+    f: "service models"
+    q: "What's \"the cloud\", explained for someone who only knows a laptop?"
+    a: "Computers in other people's data centres that you rent by the hour or by use over the internet. You don't buy or repair any, and can have ten more in minutes and give them back in the evening. You pay for use as with electricity. In return you depend on the provider, and the bill can surprise you. Your photos on the phone that are also on the laptop lie on such computers."
+    k: ["!Rented computers by the hour", "Quickly more or fewer", "Dependence and running costs"]
+    h: ["What do you no longer have to worry about?"]
+    fu: ["What do you still have to worry about?"]
+    m: "Data float in the internet without a server."
+
+  tq_cloud_fundamentals_run_wordpress_virtual_machine:
+    c: [cloud_fundamentals]
+    d: easy
+    t: conceptual
+    f: "service models"
+    q: "You run WordPress on a virtual machine. Which layer is it, and what do you have to do yourself, compared with a managed one?"
+    a: "That's infrastructure as a service: the provider looks after building, power, hardware and virtualisation. I do the system updates, PHP, database, backups, certificate and WordPress itself. With a platform (PaaS), I bring only the code. As software (SaaS), WordPress.com, I only write articles. The higher up, the less work and the less freedom. For a small blog the VM is often the dearest choice, since my hours count too."
+    k: ["!IaaS: system and up is mine", "PaaS: only code", "SaaS: only content"]
+    h: ["Who installs the security update on each layer?"]
+    fu: ["What can't you do with the ready-made one?"]
+    m: "The provider does the updates in every case."
+
+  tq_cloud_fundamentals_difference_between_zone_region:
+    c: [cloud_fundamentals]
+    d: core
+    t: conceptual
+    f: "regions and zones"
+    q: "What's the difference between a zone and a region, and what do you use each for?"
+    a: "A region is an area, such as Mumbai, with several zones. A zone is one or more data centres with their own power and network, some kilometres apart, with about a millisecond between them. Two zones protect against fire or a power cut, at little cost: that's the standard for production. Two regions protect against the failure of a whole area and bring closeness to users, but data must be copied over long distances, and that's difficult and dear."
+    k: ["!Region: area, zone: data centre", "Several zones as standard", "Several regions only with a reason"]
+    h: ["How long does a round trip between two zones take?"]
+    fu: ["When do you really need two regions?"]
+    m: "Both are names for the same thing."
+
+  tq_cloud_fundamentals_difference_between_block_file:
+    c: [cloud_fundamentals]
+    d: easy
+    t: scenario
+    f: "compute storage and network building blocks"
+    q: "What's the difference between block, file and object storage?"
+    a: "Block: a virtual disk for one server, quick, with a file system on it, right for databases. File: a common folder for several servers over the network. Object: whole files by a key over HTTP, unlimited and cheap, but one can't change a piece in the middle; right for pictures, backups, data for analysis. A frequent mistake: putting uploads on the server's disk, and then the second server doesn't have them."
+    k: ["!Disk for one, folder for several, objects by key", "Databases, common files, pictures and backups", "Cheapest: object"]
+    h: ["Where do the uploads of your users belong?"]
+    fu: ["Why not a database on object storage?"]
+    m: "They differ only in price."
+
+  tq_cloud_fundamentals_serverless_really_mean_cost:
+    c: [cloud_fundamentals]
+    d: core
+    t: conceptual
+    f: "serverless"
+    q: "What does \"serverless\" really mean, and what does it cost with little and with much traffic?"
+    a: "There are servers, but I don't see them: the code runs when a request comes, and I pay by calls and time. With nothing going on, almost nothing. With steady heavy load it's dearer than a server that's always busy. Limits: maximum run time, a slow first start, no memory between calls. Good for irregular things: a form, an uploaded picture, a nightly job. I work out where the point lies at which a server gets cheaper."
+    k: ["!Paying by use, no servers to look after", "Cheap when rare, dear when constant", "Limits on time and state"]
+    h: ["What does it cost at night when nobody's there?"]
+    fu: ["What of your app would suit it?"]
+    m: "There are no servers any more."
+
+  tq_cloud_fundamentals_bill_percent_higher_last:
+    c: [cloud_fundamentals]
+    d: core
+    t: scenario
+    f: "paying for what you use"
+    q: "Your bill's 40 percent higher than last month. How do you proceed?"
+    a: "Not guess but split up: by service, then by day, then by project or tag. Did it jump on one day, or creep up? A jump mostly has an event: a new environment left running, a loop, logs on debug, traffic abroad. Then I ask whoever made that change. Then stop it, and set an alarm at 80 and 100 percent of the budget and for unusual jumps. Without tags one searches in the dark, so they become compulsory."
+    k: ["!By service, day, tag", "Jump or creeping", "Budget alarms, tags"]
+    h: ["On which day did it begin?"]
+    fu: ["How would you have noticed on the second day?"]
+    m: "Change the provider."
+
+  tq_cloud_fundamentals_demand_reserved_spot_choose:
+    c: [cloud_fundamentals]
+    d: core
+    t: conceptual
+    f: "paying for what you use"
+    q: "On-demand, reserved and spot: when do you choose which?"
+    a: "On-demand: at full price, any time, for new and irregular things. Reserved or savings plans: commit for one or three years for some 30 to 60 percent less, for the part that always runs. Spot: up to 90 percent cheaper but taken away at short notice, for work that can be interrupted: tests, pictures, batches. Usually a mix: base load reserved, peaks on demand, batches on spot. First tidy up and reduce, then commit."
+    k: ["!Flexible, committed, interruptible", "Base, peaks, batches", "Tidy up before committing"]
+    h: ["How large is the part that always runs?"]
+    fu: ["What happens to a job when the spot machine goes away?"]
+    m: "Reserve everything, it's cheapest."
+
+  tq_cloud_fundamentals_test_environment_runs_around:
+    c: [cloud_fundamentals]
+    d: hard
+    t: optimisation
+    f: "paying for what you use"
+    q: "A test environment runs around the clock but is used only on workdays from nine to seven. How much do you save by switching it off?"
+    a: "Used are 50 of 168 hours a week, so 70 percent less for the computing time. The disks go on costing. A schedule switches off at 19:30 and on at 8:30, with a button for exceptions. Better still, an environment for each pull request that's created automatically and deleted after merging. One must be able to start it cleanly by itself, which is a good test at the same time. Databases can be stopped too, but some start again after seven days."
+    k: ["!50 of 168 hours, 70 percent", "Schedule with exceptions", "Disks still cost"]
+    h: ["What still costs money when the servers are off?"]
+    fu: ["What do you do if somebody works at the weekend?"]
+    m: "Nothing, since reserved."
+
+  tq_cloud_fundamentals_boss_asks_whole_cloud:
+    c: [cloud_fundamentals]
+    d: core
+    t: scenario
+    f: "regions and zones"
+    q: "Your boss asks, \"What if the whole cloud region fails?\" How do you answer?"
+    a: "With two questions: how long may we be down, and how much data may we lose? With \"a day, and an hour's data\", copied backups in another region and a practised plan are enough. With \"five minutes\", everything has to run there already, which nearly doubles the costs and makes the software harder. Such failures are rare; own mistakes are far more frequent. So first backups that have been tried, several zones, then a second region if the figures justify it."
+    k: ["!Permitted downtime and loss", "From backup to double running", "Practise, and mistakes are more frequent"]
+    h: ["What does an hour's downtime cost you?"]
+    fu: ["When did you last try the restore?"]
+    m: "That can't happen."
+
+  tq_cloud_fundamentals_virtual_network_subnet_load:
+    c: [cloud_fundamentals]
+    d: core
+    t: conceptual
+    f: "compute storage and network building blocks"
+    q: "What are a virtual network, a subnet, and a load balancer in the cloud?"
+    a: "The virtual network is my own closed-off network with addresses, such as 10.0.0.0/16. Subnets divide it: public ones with a way to the internet, private ones without. The load balancer is in the public one, takes requests and spreads them over healthy servers in the private one. The database is in a private one of its own. Security rules say who may talk to whom. So from outside there's one door and not twenty."
+    k: ["!Own closed network", "Public and private subnets", "One entrance that spreads"]
+    h: ["How many addresses has 10.0.0.0/16?"]
+    fu: ["How does a private server fetch updates from the internet?"]
+    m: "The load balancer is the fastest server."
+
+  tq_cloud_fundamentals_company_own_servers_asks:
+    c: [cloud_fundamentals]
+    d: core
+    t: tradeoff
+    f: "service models"
+    q: "A company with its own servers asks, \"Should we move to the cloud?\" What do you want to know?"
+    a: "What's it to improve: speed, growth, cost, or because the hardware's old? How steady is the load? Steady and well used is often cheaper at home. Is there anyone who can do it? What must stay in the country by law? What do the old programs need? Then a trial with something new or simple. Merely moving servers as they are usually makes it dearer; the gain comes from managed services and automation. A mixture is a real result as well."
+    k: ["!Aim and load profile", "Skills and law", "Trial, not just moving"]
+    h: ["What would be better in a year?"]
+    fu: ["Which system would you not move?"]
+    m: "Yes, everybody's doing it, and it's cheaper."
+
+  tq_cloud_fundamentals_learning_cloud_account_own:
+    c: [cloud_fundamentals]
+    d: easy
+    t: scenario
+    f: "paying for what you use"
+    q: "You're learning on a cloud account of your own. How do you make sure that no shocking bill comes?"
+    a: "Before the first server: a budget with a message at five dollars, and where possible a hard limit. Second factor for the main account, which I don't use every day. No keys in the code. I note what I create and delete it on the same evening, best with one command because it's described as code. The hidden costs: gateways, unused addresses, disks of deleted servers, snapshots. At the end of the month I look at the bill by service."
+    k: ["!Budget alarm first", "Protect the account, no keys in code", "Delete the same day, know hidden costs"]
+    h: ["What costs money even if nothing's running?"]
+    fu: ["What do you do if a bill comes because of a stolen key?"]
+    m: "The free tier covers it all."
+
+  tq_cloud_fundamentals_avoid_being_tied_cloud:
+    c: [cloud_fundamentals]
+    d: hard
+    t: scenario
+    f: "serverless"
+    q: "How do you avoid being tied to one cloud provider, and is it worth it?"
+    a: "Containers, PostgreSQL, S3-compatible storage, Terraform, open formats: with these a move is work but possible. Special services such as a particular queue or database go behind an own small layer. But complete independence costs a lot: one can only use what all have, and builds the rest oneself. The most likely case, that one never moves, would then be paid for dearly. What I always keep: a copy of the data that can be read elsewhere."
+    k: ["!Open standards where cheap", "Full independence is dear", "Data copy in an open format"]
+    h: ["What would be the hardest to move with you?"]
+    fu: ["How likely is a move?"]
+    m: "Always use two clouds at once."
+
+  tq_cloud_fundamentals_elasticity_different_scalability:
+    c: [cloud_fundamentals]
+    d: core
+    t: conceptual
+    f: "service models"
+    q: "What's \"elasticity\", and how is it different from \"scalability\"?"
+    a: "Scalable: the system can take on more if I give it more resources, for example twice the servers for twice the users. Elastic: it does this by itself and also goes back again when less is needed. An app that's right for ten times the traffic but always runs on 20 servers is scalable but not elastic. Elasticity saves money with changing loads. It needs apps that start quickly and keep nothing on the server."
+    k: ["!More with more resources", "Automatically up and down", "Quick start, no state on the server"]
+    h: ["How does your traffic look over a day?"]
+    fu: ["What stops your app from getting smaller again?"]
+    m: "Two words for \"fast\"."
+
+  tq_cloud_fundamentals_place_app_users_india:
+    c: [cloud_fundamentals]
+    d: core
+    t: scenario
+    f: "regions and zones"
+    q: "Where would you place an app for users in India, Germany and Brazil?"
+    a: "First: where are most of them, and where must the data lie by law? The app goes near the majority, for instance Mumbai or Frankfurt. Pictures, scripts and cached pages come from a CDN near everybody, which often solves most of it. From Brazil to Frankfurt it's 200 milliseconds per round trip, so few round trips and bundled requests. Only if that's not enough, a second region, first for reading. Data on EU citizens may need to stay there."
+    k: ["!Majority and law decide", "CDN for everything fixed", "Second region only if needed"]
+    h: ["How many round trips does your start page need?"]
+    fu: ["What must be written in only one place?"]
+    m: "A server in each country."
+
+  tq_virtualisation_and_virtual_machine:
+    c: [virtualisation_and_containers]
+    d: intro
+    t: conceptual
+    f: "virtual machines and hypervisors"
+    q: "What's a virtual machine?"
+    a: "A computer imitated in software, with its own processor share, memory, disk and operating system. The hypervisor divides the real machine among several. Inside, the system thinks it's alone. So Windows can run on a Linux host, and one can store, copy and move the whole machine as a file. It starts in half a minute or more, and each brings a full system, so some gigabytes."
+    k: ["!Imitated computer with its own system", "Hypervisor divides the hardware", "Store, copy, move"]
+    h: ["What does the system inside know about the others?"]
+    fu: ["How many systems have to be updated with ten VMs?"]
+    m: "A program that starts faster than a container."
+
+  tq_virtualisation_and_container_start_second_virtual:
+    c: [virtualisation_and_containers]
+    d: easy
+    t: conceptual
+    f: "how a container isolates"
+    q: "Why does a container start in under a second and a virtual machine in half a minute?"
+    a: "The VM has to start a whole operating system: firmware, kernel, services. The container is just a process on the kernel that's already running, with its own view of files, network and processes. So nothing has to be started up but the program itself. For the same reason there are no Windows containers on a Linux kernel. If the program itself needs 40 seconds, the container isn't quick either."
+    k: ["!VM starts a system", "Container is a process on the running kernel", "Program's own start remains"]
+    h: ["What do you see on the host with ps when a container's running?"]
+    fu: ["Why does Docker on a Mac need a VM?"]
+    m: "Containers have faster processors."
+
+  tq_virtualisation_and_strongly_container_separate_compared:
+    c: [virtualisation_and_containers]
+    d: core
+    t: conceptual
+    f: "containers versus virtual machines"
+    q: "How strongly does a container separate, compared with a virtual machine?"
+    a: "Less. All containers share one kernel: a hole in it opens the way to the host and to all others. A VM has only the narrow interface of the hypervisor. So for one's own programs containers are fine, with no root, few rights and a read-only file system. For code from strangers one takes a VM or a light one, such as Firecracker, or gVisor, which places a layer before the kernel. Cloud providers separate customers by VMs for this reason."
+    k: ["!Common kernel", "For own programs, reduce rights", "Foreign code: VM or micro-VM"]
+    h: ["What does a container escape need?"]
+    fu: ["How does Lambda separate its customers?"]
+    m: "Just as strongly, both are boxes."
+
+  tq_virtualisation_and_namespaces_cgroups_container:
+    c: [virtualisation_and_containers]
+    d: core
+    t: conceptual
+    f: "how a container isolates"
+    q: "What do namespaces and cgroups do for a container?"
+    a: "Namespaces decide what a process sees: its own process list, in which it's number 1, own network cards, own file tree, own hostname. Cgroups decide how much it may use: processor, memory, number of processes. So one limits the view and the other the use. Together with an own root file system from the image, that's a container; the kernel itself doesn't know that word. One can try it with unshare."
+    k: ["!Namespaces: what it sees", "cgroups: how much it uses", "Plus files from the image"]
+    h: ["Which PID has the program inside, and which outside?"]
+    fu: ["What happens when it goes over the memory of its cgroup?"]
+    m: "Parts of the Docker program."
+
+  tq_virtualisation_and_ten_virtual_machines_server:
+    c: [virtualisation_and_containers]
+    d: core
+    t: debugging
+    f: "virtual machines and hypervisors"
+    q: "Ten virtual machines on one server were each promised eight cores, but the server has only 32. What can go wrong?"
+    a: "That's overbooking: 80 promised, 32 there. It goes well as long as not all calculate at once, as it's usual that most are waiting. If they do, each waits for its turn; inside one sees this as \"steal\" in top. Memory's harder to overbook, as then the host swaps and all get very slow. So watch how much is waited, and spread the heavy ones. In the cloud, the cheap types are overbooked, the dearer ones aren't."
+    k: ["!Overbooking works while not all calculate", "steal shows it", "Memory more dangerous"]
+    h: ["How large is the overbooking here?"]
+    fu: ["What does a high steal value tell you in a cloud VM?"]
+    m: "The server doesn't start."
+
+  tq_virtualisation_and_still_choose_virtual_machine:
+    c: [virtualisation_and_containers]
+    d: core
+    t: scenario
+    f: "containers versus virtual machines"
+    q: "When would you still choose a virtual machine and not a container today?"
+    a: "If I need another kernel or operating system, such as Windows. If the program wants the machine to itself, with drivers or kernel modules. If I have to separate strictly, for foreign code or by regulation. For old software that expects a full system with many services. And databases with large local disks often run simply and well on a VM. Mostly it isn't either-or: the containers run on VMs."
+    k: ["!Other kernel, drivers", "Strict separation", "Old software, containers mostly on VMs"]
+    h: ["What does your program need from the kernel?"]
+    fu: ["Where do your containers run?"]
+    m: "Never, VMs are out of date."
+
+  tq_virtualisation_and_snapshot_virtual_machine_isn:
+    c: [virtualisation_and_containers]
+    d: easy
+    t: conceptual
+    f: "virtual machines and hypervisors"
+    q: "What's a snapshot of a virtual machine, and why isn't it a backup?"
+    a: "The state of the disk, perhaps with memory, at one moment, to which one can go back; handy before an update. It mostly lies on the same storage and depends on the original: if that breaks, both are gone. Old snapshots grow and make the machine slower. If the database was just writing, the state may be half finished. A backup lies somewhere else, is independent, and one has tried restoring it."
+    k: ["!Return point at one moment", "Depends on the same storage", "Backup: elsewhere and tested"]
+    h: ["What do you do before a risky update?"]
+    fu: ["What happens if you keep a snapshot for a year?"]
+    m: "A snapshot is the best kind of backup."
+
+  tq_virtualisation_and_oci_standard_mean_kubernetes:
+    c: [virtualisation_and_containers]
+    d: core
+    t: conceptual
+    f: "how a container isolates"
+    q: "What's the OCI standard, and what does it mean for you that Kubernetes no longer needs Docker?"
+    a: "OCI describes what an image looks like and how it's run. So an image built with Docker runs everywhere: with containerd, CRI-O, Podman. Kubernetes talks directly to containerd, and Docker isn't needed on the machines any more. For me hardly anything changes: Dockerfiles and images stay. Only what relied on the Docker socket in the cluster, for instance building images inside it, needs another way, such as BuildKit or Kaniko."
+    k: ["!Standard for images and running", "Images run everywhere", "Only things using the Docker socket change"]
+    h: ["What did your cluster use the Docker socket for?"]
+    fu: ["What's Podman's difference to Docker?"]
+    m: "Docker images no longer work in Kubernetes."
+
+  tq_virtualisation_and_process_container_runs_root:
+    c: [virtualisation_and_containers]
+    d: core
+    t: debugging
+    f: "containers versus virtual machines"
+    q: "A process in a container runs as root. Is it also root on the host?"
+    a: "By default yes, with the same user number 0, only with fewer capabilities and its own view. If it gets out through a hole or a mounted folder, it's root there. That's quickly shown: mount /etc from the host, and it can change files. So a USER in the Dockerfile, no --privileged, drop capabilities, read-only file system. With user namespaces or rootless mode, root inside is an ordinary user outside."
+    k: ["!Same number 0", "Danger with mounts and holes", "USER, no privileged, rootless"]
+    h: ["What can it do if the host's / is mounted?"]
+    fu: ["What does --privileged allow?"]
+    m: "No, the container is completely separate."
+
+  tq_virtualisation_and_service_handles_very_many:
+    c: [virtualisation_and_containers]
+    d: core
+    t: optimisation
+    f: "virtual machines and hypervisors"
+    q: "Your service handles very many network packets in a virtual machine and is slower than on real hardware. Where does this come from, and what helps?"
+    a: "Each access to an imitated network card means a change to the hypervisor. Paravirtual drivers, virtio, collect these and are standard today; an imitated old card is far slower. With SR-IOV, the VM gets a part of the real card directly, \"enhanced networking\" in the cloud. Pure calculating loses only a few percent. Also: is the VM spread over two processors' memory, and does it have enough cores for the interrupts? First measure."
+    k: ["!Input and output cost, calculating hardly", "virtio or SR-IOV", "Measure first"]
+    h: ["Which driver does the network card in your VM use?"]
+    fu: ["How much does pure calculating lose?"]
+    m: "Virtualisation always halves the speed."
+
+  tq_virtualisation_and_run_linux_container_windows:
+    c: [virtualisation_and_containers]
+    d: easy
+    t: scenario
+    f: "how a container isolates"
+    q: "How do you run a Linux container on a Windows laptop, and what's going on underneath?"
+    a: "Docker Desktop uses WSL 2: a small virtual machine with a real Linux kernel in which the containers run. So files in the Windows folder are slow, as they pass over a border; the project had better lie inside WSL. The VM takes memory, which can be limited in .wslconfig. Ports are passed on to localhost. A container of Windows programs is something else and needs a Windows kernel."
+    k: ["!Small Linux VM underneath", "Files in WSL are quicker", "Memory can be limited"]
+    h: ["Why does npm install take so long in a Windows folder?"]
+    fu: ["What does \"uname -r\" show in the container?"]
+    m: "Windows can run Linux programs directly."
+
+  tq_virtualisation_and_need_run_code_students:
+    c: [virtualisation_and_containers]
+    d: hard
+    t: scenario
+    f: "containers versus virtual machines"
+    q: "You need to run code that students upload. How do you build this safely?"
+    a: "Assume that it's hostile. For each run a fresh environment that's thrown away afterwards: a micro-VM such as Firecracker, or a container with gVisor, no network, no root, read-only, with limits for time, memory, processes and output. Separate from everything else, in an own account without access to our data. The result comes out through a narrow way. A queue limits how many run at once. Then I try it myself: endless loop, fork bomb, reading files."
+    k: ["!Fresh, closed, limited, thrown away", "Micro-VM or gVisor, no network", "Attack it yourself"]
+    h: ["What does a fork bomb do in your environment?"]
+    fu: ["What could the code do with network access?"]
+    m: "Check the code for forbidden words."
+
+  tq_virtualisation_and_ten_small_programs_all:
+    c: [virtualisation_and_containers]
+    d: core
+    t: tradeoff
+    f: "virtual machines and hypervisors"
+    q: "Ten small programs: one VM each, one VM for all, or containers?"
+    a: "One VM each: well separated, but ten systems to update, and each needs perhaps 1 GB just for itself. One VM for all: cheap, but the versions get in each other's way, and one can take down the others. Containers on one or two VMs: each with its own versions and limits, one system to update. That's mostly the best choice. If one of them is especially sensitive or needs Windows, it gets its own VM."
+    k: ["!Separation against effort", "Containers: own versions, one system", "Exceptions get a VM"]
+    h: ["How many systems do you have to patch in each case?"]
+    fu: ["Which of the ten would you separate?"]
+    m: "One VM each, as it's cleanest."
+
+  tq_azure_resource_group_azure_sensibly:
+    c: [azure]
+    d: intro
+    t: conceptual
+    f: "compute choices"
+    q: "What's a resource group in Azure, and how do you use it sensibly?"
+    a: "A folder for things that belong together and have the same lifetime: web app, database and store of one application in one environment, \"shop-staging\". One can give rights to it, see its costs and delete it as a whole, which is dangerous too, so a lock on production. Above it is the subscription, which is where the bill goes, and above that management groups with rules. Each thing is in just one group."
+    k: ["!Same purpose and lifetime", "Rights, costs, deleting together", "Subscription above it, lock on production"]
+    h: ["What would happen if you delete the group?"]
+    fu: ["Would you put staging and production in one group?"]
+    m: "A group of users."
+
+  tq_azure_host_simple_web_application:
+    c: [azure]
+    d: easy
+    t: conceptual
+    f: "compute choices"
+    q: "How would you host a simple web application on Azure?"
+    a: "App Service: I bring code or a container, and it looks after the server, certificate, scaling. Deployment slots allow a version to be warmed up in \"staging\" and then swapped, and swapped back. A static page with small functions: Static Web Apps, partly free. Several containers: Container Apps. A VM only if I need something special in the system. For a database, Azure SQL or PostgreSQL as a managed service."
+    k: ["!App Service for most", "Slots for switching over", "Container Apps or static as alternatives"]
+    h: ["What does swapping slots do for you?"]
+    fu: ["When does it have to be a VM?"]
+    m: "A virtual machine with IIS, always."
+
+  tq_azure_managed_identity_azure_problem:
+    c: [azure]
+    d: core
+    t: conceptual
+    f: "identity with Entra ID"
+    q: "What's a managed identity in Azure, and what problem does it solve?"
+    a: "An app gets an identity of its own from Azure, without a password that I'd have to store and change. The program asks for a token inside Azure and uses it for storage, Key Vault or SQL; DefaultAzureCredential does this in the code. System-assigned lives and dies with the resource, user-assigned can be shared by several. Then I give it only the needed role, such as \"Storage Blob Data Reader\". So there's nothing that could be in Git."
+    k: ["!Identity without a stored password", "System- or user-assigned", "Only the needed role"]
+    h: ["How does the app get in from your laptop?"]
+    fu: ["What happens to the identity if you delete the app?"]
+    m: "A user account for administrators."
+
+  tq_azure_azure_who_should_rights:
+    c: [azure]
+    d: core
+    t: scenario
+    f: "identity with Entra ID"
+    q: "In Azure, who should have which rights, and what tools are there?"
+    a: "Roles by RBAC at the smallest place that's enough: resource, group, subscription, and they're inherited downwards. To groups from Entra ID and not to single persons. Developers may read production and change staging. \"Owner\" only for very few, and with Privileged Identity Management just for hours, with a reason. Azure Policy forbids things for all, such as resources without a tag or outside allowed regions. Conditional Access demands the second factor."
+    k: ["!RBAC at the lowest level, to groups", "Time-limited owner", "Policy for rules that hold for all"]
+    h: ["Who's an Owner today and doesn't need it?"]
+    fu: ["What's the difference between a role and a policy?"]
+    m: "Everybody Contributor on the subscription."
+
+  tq_azure_storage_take_azure_pictures:
+    c: [azure]
+    d: core
+    t: conceptual
+    f: "storage and data services"
+    q: "Which storage would you take in Azure for pictures, for a common folder, and for a relational database?"
+    a: "Pictures: Blob Storage, with levels hot, cool and archive, moved by age. A common folder for several machines: Azure Files, over SMB. Relational: Azure SQL Database or Azure Database for PostgreSQL. For data without a fixed schema, spread worldwide, Cosmos DB, where one pays by request units and chooses the partition key carefully. Disks of a VM are Managed Disks. For uploads from the browser one gives a SAS link that expires."
+    k: ["!Blob, Files, SQL", "Cosmos DB for special needs", "SAS link with an end"]
+    h: ["What's the danger of a SAS link without an end?"]
+    fu: ["When is Cosmos DB too dear?"]
+    m: "All in Azure SQL, pictures too."
+
+  tq_azure_web_app_azure_reach:
+    c: [azure]
+    d: core
+    t: debugging
+    f: "networking"
+    q: "Your web app on Azure can't reach the database, \"connection timed out\". What do you check?"
+    a: "Does the firewall of the database allow the app? With a private endpoint: does the name resolve to the private address, so is the private DNS zone linked with the network, and does the app go through the network at all (VNet integration)? Then the rules of the network security group: port, direction. I test from the app's console with nameresolver and tcpping. A timeout points to the network; \"login failed\" would mean that it's getting through."
+    k: ["!Firewall and private endpoint", "DNS to the private address", "Security group, test from the app"]
+    h: ["Which address does the name resolve to from the app?"]
+    fu: ["What does \"login failed\" tell you in contrast?"]
+    m: "Allow all addresses, then it works."
+
+  tq_azure_difference_between_network_security:
+    c: [azure]
+    d: core
+    t: conceptual
+    f: "networking"
+    q: "What's the difference between a network security group and Azure Firewall?"
+    a: "The NSG is a simple list of rules at a subnet or network card: address, port, direction, allow or deny, free of charge. It suffices to say \"only the web tier may reach the database on 5432\". Azure Firewall is a service of its own in the middle of the network, for all: it filters by names such as *.github.com, logs centrally, knows harmful addresses, and costs hundreds of dollars a month. Small projects need only NSGs."
+    k: ["!Rule list at the subnet, free", "Central service with names and logs, dear", "Small projects: NSG is enough"]
+    h: ["Can an NSG allow \"only github.com\"?"]
+    fu: ["From what size is the central one worth it?"]
+    m: "Both are the same, one's older."
+
+  tq_azure_picture_uploaded_blob_storage:
+    c: [azure]
+    d: core
+    t: scenario
+    f: "storage and data services"
+    q: "A picture is uploaded to Blob Storage and is to be made smaller automatically. How do you build this on Azure?"
+    a: "Event Grid reports the new blob, and an Azure Function is triggered, makes it smaller and writes it into another container, not into the same one, or it triggers itself endlessly. With many at once, put a queue in between. If it fails several times, the message goes to the poison queue, and I look at it. The function has a managed identity with rights just for these two containers. For very large files a container job."
+    k: ["!Event triggers a function", "Write to another container", "Queue and failures"]
+    h: ["What happens if it writes into the same container?"]
+    fu: ["What do you do about files that aren't pictures?"]
+    m: "A VM that looks every minute."
+
+  tq_azure_take_aks_container_apps:
+    c: [azure]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "When do you take AKS, when Container Apps, on Azure?"
+    a: "Container Apps: I give the image, port and scaling, and it can go down to zero; no cluster to look after. Right for some APIs and workers. AKS: full Kubernetes, with own operators, network rules, special machines, but also upgrades every few months, and someone who knows it. A sign for AKS is that something concrete doesn't work in Container Apps. Since both run ordinary images, one can begin simply and move later."
+    k: ["!Container Apps: little to look after, to zero", "AKS: full freedom with upkeep", "Start simple"]
+    h: ["What do you need that Container Apps can't do?"]
+    fu: ["Who does the upgrades of the cluster?"]
+    m: "AKS always, since it's the professional one."
+
+  tq_azure_azure_key_vault_store:
+    c: [azure]
+    d: easy
+    t: scenario
+    f: "storage and data services"
+    q: "What does Azure Key Vault store, and how do you deal with a password that has to be changed regularly?"
+    a: "Secrets, keys and certificates, with rights and a record of who's read what. The app reads the secret by name without a fixed version, and fetches it again from time to time, so a change arrives without a release. For changing: two valid passwords for a while, first the new one into the vault, then switch off the old one. Certificates can be renewed automatically. Best is not having a password at all, by managed identity."
+    k: ["!Secrets, keys, certificates with a log", "Read by name, renew without release", "Identity rather than a password"]
+    h: ["When does your app notice the new password?"]
+    fu: ["What happens in the minute of changing?"]
+    m: "Settings of every kind."
+
+  tq_azure_app_service_slow_morning:
+    c: [azure]
+    d: core
+    t: debugging
+    f: "compute choices"
+    q: "Your App Service is slow in the morning for the first user. What's the cause, and what do you do?"
+    a: "After a time without requests, the app is unloaded and has to start again. \"Always On\" keeps it awake, from the Basic plan on. After a restart or swap, warm-up requests help (applicationInitialization), so that the slot only takes over when it's ready. If the start itself takes 40 seconds, I look at what it does there: migrations, loading large data. On the consumption plan of Functions it's the same, and there Premium keeps some warm."
+    k: ["!Unloaded after quiet time", "Always On, warm-up", "Shorten the start itself"]
+    h: ["Which plan are you using?"]
+    fu: ["What does your app do in the first ten seconds?"]
+    m: "The servers are in another country."
+
+  tq_azure_company_wants_connect_office:
+    c: [azure]
+    d: hard
+    t: scenario
+    f: "networking"
+    q: "A company wants to connect its office with its Azure network so that the servers don't need public addresses. What do you suggest?"
+    a: "For the beginning a site-to-site VPN: VPN Gateway in Azure, a device in the office, encrypted over the internet, set up in days, up to a gigabit or so. For high, steady demands ExpressRoute: an own line through a provider, dear, takes weeks. The address ranges mustn't overlap, so plan that first. DNS must resolve both ways. For single people at home, point-to-site or, better, access to single apps. For admins Bastion in place of open RDP ports."
+    k: ["!VPN first, ExpressRoute for high demands", "Addresses mustn't overlap", "DNS and access for single people"]
+    h: ["Which address range does the office have?"]
+    fu: ["What happens if the VPN breaks down?"]
+    m: "Public addresses with strong passwords."
+
+  tq_azure_keep_eye_application_azure:
+    c: [azure]
+    d: core
+    t: scenario
+    f: "compute choices"
+    q: "How do you keep an eye on an application in Azure when something goes wrong?"
+    a: "Application Insights in the app: requests, errors, times, dependencies, with traces across services. Logs of the resources go to a Log Analytics workspace, where I search with KQL: requests | where success == false | summarize count() by name. Alerts on error rate and times, to a group with phone and mail. An availability test from outside. Mind the costs: sampling and storage time, since the amount of logs is charged."
+    k: ["!Application Insights and Log Analytics", "Alerts and tests from outside", "Sampling against costs"]
+    h: ["Which query would you write first?"]
+    fu: ["What do you do if the logs cost more than the app?"]
+    m: "Look at the portal from time to time."
+
+  tq_gcp_project_google_cloud:
+    c: [gcp]
+    d: intro
+    t: conceptual
+    f: "identity and projects"
+    q: "What's a \"project\" in Google Cloud?"
+    a: "The box in which everything lies: resources, rights, activated services, and the bill. Its ID is unique worldwide and can't be changed. One takes a project for each application and environment: shop-dev, shop-prod. So a mistake in dev can't touch production, and the costs are separate. Above them are folders and the organisation, from which rights are inherited. If I delete a project, everything in it is gone, after 30 days for good."
+    k: ["!Box for resources, rights, costs", "One per application and environment", "Deleting removes all"]
+    h: ["Why not dev and prod in one project?"]
+    fu: ["What's inherited from the folder?"]
+    m: "A piece of software on a server."
+
+  tq_gcp_ways_running_code_google:
+    c: [gcp]
+    d: easy
+    t: conceptual
+    f: "compute choices"
+    q: "Which ways are there of running code in Google Cloud, from much to little work?"
+    a: "Compute Engine: virtual machines, I do everything from the system up. GKE: Kubernetes, with Autopilot without machines to look after. Cloud Run: bring a container, it scales from zero to many, pay by use. Cloud Run functions: only a function for an event. For most web APIs Cloud Run is right. VMs for special software, GKE if many services need Kubernetes features. App Engine is the older way and still runs."
+    k: ["!VM, GKE, Cloud Run, functions", "Cloud Run for most APIs", "Work falls, freedom too"]
+    h: ["What would you run a chat bot's web hook on?"]
+    fu: ["What can't Cloud Run do?"]
+    m: "Google Cloud can only do Kubernetes."
+
+  tq_gcp_bigquery_bill_data_read:
+    c: [gcp]
+    d: core
+    t: conceptual
+    f: "BigQuery and data services"
+    q: "Why does BigQuery bill by data read, and what follows from this for writing queries?"
+    a: "It stores by columns and reads only those needed, but all rows of them, unless the table is divided. So SELECT * on 1 TB costs for the whole terabyte, two columns perhaps a twentieth. LIMIT 10 doesn't help, it still reads all. What helps: only needed columns, partitions by day with a filter on them, clustering. Before running, the editor shows how much will be read, and one can set a maximum. For constant heavy use, pay for fixed capacity."
+    k: ["!Columns read count, LIMIT doesn't help", "Partition and filter", "Look at the estimate, set a limit"]
+    h: ["How do you see the amount before running?"]
+    fu: ["What happens without a filter on the partition?"]
+    m: "You pay by the number of rows in the result."
+
+  tq_gcp_database_take_google_cloud:
+    c: [gcp]
+    d: core
+    t: scenario
+    f: "BigQuery and data services"
+    q: "Which database would you take in Google Cloud for a normal web shop, and when another one?"
+    a: "Cloud SQL with PostgreSQL: transactions, joins, everybody knows it, with a standby in another zone. If it has to be very large and spread over several regions with strict consistency: Spanner, dearer. For apps on phones with live updates: Firestore, with documents. For huge amounts of measured values with known keys: Bigtable. For reports not the shop's database but BigQuery. So begin with Cloud SQL unless there's a clear reason against."
+    k: ["!Cloud SQL as standard", "Spanner, Firestore, Bigtable for special needs", "Reports in BigQuery"]
+    h: ["What would be a reason to leave Cloud SQL?"]
+    fu: ["Why not run reports on the shop's database?"]
+    m: "Spanner, as it's the most modern."
+
+  tq_gcp_service_account_should_avoid:
+    c: [gcp]
+    d: core
+    t: conceptual
+    f: "identity and projects"
+    q: "What's a service account, and why should you avoid its key files?"
+    a: "The identity of a program and not a person. A VM or Cloud Run service is given one and gets short-lived tokens automatically. A downloaded JSON key is valid until somebody deletes it, and it lands on laptops, in Git, in mails. So do without: inside GCP attach the account, from GitHub use Workload Identity Federation, on the laptop gcloud auth application-default login. The organisation can forbid keys by policy. The default account often has far too many rights."
+    k: ["!Identity for programs", "Keys don't expire and leak", "Attach it or federate"]
+    h: ["Which rights does the default account have?"]
+    fu: ["How does GitHub Actions get in without a key?"]
+    m: "An account for the support staff."
+
+  tq_gcp_cloud_run_service_gets:
+    c: [gcp]
+    d: core
+    t: debugging
+    f: "identity and projects"
+    q: "Your Cloud Run service gets \"403 permission denied\" when reading from a bucket. How do you go about it?"
+    a: "Which account does the service run as? It's in its settings, often the default one. Does this have the role roles/storage.objectViewer on the bucket? gcloud projects get-iam-policy, or the Policy Troubleshooter answers \"may X do Y, and why not?\". The rights may take a minute or two. Is the bucket in another project, or does a VPC Service Controls perimeter block it? I give the role on the one bucket and not on the whole project."
+    k: ["!Which account is it?", "Role on the bucket, Troubleshooter", "Only on this bucket"]
+    h: ["How do you find out who the service runs as?"]
+    fu: ["Why not make it Editor quickly?"]
+    m: "Make the bucket public."
+
+  tq_gcp_cloud_run_service_reach:
+    c: [gcp]
+    d: core
+    t: scenario
+    f: "networking"
+    q: "How does a Cloud Run service reach a database that has no public address?"
+    a: "Cloud SQL gets a private address in the VPC, and Cloud Run is connected with it by Direct VPC egress or a connector. Or through the built-in Cloud SQL connection, which goes over a proxy with IAM and encryption. Login best through IAM and not a password. Limit connections: maximum instances times pool must be under the limit of the database. With 100 instances and ten each, it'd be 1,000, too many for a small one, so a pooler."
+    k: ["!Private address with VPC access, or the built-in connector", "IAM login", "Count the connections"]
+    h: ["How many connections do your settings allow at most?"]
+    fu: ["What happens in a traffic spike?"]
+    m: "Give the database a public address and open it for all."
+
+  tq_gcp_special_network_vpc_google:
+    c: [gcp]
+    d: core
+    t: conceptual
+    f: "networking"
+    q: "What's special about the network (VPC) in Google Cloud, compared with AWS?"
+    a: "It's global: one VPC covers all regions, and subnets belong to a region and not a zone. So machines in Mumbai and Frankfurt can talk to each other privately without coupling networks. Firewall rules belong to the network and choose their targets by tags or service accounts. The load balancer can also be global with one address. The default network has rather open rules and is better not used in production. Traffic between regions still costs money."
+    k: ["!VPC global, subnets regional", "Rules by tag or service account", "Don't use the default network"]
+    h: ["What does this save you with two regions?"]
+    fu: ["Which rules are in the default network?"]
+    m: "There are no differences."
+
+  tq_gcp_get_events_app_bigquery:
+    c: [gcp]
+    d: core
+    t: scenario
+    f: "BigQuery and data services"
+    q: "How do you get events from an app to BigQuery with Google Cloud, some 2,000 a second?"
+    a: "The app sends them to Pub/Sub, which takes the peaks and lets several read them. For simple forwarding there's a BigQuery subscription that writes directly without any code. If something must be calculated or cleaned beforehand, Dataflow in between. Messages may come twice, so an event number to remove doubles. Broken ones go to a dead letter topic. The table is partitioned by day. That's about 173 million rows a day, so think about the cost."
+    k: ["!Pub/Sub in front", "Direct subscription or Dataflow", "Doubles, broken ones, partitions"]
+    h: ["How many rows is that per day?"]
+    fu: ["What do you do if the schema changes?"]
+    m: "The app writes each row into BigQuery by itself."
+
+  tq_gcp_cloud_run_virtual_machine:
+    c: [gcp]
+    d: core
+    t: tradeoff
+    f: "compute choices"
+    q: "Cloud Run or a virtual machine for an API that has 50 requests a second all day long?"
+    a: "Cloud Run can answer up to 80 or more at the same time per instance; with 100 ms each, 50 a second are only five at once, so one instance is enough. All-day running then costs about the same as a small VM or some more. For that I needn't care for system updates, certificates, or restarts. The VM pays if something else runs on it as well, or for special software. I'd reckon both, and my working hours belong in it."
+    k: ["!Five at once, one instance", "Similar price, less work", "Include own hours"]
+    h: ["How many requests are being worked on at any moment?"]
+    fu: ["What changes with ten times as many?"]
+    m: "The VM, since serverless is always dearer."
+
+  tq_gcp_store_files_cheaply_google:
+    c: [gcp]
+    d: easy
+    t: scenario
+    f: "BigQuery and data services"
+    q: "How do you store files cheaply in Google Cloud Storage which you need only rarely?"
+    a: "By class: Standard for daily use, Nearline for about once a month, Coldline once a quarter, Archive once a year. The rarer, the cheaper the storing and the dearer the fetching, with a minimum time, for Archive 365 days. A lifecycle rule moves them by age, or Autoclass does that by itself. Unlike other providers, even Archive answers at once. If I delete too early, I pay the rest of the minimum time."
+    k: ["!Classes by how often it's fetched", "Minimum time and fetching price", "Rule or Autoclass"]
+    h: ["What does it cost to read everything once from Archive?"]
+    fu: ["What happens if you delete after ten days?"]
+    m: "Archive for everything, that's cheapest."
+
+  tq_gcp_production_google_cloud_should:
+    c: [gcp]
+    d: hard
+    t: scenario
+    f: "identity and projects"
+    q: "Production in Google Cloud should be changed only by the pipeline and not by people. How do you set this up?"
+    a: "People have only viewing rights in the prod project. The pipeline uses a service account of its own by Workload Identity Federation, tied to the repository and the main branch, with only the needed roles. For emergencies: temporary rights through Privileged Access Manager, with a reason, a time limit and a message to the team. Audit logs go to another project where nobody can delete them. Then I test it: can I still change something with my own account?"
+    k: ["!People only read", "Pipeline by federation with narrow rights", "Emergency access limited and logged"]
+    h: ["Who can change the rights themselves?"]
+    fu: ["What do you do at three in the morning if the pipeline's down?"]
+    m: "Agree in the team that nobody does it."
+
+  tq_gcp_colleague_bigquery_query_cost:
+    c: [gcp]
+    d: core
+    t: debugging
+    f: "BigQuery and data services"
+    q: "A colleague's BigQuery query has cost 300 dollars. How do you prevent this from happening again, without forbidding analysis?"
+    a: "Look at what happened: INFORMATION_SCHEMA.JOBS shows who read how much. Mostly SELECT * without a filter on a huge table. Then: require_partition_filter on the large tables, a maximum per query, a daily quota per person and project. Small summary tables for frequent questions, so that nobody has to go to the raw data. A short instruction with the estimate in the editor. No blame: the system made it too easy."
+    k: ["!Find the queries", "Partition filter as a must, quotas", "Summary tables"]
+    h: ["Which question did they want to answer?"]
+    fu: ["How large would the quota be?"]
+    m: "Only admins may use BigQuery."
