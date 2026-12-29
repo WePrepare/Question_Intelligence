@@ -1,0 +1,1197 @@
+# =============================================================================
+#  DEEP BANK: Testing and QA, automation (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: testing_verbal
+provenance: generated
+items:
+  tq_test_automation_tests_through_user_interface:
+    c: [test_automation]
+    d: easy
+    t: conceptual
+    f: "the test pyramid"
+    q: "Why are tests through the user interface kept few in most teams?"
+    a: "They're slow, break when a button moves, and when one fails it doesn't say which part is at fault. A unit test takes milliseconds and points to one function. So you check rules low down and keep the interface tests for a few complete journeys, such as signing up and buying. A hundred of them can take hours."
+    k: ["!Slow and easily broken", "Don't show where the fault is", "Keeps them for the most important journeys"]
+    h: ["How many parts are involved in one click?"]
+    fu: ["Which three journeys would you choose for a shop?"]
+    m: "Because users seldom make mistakes in the interface."
+
+  tq_test_automation_colleague_says_our_app:
+    c: [test_automation]
+    d: core
+    t: tradeoff
+    f: "the test pyramid"
+    q: "A colleague says: \"Our app is only glue between services, so unit tests are useless.\" What do you think?"
+    a: "There's some truth in it: if there's hardly any logic, tests with everything mocked prove little. Then the middle layer should be the thickest, with real calls to a database and stand-ins for services at the network's edge. The shape of the pyramid follows from where faults occur, not from a rule. Pure rules, such as prices, still get unit tests."
+    k: ["!Little logic means few useful unit tests", "Puts the weight on integration tests", "Lets the likely faults decide"]
+    h: ["Where did the last ten bugs come from?"]
+    fu: ["What shape would you draw for this app?"]
+    m: "The pyramid holds for each program in the same way."
+
+  tq_test_automation_join_project_tests_all:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "the test pyramid"
+    q: "You join a project with no tests at all. Where do you begin?"
+    a: "With one test through the most important path, so that a disaster shows. Then a test for each bug that's reported, and for each piece of code I change. That way tests grow where changes happen. Aiming for 80 percent coverage of old code takes months and finds little, because untouched code that works seldom breaks."
+    k: ["!One test for the main path first", "Tests for bugs and changed code", "Doesn't chase coverage of old code"]
+    h: ["What would be the worst failure for this project?"]
+    fu: ["How do you test code that can't be tested without changing it?"]
+    m: "Write unit tests for all files in alphabetical order."
+
+  tq_test_automation_mock_check_stub_doesn:
+    c: [test_automation]
+    d: easy
+    t: conceptual
+    f: "mocks stubs and fakes"
+    q: "What does a mock check that a stub doesn't?"
+    a: "A stub only gives prepared answers, so that the code can run. A mock also checks how it was called: was \"send\" called once, with this address? I use stubs when I'm interested in the result, and mocks when the call itself is the result, such as sending an email. Too many checks on calls tie the test to the way the code is written."
+    k: ["!A stub gives answers", "A mock checks the calls", "Mocks fit when the call is the result"]
+    h: ["What's the visible result of a function that sends an email?"]
+    fu: ["Why does a test with ten mocks break at each clean-up?"]
+    m: "A mock is a stub with a longer name."
+
+  tq_test_automation_all_tests_mocked_payment:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "mocks stubs and fakes"
+    q: "All tests with the mocked payment service are green, but in production it fails, as the provider renamed a field. How do you guard against that?"
+    a: "The mock still behaved like the old service. Test the thin layer that talks to the provider against their test system, once a night. Record real answers and compare them with what the mocks return. Read their notes on changes and use a fixed version. Mocks are only as good as the last time someone compared them with the truth."
+    k: ["!Mocks don't notice changes outside", "A regular test against the real test system", "Compares mocks with recorded answers"]
+    h: ["Who told the mock what the service answers?"]
+    fu: ["How often would you run the test against the real system?"]
+    m: "Drop mocks and always call the real provider."
+
+  tq_test_automation_test_code_depends_current:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "mocks stubs and fakes"
+    q: "How do you test code that depends on the current time, such as \"the offer ends at midnight\"?"
+    a: "Pass in a clock and don't call \"now\" in the middle of the code. The test sets it to 23:59:59, then to 00:00:00, and doesn't have to wait. It can also try the change to summer time or a leap day. If the code can't be changed, some libraries freeze time. A test that uses the real clock fails one night in the build."
+    k: ["!Passes in the clock", "Sets times right at the limit", "Avoids tests that depend on the real time"]
+    h: ["What happens to a test that runs at exactly midnight?"]
+    fu: ["How do you test time zones with it?"]
+    m: "Set the computer's clock before the test."
+
+  tq_test_automation_memory_database_real_container:
+    c: [test_automation]
+    d: core
+    t: tradeoff
+    f: "mocks stubs and fakes"
+    q: "In-memory database or the real one in a container for tests: which would you choose?"
+    a: "The real one, for anything that uses SQL. An in-memory one differs in types, locks and functions, so a query may pass there and fail in production. A container starts in seconds and can be reused for the whole run. For logic that doesn't touch SQL, a simple stand-in is quicker. It costs a little speed and saves nasty surprises."
+    k: ["!The real database behaves as in production", "In-memory ones differ in detail", "Uses stand-ins where no SQL is involved"]
+    h: ["Which SQL feature might the small database not have?"]
+    fu: ["How do you keep the data of tests apart?"]
+    m: "In-memory, since tests must be fast."
+
+  tq_test_automation_test_fails_every_day:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "flaky tests"
+    q: "A test fails every day around half past five in the morning, Indian time, and at no other time. What do you suspect?"
+    a: "Dates. At 5:30 in India it's midnight in UTC, so for a while \"today\" differs between code that uses local time and code that uses UTC. The test probably creates something \"today\" and looks for it with the other. Fix it with one time zone in the program and a fixed clock in the test, not by running it later."
+    k: ["!Links 5:30 to midnight UTC", "Two notions of \"today\" in the code", "Fixes the clock and uses one zone"]
+    h: ["What's special about half past five in India?"]
+    fu: ["Where else in the program could the same mistake sit?"]
+    m: "The server is overloaded in the morning."
+
+  tq_test_automation_tests_pass_usual_order:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "flaky tests"
+    q: "Your tests pass in the usual order and fail when they're shuffled. What does that tell you?"
+    a: "That some depend on others: one creates a user that another needs, or changes a setting and doesn't put it back. Each test should set up what it needs and clean up, or run in a transaction that's undone. To find the pair, run half of them before the failing one, then half again. After that, always run them shuffled."
+    k: ["!Tests share a state", "Each sets up its own data", "Finds the culprit by halving"]
+    h: ["What does the first test leave behind?"]
+    fu: ["Why does it matter if the usual order works?"]
+    m: "Shuffling is wrong; tests have an order."
+
+  tq_test_automation_keep_flaky_tests_eating:
+    c: [test_automation]
+    d: hard
+    t: practical
+    f: "flaky tests"
+    q: "How would you keep flaky tests from eating up the trust in a suite of 5,000?"
+    a: "Measure them: run each on the same code several times and note who changes its mind. A flaky one leaves the blocking suite the same day, gets an owner and a deadline of two weeks, then it's repaired or deleted. If 5,000 tests each fail once in 10,000 runs, 40 percent of all builds are red for no reason, so even rare ones count."
+    k: ["!Measures which tests flip on the same code", "Takes them out with an owner and a deadline", "Shows by numbers that rare failures add up"]
+    h: ["How often is a build red if each test is 99.99 percent reliable?"]
+    fu: ["What do you lose while a test is taken out?"]
+    m: "Repeat each failed test up to five times."
+
+  tq_test_automation_animation_makes_interface_tests:
+    c: [test_automation]
+    d: core
+    t: scenario
+    f: "flaky tests"
+    q: "An animation makes your interface tests unreliable. What are your options?"
+    a: "Switch animations off in the test build or by a browser setting that asks for less motion; that's the simplest. Otherwise wait for a state, such as \"the dialog can be clicked\", not for a time. A few tests should still run with animations, because users have them. If even people often miss the button while it moves, it's a bug and not a test problem."
+    k: ["!Switches animations off in tests", "Waits for a state, not a time", "Keeps a few tests with them"]
+    h: ["What exactly should the test wait for?"]
+    fu: ["When is a flaky test a sign of a real fault?"]
+    m: "Add a pause of three seconds after each click."
+
+  tq_test_automation_tests_should_run_commit:
+    c: [test_automation]
+    d: easy
+    t: scenario
+    f: "tests in a pipeline"
+    q: "Which tests should run on each commit, and which only at night?"
+    a: "On each commit: unit tests, quick integration tests and a check of style, together under ten minutes, or people stop waiting for them. Before merging, a few journeys through the interface too. At night: the long ones, all browsers, load, and tests against outside systems. A failure at night needs someone who looks at it in the morning, or it's useless."
+    k: ["!Fast ones on each commit", "Slow and broad ones at night", "Someone is responsible for the nightly result"]
+    h: ["How long do you wait before starting something else?"]
+    fu: ["What do you do if a nightly test finds a fault from ten commits?"]
+    m: "All of them each time, to be safe."
+
+  tq_test_automation_pipeline_green_but_release:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "tests in a pipeline"
+    q: "The pipeline is green, but the release has a fault that a test should have caught. The test exists. What could have happened?"
+    a: "It didn't run: it's marked as skipped, its file name doesn't match the pattern, or the step ignores its exit code. Or it ran without checking anything, as an \"await\" was missing, so it ended before the check. I'd look at the number of tests run, compare it with last week, and break the code on purpose to see if the test turns red."
+    k: ["!The test was skipped or not found", "Or it ran without really checking", "Breaks the code on purpose to prove it"]
+    h: ["How many tests did the pipeline say it ran?"]
+    fu: ["How would you notice if 200 tests suddenly didn't run?"]
+    m: "The pipeline's cache was full."
+
+  tq_test_automation_arrange_test_data_pipeline:
+    c: [test_automation]
+    d: core
+    t: design
+    f: "tests in a pipeline"
+    q: "How would you arrange test data for a pipeline in which 20 builds run at the same time?"
+    a: "Each build gets its own database in a container, filled with a small basic set. Tests create what else they need, with random names, so they don't collide. No shared test server, as one build would delete another's data. A large copy of production is slow and full of personal data, so if it's needed, it's reduced and made anonymous."
+    k: ["!A database for each build", "Tests create their own data with unique names", "No raw production data"]
+    h: ["What happens if two builds use the user \"test1\"?"]
+    fu: ["Where do you get realistic data without real people?"]
+    m: "One test server where all builds take turns."
+
+  tq_test_automation_write_name_test_helps:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "page objects and maintainability"
+    q: "How do you write the name of a test so that it helps when it fails?"
+    a: "It says the situation and what's expected: \"a cart below 500 rupees pays for delivery\", not \"testCart3\". When it turns red, the name in the list already tells what's broken. If I need \"and\" in the name, it's two tests. Read together, the names are a description of what the program does."
+    k: ["!Situation and expected result", "Can be understood without the code", "\"And\" is a sign of two tests"]
+    h: ["What does \"testCart3 failed\" tell you at 11 at night?"]
+    fu: ["In which language would you write them in a mixed team?"]
+    m: "The name of the function plus a number."
+
+  tq_test_automation_repeating_code_tests_remove:
+    c: [test_automation]
+    d: core
+    t: tradeoff
+    f: "page objects and maintainability"
+    q: "Repeating code in tests: would you remove it as you do in normal code?"
+    a: "Only partly. In a test, I want to see everything that matters at one glance, so some repetition is fine. I pull out what's only preparation, such as creating a valid user, into helpers with clear defaults, and leave the value that matters in the test. If I need to open four files to understand a test, I've gone too far."
+    k: ["!Readability before avoiding repetition", "Helpers for unimportant preparation", "The value that matters stays in the test"]
+    h: ["Which detail explains why this test expects its result?"]
+    fu: ["What goes wrong with a shared setup for 50 tests?"]
+    m: "Yes, always, as repeated code is bad."
+
+  tq_test_automation_someone_writes_test_clicks:
+    c: [test_automation]
+    d: core
+    t: scenario
+    f: "page objects and maintainability"
+    q: "Someone writes a test that clicks through 40 steps and checks 25 things. What do you suggest?"
+    a: "Split it. If step 3 fails, nothing after it is checked, and nobody knows which of 25 things is meant. Prepare the state through the API and test one thing in each. One long journey may stay as a smoke test, with few checks. Then a failure tells you in its name what's broken, and the parts can run side by side."
+    k: ["!A failure early hides the rest", "Prepares the state directly and tests one thing", "Keeps one long journey at most"]
+    h: ["What do you know if it fails at step 12?"]
+    fu: ["How do you get to step 30 without the 29 before?"]
+    m: "Add more messages to the test."
+
+  tq_test_automation_test_driven_development_give:
+    c: [test_automation]
+    d: core
+    t: conceptual
+    f: "the test pyramid"
+    q: "What's test-driven development, and what does it give you apart from tests?"
+    a: "Write a small test that fails, write just enough code to pass, then clean up, and again. As you begin with the use, the interface becomes simple, and you notice early if something can't be tested. You also never have code without a test. It's hard when you're still finding out what you want; then a quick trial version first, thrown away, is better."
+    k: ["!Red, green, clean up", "Leads to simple, testable code", "Doesn't fit all situations"]
+    h: ["What do you have to decide before writing the test?"]
+    fu: ["When did it not work for you?"]
+    m: "Writing all tests before the project starts."
+
+  tq_test_automation_test_checks_function_calls:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "mocks stubs and fakes"
+    q: "A test checks that a function calls another one with certain values, and it passes. The program is still wrong. How can that be?"
+    a: "It proves that the call happened, not that it leads to the right result. Perhaps the values are in the wrong order in both the code and the test, or the called function does something else than its author thought. Checking the final state, what's in the database or on the screen, is worth more. Calls are the second choice."
+    k: ["!It checks the call, not the result", "Code and test share the same mistake", "Prefers checking the final state"]
+    h: ["Who decided which values are right?"]
+    fu: ["When is there no state to check?"]
+    m: "Then the mock library has a bug."
+
+  tq_test_automation_property_based_testing_give:
+    c: [test_automation]
+    d: hard
+    t: conceptual
+    f: "the test pyramid"
+    q: "What's property-based testing? Give an example where it beats hand-picked cases."
+    a: "You state a rule that must always hold, and a tool tries hundreds of random inputs. For sorting: the result has the same elements, and each is at most as large as the next. For saving and loading: you get back what you put in. It finds inputs that nobody thinks of, such as an empty name with an emoji, and then shortens them to the smallest one that fails."
+    k: ["!States rules that always hold", "A tool tries many random inputs", "Gives an example such as save and load"]
+    h: ["What's always true of a sorted list?"]
+    fu: ["What do you do with an input that the tool has found?"]
+    m: "Testing the properties of a class."
+
+  tq_test_automation_test_suite_costs_dollars:
+    c: [test_automation]
+    d: hard
+    t: optimisation
+    f: "tests in a pipeline"
+    q: "Your test suite costs 4,000 dollars a month in cloud machines. How do you cut that without losing safety?"
+    a: "See where the money goes: often a few slow tests and machines that wait. Run only the tests that a change can affect, and everything once a day. Cache builds. Stop older runs when a new commit comes. Use cheaper machines that may be taken away for things that can be repeated. Delete tests that have never failed in two years and check what others check too."
+    k: ["!Finds the most expensive parts", "Runs affected tests, and all once a day", "Stops outdated runs and removes duplicates"]
+    h: ["Which ten tests use half of the time?"]
+    fu: ["How do you know which tests a change can affect?"]
+    m: "Run the tests only on Fridays."
+
+  tq_test_automation_should_testers_developers_own:
+    c: [test_automation]
+    d: core
+    t: tradeoff
+    f: "page objects and maintainability"
+    q: "Should testers or developers own the automated tests?"
+    a: "Whoever changes the code should also fix the tests, so they belong with the code, in the same repository and the same review. Testers bring in the cases, look after the journeys through the interface and teach others. If a separate team writes them weeks later, tests are always behind and nobody feels responsible for a red build."
+    k: ["!Tests live and change with the code", "Testers contribute cases and guidance", "Separate ownership makes them lag behind"]
+    h: ["Who sees first that a change breaks a test?"]
+    fu: ["How would you start this in a team that works separately?"]
+    m: "Testers, since it's their job."
+
+  tq_test_automation_boss_wants_number_shows:
+    c: [test_automation]
+    d: core
+    t: scenario
+    f: "the test pyramid"
+    q: "Your boss wants a number that shows how good the tests are. Which do you offer, instead of coverage?"
+    a: "How many faults reach customers, and how many we caught before. How long a build takes and how often it's red for no reason. A trial with planted faults shows how many the tests notice. No single number is enough, and any that becomes a goal gets gamed: with a coverage goal, people write tests without checks."
+    k: ["!Faults that got through against faults caught", "Speed and false alarms", "Warns against making one number the goal"]
+    h: ["What do you want the tests to prevent?"]
+    fu: ["How would you cheat with a coverage goal?"]
+    m: "The number of tests."
+
+  tq_test_automation_should_test_fake_such:
+    c: [test_automation]
+    d: easy
+    t: scenario
+    f: "mocks stubs and fakes"
+    q: "When should a test use a fake, such as a simple store in memory?"
+    a: "When many tests need something that behaves like the real thing: save a user, then find them again. A fake with a map does this in ten lines, quickly and without a list of prepared answers. It must behave like the real one, so I run the same small set of tests against both. For a single answer, a stub is enough."
+    k: ["!Useful if behaviour over several calls matters", "Simple and quick, such as a map", "Checks it against the real one"]
+    h: ["What must work after \"save\"?"]
+    fu: ["How would a fake email service look?"]
+    m: "Never, since fake results prove nothing."
+
+  tq_test_automation_test_needs_secret_such:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "tests in a pipeline"
+    q: "A test needs a secret, such as an API key. How do you give it to the pipeline?"
+    a: "From the pipeline's store for secrets, as a variable that only this step can see, never in the code or in a file in the repository. A key only for tests, with few rights and no real money. The log must hide it. Builds from outside contributors don't get it. If it does leak, it's replaced, because deleting the commit isn't enough."
+    k: ["!Kept in the pipeline's secret store", "A test key with few rights", "Replaced after a leak"]
+    h: ["Who can read the repository in two years?"]
+    fu: ["What do you do with tests that can't run without it?"]
+    m: "In a hidden file in the repository."
+
+  tq_test_automation_build_small_framework_tests:
+    c: [test_automation]
+    d: core
+    t: design
+    f: "page objects and maintainability"
+    q: "How would you build a small framework for tests of a web app so that new colleagues can write one on their first day?"
+    a: "Three layers: tests in the language of the user, \"buy a book as a guest\"; actions such as \"log in\" or \"add to cart\"; and below that the details of pages and API calls. Test data come from builders with good defaults. One command runs it all locally. The best manual is five good examples, since people copy what they find."
+    k: ["!Tests, actions, technical details in layers", "Builders for data and one command to run", "Good examples to copy"]
+    h: ["What does a new colleague have to know to write the first one?"]
+    fu: ["How do you keep people from writing around the layers?"]
+    m: "A manual of 60 pages."
+
+  tq_test_automation_tests_fail_port_already:
+    c: [test_automation]
+    d: core
+    t: debugging
+    f: "flaky tests"
+    q: "Your tests fail with \"port already in use\" now and then. What's happening?"
+    a: "Two tests or two builds on the same machine want the same fixed port, or the program from the last run hasn't ended yet. Let the system pick a free port by asking for port 0, and pass the real number on to the test. Then make sure that programs are stopped at the end, even if the test fails."
+    k: ["!Two programs want the same port", "Uses port 0 for a free one", "Stops programs reliably"]
+    h: ["Who's using the port at that moment?"]
+    fu: ["How does the test learn which port it got?"]
+    m: "The firewall blocks the port."
+
+  tq_test_automation_must_test_function_sends:
+    c: [test_automation]
+    d: hard
+    t: scenario
+    f: "mocks stubs and fakes"
+    q: "You must test a function that sends 10,000 emails. How do you do that without sending any?"
+    a: "In tests, the sender is swapped for one that puts mails into a list. I check the number, two or three texts, and that nobody is in it twice. For the real path, a mail trap in the test system takes all mails and shows them. And I'd put a lock into the test system: only addresses in our own domain are let out, since one wrong setting is enough."
+    k: ["!Swaps the sender for a list", "Uses a mail trap in the test system", "Adds a lock against real sending"]
+    h: ["What would happen with a wrong setting?"]
+    fu: ["How do you check that the layout looks right in different mail programs?"]
+    m: "Send them to yourself."
+
+  tq_test_automation_difference_between_flaky_test:
+    c: [test_automation]
+    d: core
+    t: conceptual
+    f: "flaky tests"
+    q: "What's the difference between a flaky test and a flaky product?"
+    a: "A flaky test fails though the program is right: bad waiting, shared data, the clock. A flaky product really fails now and then, and the test is honest. From outside both look the same, so each random failure needs a look before you blame the test. A race that shows up in one of 50 test runs hits hundreds of people with a million users."
+    k: ["!A flaky test is wrong by itself", "A flaky product fails for real", "Checks the cause before blaming the test"]
+    h: ["What would a user have seen at that moment?"]
+    fu: ["How do you find out which one it is?"]
+    m: "There's no difference; both need a repeat."
+
+  tq_test_automation_make_slow_integration_test:
+    c: [test_automation]
+    d: core
+    t: optimisation
+    f: "tests in a pipeline"
+    q: "How would you make a slow integration test suite of 40 minutes faster, step by step?"
+    a: "Measure first: usually a tenth of the tests take most of the time. Then start the database once and not for each test, undo data by transaction, replace fixed pauses, and prepare the state directly. After that, run in parallel on several machines, split by time and not by number of tests. Ten machines don't help if one test takes 15 minutes."
+    k: ["!Finds the slowest first", "Saves setup, pauses and long preparation", "Runs in parallel, split by duration"]
+    h: ["What do the tests do while nothing happens?"]
+    fu: ["What limits the gain from more machines?"]
+    m: "Buy a faster server."
+
+  tq_test_automation_test_accessibility_automatically_left:
+    c: [test_automation]
+    d: core
+    t: practical
+    f: "page objects and maintainability"
+    q: "How do you test accessibility automatically, and what's left for people?"
+    a: "Tools find missing labels, weak contrast and wrong roles, about a third of the problems, and can run in each build. People have to check whether it makes sense: is the order right with the tab key, is the text for a picture useful, can you buy something with a screen reader? I'd stop the build for new faults, and do the test by hand once for each new page."
+    k: ["!Tools find missing labels and contrast", "People judge sense and order", "New faults stop the build"]
+    h: ["Can a tool know if \"image 1\" describes the picture?"]
+    fu: ["Which three things do you check with only the keyboard?"]
+    m: "A tool gives 100 points, so it's accessible."
+
+  tq_test_automation_build_red_only_people:
+    c: [test_automation]
+    d: hard
+    t: debugging
+    f: "tests in a pipeline"
+    q: "A build is red only when two people merge at nearly the same time. Each change was green alone. Explain it, and prevent it."
+    a: "Each was tested with the old main branch, not with the other. One renamed a function, the other added a call to it; Git sees no conflict, as they're different lines. A merge queue prevents it: changes are tested in line, each on top of the ones before, and only then merged. For small teams it's enough to update the branch before merging."
+    k: ["!Each was tested without the other", "No conflict in the text, but in meaning", "A merge queue tests them together"]
+    h: ["On which state did the test of the second change run?"]
+    fu: ["What does the queue do when one change fails?"]
+    m: "Git merged it wrongly."
+
+  tq_api_testing_check_answer_get_orders:
+    c: [api_testing]
+    d: easy
+    t: scenario
+    f: "what to assert on a response"
+    q: "What do you check in the answer of \"GET /orders/17\", apart from the status?"
+    a: "That it's order 17 and belongs to the caller; that fields have the right type and sum up, such as the total from the lines; that nothing's in it that shouldn't be, like an internal note or a password hash. Then headers such as the content type, and the time. I wouldn't compare every field to the letter, or each new one breaks the test."
+    k: ["!The right content and sums", "Nothing confidential in it", "Doesn't tie the test to every field"]
+    h: ["What must the caller not see?"]
+    fu: ["How strict are you with fields you don't know?"]
+    m: "200 means that everything's right."
+
+  tq_api_testing_api_returns_list_products:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "what to assert on a response"
+    q: "An API returns a list of products. How do you test it so that it still works next month when there are new products?"
+    a: "Don't check \"there are 42\". Create two products of your own with a unique name, then check that both are in the list, in the right order, with the right price. Or check rules that always hold: each has a name, no price is negative, sorted means sorted. At the end, delete your own. The test then works on any data."
+    k: ["!Creates its own data and looks for it", "Checks rules instead of fixed numbers", "Cleans up afterwards"]
+    h: ["Why will \"42 products\" fail soon?"]
+    fu: ["What if the list has pages, and yours are on the last?"]
+    m: "Use a copy of today's list as the expected result."
+
+  tq_api_testing_status_codes_expect_good:
+    c: [api_testing]
+    d: core
+    t: practical
+    f: "what to assert on a response"
+    q: "Which status codes would you expect from a good API for: created, wrong input, not logged in, not allowed, not there, too many requests?"
+    a: "201, 400 or 422, 401, 403, 404 and 429. My test checks them, because programs decide by the code, for example whether they try again. A 500 for a wrong input is a fault, as the client can do nothing about it. For things that a user mustn't even know about, 404 in place of 403 can be right."
+    k: ["!Names the six codes", "500 for wrong input is a fault", "Knows when 404 replaces 403"]
+    h: ["Which code tells a client to come back later?"]
+    fu: ["What should be in the body of a 400?"]
+    m: "200 with a message in the body for all."
+
+  tq_api_testing_field_quantity_goes_order:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "negative and boundary cases"
+    q: "A field \"quantity\" goes into an order API. What do you send to it?"
+    a: "0, 1, the maximum and one more; minus 1, since a negative number could pay money back; 1.5; \"three\"; \"1\" as text; nothing; null; a huge number. Then two orders for the last item at the same time. For each I expect a clear 4xx that names the field, and I check in the database that nothing was half saved."
+    k: ["!Limits, negative, wrong kinds, missing", "Two requests at once", "Checks that nothing was saved"]
+    h: ["What would minus 5 do to the total?"]
+    fu: ["What's the difference between missing and null?"]
+    m: "Only 1 and 10, as the page allows no more."
+
+  tq_api_testing_suspect_users_read_other:
+    c: [api_testing]
+    d: hard
+    t: scenario
+    f: "negative and boundary cases"
+    q: "You suspect that users can read other people's bills by changing the number in the address. How do you test it, and how do you make sure that it stays fixed?"
+    a: "As user A, I create a bill, then ask for it as user B and without logging in. I expect 404 or 403. The same for changing and deleting it, and for lists and downloads. Then I turn it into a table test over all addresses with an id, so that a new endpoint without a check fails by itself. It's one of the most common and most expensive holes."
+    k: ["!Asks for A's data as B and without login", "Also for changing, deleting, lists, downloads", "Runs it over all endpoints automatically"]
+    h: ["Whose data does the server return if it checks only the login?"]
+    fu: ["Do random ids solve the problem?"]
+    m: "The page shows no link to them, so it's safe."
+
+  tq_api_testing_post_missing_field_returns:
+    c: [api_testing]
+    d: core
+    t: debugging
+    f: "negative and boundary cases"
+    q: "A POST with a missing field returns 500. The developer says, \"Nobody will send that.\" What do you answer?"
+    a: "Someone will: an old version of the app, a partner, or an attacker. A 500 means that the server didn't expect it, so what else happened: is half of it saved, does the message show internal details? It also triggers alarms at night for a harmless mistake. A check at the entrance with a clear 400 takes ten minutes."
+    k: ["!Old clients, partners and attackers send it", "A 500 may leave half-saved data or show details", "Suggests a check at the entrance"]
+    h: ["What did the server do before it failed?"]
+    fu: ["How would you find all such places at once?"]
+    m: "He's right, since the form prevents it."
+
+  tq_api_testing_test_happens_login_token:
+    c: [api_testing]
+    d: core
+    t: practical
+    f: "authentication in tests"
+    q: "How do you test what happens when a login token runs out?"
+    a: "With a token that's valid for a few seconds, or a clock that I can move. Before the end: 200. After it: 401 with a clear reason. Then the refresh gives a new one, and the old refresh token no longer works. I also try a changed token, one signed with another key, and one from a user who has been deleted. Waiting an hour in a test isn't an option."
+    k: ["!Uses short life or a movable clock", "Tests before, after and refresh", "Tries changed and foreign tokens"]
+    h: ["How do you avoid waiting for an hour?"]
+    fu: ["What should the app do with a 401 in the middle of a form?"]
+    m: "Take a real token and come back tomorrow."
+
+  tq_api_testing_api_tests_need_users:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "authentication in tests"
+    q: "Your API tests need users with different roles. How do you organise the logins?"
+    a: "A helper gives a ready token for a role, \"asAdmin\", and keeps it for the run, so there's one login for each role and not one for each test. The users are created by a script, not by hand. Passwords come from the store for secrets. Login itself has its own few tests. A test that changes rights uses a user of its own."
+    k: ["!A helper with one token for each role", "Users are created by script", "Tests that change rights use their own user"]
+    h: ["How often would 300 tests log in otherwise?"]
+    fu: ["What happens if someone locks the shared admin?"]
+    m: "Switch off the login for tests."
+
+  tq_api_testing_contract_between_client_api:
+    c: [api_testing]
+    d: core
+    t: conceptual
+    f: "contract testing"
+    q: "What's in a contract between a client and an API, and who should write it?"
+    a: "Which request the client sends and which parts of the answer it uses, not everything the API can do. In consumer-driven contracts, the client writes it as a test, and the provider's build checks that it still meets all of them. Then the provider sees before release whom a change would break, and may freely remove fields that nobody uses."
+    k: ["!Request and the used parts of the answer", "The client writes it, the provider checks it", "Shows which changes are safe"]
+    h: ["Which fields of the answer does the client really read?"]
+    fu: ["How does that work with a public API with unknown clients?"]
+    m: "The provider's documentation as a PDF."
+
+  tq_api_testing_contract_tests_end_end:
+    c: [api_testing]
+    d: core
+    t: tradeoff
+    f: "contract testing"
+    q: "Contract tests or end-to-end tests between 12 services: what would you rely on?"
+    a: "Mostly contracts. They run in minutes, each team tests alone, and they say exactly which field is wrong. End-to-end tests need all 12 services in matching versions, are slow and fail for many reasons. But contracts don't show if the whole makes sense, so I keep about five journeys through everything. The question of who repairs a red one is also easier with contracts."
+    k: ["!Contracts are fast and exact", "End-to-end needs everything at once", "Keeps a few journeys"]
+    h: ["What has to be running for one end-to-end test?"]
+    fu: ["Which fault would no contract find?"]
+    m: "End-to-end only, as it's the real thing."
+
+  tq_api_testing_test_api_takes_minutes:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "what to assert on a response"
+    q: "How do you test an API that takes minutes, such as creating a report?"
+    a: "The first call should answer at once with 202 and an address for the state. The test asks there every second, with a limit of, say, two minutes, until it's \"done\" or \"failed\", and then loads the report. I also test asking too early, an unknown id, cancelling, and starting the same one twice. Fixed waiting times make it slow and shaky."
+    k: ["!Expects 202 and asks for the state", "Asks repeatedly with a time limit", "Tests cancelling and double starts"]
+    h: ["What should the answer to the first call be?"]
+    fu: ["How would you test the failure case?"]
+    m: "Set the test's timeout to ten minutes."
+
+  tq_api_testing_test_sorting_filtering_pages:
+    c: [api_testing]
+    d: core
+    t: practical
+    f: "negative and boundary cases"
+    q: "How do you test sorting, filtering and pages of a list API?"
+    a: "Create seven items with known values, among them two that are equal. With a page size of three, I expect 3, 3 and 1, all seven exactly once. Then sort by price both ways, filters alone and together, page 99, a size of 0 and of 10,000. The equal ones show if the order is stable, since otherwise one appears twice and one never."
+    k: ["!A few items with known, partly equal values", "Each item appears exactly once", "Odd page numbers and sizes"]
+    h: ["What happens with two equal prices at the edge of a page?"]
+    fu: ["What if someone adds an item while I go through the pages?"]
+    m: "Load page one and look if it's sorted."
+
+  tq_api_testing_api_key_should_only:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "authentication in tests"
+    q: "An API key should only allow reading. How do you test it, and what's often forgotten?"
+    a: "With this key, all reading calls work and all writing ones give 403, taken from the full list of endpoints. Often forgotten: an export that starts a job, a GET that changes something, uploads, GraphQL, old versions such as /v1, and creating a new key with more rights. After taking the key away, it must stop working at once."
+    k: ["!Reading works, writing gives 403", "Goes through the full list of endpoints", "Thinks of old versions and creating new keys"]
+    h: ["Which GET might change something?"]
+    fu: ["How soon must a revoked key stop working?"]
+    m: "Try one POST and see that it fails."
+
+  tq_api_testing_test_api_handles_special:
+    c: [api_testing]
+    d: core
+    t: scenario
+    f: "negative and boundary cases"
+    q: "How would you test that an API handles special characters properly?"
+    a: "Names such as \"Zoë\", \"李\", \"O'Brien\", an emoji, text from right to left, and a line break. I save it, load it, search for it and export it, and it must come back exactly the same. Then things that look like code: angle brackets, a quote with SQL behind it. They have to be stored as text and shown as text, not carried out and not deleted."
+    k: ["!Names from several languages and emoji", "The same value after saving and loading", "Text that looks like code stays text"]
+    h: ["What must be true after saving and loading?"]
+    fu: ["Where would the emoji break things most likely?"]
+    m: "Forbid everything except A to Z."
+
+  tq_api_testing_test_checks_answer_status:
+    c: [api_testing]
+    d: core
+    t: debugging
+    f: "what to assert on a response"
+    q: "Your test checks the answer \"status: ok\", yet the order isn't in the database. What do you change in the test?"
+    a: "Don't trust the answer alone. Read the order back with a second call, or look into the database, and check its content. For things that happen later, such as an email, wait for the effect with a limit. The answer says what the server thinks; the second look says what's true. And find out why the server says \"ok\" before it has saved."
+    k: ["!Reads the result back", "Waits for effects that come later", "Reports the wrong \"ok\" as a fault"]
+    h: ["Where can you see that the order exists?"]
+    fu: ["When is looking into the database a bad idea?"]
+    m: "Repeat the call until it's there."
+
+  tq_api_testing_api_changes_version_test:
+    c: [api_testing]
+    d: core
+    t: design
+    f: "contract testing"
+    q: "An API changes from version 1 to 2. How do you test that old clients still work?"
+    a: "I keep the tests for version 1 as they are, unchanged, and they must stay green on the new server. Real requests recorded from old apps are even better. Then mixed cases: data created with version 2 and read with version 1. Old tests may only go when the logs show that nobody calls version 1 any more, or after the date that was announced."
+    k: ["!Old tests run unchanged", "Data from the new version read by the old", "Removes them only when nobody uses it"]
+    h: ["What does an old app do with a field it doesn't know?"]
+    fu: ["How would you find out who still uses version 1?"]
+    m: "Rewrite the old tests for version 2."
+
+  tq_api_testing_test_api_random_changing:
+    c: [api_testing]
+    d: hard
+    t: scenario
+    f: "what to assert on a response"
+    q: "How do you test an API with a random or changing answer, for example a recommendation or an AI?"
+    a: "I don't check the exact words, but what must always hold: at most ten results, no product twice, nothing sold out, valid JSON, under two seconds. For quality, a fixed set of 100 cases with a score, and an alarm if it falls. A fixed seed helps where it's possible. Some answers a person reads, a sample each week."
+    k: ["!Checks rules that always hold", "Measures quality over a fixed set", "Has people read samples"]
+    h: ["What would always be wrong, whatever the answer is?"]
+    fu: ["How much may the score go down before you stop a release?"]
+    m: "It can't be tested, as each answer differs."
+
+  tq_api_testing_api_documentation_behaviour_differ:
+    c: [api_testing]
+    d: core
+    t: practical
+    f: "contract testing"
+    q: "An API's documentation and its behaviour differ. How do you prevent that for good?"
+    a: "Let one come from the other: either the description is created from the code, or the server and the tests are checked against the description. In the build, each answer in the tests is compared with the OpenAPI file, so an undocumented field turns it red. Examples in the documentation run as tests too. By hand, it'll be out of date in a month."
+    k: ["!One is generated from or checked against the other", "The build compares answers with the description", "Runs the documented examples"]
+    h: ["Which one do users believe?"]
+    fu: ["Who finds out first when they differ?"]
+    m: "One person updates the wiki each Friday."
+
+  tq_api_testing_try_out_api_hand:
+    c: [api_testing]
+    d: easy
+    t: scenario
+    f: "authentication in tests"
+    q: "How do you try out an API by hand before you automate anything?"
+    a: "With a tool such as Postman or curl. First the documentation, then one successful call. Then I change one thing at a time: leave out a field, use the wrong type, take away the login. I look at code, body and time. What's interesting I save, as it becomes the first automated tests. Twenty minutes of this save a day of wrong tests."
+    k: ["!A tool and one working call first", "Changes one thing at a time", "Saves interesting calls as future tests"]
+    h: ["What do you change first after a successful call?"]
+    fu: ["What do you share with the developer afterwards?"]
+    m: "Start with the automated tests straight away."
+
+  tq_performance_testin_long_should_load_test:
+    c: [performance_testing]
+    d: easy
+    t: scenario
+    f: "load stress and soak tests"
+    q: "How long should a load test run, and how fast should the load rise?"
+    a: "It rises over a few minutes, so that caches fill and machines start, then stays steady for at least 15 to 30 minutes, as short tests hide slow effects. For memory leaks it takes hours. A sudden jump is a separate test, for a sale or an advert on TV. The numbers from the rising part don't count."
+    k: ["!Raises the load slowly, then holds it", "15 to 30 minutes at least when steady", "A sudden jump is its own test"]
+    h: ["What happens in the first two minutes after the start?"]
+    fu: ["What would you see only after six hours?"]
+    m: "One minute with full load is enough."
+
+  tq_performance_testin_marketing_plans_advert_tonight:
+    c: [performance_testing]
+    d: core
+    t: scenario
+    f: "load stress and soak tests"
+    q: "Marketing plans a TV advert tonight. The site normally has 500 visitors at once. What kind of test do you do, and what do you look for?"
+    a: "A spike test: from 500 to perhaps 10,000 in one minute. I look at whether it stays up, how many get an error, and especially whether it recovers by itself afterwards. Automatic scaling takes minutes, too late for a 30-second advert, so I'd start servers beforehand and serve the landing page from a CDN."
+    k: ["!A sudden jump, not a slow rise", "Looks at errors and at recovery", "Prepares servers before the advert"]
+    h: ["How many people reach for their phone at the same second?"]
+    fu: ["What do you show if it's too much after all?"]
+    m: "A normal load test with 500 users."
+
+  tq_performance_testin_test_small_copy_system:
+    c: [performance_testing]
+    d: core
+    t: tradeoff
+    f: "load stress and soak tests"
+    q: "Test in a small copy of the system or in production at night? What are the pros and cons?"
+    a: "A small copy is safe, but halving machines doesn't halve everything; the database or the network may be different, so the numbers can't simply be multiplied. Production gives the truth but can hurt users and data. I'd compare versions in the small one with every release, and test real capacity in production, announced, at night, with a way to stop."
+    k: ["!Small copies can't simply be scaled up", "Production is true but risky", "Uses each for a different purpose"]
+    h: ["Which part behaves differently in the small copy?"]
+    fu: ["How do you keep test orders apart from real ones?"]
+    m: "In the copy, then multiply by the number of servers."
+
+  tq_performance_testin_difference_between_throughput_response:
+    c: [performance_testing]
+    d: core
+    t: conceptual
+    f: "choosing what to measure"
+    q: "What's the difference between throughput and response time, and how are they connected?"
+    a: "Throughput is how many requests are finished each second; response time is how long one takes. Up to a point, throughput rises with load and times stay flat. When something is full, throughput stops and times climb, as requests stand in line. That bend is the capacity. By Little's law, requests in the system equal throughput times response time."
+    k: ["!Requests a second against time for each", "Beyond the limit, times rise and throughput doesn't", "Knows the relation by Little's law"]
+    h: ["What happens when more come in than can be finished?"]
+    fu: ["How many requests are in the system at 200 a second and half a second each?"]
+    m: "High throughput means short response times."
+
+  tq_performance_testin_goals_set_speed_shop:
+    c: [performance_testing]
+    d: core
+    t: practical
+    f: "choosing what to measure"
+    q: "Which goals would you set for the speed of a shop's pages before you test?"
+    a: "For each important page, a share and a time under a certain load: \"95 percent of product pages within 500 milliseconds at 300 visitors a second, errors below 0.1 percent\". The numbers come from what users accept, what it's like today, and what competitors have. Without a goal, a test ends with \"looks good\", and nobody knows if it's enough."
+    k: ["!A percentile, a time and a load", "Also a limit for errors", "Based on users, today's values and competitors"]
+    h: ["At what point do you leave a slow page yourself?"]
+    fu: ["Who should agree to these goals?"]
+    m: "As fast as possible."
+
+  tq_performance_testin_load_tool_sends_next:
+    c: [performance_testing]
+    d: hard
+    t: debugging
+    f: "choosing what to measure"
+    q: "Your load tool sends the next request only when the last one has been answered. Why can the results look too good?"
+    a: "If the server stops for ten seconds, the tool stops asking too, so it records one slow request and not the hundreds that real users would have sent. That's coordinated omission. Real visitors arrive no matter how slow it is. Use a tool that sends at a fixed rate, and measure from the moment a request should have been sent."
+    k: ["!The tool slows down together with the server", "Slow phases are hardly counted", "Sends at a fixed rate"]
+    h: ["What do real users do while the server hangs?"]
+    fu: ["How would the 99th percentile change?"]
+    m: "The tool is too slow, so take a stronger computer."
+
+  tq_performance_testin_people_say_p99_seconds:
+    c: [performance_testing]
+    d: core
+    t: conceptual
+    f: "reading latency percentiles"
+    q: "Why do people say \"p99 is 2 seconds\" instead of giving an average?"
+    a: "It means that 99 percent of requests are faster and one in a hundred is slower. An average of 300 milliseconds can hide that. And one in a hundred is a lot: if a page makes 50 requests, about 40 percent of visits meet at least one slow one. The heavy users with much data are often the slow ones, and they're the best customers."
+    k: ["!99 percent are faster, one percent slower", "The average hides the slow ones", "Many requests on a page make slow ones common"]
+    h: ["How many slow requests are there among 10,000?"]
+    fu: ["Why might your best customers be the slow ones?"]
+    m: "It's the largest value that was measured."
+
+  tq_performance_testin_p95_ten_servers_may:
+    c: [performance_testing]
+    d: hard
+    t: conceptual
+    f: "reading latency percentiles"
+    q: "You have the p95 of ten servers. Why may you not take the average of them to get the overall p95?"
+    a: "Percentiles don't add up. If nine servers are at 100 milliseconds and one at 2 seconds, the average says 290, but really 10 percent of requests may be near 2 seconds, so the overall p95 is close to 2 seconds. You need the raw values or histograms, whose counts can be added. Many dashboards get this wrong."
+    k: ["!Percentiles can't be averaged", "Shows it with one slow server", "Combines raw values or histograms"]
+    h: ["How many requests go to the slow server?"]
+    fu: ["What can you add up without a mistake?"]
+    m: "You may, if all have the same number of requests."
+
+  tq_performance_testin_p50_milliseconds_p99_seconds:
+    c: [performance_testing]
+    d: core
+    t: scenario
+    f: "reading latency percentiles"
+    q: "p50 is 80 milliseconds and p99 is 6 seconds. What does this gap tell you, and where do you look?"
+    a: "Most requests are fine, and a few are of another kind. I'd compare the slow ones: the same customer, the same server, a certain function, a cold cache, a pause for garbage collection, a retry after a time limit? A round value such as 5 or 6 seconds often is a timeout. Traces of ten slow requests tell more than another graph."
+    k: ["!A few requests differ from the rest", "Looks for what the slow ones have in common", "Suspects a timeout at round values"]
+    h: ["What do the slow ones have in common?"]
+    fu: ["How would you find ten slow requests quickly?"]
+    m: "The server is overloaded, so add more."
+
+  tq_performance_testin_page_gets_slower_number:
+    c: [performance_testing]
+    d: core
+    t: debugging
+    f: "finding the bottleneck"
+    q: "A page gets slower as the number of products grows, although the load stays the same. What do you suspect?"
+    a: "Something that grows with the data: a query without an index that reads the whole table, a query for each product, or loading all and showing 20. I'd run the page with 1,000, 10,000 and 100,000 products. If the time grows tenfold with the data, it's a scan. The query plan shows it. Tests with 50 products never would have."
+    k: ["!The work grows with the data", "Suspects a missing index or many queries", "Tests with several sizes of data"]
+    h: ["What does the database do to find 20 of 100,000 products?"]
+    fu: ["How much data would you put into a test system?"]
+    m: "The network, because the pages get larger."
+
+  tq_performance_testin_find_out_part_slow:
+    c: [performance_testing]
+    d: core
+    t: practical
+    f: "finding the bottleneck"
+    q: "How do you find out which part of a slow request takes the time?"
+    a: "With a trace: each step gets a start and an end, so you see that of 900 milliseconds, 700 are spent in one query, or 40 small ones run one after another. Without tracing, I log times around each call. Then I look only at the largest block. Making something ten times faster that takes 2 percent of the time brings nothing."
+    k: ["!Uses a trace with times for each step", "Looks at the largest block first", "Doesn't improve what hardly counts"]
+    h: ["Which step is the longest?"]
+    fu: ["What if the sum of the steps is less than the total?"]
+    m: "Read the code and improve what looks slow."
+
+  tq_performance_testin_load_test_first_minutes:
+    c: [performance_testing]
+    d: core
+    t: debugging
+    f: "finding the bottleneck"
+    q: "In a load test, the first 10 minutes are fine, then answers get slower and slower at constant load. What are your three first ideas?"
+    a: "Something fills up: memory with a leak, so garbage collection works more and more; a queue that gets a little more than it can handle; or connections that aren't given back. Also a table or log that grows, or the cloud's credits for disk or processor running out. I'd plot each resource over time and look for a straight line upwards."
+    k: ["!A leak, a growing queue or lost connections", "Credits of cloud machines used up", "Looks for a resource that rises steadily"]
+    h: ["Which curve goes up in a straight line?"]
+    fu: ["How would you tell a leak from a cache that's filling?"]
+    m: "The test tool gets tired."
+
+  tq_performance_testin_developer_says_his_change:
+    c: [performance_testing]
+    d: core
+    t: scenario
+    f: "choosing what to measure"
+    q: "A developer says his change makes the function 30 percent faster. How do you check that?"
+    a: "Same machine, same data, both versions in turn, at least 20 times each, after a warm-up. Then I compare the middle values and the spread: if single runs differ by 40 percent, 30 isn't proven yet. I also check whether users notice: 30 percent of 2 milliseconds isn't worth ugly code. And the results must still be the same."
+    k: ["!The same conditions, many runs in turn", "Compares with the usual spread", "Asks if it matters for users"]
+    h: ["How much do two runs of the same version differ?"]
+    fu: ["Why run them in turn and not one after the other?"]
+    m: "Run each once and compare."
+
+  tq_performance_testin_design_load_test_learning:
+    c: [performance_testing]
+    d: core
+    t: design
+    f: "load stress and soak tests"
+    q: "Design a load test for a learning platform on the evening before an exam. What do the simulated users do?"
+    a: "Not all the same. From the logs of the last exam: 60 percent read notes, 25 watch a video, 10 do a quiz, 5 log in or upload. They pause between clicks, 5 to 60 seconds, and have different accounts and courses, or the cache makes everything look fast. The load rises until 11 at night. I'd test twice last year's peak."
+    k: ["!A realistic mix taken from logs", "Pauses and different accounts", "Plans for more than the last peak"]
+    h: ["What do students do between two clicks?"]
+    fu: ["What if you have no logs from last year?"]
+    m: "1,000 users who load the home page without a pause."
+
+  tq_performance_testin_numbers_put_page_boss:
+    c: [performance_testing]
+    d: core
+    t: scenario
+    f: "choosing what to measure"
+    q: "Which numbers would you put on one page for the boss after a load test?"
+    a: "One sentence first: \"We can take 800 visitors at once, twice what we expect.\" Then a chart with load and response time that shows the bend, the first thing that gave in, and what it'd cost to double it. The rest goes in an appendix. A boss has to decide whether it's enough, not read 40 graphs."
+    k: ["!Capacity in one sentence, compared with the need", "What gives in first", "What more capacity would cost"]
+    h: ["Which decision does the boss have to make?"]
+    fu: ["How do you say that you're not sure about a number?"]
+    m: "All graphs of the tool, so that nothing's missing."
+
+  tq_performance_testin_test_shows_database_limit:
+    c: [performance_testing]
+    d: core
+    t: tradeoff
+    f: "finding the bottleneck"
+    q: "Your test shows that the database is the limit. Would you improve the query, add a cache or buy a larger machine?"
+    a: "First the query, if one of them takes most of the time, as an index costs an hour. A larger machine is quick and honest if the load is simply high. A cache comes last, since it brings old data and new faults, but it helps if the same thing is read thousands of times. I measure after each step, because the limit moves."
+    k: ["!Checks the worst query first", "A larger machine if the load is simply high", "A cache with its costs in mind"]
+    h: ["How much of the load comes from the worst query?"]
+    fu: ["What new problem does the cache bring?"]
+    m: "A cache, as it always helps."
+
+  tq_performance_testin_baseline_performance_testing_need:
+    c: [performance_testing]
+    d: core
+    t: conceptual
+    f: "load stress and soak tests"
+    q: "What is a baseline in performance testing, and why do you need one?"
+    a: "The result of a known version under fixed conditions. Without it, \"400 milliseconds\" is neither good nor bad. With it, I see that the new version is 15 percent slower, before customers do. I repeat it with each release on the same machine and data. If the machine changes, I measure the old version again."
+    k: ["!A result to compare with", "Same conditions each time", "Shows slow changes over releases"]
+    h: ["Is 400 milliseconds good?"]
+    fu: ["What do you do if it gets 2 percent slower with each release?"]
+    m: "The lowest speed a customer accepts."
+
+  tq_performance_testin_besides_server_else_make:
+    c: [performance_testing]
+    d: easy
+    t: scenario
+    f: "choosing what to measure"
+    q: "Besides the server, what else can make a page slow for the user?"
+    a: "Large pictures, a lot of JavaScript that a cheap phone has to work through, fonts, outside scripts such as adverts, and the network itself: from far away each round trip takes 200 milliseconds. A server test shows none of this. So I also test the page in a real browser, on a middling phone with a slow network."
+    k: ["!Pictures, scripts and outside parts", "Distance and network", "Tests in a browser with a weak phone"]
+    h: ["What does the phone do after the answer has arrived?"]
+    fu: ["Which phone would you choose for the test?"]
+    m: "Nothing, since the server does the work."
+
+  tq_performance_testin_load_only_every_hundredth:
+    c: [performance_testing]
+    d: hard
+    t: debugging
+    f: "reading latency percentiles"
+    q: "Under load, only every hundredth request is slow, always by about 200 milliseconds. What could cause such a regular pattern?"
+    a: "Something that stops for a moment: garbage collection, a new connection with its handshake, a log that's written to disk, or a small wait in the network such as delayed confirmations of 40 or 200 milliseconds. The fixed length is the clue, as overload gives all sorts of values. I'd look at whether the slow ones share a time or a connection."
+    k: ["!A fixed length points to a fixed cause", "Names garbage collection, new connections or network waits", "Looks for what the slow ones share"]
+    h: ["Do the slow ones come at the same moment?"]
+    fu: ["How would you rule out garbage collection?"]
+    m: "Chance; one in a hundred doesn't matter."
+
+  tq_selenium_happens_between_test_code:
+    c: [selenium]
+    d: easy
+    t: conceptual
+    f: "locators and waits"
+    q: "What happens between your test code and the browser when Selenium clicks a button?"
+    a: "Your code calls the WebDriver library, which sends a small HTTP request to a driver program, such as ChromeDriver. That steers the browser and reports back. Selenium first finds the element, checks that it can be seen and clicked, scrolls to it and sends a real click. Each command is a round trip, so many small ones add up."
+    k: ["!Code, driver, browser", "Each command is a request", "Checks that the element can be clicked"]
+    h: ["Which program talks to Chrome?"]
+    fu: ["Why do driver and browser versions have to match?"]
+    m: "Selenium changes the page's JavaScript."
+
+  tq_selenium_wait_table_loads_rows:
+    c: [selenium]
+    d: core
+    t: practical
+    f: "locators and waits"
+    q: "How do you wait for a table that loads its rows after the page?"
+    a: "With an explicit wait for the thing I need: at least one row is there, or the text \"loading\" has gone, up to ten seconds. It goes on as soon as it's true, so it's fast on good days and patient on bad ones. If an empty table is possible, I wait for the \"no results\" text too, or the test hangs."
+    k: ["!Waits for a condition, with a limit", "Goes on at once when it's met", "Thinks of the empty result"]
+    h: ["How do you see as a person that it's finished?"]
+    fu: ["What do you do if rows arrive one by one?"]
+    m: "Sleep for five seconds."
+
+  tq_selenium_locator_finds_element_but:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "locators and waits"
+    q: "Your locator finds an element, but the click goes to something else. Why?"
+    a: "Something lies over it, such as a cookie banner, a loading layer or a fixed header, so \"click intercepted\". Or the page still moves and the button has gone to another place. Or the locator finds two and takes the first, which is hidden. I close the banner first, wait until the layer is gone, and make the locator unique."
+    k: ["!Another element covers it", "Or the page still moves", "Or the locator isn't unique"]
+    h: ["What does the picture at the moment of failure show?"]
+    fu: ["Why is a click by JavaScript a poor way out?"]
+    m: "Click twice, then it works."
+
+  tq_selenium_css_selector_xpath_prefer:
+    c: [selenium]
+    d: core
+    t: tradeoff
+    f: "locators and waits"
+    q: "CSS selector or XPath: which do you prefer, and when would you use the other?"
+    a: "CSS or a test attribute, as they're short and easy to read. XPath can do two things CSS can't: find by text and go up to a parent, such as \"the row that contains 'Anna'\". Long paths such as div[3]/span[2] are bad in both, since each change in the layout breaks them. The best is an attribute that's there only for tests."
+    k: ["!CSS or test attributes first", "XPath for text and going up", "Avoids long paths by position"]
+    h: ["How would you find the delete button in Anna's row?"]
+    fu: ["How do you get developers to add test attributes?"]
+    m: "XPath, because the browser copies it for you."
+
+  tq_selenium_belongs_page_object_doesn:
+    c: [selenium]
+    d: core
+    t: conceptual
+    f: "the page object model"
+    q: "What belongs in a page object, and what doesn't?"
+    a: "In it: where things are and what you can do, \"logIn(name, password)\", \"errorMessage()\". Not in it: checks of what's right, since they belong in the test. Methods speak the user's language, not \"clickButton3\". If the login button changes, only one place changes. For large pages, I split it into parts, such as the menu."
+    k: ["!Locators and actions", "Checks stay in the test", "Named in the user's language"]
+    h: ["What changes when a button gets a new id?"]
+    fu: ["What should \"logIn\" return?"]
+    m: "All test cases for that page."
+
+  tq_selenium_page_objects_grown_lines:
+    c: [selenium]
+    d: core
+    t: scenario
+    f: "the page object model"
+    q: "Your page objects have grown to 800 lines each. What do you do?"
+    a: "Take out what appears on many pages, such as menu, table and date picker, as components of their own. Remove methods that nobody calls. Put longer ways, such as \"buy as a guest\", into a layer of actions above. If one page does so much that it needs 800 lines, perhaps the page itself is too full, which is worth telling the team."
+    k: ["!Makes components for repeated parts", "Moves long ways into a layer above", "Removes what isn't used"]
+    h: ["Which parts appear on five pages?"]
+    fu: ["How do you find methods that aren't used?"]
+    m: "Split it into two files at line 400."
+
+  tq_selenium_test_fails_only_headless:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "flaky UI tests"
+    q: "A test fails only in headless mode. What's different there?"
+    a: "Mostly the window: it's smaller by default, so the page shows its phone layout and the menu is hidden behind a button. Fonts, downloads and permissions can differ too. I set a fixed window size in both modes and save a picture when it fails. Usually the picture explains it in five seconds."
+    k: ["!A smaller window changes the layout", "Fonts and downloads may differ", "Fixes the size and takes a picture on failure"]
+    h: ["What does the page look like at 800 pixels wide?"]
+    fu: ["How would you test the phone layout on purpose?"]
+    m: "Headless browsers don't run JavaScript."
+
+  tq_selenium_save_test_fails_server:
+    c: [selenium]
+    d: core
+    t: practical
+    f: "flaky UI tests"
+    q: "What do you save when a UI test fails on the server at night, so that you understand it in the morning?"
+    a: "A picture, the page's HTML, the messages in the browser's console, the network calls if possible, and the time and test user, so that I can find the server's log. A video helps with quick changes. Without these, you run it again, it's green, and you've learned nothing. All of it is attached to the test's result."
+    k: ["!Picture, HTML and console", "Time and user to match the server's log", "Attached to the result"]
+    h: ["What would you look at first?"]
+    fu: ["How long do you keep these files?"]
+    m: "The name of the test is enough."
+
+  tq_selenium_run_tests_same_grid:
+    c: [selenium]
+    d: core
+    t: scenario
+    f: "running in a grid"
+    q: "How do you run 300 UI tests at the same time on a grid? What has to be true of the tests?"
+    a: "Each must be able to run alone: its own user, its own data, no fixed order. The grid has a hub that hands out browsers and nodes that run them, today mostly in containers. With 30 browsers, 300 tests of one minute take about ten minutes. The app under test has to stand 30 users too, or the grid finds its limits and not the bugs."
+    k: ["!Independent tests with their own data", "Hub and nodes, or containers", "The app must stand the load"]
+    h: ["What happens if two tests use the same cart?"]
+    fu: ["What limits you beyond the number of browsers?"]
+    m: "Nothing special, the grid does it all."
+
+  tq_selenium_own_selenium_grid_cloud:
+    c: [selenium]
+    d: core
+    t: tradeoff
+    f: "running in a grid"
+    q: "Your own Selenium grid or a cloud service with real devices: how do you decide?"
+    a: "The own grid is cheap for Chrome and Firefox in containers, and test data stays inside. For iPhones, old Safari and many versions, the cloud is worth its price, since nobody wants to look after 40 devices. A mix works: all tests on our grid with each commit, and a small set on real devices at night. I'd look at which devices our users have."
+    k: ["!Own grid for common browsers, data stays inside", "Cloud for many devices", "Chooses devices by real use"]
+    h: ["Which browsers do your users have?"]
+    fu: ["What speaks against testing internal pages in the cloud?"]
+    m: "The cloud, since it's modern."
+
+  tq_selenium_selenium_says_element_not:
+    c: [selenium]
+    d: core
+    t: debugging
+    f: "locators and waits"
+    q: "Selenium says that an element \"is not interactable\". What does it mean, and what do you check?"
+    a: "It's in the page but can't be used: hidden, zero in size, outside the view or switched off. Perhaps a menu must be opened first, or my locator found a hidden twin for phones. I'd look at the element in the browser's tools and count how many the locator finds. Forcing it with JavaScript tests something no user can do."
+    k: ["!It exists but can't be used", "Checks if it's hidden or found twice", "Doesn't force it with JavaScript"]
+    h: ["What must a person do before they can click it?"]
+    fu: ["How do you check that a button is switched off on purpose?"]
+    m: "The element doesn't exist."
+
+  tq_selenium_test_file_upload_download:
+    c: [selenium]
+    d: core
+    t: scenario
+    f: "locators and waits"
+    q: "How do you test a file upload and a download with Selenium?"
+    a: "For the upload, I send the path to the hidden input of type file, because the system's own window can't be steered. For the download, the browser gets a fixed folder without asking; then I wait until the file is there and complete, and check its content and size. Simpler still: take the link's address and load it with an HTTP client and the same cookies."
+    k: ["!Sends the path to the file input", "Sets a folder and waits for the file", "Or loads it directly by HTTP"]
+    h: ["Why can't Selenium click in the window for choosing files?"]
+    fu: ["How do you know that the download has finished?"]
+    m: "Click through the system's window with fixed coordinates."
+
+  tq_selenium_tests_break_marketing_changes:
+    c: [selenium]
+    d: core
+    t: scenario
+    f: "flaky UI tests"
+    q: "Your UI tests break each time marketing changes a text on the page. How do you make them more robust?"
+    a: "Locate by things that don't change, a test attribute or a role, and not by text. Where the text is the point, such as an error message, check for the important part. If the texts come from a table, the test can read the same table. Prices and dates come from the test's own data. And talk to marketing about which pages have tests."
+    k: ["!Doesn't locate by text", "Checks only the important part of texts", "Uses its own data for changing values"]
+    h: ["What in the button stays the same if its text changes?"]
+    fu: ["When should a test fail on a changed text?"]
+    m: "Ask marketing not to change texts."
+
+  tq_selenium_page_single_page_app:
+    c: [selenium]
+    d: hard
+    t: conceptual
+    f: "flaky UI tests"
+    q: "A page is a single-page app. Why do tests written for normal pages often fail there?"
+    a: "Clicking a link doesn't load a new page, so there's no \"loaded\" event to wait for. The framework replaces parts of the page, and an element found before is suddenly out of date. Buttons can be seen before their code is attached, so a quick click does nothing. So I wait for something visible to the user, and look elements up again each time."
+    k: ["!No page load to wait for", "Elements get replaced", "Waits for visible results and looks them up again"]
+    h: ["What tells you as a user that the new view is there?"]
+    fu: ["What would you ask the developers to add?"]
+    m: "Selenium doesn't support JavaScript frameworks."
+
+  tq_selenium_test_page_five_languages:
+    c: [selenium]
+    d: core
+    t: scenario
+    f: "the page object model"
+    q: "How would you test a page in five languages with Selenium without writing each test five times?"
+    a: "The tests run with the language as a parameter, and locators don't use text. Most checks don't depend on the language, so one is enough for the logic. For all five I check that no placeholder such as \"login.title\" is seen, that longer German words don't break the layout, and that dates and numbers look right. Pictures of each page help a translator to check."
+    k: ["!The language is a parameter", "Tests the logic once", "Checks layout, placeholders and formats in all"]
+    h: ["What could go wrong only in German or Arabic?"]
+    fu: ["How would you spot a missing translation?"]
+    m: "Five copies of all tests."
+
+  tq_selenium_test_suite_percent_green:
+    c: [selenium]
+    d: core
+    t: practical
+    f: "running in a grid"
+    q: "A UI test suite is 95 percent green each night, and nobody looks at the rest. How do you win back trust?"
+    a: "Sort the failures: real fault, bad test, or environment. The 20 worst tests are repaired or thrown out in two weeks. The rule from then on: red means someone acts the same morning, and each test has a name beside it. A small suite that's always right beats a large one that's nearly right. After a month I show what it has found."
+    k: ["!Sorts failures by cause", "Repairs or deletes the worst", "Each failure has an owner and gets an answer"]
+    h: ["How many of the red ones were real faults last month?"]
+    fu: ["What do you say when someone wants to keep a bad test \"just in case\"?"]
+    m: "95 percent is a good result."
+
+  tq_selenium_name_four_things_check:
+    c: [selenium]
+    d: easy
+    t: scenario
+    f: "locators and waits"
+    q: "Name four things you'd check about a locator before you use it in a test."
+    a: "Does it find exactly one element? Will it still work if the layout or a text changes? Is it readable, so that a colleague knows what's meant? Does it work with other data, such as another user's name or an id that the server creates anew each time? I try it in the browser's console first, which takes ten seconds."
+    k: ["!Finds exactly one", "Survives changes of layout and text", "Doesn't use ids that are created anew"]
+    h: ["What does an id such as \"input-8f3a\" tell you?"]
+    fu: ["What do you do if there's no good locator?"]
+    m: "Whether it works right now."
+
+  tq_test_design_test_coupon_field_checkout:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How do you test a coupon field at the checkout? Give at least six cases."
+    a: "A valid code, an unknown one, one that's run out, one used before, one below the minimum order, and lower case or with a space at the end. Then two codes together, a code that makes the total negative, taking an item out afterwards, and using the same code in two windows at once. For each I check the total, the message and the saved order."
+    k: ["!Valid, unknown, expired, used, below the minimum", "Two at once and negative totals", "Checks total, message and order"]
+    h: ["What happens to the total if the code is worth more than the cart?"]
+    fu: ["How do you test codes that start tomorrow?"]
+    m: "One valid and one wrong code."
+
+  tq_test_design_user_writes_app_broken:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "writing a bug report"
+    q: "A user writes: \"The app is broken!!!\" and nothing else. How do you turn this into a bug report you can work with?"
+    a: "I thank them and ask three easy questions: what did you want to do, what happened then, and which phone do you have? A screenshot is easiest for them. Meanwhile, I look in the logs at that user's time for errors. I don't ask for steps in a form. Often, the third user with the same complaint shows the pattern."
+    k: ["!Asks a few easy questions", "Looks in the logs at the user's time", "Looks for others with the same problem"]
+    h: ["What can you find out without asking the user?"]
+    fu: ["How do you reply to someone who's angry?"]
+    m: "Close it, since steps are missing."
+
+  tq_test_design_tests_price_calculation_all:
+    c: [test_design]
+    d: core
+    t: debugging
+    f: "equivalence classes and boundaries"
+    q: "Tests for a price calculation all pass, but customers see 1 rupee too much now and then. What kind of cases was missing?"
+    a: "Rounding. Probably the tests used round prices, and nobody tried 3 items of 33.33 with 18 percent tax. It matters whether you round each line or only the total. I'd take amounts that end just at half a paisa, many small lines, and compare with the bill worked out by hand. The rule itself has to come from accounting."
+    k: ["!Amounts that need rounding were missing", "Rounding by line or on the total", "Asks accounting for the rule"]
+    h: ["What's 18 percent of 33.33?"]
+    fu: ["How do you find such cases without guessing?"]
+    m: "The customers calculate wrongly."
+
+  tq_test_design_library_app_uses_gets:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "regression testing"
+    q: "A library that your app uses gets a new major version. What do you test before you take it over?"
+    a: "First I read what has changed. Then all automated tests, and by hand the places that use it, above all what the notes call \"breaking\". I look at size, speed and licences as well. I'd do it in a change of its own, not together with a feature, so a fault can be traced. Then release to a few users first."
+    k: ["!Reads the notes on changes", "Runs all tests and checks the places that use it", "Keeps it apart from other changes"]
+    h: ["Where does your app call this library?"]
+    fu: ["What do you do if it's needed because of a security hole today?"]
+    m: "Nothing, since the library has tests of its own."
+
+  tq_test_design_test_function_finds_shortest:
+    c: [test_design]
+    d: hard
+    t: practical
+    f: "equivalence classes and boundaries"
+    q: "How would you test a function that finds the shortest route on a map? You can't work out the right answer for each case by hand."
+    a: "Small maps where I know the answer. For large ones, rules: the way back is as long as the way there, if there are no one-way streets; a stop in between never makes it shorter; closing a road never makes it shorter. Or I compare it with a slow, simple program that tries everything. So I check relations and not single results."
+    k: ["!Small cases with known results", "Relations between results, such as a detour is never shorter", "Compares with a simple, slow version"]
+    h: ["What must be true if you add a stop?"]
+    fu: ["What are such tests of relations called?"]
+    m: "Compare with Google Maps by eye."
+
+  tq_test_design_test_first_game_released:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "exploratory testing"
+    q: "What would you test first in a game that's released tomorrow, if you have two hours and never saw it before?"
+    a: "Can you start it, play the first level, stop and go on later? Losing progress and a crash in the first five minutes cost the most players. Then paying, if there is any. After that I play like a beginner who reads nothing, with calls and a weak network. Balance and later levels don't fit into two hours, and I say so."
+    k: ["!Start, first level, saving", "Paying and crashes", "Says what couldn't be tested"]
+    h: ["What makes a new player leave at once?"]
+    fu: ["Which device would you use?"]
+    m: "All levels as fast as possible."
+
+  tq_test_design_test_change_database_structure:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "levels of testing"
+    q: "How do you test a change to a database's structure before it goes live?"
+    a: "On a copy with as much data as in production: how long does it run, does it lock tables, is all the data right afterwards? Then the old version of the program against the new structure, as both run side by side during the release. And the way back: can it be undone, and what happens to rows written since? With ten rows, each change is fast."
+    k: ["!On a copy with real amounts of data", "The old program with the new structure", "The way back"]
+    h: ["How long does it take with 50 million rows?"]
+    fu: ["What do you do if there's no way back?"]
+    m: "On your own computer with test data."
+
+  tq_test_design_test_charter_give_photo:
+    c: [test_design]
+    d: easy
+    t: conceptual
+    f: "exploratory testing"
+    q: "What's a test charter? Give one for a photo app."
+    a: "A short order for an exploratory test: what to look into, with what, and what for. For example: \"Try editing pictures with very large and very old photos, to find crashes and lost quality, 45 minutes.\" It gives a direction without saying each step. Afterwards you report what you found, and often it leads to the next charter."
+    k: ["!Goal, means and a time", "Gives direction, not steps", "Leads to a report"]
+    h: ["What do you want to know after 45 minutes?"]
+    fu: ["How many charters would you plan for a day?"]
+    m: "A contract between testers and the customer."
+
+  tq_test_design_testers_report_same_fault:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "writing a bug report"
+    q: "Two testers report the same fault in different words. How do you avoid or handle that?"
+    a: "Before writing, search by the place and the error text, two minutes. If it's a duplicate, add what's new, such as another device, to the first report and close the second with a link. Several reports of one fault also show how common it is. Clear titles with place and condition help most. I wouldn't blame anyone, or people stop reporting."
+    k: ["!Searches before writing", "Joins them with a link and keeps new details", "Uses the number as a sign of how common it is"]
+    h: ["Which words would you search for?"]
+    fu: ["When do two similar faults have different causes?"]
+    m: "The later report is deleted."
+
+  tq_test_design_regression_tests_grown_years:
+    c: [test_design]
+    d: hard
+    t: optimisation
+    f: "regression testing"
+    q: "Your regression tests have grown for years and take 14 hours. How do you decide which to throw away?"
+    a: "With data: which have never failed in two years, which always fail together, which test functions that are gone? For those that check the same, I keep the fastest. Moving a check from the interface down to a unit test saves the most time. I throw them out in small groups and watch for a few weeks if faults get through."
+    k: ["!Uses data on failures and duplicates", "Moves checks to lower, faster levels", "Removes in small steps and watches"]
+    h: ["Which tests turn red together each time?"]
+    fu: ["Is a test that never fails worthless?"]
+    m: "The oldest first."
+
+  tq_test_design_test_undo_app_notes:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How would you test the \"undo\" in an app for notes?"
+    a: "Undo one step, then all, then once more with nothing left. Redo, then undo again. Undo after saving, after closing the app, after switching the note. What counts as one step: a letter, a word? Deleting a picture and undoing it must bring back the same picture. With a shared note: do I undo my change or the other person's?"
+    k: ["!None, one and all steps", "Around saving and switching", "Asks what one step is, and whose"]
+    h: ["What should happen when there's nothing left to undo?"]
+    fu: ["How would you test it with two people?"]
+    m: "Type a word and undo it."
+
+  tq_test_design_developers_say_ticket_isn:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "levels of testing"
+    q: "Developers say that the ticket isn't clear, testers say the same. How do you sort that out before coding begins?"
+    a: "With three people for 20 minutes: product, development and testing. We go through the story with examples: \"A member with a cart of 400 rupees sees…\" Each example is a rule or a question. What can't be answered goes back. The examples become the acceptance tests. It's cheaper to argue about an example than about a finished program."
+    k: ["!Three views talk before coding", "Uses concrete examples", "The examples become tests"]
+    h: ["What would be a first example for this ticket?"]
+    fu: ["What if the product owner has no time?"]
+    m: "Testers write down what they assume."

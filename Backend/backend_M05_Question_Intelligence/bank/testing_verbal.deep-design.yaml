@@ -1,0 +1,501 @@
+# =============================================================================
+#  DEEP BANK: Testing and QA, design (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: testing_verbal
+provenance: generated
+items:
+  tq_test_design_equivalence_classes_they_save:
+    c: [test_design]
+    d: core
+    t: conceptual
+    f: "equivalence classes and boundaries"
+    q: "What are equivalence classes, and how do they save work?"
+    a: "Groups of inputs that the program should treat alike. If one value of a group works, the others very likely do too, so one test for each group is enough. For a discount from 1,000 rupees, \"below\" and \"from 1,000\" are two groups. The art is to find the groups that aren't in the specification, such as zero or a different currency."
+    k: ["!Groups that are treated alike", "One value stands for each", "Looks for groups nobody has mentioned"]
+    h: ["Which amounts should behave the same?"]
+    fu: ["How do you notice that two values aren't in the same group after all?"]
+    m: "Tests that are all equally important."
+
+  tq_test_design_shop_gives_free_delivery:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "A shop gives free delivery from 500 rupees. What do you test, beyond 499, 500 and 501?"
+    a: "Whether it counts before or after a coupon and tax, what happens if an item is taken out in the cart, and 499.99. Then combinations: free delivery with express, with a gift card, with a return that brings the order below 500. The number is easy; the question \"500 of what?\" is where the faults are, so I'd ask that first."
+    k: ["!Asks what the 500 refers to", "Tests 499.99 and changes in the cart", "Tests combinations with coupons and returns"]
+    h: ["Is the coupon taken off before or after?"]
+    fu: ["What if the shop has a second currency?"]
+    m: "Those three values are enough."
+
+  tq_test_design_test_function_four_switches:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "equivalence classes and boundaries"
+    q: "How do you test a function with four switches, each on or off, without missing anything important?"
+    a: "All combinations are only 16, so I could test them all. With ten switches it's 1,024, and I'd use pairs: a small set in which every two switches meet in all four ways, often under 15 tests. Most faults come from one switch or two together. I'd add by hand the combinations that customers really use."
+    k: ["!16 combinations can all be tested", "Uses pairs when there are more", "Adds the combinations used in practice"]
+    h: ["How many combinations do ten switches have?"]
+    fu: ["What kind of fault does testing in pairs miss?"]
+    m: "Test each switch alone."
+
+  tq_test_design_test_date_field_hotel:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How would you test a date field for a hotel booking? Which dates are the interesting ones?"
+    a: "Today, yesterday and the last day you can book; departure before or on arrival; the end of a month, February 29, New Year. Then different ways of writing 03/04, and time zones: a guest in Los Angeles books for \"today\" in Delhi, where it's already tomorrow. Also a booking made at midnight. Normal dates in the middle hardly ever fail."
+    k: ["!Limits: today, past, last day", "Special days such as February 29 and New Year", "Time zones and ways of writing dates"]
+    h: ["What day is it for the guest and for the hotel?"]
+    fu: ["How do you test February 29 in a year without one?"]
+    m: "Any five dates chosen at random."
+
+  tq_test_design_decision_table:
+    c: [test_design]
+    d: core
+    t: conceptual
+    f: "equivalence classes and boundaries"
+    q: "What's a decision table, and when do you use one?"
+    a: "A table with the conditions on top and one column for each combination, which shows what should happen. I use it when several rules work together, such as \"member\", \"over 1,000 rupees\" and \"coupon\". Three conditions make eight columns, and each is a test. It often shows a combination nobody has thought about, and that's worth more than the tests."
+    k: ["!Conditions and results for each combination", "Good when several rules work together", "Shows forgotten cases"]
+    h: ["How many columns do three yes-or-no conditions need?"]
+    fu: ["What do you do if a column can't happen?"]
+    m: "A table with the results of the tests."
+
+  tq_test_design_difference_between_verification_validation:
+    c: [test_design]
+    d: core
+    t: conceptual
+    f: "levels of testing"
+    q: "What's the difference between verification and validation?"
+    a: "Verification asks if we're building it right: does it meet the specification? Validation asks if we're building the right thing: does it help the user? A form can meet every line of the specification and still be useless, because people need to fill it in on a phone. So you show users something early, not only at the end."
+    k: ["!Verification: against the specification", "Validation: against the user's need", "Gives an example that passes one and fails the other"]
+    h: ["Can a program without a single bug be useless?"]
+    fu: ["Who does the validation in your project?"]
+    m: "Two words for testing."
+
+  tq_test_design_all_unit_tests_pass:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "levels of testing"
+    q: "All unit tests pass, but the app doesn't work. How can that be, and what kind of test is missing?"
+    a: "Each part works alone, but they don't fit: one sends the date as text, the other expects a number, or a setting is missing. The unit tests used stand-ins that behaved as the author thought. A few integration tests with the real parts would show it, and one test through the whole path. I'd compare the stand-ins with the real answers too."
+    k: ["!The parts don't fit together", "Stand-ins hid it", "Adds integration tests and one through the whole path"]
+    h: ["What was replaced in the unit tests?"]
+    fu: ["How many tests through the whole app would you write?"]
+    m: "Then the unit tests are wrong."
+
+  tq_test_design_let_developers_test_own:
+    c: [test_design]
+    d: core
+    t: tradeoff
+    f: "levels of testing"
+    q: "Would you let developers test their own code, or have testers do everything?"
+    a: "Both. Developers know the inside and write unit tests quickly, but they test what they thought of. Someone else asks other questions and behaves like a user. The best is a talk before coding: \"How will we test this?\" Leaving all of it to testers at the end makes faults expensive and the release late."
+    k: ["!Developers write tests for their own code", "A second person finds other faults", "Talks about tests before coding"]
+    h: ["Which faults does the author overlook?"]
+    fu: ["How do you work without testers in a small team?"]
+    m: "Testers only, as developers are biased."
+
+  tq_test_design_difference_between_black_box:
+    c: [test_design]
+    d: easy
+    t: conceptual
+    f: "levels of testing"
+    q: "What's the difference between black-box and white-box testing? When is each useful?"
+    a: "Black box: I know only what should come out, not how it's done, so I test like a user. White box: I know the code and choose inputs so that each branch runs. Black box finds missing functions, which white box can't, as code that isn't there has no branch. White box finds the error handling that nobody ever triggers."
+    k: ["!Black box works from the expected behaviour", "White box works from the code", "Each finds faults the other misses"]
+    h: ["Can you see in the code that a function is missing?"]
+    fu: ["What would grey box be?"]
+    m: "Black box is for beginners."
+
+  tq_test_design_test_food_delivery_app:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "exploratory testing"
+    q: "You test a food delivery app on the train. What do you try that nobody tries at a desk?"
+    a: "Losing the network in a tunnel while paying, a call that comes in, turning the phone, bright sun, one hand, battery at 5 percent. Then the address: I'm moving, so where does it think I am? What happens after coming back from the background after ten minutes? Real life has interruptions, and most tests don't."
+    k: ["!Network loss at a critical moment", "Interruptions such as calls and the background", "Changing location and poor conditions"]
+    h: ["What's the worst moment for the network to fail?"]
+    fu: ["How would you test the tunnel at a desk?"]
+    m: "The same as at a desk, as the app is the same."
+
+  tq_test_design_come_ideas_think_tested:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "exploratory testing"
+    q: "How do you come up with ideas when you think you've tested everything?"
+    a: "I use questions as a help: What if it's empty, one, very many? What if it happens twice, at the same time, or in the wrong order? Who else uses it: a new user, a blind user, an attacker? I look at old bugs, as they come back in similar places, and let someone else try for ten minutes without explaining anything."
+    k: ["!Uses a list of questions, such as none, one, many", "Takes on other roles", "Looks at old bugs or asks someone else"]
+    h: ["What happens if you do it twice, very quickly?"]
+    fu: ["Which of your own bugs would such a list have found?"]
+    m: "Then you're done."
+
+  tq_test_design_belongs_good_bug_report:
+    c: [test_design]
+    d: easy
+    t: scenario
+    f: "writing a bug report"
+    q: "What belongs in a good bug report?"
+    a: "A title that says what's wrong and where, the steps to get there, what I expected, what happened, and the version, device and account. A picture or a log helps. \"Login doesn't work\" is useless; \"Login fails with a plus sign in the email, version 2.3, Android\" can be fixed at once. One bug for each report."
+    k: ["!Clear title and steps", "Expected and actual result", "Version and environment"]
+    h: ["What does the developer need so that they can see it too?"]
+    fu: ["What do you do if you can't make it happen again?"]
+    m: "\"It doesn't work\", as developers find the rest themselves."
+
+  tq_test_design_find_bug_hour_before:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "writing a bug report"
+    q: "You find a bug an hour before the release. What do you do?"
+    a: "Reproduce it and find out whom it hits, how badly and if there's a way round it. Then tell the person who decides, at once and in two sentences, with my recommendation. \"Users with a coupon can't pay; that's one in ten; I'd wait.\" The decision isn't mine alone, but it needs facts. If it goes out anyway, the note for support is written."
+    k: ["!Works out who's affected and how badly", "Tells the decision maker at once with a recommendation", "Prepares a way round or a note"]
+    h: ["Whom does it hit, and how many?"]
+    fu: ["What if they release in spite of a serious bug?"]
+    m: "Keep quiet, as it's too late anyway."
+
+  tq_test_design_bug_appears_only_now:
+    c: [test_design]
+    d: hard
+    t: debugging
+    f: "writing a bug report"
+    q: "A bug appears only now and then. How do you track it down so that it can be reported well?"
+    a: "I write down each time what was different: time, user, data, speed, what ran before. Then I change one thing at a time and try to make it more frequent, for example with a slow network or two windows. Ten tries show nothing if it happens once in fifty. Logs with an id for the request help. \"1 in 30, only after a restart\" is already a good report."
+    k: ["!Notes the conditions each time", "Changes one thing at a time", "Gives how often it happens"]
+    h: ["What was different the last time it happened?"]
+    fu: ["How many tries do you need to be sure that it's fixed?"]
+    m: "Close it if it doesn't come back in ten tries."
+
+  tq_test_design_bug_fixed_march_back:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "regression testing"
+    q: "A bug that was fixed in March is back in June. How do you prevent that?"
+    a: "Each fixed bug gets a test that fails without the fix and passes with it, and it runs with every build. Then I look at how it came back: often an old branch was merged or someone cleaned up \"useless\" code. A short comment with the bug's number helps. If the same area breaks again and again, it needs rebuilding, not more tests."
+    k: ["!A test for each fixed bug", "Finds out how it came back", "Sees repeated faults as a sign of weak code"]
+    h: ["How did the old code get in again?"]
+    fu: ["What should the test's name say?"]
+    m: "Fix it more carefully this time."
+
+  tq_test_design_manual_automated_regression_tests:
+    c: [test_design]
+    d: core
+    t: tradeoff
+    f: "regression testing"
+    q: "Manual or automated regression tests: when would you still test by hand?"
+    a: "By hand for what changes every week, for looks and feel, for new functions that nobody understands yet, and for things done once. Automate what's stable, repeated often and has a clear result. A test that takes a day to write and saves five minutes a month doesn't pay. A person also sees that something looks odd, which a script doesn't."
+    k: ["!By hand for new or changing things and looks", "Automates what's stable and repeated", "Compares the effort with the saving"]
+    h: ["How often will this test run?"]
+    fu: ["Which test did you automate and later regret?"]
+    m: "Automate everything, since people make mistakes."
+
+  tq_test_design_work_out_test_specification:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "levels of testing"
+    q: "How do you work out what to test if there's no specification?"
+    a: "From people and from what exists: ask the developer what it should do and the user what they need, look at the old version, similar programs and the tickets. Then I write down what I've understood in ten lines and have it confirmed. That list often becomes the specification. General expectations always hold: no data lost, clear messages, no crash."
+    k: ["!Asks people and looks at existing versions", "Writes it down and has it confirmed", "Uses general expectations"]
+    h: ["Who would notice if it did something wrong?"]
+    fu: ["What do you do if two people contradict each other?"]
+    m: "Wait until someone writes one."
+
+  tq_test_design_test_search_box:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How do you test a search box?"
+    a: "A hit, no hit, many hits with pages. Then the input: empty, one letter, spaces around it, capitals, accents, quotes, an emoji, 5,000 letters. Then sense: are the best results first, and does a typing error find anything? Also speed, a second search while the first is still running, and whether deleted or private things appear."
+    k: ["!Kinds of results: none, one, many", "Unusual input", "Order of results, speed and hidden items"]
+    h: ["What should happen with an empty search?"]
+    fu: ["How do you test if the order of results is good?"]
+    m: "Search for a word that exists."
+
+  tq_test_design_someone_hands_pen_says:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "Someone hands you a pen and says, \"Test this.\" What do you do?"
+    a: "I ask what it's for: a child, a surgeon, a gift? Then: does it write, on which paper, upside down, after a week without its cap, in the cold? How long does it last, does it leak in a pocket, is the cap safe for children? The point is to ask for the purpose first and to go from the main use to the edges."
+    k: ["!Asks about the user and the purpose first", "Tests the main use, then edge cases", "Thinks of safety and lasting"]
+    h: ["Who's going to use it?"]
+    fu: ["Which three tests would you do if you have one minute?"]
+    m: "Write my name with it and give it back."
+
+  tq_test_design_test_function_supposed_give:
+    c: [test_design]
+    d: hard
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How would you test a function that's supposed to give random results, such as a dice?"
+    a: "Not with a single throw. I check the limits: always from 1 to 6, whole numbers. Then 60,000 throws: each number should come about 10,000 times, within a few hundred. For exact tests, I pass in a fixed seed, so the sequence is known. And I check that two users don't get the same sequence because both started at the same second."
+    k: ["!Checks limits for all results", "Checks the spread over many throws", "Uses a fixed seed for exact tests"]
+    h: ["How often should a six come in 60,000 throws?"]
+    fu: ["How far off may the count be before you'd worry?"]
+    m: "You can't test random things."
+
+  tq_test_design_write_test_plan_small:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "levels of testing"
+    q: "How do you write a test plan for a small release, on one page?"
+    a: "What's new and what isn't tested on purpose; the risks, ordered by damage; how each is tested and by whom; which devices and data; when we stop, such as \"no open bug in paying\"; and the dates. One page gets read, twenty don't. The most useful part is the list of what we don't test, because that's where people object in time."
+    k: ["!What's tested and what isn't", "Risks in order, with who and how", "Says when testing is finished"]
+    h: ["What would you regret not having mentioned?"]
+    fu: ["When do you change the plan?"]
+    m: "A list of all test cases with their steps."
+
+  tq_test_design_these_better_title_problem:
+    c: [test_design]
+    d: easy
+    t: scenario
+    f: "writing a bug report"
+    q: "Which of these is the better title: \"Problem with the cart\" or \"Cart total isn't updated after removing the last item\"? Why?"
+    a: "The second. It says where, what and when, so a developer knows what to look for, and others can see if their bug is the same. In a list of 200, only titles are read. I write them like a headline: thing, fault, condition. The first one can be opened by three people for three different faults."
+    k: ["!Names the place, the fault and the condition", "Helps to find duplicates", "Can be understood in a list"]
+    h: ["What does the first title tell you?"]
+    fu: ["How would you name a bug whose cause you don't know?"]
+    m: "The first, because short titles are better."
+
+  tq_test_design_test_forgot_password_function:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How would you test the \"forgot password\" function?"
+    a: "The normal way first. Then: an unknown email must give the same message, or attackers learn who has an account. The link works once and only for a limited time, and an older link becomes invalid when a new one is asked for. Old sessions end. What if I ask ten times in a minute? And the mail arrives in the spam folder: is the text clear?"
+    k: ["!The same message for unknown addresses", "The link works once and ends", "Tests repeats and old sessions"]
+    h: ["What does an attacker learn from \"no such user\"?"]
+    fu: ["What should happen with other devices that are logged in?"]
+    m: "Ask for a link, click it, set a password, done."
+
+  tq_test_design_impact_analysis_before_regression:
+    c: [test_design]
+    d: core
+    t: conceptual
+    f: "regression testing"
+    q: "What is impact analysis before a regression test?"
+    a: "Finding out what a change could touch: which functions call it, which data it writes, which reports read that data. I ask the developer, look at the changes and at a map of the parts. A change to the way dates are stored affects far more than a new button. From this follows what I test again and what I leave out with a good conscience."
+    k: ["!Finds what depends on the change", "Asks developers and looks at the changes", "Decides what to test again"]
+    h: ["Who reads the data that's now written differently?"]
+    fu: ["How do you notice that you've missed something?"]
+    m: "Working out how much testing costs."
+
+  tq_test_design_test_children_game_find:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "exploratory testing"
+    q: "You test a children's game. How do you find problems you can't see as an adult?"
+    a: "I watch children play, without helping. They press everywhere at once, use the whole hand, can't read the texts and don't wait. I note where they get stuck or give up. Then I check the grown-up side: buying needs a lock, no links to outside, no adverts that aren't suitable. My own opinion on the game counts little here."
+    k: ["!Watches real children without helping", "Thinks of small hands and not reading", "Checks purchases and links"]
+    h: ["What does a four-year-old do with a dialogue box?"]
+    fu: ["How many children do you need to watch?"]
+    m: "Play it myself and imagine being a child."
+
+  tq_test_design_test_cases_list_choose:
+    c: [test_design]
+    d: hard
+    t: tradeoff
+    f: "equivalence classes and boundaries"
+    q: "You have time for 10 test cases, and the list has 60. How do you choose?"
+    a: "By risk: how likely is a fault, and how bad would it be? New or complicated code raises the first, money and data loss the second. I give each case both, from 1 to 3, multiply, and take the top. I make sure that each important function has at least one. Then I show the list to the team; their protest is useful."
+    k: ["!Weighs likelihood against damage", "Takes the highest first", "Covers each important function at least once"]
+    h: ["Which of the 60 would you be ashamed to have missed?"]
+    fu: ["How do you handle a case that's unlikely but terrible?"]
+    m: "The ten quickest ones."
+
+  tq_test_design_text_field_takes_characters:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "A text field takes up to 100 characters. What can go wrong at 100 that has nothing to do with counting?"
+    a: "100 characters can be more than 100 bytes: an umlaut takes two and an emoji four in UTF-8, so the database cuts it or fails. Pasting may count line breaks twice. The page counts one way, the server another. The display may break with 100 letters without a space. And spaces at the end may be cut before or after counting."
+    k: ["!Characters aren't bytes", "Page, server and database may count differently", "Long words break the layout"]
+    h: ["How many bytes does an emoji take?"]
+    fu: ["Which count would you show to the user?"]
+    m: "Nothing, if 99, 100 and 101 work."
+
+  tq_test_design_run_old_tests_again:
+    c: [test_design]
+    d: easy
+    t: scenario
+    f: "regression testing"
+    q: "Why do you run old tests again if only one line has changed?"
+    a: "Because that line may be used in places nobody has thought of. Changing how a price is rounded alters bills, reports and refunds. A machine runs the old tests in minutes, so there's no reason to guess. If they take too long, I pick those near the change and let the rest run at night."
+    k: ["!One line can have effects elsewhere", "Automated tests make it cheap", "Chooses a part if it takes too long"]
+    h: ["Who else uses that line?"]
+    fu: ["Tell me about a small change that broke something far away?"]
+    m: "Not needed; test the line only."
+
+  tq_test_design_report_bugs_week_team:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "writing a bug report"
+    q: "You report 30 bugs in a week, and the team fixes 5. What do you do?"
+    a: "Sort instead of piling up: which hurt users the most? I put the top five into a short list with the effect for users, and ask the team to choose with me each week. Small ones I collect or close with a note. A list of 300 open bugs helps nobody. If the serious ones aren't fixed either, that's a talk about priorities with the lead."
+    k: ["!Orders them by harm to users", "Agrees on a few each week", "Closes or collects small ones"]
+    h: ["Which of the 30 would a customer notice first?"]
+    fu: ["Is it wrong to close a bug that won't be fixed?"]
+    m: "Report more, so that they see the problem."
+
+  tq_test_design_take_notes_exploratory_testing:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "exploratory testing"
+    q: "How do you take notes during exploratory testing so that they help later?"
+    a: "Short lines with the time: what I tried, what I saw, what I wondered. Bugs get a mark, questions another one. I let the screen be recorded, so I don't have to write every click. At the end I sum up in five sentences: what I covered, what I found, what worries me and where I'd go on. Anyone could continue from there."
+    k: ["!Notes of tries, observations and questions", "Records the screen", "Sums up what's covered and what's open"]
+    h: ["What would you have to know to continue tomorrow?"]
+    fu: ["How much time do you spend writing?"]
+    m: "Only the bugs, because the rest isn't needed."
+
+  tq_test_design_test_program_calculates_taxes:
+    c: [test_design]
+    d: hard
+    t: scenario
+    f: "levels of testing"
+    q: "You test a program that calculates taxes. How do you know what the right result is?"
+    a: "I need a source that's independent of the program: examples from the tax office, cases worked out by an expert, or the results of the old system, with care, as it may be wrong too. Rules help as well: someone who earns more should normally not pay less tax. For limits of the tax bands, I work out both sides by hand."
+    k: ["!Uses an independent source for the right results", "Works out the band limits by hand", "Uses general rules as a check"]
+    h: ["Who can tell you what the correct tax is?"]
+    fu: ["What if the old and new system differ by one rupee?"]
+    m: "Run it and see if the figure looks sensible."
+
+  tq_test_design_team_delivers_every_weeks:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "levels of testing"
+    q: "Your team delivers every two weeks, and testing always falls into the last two days. What do you suggest?"
+    a: "Test each story as soon as it's done, not all at the end. That needs smaller stories, a test environment that's always ready, and \"tested\" as part of done. Developers and testers agree on the cases before coding starts. If everything's finished on day nine, the plan had too much in it, and that belongs in the retrospective."
+    k: ["!Tests each story when it's ready", "Makes \"tested\" part of being done", "Uses smaller stories and earlier talks"]
+    h: ["What's lying around untested on day five?"]
+    fu: ["What do you do in the first week as a tester?"]
+    m: "Extend the sprint by a week for testing."
+
+  tq_test_design_test_volume_control_phone:
+    c: [test_design]
+    d: easy
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How would you test the volume control of a phone?"
+    a: "Lowest, highest, one step from each, and pressing on at both ends. Then during music, during a call, with headphones, with the screen locked, and with both buttons at once. Does it remember the level after a restart and for each device? An alarm should ring even if the sound is off, or shouldn't, so I'd look that up."
+    k: ["!Both ends and one step before", "Different situations such as calls and headphones", "Asks what should apply to alarms"]
+    h: ["What happens if you press \"louder\" at the highest level?"]
+    fu: ["Which situation would you test first if you have two minutes?"]
+    m: "Louder and quieter once each."
+
+  tq_test_design_after_update_customers_complain:
+    c: [test_design]
+    d: core
+    t: debugging
+    f: "regression testing"
+    q: "After an update, customers complain about a function that nobody changed. Where do you look?"
+    a: "At what it shares with the changed parts: a library, a style sheet, a setting, a table, a cached file. I compare the old and the new version step by step and look at the full list of changes, updates of libraries included. \"Nobody changed it\" usually means \"nobody meant to\". Then that connection gets a test."
+    k: ["!Looks for shared parts", "Compares versions, including libraries", "Adds a test for the connection"]
+    h: ["What was updated along with it?"]
+    fu: ["How do you find the one change among 40?"]
+    m: "At the customers' devices."
+
+  tq_test_design_life_bug_finding_closing:
+    c: [test_design]
+    d: core
+    t: conceptual
+    f: "writing a bug report"
+    q: "What's the life of a bug, from finding it to closing it?"
+    a: "Reported, looked at and given a priority, assigned, fixed, tested again by the one who found it or another tester, then closed. Or it's sent back: a duplicate, not reproducible, or meant to be like that. A fix isn't the end: it has to be checked in the version that goes out. A bug in \"fixed\" for two weeks usually waits for a test."
+    k: ["!Reported, assessed, assigned, fixed", "Tested again before closing", "Can also be rejected with a reason"]
+    h: ["Who should say that it's really fixed?"]
+    fu: ["What do you do with \"meant to be like that\"?"]
+    m: "Found, fixed, closed."
+
+  tq_test_design_bank_wants_know_app:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "exploratory testing"
+    q: "A bank wants to know if its app is easy enough for people over 70. Is that a test, and how do you do it?"
+    a: "Yes, a usability test. Five to eight people of that age get real tasks, \"send 500 rupees to your grandson\", on their own phone. I watch, don't help, and count how many finish and where they stop. I also check large text and contrast myself. \"Easy\" becomes a number, such as four out of five finish alone within three minutes."
+    k: ["!Real tasks with people from that group", "Watches without helping", "Measures how many finish and where they stop"]
+    h: ["What would you learn by asking \"do you like it\"?"]
+    fu: ["Which three things would you check without any users?"]
+    m: "No, taste can't be tested."
+
+  tq_test_design_test_uploading_profile_picture:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "How do you test uploading a profile picture?"
+    a: "Allowed kinds and sizes just at the limit, then a file that's too large, an empty one, a PDF renamed to .jpg, a picture turned sideways, a very wide one, a name with spaces and foreign letters. Break off in the middle, upload twice quickly. Afterwards: is it shown everywhere, is the old one gone, and is the place where it was taken removed from the file?"
+    k: ["!Limits of size and kind, also false endings", "Broken-off and double uploads", "Checks privacy and the old picture"]
+    h: ["What could be hidden in a file called photo.jpg?"]
+    fu: ["Why does a picture sometimes appear turned?"]
+    m: "Upload one picture and see if it appears."
+
+  tq_test_design_testing_production_bad_idea:
+    c: [test_design]
+    d: hard
+    t: tradeoff
+    f: "levels of testing"
+    q: "Is testing in production a bad idea?"
+    a: "Not if it's done on purpose. Some things exist only there: real data, real load, real devices. You can release to 1 percent, compare the numbers, have a small test order run every five minutes, and go back at once. What's bad is testing only there, or with real customers' money. It adds to the tests before, it doesn't replace them."
+    k: ["!Some things can only be seen there", "Small shares, monitoring and a way back", "Adds to earlier tests"]
+    h: ["What can your test system never show?"]
+    fu: ["How do you keep test orders out of the reports?"]
+    m: "Yes, never touch production."
+
+  tq_test_design_value_testing_founder_who:
+    c: [test_design]
+    d: core
+    t: practical
+    f: "levels of testing"
+    q: "How would you explain the value of testing to a founder who says: \"We don't have time for that\"?"
+    a: "With their own numbers: the bug last week cost two days, three customers and one bad review; the test would have taken an hour. I don't ask for full testing, but for the three things that must never break, such as signing up, paying and not losing data. An automated check of those runs in minutes. After a month I show what it caught."
+    k: ["!Uses a real, recent example", "Suggests a small start with the most important things", "Shows results after a while"]
+    h: ["What did the last bug cost?"]
+    fu: ["Which three things must never break in their product?"]
+    m: "Refuse to release without a complete test."
+
+  tq_test_design_form_says_phone_number:
+    c: [test_design]
+    d: core
+    t: scenario
+    f: "equivalence classes and boundaries"
+    q: "A form says \"phone number is required\". What do you test besides leaving it out?"
+    a: "Spaces only, letters, too short and too long, with plus and country code, with brackets and hyphens, copied from another app with invisible characters, a foreign number. Is the message at the field, clear and read out by a screen reader? Do the other fields keep their content? And does the server check it too if I go round the page?"
+    k: ["!Different ways of writing it", "Message and content of the other fields", "The server's own check"]
+    h: ["How do people from other countries write their number?"]
+    fu: ["What would you accept, and in what form would you store it?"]
+    m: "Whether the star next to the field is red."
+
+  tq_test_design_who_acceptance_testing_good:
+    c: [test_design]
+    d: easy
+    t: scenario
+    f: "levels of testing"
+    q: "Who does acceptance testing, and what's it good for if everything's already been tested?"
+    a: "The customer or the people who'll work with it. They check whether it fits their daily work, not whether each function works. An accountant sees within minutes that the export misses a column. It's best with real cases and real data, and early enough that something can still be changed. On the last day, it's only a signature."
+    k: ["!Done by the customer or users", "Checks if it fits their work", "Early, with real cases"]
+    h: ["What does an accountant see that a tester doesn't?"]
+    fu: ["What do you do if they ask for something new?"]
+    m: "The testers, for a second time."
