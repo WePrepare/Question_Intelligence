@@ -1,0 +1,957 @@
+# =============================================================================
+#  DEEP BANK: Frontend engineering, page (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: frontend_verbal
+provenance: generated
+items:
+  tq_html_semantics_basic_skeleton_html_page:
+    c: [html_semantics]
+    d: intro
+    t: conceptual
+    f: "document structure"
+    q: "What's the basic skeleton of an HTML page?"
+    a: "First the doctype, so the browser uses modern rules. Then html with lang, inside it head and body. The head has things about the page: charset, viewport, title, links to styles. The body has what's seen: header, nav, main, footer. There's one main per page. Without the doctype, old browsers' rules apply, and boxes are calculated differently. Without the charset, accented letters may turn into rubbish."
+    k: ["!doctype, html with lang, head, body", "Head about the page, body visible", "One main"]
+    h: ["What happens without the doctype?"]
+    fu: ["What's lang good for?"]
+    m: "The head is the upper part of the page that one sees."
+
+  tq_html_semantics_headings_properly_frequent_mistake:
+    c: [html_semantics]
+    d: easy
+    t: conceptual
+    f: "document structure"
+    q: "How do you use headings h1 to h6 properly, and what's a frequent mistake?"
+    a: "They form an outline: h1 for the page's topic, h2 for sections, h3 below that, without jumping a level. People with screen readers move from heading to heading, and search engines read the structure. The mistake: choosing h4 because its size looks right. Size belongs in CSS. A test: write out only the headings; does this read like a table of contents? Bold text that acts as a heading should be one."
+    k: ["!Outline without jumps", "Size by CSS", "Reads like a table of contents"]
+    h: ["What would the outline of your page look like?"]
+    fu: ["How many h1 does a page need?"]
+    m: "h1 is for large letters."
+
+  tq_html_semantics_section_article_div:
+    c: [html_semantics]
+    d: easy
+    t: conceptual
+    f: "semantic elements"
+    q: "When do you use section, article and div?"
+    a: "article: something that makes sense by itself, a blog post, a comment, a product card. section: a part with a topic, mostly with a heading. div: no meaning, only for layout or styling. If I need a box just to centre something, div is right. A page in which everything is a section says no more than one full of divs. aside is for side matters. The question is: would it have an entry in the table of contents?"
+    k: ["!article stands alone, section with a heading, div without meaning", "div is fine for layout", "Meaning, not looks"]
+    h: ["What's a comment below an article?"]
+    fu: ["When is div the right choice?"]
+    m: "div is outdated, one shouldn't use it."
+
+  tq_html_semantics_link_button_decide:
+    c: [html_semantics]
+    d: easy
+    t: conceptual
+    f: "semantic elements"
+    q: "Link or button: how do you decide?"
+    a: "A link goes somewhere: another page, another place; it has an address, can be opened in a new tab, copied. A button does something: save, open a menu, send. So \"delete\" as a link is wrong, a search robot could follow it. A div with onclick is neither: no keyboard, no role. If a link should look like a button, that's CSS. In forms, button needs type=\"button\" if it isn't to send, as the default is submit."
+    k: ["!Link goes, button does", "div is neither", "type=\"button\" in forms"]
+    h: ["What happens when you press the middle mouse button on each?"]
+    fu: ["What does a button without type do in a form?"]
+    m: "Both are the same, the look counts."
+
+  tq_html_semantics_good_form_field_need:
+    c: [html_semantics]
+    d: easy
+    t: scenario
+    f: "forms and validation"
+    q: "What does a good form field need in HTML?"
+    a: "A label joined with for and id, so clicking on it goes to the field, and it's read aloud. A placeholder is no replacement, as it disappears when typing. The right type: email, tel, number, which brings the right keyboard on the phone. autocomplete=\"email\" so the browser fills it in. name, or it isn't sent. A hint and errors tied by aria-describedby. required if it's needed. That's a lot of help for no JavaScript."
+    k: ["!label with for", "type and autocomplete", "Placeholder isn't a label"]
+    h: ["What happens on the phone with type=\"tel\"?"]
+    fu: ["What isn't sent if name's missing?"]
+    m: "A placeholder is enough as the label."
+
+  tq_html_semantics_form_sends_itself_reloads:
+    c: [html_semantics]
+    d: core
+    t: debugging
+    f: "forms and validation"
+    q: "Your form sends itself and reloads the page when you press Enter, though you wanted to handle it by JavaScript. What do you do?"
+    a: "Listen to the form's submit event and call event.preventDefault() there, rather than on the button's click. Then Enter and click both work and the browser's checking stays. Get values by new FormData(form). Leave the form with action and method, so that it works even if the script fails to load. While sending, disable the button against double sending, and the server still has to cope with doubles."
+    k: ["!submit event with preventDefault", "Not the click", "Works without a script too"]
+    h: ["Why isn't a click handler enough?"]
+    fu: ["How do you prevent sending twice?"]
+    m: "Use a div in place of form."
+
+  tq_html_semantics_checks_html_form_without:
+    c: [html_semantics]
+    d: core
+    t: conceptual
+    f: "forms and validation"
+    q: "Which checks can HTML do in a form without JavaScript, and what are their limits?"
+    a: "required, type=\"email\", min, max, minlength, pattern. The browser stops sending and shows a message in its language. With :user-invalid one styles fields only after they were touched. setCustomValidity gives my own text. Limits: \"password twice the same\" or \"name already taken\" need a script or the server. The messages look different everywhere. And anybody can skip it, so the server always checks again."
+    k: ["!required, type, min, pattern", "Comparisons and lookups need more", "Server checks again"]
+    h: ["Which of your rules can be written in HTML?"]
+    fu: ["Why not show errors before somebody has typed anything?"]
+    m: "With pattern, the data is safe."
+
+  tq_html_semantics_title_meta_description_write:
+    c: [html_semantics]
+    d: easy
+    t: conceptual
+    f: "metadata and links"
+    q: "What do the title and the meta description do, and how do you write good ones?"
+    a: "The title appears in the tab, in bookmarks and as the blue line in search results: what's special first, then the name, up to about 60 characters: \"Refund an order – Help – Shop\". The description, up to about 155, is often shown below it and decides on the click, though not directly on the rank. Each page has its own; \"Home\" on 40 pages helps nobody. For links in chats, Open Graph tags with a picture as well."
+    k: ["!Title in tab and search", "Own per page, special things first", "Open Graph for shared links"]
+    h: ["What does your page look like when it's shared in a chat?"]
+    fu: ["What's the title of your product page?"]
+    m: "The search engine ignores them."
+
+  tq_html_semantics_same_product_reached_four:
+    c: [html_semantics]
+    d: core
+    t: scenario
+    f: "metadata and links"
+    q: "The same product can be reached at four addresses. What does this do in search, and what can you put in the HTML?"
+    a: "Search engines see four pages with the same content, divide the links among them, and choose one, perhaps the wrong one. In each: link rel=\"canonical\" with the one right address. Better still, don't create them at all: redirect with 301, and keep filters and tracking parameters out of links. The sitemap lists only the right ones. canonical is a hint and no order. For languages it's hreflang and not canonical."
+    k: ["!canonical to the one address", "301 where possible", "hreflang for languages"]
+    h: ["Where do the four addresses come from?"]
+    fu: ["What happens if canonical points to the wrong page?"]
+    m: "Search engines notice that by themselves, always right."
+
+  tq_html_semantics_put_pictures_html_everybody:
+    c: [html_semantics]
+    d: easy
+    t: conceptual
+    f: "semantic elements"
+    q: "How do you put pictures into HTML so that everybody gets something from them?"
+    a: "img with alt: says what matters in the picture, \"Bar chart: sales rise from 2 to 5 million\", not \"image1\". If it's only decoration, alt=\"\" so it's skipped. width and height, so nothing jumps while loading. For a picture with a caption, figure and figcaption. Text doesn't belong in pictures. If the picture's inside a link, alt says where the link goes. loading=\"lazy\" for what's further down, but not for the first large picture."
+    k: ["!alt by purpose, empty for decoration", "width and height", "Not lazy for the first picture"]
+    h: ["What's the right alt for your logo in the header?"]
+    fu: ["What happens if alt's missing altogether?"]
+    m: "alt is for search engines only."
+
+  tq_html_semantics_table_right_html_write:
+    c: [html_semantics]
+    d: core
+    t: scenario
+    f: "semantic elements"
+    q: "When is a table right in HTML, and how do you write it so that a screen reader can cope with it?"
+    a: "For data with rows and columns, such as a timetable, not for the page layout. caption as a title, thead and tbody, th with scope=\"col\" or \"row\". Then the reader says \"Monday, 9 o'clock: maths\" and not just \"maths\". Joined cells make it difficult, so avoid them. On the phone: let it scroll sideways in a box, or show each row as a card. If the content's just a list, ul is right."
+    k: ["!Data, not layout", "th with scope, caption", "Scroll on the phone"]
+    h: ["What does the screen reader say without th?"]
+    fu: ["How do you show ten columns on a phone?"]
+    m: "Tables are outdated, use divs."
+
+  tq_html_semantics_sign_form_fields_half:
+    c: [html_semantics]
+    d: core
+    t: practical
+    f: "forms and validation"
+    q: "A sign-up form has 14 fields, and half the people stop. What do you change?"
+    a: "First ask of each field: do we need it now? Usually four are left. Then one column, labels above, a sensible order, the right keyboards, autocomplete. Errors by the field after leaving it, with how to put it right, and nothing that's been typed gets lost. \"Optional\" is written there. If it has to stay long: steps with progress, and saved in between. In the numbers I see at which field people stop."
+    k: ["!Fewer fields", "Labels, keyboards, errors by the field", "Measure where people stop"]
+    h: ["Which field do you really need today?"]
+    fu: ["At which one do most stop?"]
+    m: "Colour the button more brightly."
+
+  tq_html_semantics_structured_data_page_example:
+    c: [html_semantics]
+    d: hard
+    t: conceptual
+    f: "metadata and links"
+    q: "What are structured data in a page, for example JSON-LD, and what do they bring?"
+    a: "A block in the head that says to machines what's on the page: \"Product, price 499, in stock, 4.5 stars\". Search engines may then show price and stars in the result, a job ad in the job search, or an event with its date. The vocabulary comes from schema.org. It has to agree with what's visible, or there are penalties. It doesn't guarantee anything and doesn't lift the rank directly. Google's Rich Results Test checks it."
+    k: ["!Machine-readable facts", "Richer search results", "Has to match the visible page"]
+    h: ["Which kind would fit your page?"]
+    fu: ["What happens if the price in it is old?"]
+    m: "A database in the HTML."
+
+  tq_html_semantics_viewport_line_head_happens:
+    c: [html_semantics]
+    d: easy
+    t: scenario
+    f: "document structure"
+    q: "What does the viewport line in the head do, and what happens without it?"
+    a: "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> tells the phone to use its real width. Without it, it pretends to be about 980 pixels wide and shrinks everything, so the text is tiny and media queries don't take effect. Don't add user-scalable=no or maximum-scale=1, since people who see badly have to be able to zoom. It's one of the first things I check when a page looks tiny on the phone."
+    k: ["!Real width of the device", "Otherwise shrunk, media queries fail", "Don't forbid zooming"]
+    h: ["How wide does a phone think it is without this line?"]
+    fu: ["Whom do you harm by forbidding zoom?"]
+    m: "It makes the page load faster on phones."
+
+  tq_html_semantics_inside_paragraph_put_div:
+    c: [html_semantics]
+    d: core
+    t: debugging
+    f: "semantic elements"
+    q: "Inside a paragraph you put a div, and the browser shows the styles wrongly. What happened?"
+    a: "A p may contain only text and inline elements. When the browser finds a div in it, it closes the p before it, so there are now an empty p, the div, and a leftover. The DOM then differs from what I wrote; one sees that in DevTools and not in \"view source\". In React it leads to a hydration warning. So look with a validator. Similar rules: li only in ul or ol, no button inside a link."
+    k: ["!Browser closes the paragraph", "DOM differs from the source", "Validator"]
+    h: ["Where do you see the actual DOM?"]
+    fu: ["Which other nestings aren't allowed?"]
+    m: "The CSS was loaded in the wrong order."
+
+  tq_html_semantics_build_accordion_frequently_asked:
+    c: [html_semantics]
+    d: core
+    t: scenario
+    f: "document structure"
+    q: "How do you build an accordion \"frequently asked questions\" with as little code as possible?"
+    a: "details with summary inside: opens and closes without any JavaScript, works by keyboard, and the browser's search finds text inside and opens it. With the same name attribute, only one is open at a time. The look by CSS: details[open] and the arrow with ::marker. Limits: smooth opening is only recently possible, and the summary shouldn't contain buttons or links. If more is needed, a button with aria-expanded."
+    k: ["!details and summary", "Keyboard and search included", "name for just one open"]
+    h: ["What would you have to build yourself without it?"]
+    fu: ["What if a question must be open at first?"]
+    m: "Three hundred lines of JavaScript with a library."
+
+  tq_css_layout_parts_box_model_inside:
+    c: [css_layout]
+    d: intro
+    t: conceptual
+    f: "box model"
+    q: "What are the parts of the box model, from inside to outside?"
+    a: "Content, padding, border, margin. Padding is the space inside the border and takes the background colour; margin is the distance to others and is transparent. By default, width only means the content, so padding and border are added. With box-sizing: border-box, width means up to the border, and most projects set this for all. In DevTools, one sees the four as coloured frames."
+    k: ["!Content, padding, border, margin", "border-box for predictable widths", "Padding coloured, margin transparent"]
+    h: ["How wide is a box of 200 with 20 padding and 1 border in both cases?"]
+    fu: ["Which would you use to enlarge the clickable area?"]
+    m: "Margin and padding are the same."
+
+  tq_css_layout_paragraphs_pixels_margin_above:
+    c: [css_layout]
+    d: core
+    t: debugging
+    f: "box model"
+    q: "Two paragraphs each have 20 pixels of margin above and below, but the gap is only 20 and not 40. Why?"
+    a: "Vertical margins of neighbouring blocks collapse: the larger one counts, not the sum. This also happens between a parent and its first child if there's no padding or border between them, and then the parent seems to slip down. It doesn't happen in flex or grid containers, nor sideways. That's one reason why today one gives distances with gap in the container, or only ever in one direction."
+    k: ["!Larger margin counts", "Parent and first child too", "Not in flex and grid, use gap"]
+    h: ["What's the gap with 30 and 20?"]
+    fu: ["Why does the coloured parent sometimes slip down?"]
+    m: "The browser rounds."
+
+  tq_css_layout_centre_something_horizontally_vertically:
+    c: [css_layout]
+    d: easy
+    t: conceptual
+    f: "flexbox and grid"
+    q: "How do you centre something horizontally and vertically in a box today?"
+    a: "display: grid; place-items: center on the box, that's two lines. Or display: flex with justify-content: center and align-items: center. The box needs a height, for example min-height: 100dvh, otherwise there's nothing to centre in vertically. Only horizontally: margin-inline: auto with a width. For text in a line: text-align. Formerly one needed position and transform, and that's rarely necessary now."
+    k: ["!grid with place-items", "Box needs a height", "margin auto for horizontal"]
+    h: ["What happens without a height?"]
+    fu: ["When would you still take position absolute?"]
+    m: "With margin-top: 50%."
+
+  tq_css_layout_flex_flex_grow_flex:
+    c: [css_layout]
+    d: core
+    t: conceptual
+    f: "flexbox and grid"
+    q: "What do flex: 1, flex-grow, flex-shrink and flex-basis mean?"
+    a: "basis is the starting size, grow how free space is shared, shrink how much it may give up if it's tight. flex: 1 is short for 1 1 0: everybody starts at zero and gets equal parts. flex: auto starts at the content's size, so parts are unequal. flex: none stays fixed. A frequent trap: long text doesn't shrink since min-width is auto; min-width: 0 on the child helps, and then text-overflow works too."
+    k: ["!Start, grow, shrink", "flex: 1 means equal parts", "min-width: 0 for long text"]
+    h: ["What's the difference between flex: 1 and flex: auto?"]
+    fu: ["Why does a long file name push out the button?"]
+    m: "flex: 1 means one pixel."
+
+  tq_css_layout_build_grid_cards_shows:
+    c: [css_layout]
+    d: core
+    t: scenario
+    f: "flexbox and grid"
+    q: "How do you build a grid of cards that shows as many per row as fit, without media queries?"
+    a: "display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px. The browser puts as many columns of at least 240 as there's room for, and shares the rest. auto-fit instead stretches a few cards over the entire width. For very narrow screens min(240px, 100%) in place of 240, so nothing sticks out. The cards in a row are equally high by themselves, and with subgrid even their inner lines align."
+    k: ["!repeat(auto-fill, minmax())", "auto-fit stretches", "Equal heights by themselves"]
+    h: ["How many columns fit in 1,000 pixels?"]
+    fu: ["What does auto-fit do with just two cards?"]
+    m: "A media query for each number of columns."
+
+  tq_css_layout_order_browser_decide_several:
+    c: [css_layout]
+    d: easy
+    t: conceptual
+    f: "cascade and specificity"
+    q: "In which order does the browser decide which of several CSS rules wins?"
+    a: "First importance and origin: !important before normal. Then layers (@layer). Then specificity: id before class before element. With a tie, the later one. Inline styles beat normal rules. So .card p (one class, one element) beats p, and #main beats ten classes. That's why I style with single classes: all equally strong, and order decides. DevTools shows the beaten ones crossed out."
+    k: ["!Importance, layer, specificity, order", "id over class over element", "Simple classes"]
+    h: ["What wins: .a .b or #x?"]
+    fu: ["How do you see in the browser why a rule doesn't apply?"]
+    m: "The longest rule wins."
+
+  tq_css_layout_css_custom_properties_they:
+    c: [css_layout]
+    d: core
+    t: conceptual
+    f: "cascade and specificity"
+    q: "What are CSS custom properties, and what can they do that Sass variables can't?"
+    a: "--accent: teal; and color: var(--accent). They live in the browser and follow the cascade: a dark mode sets them anew at the top, and everything follows; a single card can overwrite them for itself; JavaScript can read and set them. Sass variables are replaced while building and are gone afterwards. With var(--x, blue) there's a fallback value. They can't be used in media queries' conditions. Names after their purpose, \"text-muted\", not \"grey-3\"."
+    k: ["!Live in the browser, inherited", "Dark mode, per component", "Names by purpose"]
+    h: ["How would you build a dark mode with them?"]
+    fu: ["What stays of a Sass variable in the browser?"]
+    m: "They make the CSS file smaller."
+
+  tq_css_layout_mobile_first_mean_css:
+    c: [css_layout]
+    d: easy
+    t: scenario
+    f: "responsive layout"
+    q: "What does \"mobile first\" mean in CSS, and why do people do it?"
+    a: "The basic rules are for the narrow screen, and min-width queries add for wider ones. The narrow case is simple, mostly one under the other, so one adds rather than undoes. Phones get the simple rules. Breakpoints go where the design breaks, not at the sizes of certain devices. Many are no longer needed: flex-wrap, auto-fill and clamp() adapt by themselves. For components there are container queries, which look at the box and not the screen."
+    k: ["!Narrow as the base, add with min-width", "Breakpoints by content", "Container queries"]
+    h: ["At what width does your page break?"]
+    fu: ["What's the advantage of a container query for a card?"]
+    m: "A page only for phones."
+
+  tq_css_layout_rem:
+    c: [css_layout]
+    d: core
+    t: conceptual
+    f: "responsive layout"
+    q: "What are rem, em, %, vw and px, and when do you use which?"
+    a: "rem: relative to the root's font size, usually 16 pixels, so it grows with the user's setting: for text and spacing. em: relative to the own font size, good for padding in a button. %: of the parent. vw: of the window, careful with text, as it doesn't zoom. px: for borders. clamp(1rem, 2.5vw, 2rem) lets a heading grow within limits. Whoever writes text in px ignores a user who's set larger letters."
+    k: ["!rem for text, em by own size, px for lines", "Respect the user's setting", "clamp with limits"]
+    h: ["How many pixels are 1.5rem by default?"]
+    fu: ["Why's font-size: 5vw a problem?"]
+    m: "px is the most precise, so always px."
+
+  tq_css_layout_difference_between_position_relative:
+    c: [css_layout]
+    d: easy
+    t: conceptual
+    f: "positioning"
+    q: "What's the difference between position relative, absolute, fixed and sticky?"
+    a: "relative: stays in its place but can be shifted, and is the reference for absolute children. absolute: is taken out, placed against the nearest positioned ancestor. fixed: against the window, stays when scrolling. sticky: normal until it reaches an edge, then it sticks as long as its parent's visible. If absolute goes to the wrong place, position: relative is usually missing on the parent. sticky fails if an ancestor has overflow: hidden."
+    k: ["!Reference for each", "Parent needs relative", "sticky and overflow"]
+    h: ["Where does an absolute element go if no parent's positioned?"]
+    fu: ["Why doesn't your sticky header stick?"]
+    m: "absolute means from the top of the page."
+
+  tq_css_layout_set_index_menu_still:
+    c: [css_layout]
+    d: core
+    t: debugging
+    f: "positioning"
+    q: "You set z-index: 9999 on a menu, and it's still behind the next section. Why?"
+    a: "z-index only compares within the same stacking context. If the menu's parent has made its own, by transform, opacity below 1, filter, or position with z-index: 1, the entire parent lies below the next section, no matter what number the child has. So look which ancestor makes the context, and raise that, or place the menu elsewhere in the DOM. The top layer (dialog, popover) avoids the problem altogether."
+    k: ["!Compare only within a context", "Ancestor with transform or opacity", "dialog or popover above everything"]
+    h: ["Which ancestor creates the context here?"]
+    fu: ["What makes popover special?"]
+    m: "99999, that's more."
+
+  tq_css_layout_phone_page_pushed_sideways:
+    c: [css_layout]
+    d: core
+    t: scenario
+    f: "responsive layout"
+    q: "On a phone, your page can be pushed sideways by a few pixels. How do you find the culprit?"
+    a: "Something's wider than the window. In the console go through all elements and list those whose right edge is beyond the window: getBoundingClientRect().right > innerWidth. Typical: width: 100vw, which includes the scroll bar, a fixed width, a long word or link, a table, negative margins, an image without max-width: 100%. For words overflow-wrap: anywhere. Not simply overflow-x: hidden on body, that only hides it and breaks sticky."
+    k: ["!Find elements over the edge", "100vw, long words, pictures, tables", "Not just hide"]
+    h: ["Why is 100vw wider than 100%?"]
+    fu: ["What does the hiding break?"]
+    m: "overflow: hidden on everything."
+
+  tq_css_layout_inherit_stylesheet_lines_important:
+    c: [css_layout]
+    d: easy
+    t: scenario
+    f: "cascade and specificity"
+    q: "You inherit a stylesheet of 9,000 lines with !important in 300 places. How do you go on?"
+    a: "Don't rewrite it. New things get their own layer or modules, with simple classes. Put the old one in a lower @layer: then new rules win without !important, though old ones with !important still win and have to go bit by bit. Coverage in DevTools shows unused rules, but only for the pages I visited. Page by page, compared with screenshots. A linter forbids new !important. After some months, what's left is small."
+    k: ["!Old into a lower layer", "New with simple classes", "Page by page with picture comparison"]
+    h: ["What happens to !important inside a layer?"]
+    fu: ["How do you notice that you've broken something?"]
+    m: "Delete all !important with search and replace."
+
+  tq_css_layout_grid_named_areas_nice:
+    c: [css_layout]
+    d: core
+    t: conceptual
+    f: "flexbox and grid"
+    q: "When would you use grid's named areas, and what's nice about them?"
+    a: "For the frame of a page: grid-template-areas: \"head head\" \"nav main\" \"foot foot\". The layout can be seen in the code. On narrow screens I write another drawing in a media query, \"head\" \"main\" \"nav\" \"foot\", without touching the HTML. Watch out: the visible order may then differ from the order in the HTML, by which the keyboard goes; that shouldn't be too different. For lists of cards one doesn't need names."
+    k: ["!Layout as a drawing", "Other drawing for other widths", "Keep reading order in mind"]
+    h: ["What happens with the Tab key if you swap areas?"]
+    fu: ["Which parts would your page have?"]
+    m: "Areas make the grid faster."
+
+  tq_css_layout_keep_picture_area_jumping:
+    c: [css_layout]
+    d: core
+    t: scenario
+    f: "box model"
+    q: "How do you keep the picture area from jumping while it's loading, for images with different proportions?"
+    a: "Reserve the space: width and height attributes on the img, from which the browser calculates the ratio, or aspect-ratio: 16 / 9 in CSS. With object-fit: cover the picture fills the box without being distorted, and object-position chooses which part. max-width: 100%; height: auto so that it shrinks. A background colour in the box until it's there. Without that, everything below slides down as soon as it's loaded, just when someone wants to click."
+    k: ["!Reserve space by ratio", "object-fit: cover", "Avoids shifting"]
+    h: ["What does cover cut off?"]
+    fu: ["Which measured value gets better by this?"]
+    m: "Load all pictures first, then show the page."
+
+  tq_css_layout_layout_fine_english_but:
+    c: [css_layout]
+    d: hard
+    t: debugging
+    f: "responsive layout"
+    q: "Your layout is fine in English but breaks in German and Arabic. What did you not think of?"
+    a: "German words are longer, so no fixed widths; buttons grow, long words need hyphens: auto with the right lang. Arabic runs from right to left: dir=\"rtl\", and in CSS use logical properties, margin-inline-start and not margin-left, so everything's mirrored by itself. Arrows turn, logos and numbers don't. Line heights must be enough for other scripts. A test language with texts lengthened by 40 percent shows trouble early."
+    k: ["!No fixed widths", "Logical properties and dir", "Test with lengthened text"]
+    h: ["What does margin-left do in a right-to-left page?"]
+    fu: ["Which icons have to be mirrored?"]
+    m: "Make the font smaller for German."
+
+  tq_dom_and_events_difference_between_attribute_property:
+    c: [dom_and_events]
+    d: intro
+    t: conceptual
+    f: "the DOM tree"
+    q: "What's the difference between an attribute and a property of a DOM element?"
+    a: "The attribute's in the HTML, the property is on the object in JavaScript. At the start one comes from the other. After that they can differ: with <input value=\"Ann\">, getAttribute(\"value\") stays \"Ann\", while input.value is what's been typed. For id and href they stay together, but href gives the full address as a property. For own data one writes data-user-id, and reads it as dataset.userId."
+    k: ["!HTML against object", "value: start against now", "data- and dataset"]
+    h: ["What does input.value say after typing?"]
+    fu: ["What does link.href give for href=\"/help\"?"]
+    m: "Both are always the same."
+
+  tq_dom_and_events_queryselector_queryselectorall_getelementbyid_:
+    c: [dom_and_events]
+    d: easy
+    t: conceptual
+    f: "the DOM tree"
+    q: "What do querySelector, querySelectorAll and getElementById return, and what if nothing's found?"
+    a: "getElementById and querySelector give one element or null, so el?.focus() or a check, or \"Cannot read properties of null\" comes. querySelectorAll gives a list, possibly empty, which can be gone through with forEach but has no map; for this [...list]. It's a snapshot and doesn't change. If null comes back though the element's in the HTML, the script ran before it: defer or put it at the end."
+    k: ["!One or null", "List, a snapshot", "null: script ran too early"]
+    h: ["Why does your script find nothing although it's in the HTML?"]
+    fu: ["How do you use map on the result?"]
+    m: "They throw an error if there's nothing."
+
+  tq_dom_and_events_click_delete_inside_card:
+    c: [dom_and_events]
+    d: core
+    t: debugging
+    f: "event propagation"
+    q: "A click on \"delete\" inside a card also opens the card. Why, and how do you fix it properly?"
+    a: "The click bubbles from the button up to the card, whose handler reacts too. stopPropagation in the button works but also hides the click from others, such as a menu that closes on outside clicks. Often better: the card's handler checks if (e.target.closest(\"button\")) return. Best is to build it differently: the title is a real link, and the button lies beside it and not inside, as nested clickable things are hard for keyboards."
+    k: ["!Click bubbles", "Check in the card or stopPropagation", "Better not nest"]
+    h: ["Who else might be waiting for this click?"]
+    fu: ["How does someone use this by keyboard?"]
+    m: "Give the button a higher z-index."
+
+  tq_dom_and_events_difference_between_event_target:
+    c: [dom_and_events]
+    d: core
+    t: conceptual
+    f: "event propagation"
+    q: "What's the difference between event.target and event.currentTarget?"
+    a: "target is where it happened: the innermost element, such as the icon in the button. currentTarget is the one whose handler's running, the button. With delegation, I listen on the list and use target.closest(\"li\") to find the row. A frequent mistake is checking target.tagName === \"BUTTON\", which fails when someone hits the icon. After an await, currentTarget is null, so store it first."
+    k: ["!Where it happened", "Whose handler runs", "closest for delegation"]
+    h: ["What's target when you click on the icon in a button?"]
+    fu: ["Why does tagName checking fail?"]
+    m: "target is the page's address."
+
+  tq_dom_and_events_list_gets_new_entries:
+    c: [dom_and_events]
+    d: easy
+    t: scenario
+    f: "event delegation"
+    q: "A list gets new entries all the time, and clicks on the new ones do nothing. Why, and what's the usual solution?"
+    a: "The listeners were attached to the entries that existed then. New ones have none. Delegation: a single listener on the list, list.addEventListener(\"click\", e => { const li = e.target.closest(\"li\"); if (!li) return; ... }). It works for all, also later ones, and saves memory with thousands. Which one it is, is in li.dataset.id. Not every event bubbles: for focus take focusin."
+    k: ["!Listener on the parent", "closest and dataset", "focus doesn't bubble, focusin does"]
+    h: ["What happens to the listener when an entry's removed?"]
+    fu: ["What do you do for focus?"]
+    m: "Attach all listeners again after each change."
+
+  tq_dom_and_events_add_rows_table_loop:
+    c: [dom_and_events]
+    d: core
+    t: optimisation
+    f: "updating the page efficiently"
+    q: "You add 5,000 rows to a table with a loop, and the page freezes. How do you do it better?"
+    a: "Mostly it's reading and writing in turns, or writing innerHTML += in the loop, which rebuilds everything each time. Better: build in a DocumentFragment or an array, and put it in once. Then there's one layout. But 5,000 rows are heavy anyway: show 100 and load more, or virtualise, so only the visible ones exist. content-visibility: auto spares the drawing of what's outside. Nobody reads 5,000 rows, so ask for filters."
+    k: ["!Insert once", "No innerHTML += in a loop", "Only the visible ones"]
+    h: ["What does innerHTML += do to existing listeners?"]
+    fu: ["How many rows can be seen at once?"]
+    m: "setTimeout between the rows."
+
+  tq_dom_and_events_write_user_comment_element:
+    c: [dom_and_events]
+    d: core
+    t: debugging
+    f: "updating the page efficiently"
+    q: "You write a user's comment with element.innerHTML = comment. What's wrong?"
+    a: "If somebody writes <img src=x onerror=\"...\">, their code runs for every reader: cross-site scripting. It can act in the reader's name. Use textContent, which shows it as text. If formatting's needed: a cleaner such as DOMPurify, or a limited format such as Markdown made into safe HTML. A Content Security Policy as a second line. In React it's dangerouslySetInnerHTML that has the same danger."
+    k: ["!Foreign code runs", "textContent", "Clean with DOMPurify, CSP"]
+    h: ["What could this code do with the reader's session?"]
+    fu: ["Why isn't filtering \"<script>\" enough?"]
+    m: "Comments are only text, so harmless."
+
+  tq_dom_and_events_addeventlistener_option_once_true:
+    c: [dom_and_events]
+    d: easy
+    t: conceptual
+    f: "event propagation"
+    q: "What does addEventListener's option { once: true } do, and what do passive and signal do?"
+    a: "once: removed after the first call. passive: promises not to call preventDefault, so the browser can scroll at once and needn't wait; good for touch and wheel. signal: from an AbortController; one abort() removes all listeners given this signal, which is handy for cleaning up a component. capture as the fourth, for the way down. Removing by removeEventListener only works with the same function, not with a new arrow."
+    k: ["!once, passive, signal", "Smooth scrolling", "Clean up all together"]
+    h: ["How do you remove ten listeners at once?"]
+    fu: ["Why must the browser wait without passive?"]
+    m: "They're for older browsers."
+
+  tq_dom_and_events_element_comes_view_example:
+    c: [dom_and_events]
+    d: core
+    t: scenario
+    f: "updating the page efficiently"
+    q: "How do you notice when an element comes into view, for example to load more?"
+    a: "IntersectionObserver: it reports when an element enters or leaves the visible area, without a scroll listener and without measuring. With rootMargin: \"400px\" it reports earlier, so loading's finished before the user arrives. A small marker at the end of the list triggers the next page. For keyboard users and people wanting to reach the footer, a \"Load more\" button is often better. For pictures loading=\"lazy\" is enough."
+    k: ["!IntersectionObserver in place of scroll", "rootMargin for earlier", "Button is often better"]
+    h: ["What's bad about measuring at every scroll event?"]
+    fu: ["How does somebody reach the footer with endless loading?"]
+    m: "A timer that looks every 100 milliseconds."
+
+  tq_dom_and_events_nodelist_htmlcollection_live_catch:
+    c: [dom_and_events]
+    d: core
+    t: conceptual
+    f: "the DOM tree"
+    q: "What's a NodeList or HTMLCollection that's \"live\", and how can it catch you out?"
+    a: "getElementsByClassName gives a live collection: it changes when the page does. If I go through it and remove the class from each, it gets shorter as I go, and every second one is left out. querySelectorAll gives a fixed picture. So either copy, [...collection], or go from the end. children is live too. The same mistake as removing from a list while going through it."
+    k: ["!Changes while you're using it", "Every second is skipped", "Copy or querySelectorAll"]
+    h: ["How many of ten are left over?"]
+    fu: ["Which methods give live collections?"]
+    m: "Live means it's sent over the network."
+
+  tq_dom_and_events_dropdown_should_close_someone:
+    c: [dom_and_events]
+    d: core
+    t: scenario
+    f: "event propagation"
+    q: "A dropdown should close when someone clicks outside or presses Escape. How do you do that?"
+    a: "The popover attribute does both by itself, along with the top layer: button with popovertarget. By hand: a listener on document, if (!menu.contains(e.target)) close(), and keydown for Escape. After closing with Escape, the focus goes back to the button. Attach the listeners only while it's open and remove them after. If the opening click itself reaches document, it closes at once; contains with the button included prevents that."
+    k: ["!popover does it", "contains on document, Escape", "Focus back to the button"]
+    h: ["Why does the menu sometimes close at once on opening?"]
+    fu: ["Where does the focus go after Escape?"]
+    m: "A transparent div over the whole page."
+
+  tq_dom_and_events_classlist_dataset_not_write:
+    c: [dom_and_events]
+    d: easy
+    t: conceptual
+    f: "updating the page efficiently"
+    q: "What are classList and dataset for, and why not write styles directly by JavaScript?"
+    a: "classList.add, remove, toggle(\"open\", condition) change the state; how \"open\" looks is in the CSS. So look and behaviour are apart, and transitions work. element.style.color = ... writes inline, which beats nearly everything, is hard to find and must be taken back by hand. It's right for calculated values, such as a position, best as a custom property: style.setProperty(\"--x\", ...). dataset holds small data in the HTML."
+    k: ["!State by class, look in CSS", "Inline only for calculated values", "toggle with a condition"]
+    h: ["What does toggle's second parameter do?"]
+    fu: ["When is element.style right?"]
+    m: "CSS classes can't be changed by JavaScript."
+
+  tq_dom_and_events_create_element_safely_add:
+    c: [dom_and_events]
+    d: core
+    t: scenario
+    f: "the DOM tree"
+    q: "How do you create an element safely and add it, and how do you use template?"
+    a: "document.createElement(\"li\"), li.textContent = name, list.append(li). Text stays text, so nothing can be smuggled in. For larger pieces a template element in the HTML: its content isn't shown or loaded; clone it with template.content.cloneNode(true), fill in the places, insert. So the structure stays in HTML. For very much of this, a framework is worth it. append takes several and also text, appendChild only one node."
+    k: ["!createElement and textContent", "template with cloneNode", "Structure in the HTML"]
+    h: ["What happens to a picture in a template before it's inserted?"]
+    fu: ["When does a framework pay?"]
+    m: "document.write."
+
+  tq_dom_and_events_clicking_quickly_add_twice:
+    c: [dom_and_events]
+    d: hard
+    t: debugging
+    f: "updating the page efficiently"
+    q: "Clicking quickly on \"add\" twice adds two entries, and typing in the field makes the page stutter. What are the reasons, and what helps?"
+    a: "Two different things. Double: the handler waits for the server, and the second click starts again; so disable the button while it's running and give the request a number so the server recognises doubles. Stuttering: every key press does heavy work, such as filtering 10,000 rows; so wait until typing pauses, or work in small pieces and give way in between, or move it to a worker. The field itself must react at once."
+    k: ["!Lock while running, number for the request", "Less work per key press", "Field reacts at once"]
+    h: ["What does the user see while it's running?"]
+    fu: ["What could move into a worker?"]
+    m: "A faster computer."
+
+  tq_dom_and_events_custom_events:
+    c: [dom_and_events]
+    d: core
+    t: conceptual
+    f: "event propagation"
+    q: "What are custom events, and when would you use them?"
+    a: "el.dispatchEvent(new CustomEvent(\"cart:add\", { detail: { id: 7 }, bubbles: true })). Others listen for them as for a click. Useful for loosely joining parts that don't know each other, such as a widget and the page around it, or for web components. With bubbles they go upwards. The drawback: nobody sees from the code who's listening, so few, with clear names and a description. Inside a framework, use its own way: props, emit."
+    k: ["!Own events with detail", "Loose connection", "Hard to follow, so few"]
+    h: ["How does someone find out who's listening?"]
+    fu: ["What would you use inside React?"]
+    m: "Events that a user has bought."
+
+  tq_dom_and_events_handler_delegation_works_clicks:
+    c: [dom_and_events]
+    d: core
+    t: debugging
+    f: "event delegation"
+    q: "A handler with delegation works for clicks on table rows but not for clicks in a part that's a web component. Why?"
+    a: "With shadow DOM, the event's target is changed for listeners outside: they see the component itself and not the button inside. So closest(\"tr\") goes from the component, which may still be fine, but closest(\"button\") finds nothing. event.composedPath() shows the full way if the shadow's open. Own events only leave the shadow with composed: true. Better: the component sends a clear event outside."
+    k: ["!Target is changed at the shadow border", "composedPath", "composed: true, own event"]
+    h: ["What does e.target show here?"]
+    fu: ["What should the component tell the outside?"]
+    m: "Web components can't be clicked."
+
+  tq_browser_rendering_critical_rendering_path_simple:
+    c: [browser_rendering]
+    d: intro
+    t: conceptual
+    f: "critical rendering path"
+    q: "What's the critical rendering path, in simple steps?"
+    a: "HTML becomes the DOM, CSS the CSSOM. Both together make the render tree with what's visible. Then layout: where's each box and how large? Then paint: colours and letters. Then the layers are put together. CSS holds up the drawing, as otherwise unstyled content would flash; ordinary scripts hold up reading the HTML. So the first picture comes sooner with little CSS and scripts with defer."
+    k: ["!DOM, CSSOM, render tree, layout, paint, composite", "CSS and scripts hold it up", "Less CSS, defer"]
+    h: ["What does the browser wait for before it draws?"]
+    fu: ["What isn't in the render tree?"]
+    m: "The browser draws line by line while loading."
+
+  tq_browser_rendering_css_block_rendering:
+    c: [browser_rendering]
+    d: core
+    t: conceptual
+    f: "critical rendering path"
+    q: "Why does CSS block rendering, and what can you do about it?"
+    a: "The browser draws nothing until all stylesheets in the head are there, or people would see a page without styles that then jumps. So: small CSS, split by page, the most important lines directly in the HTML, and the rest later. A media attribute, media=\"print\", loads without blocking. @import within CSS is bad, as it's only discovered after the first file. Fonts and scripts from other hosts add their own connections."
+    k: ["!No picture without CSS", "Small, inline the critical part", "No @import chains"]
+    h: ["How large is your CSS for the first page?"]
+    fu: ["What does @import do to the order?"]
+    m: "CSS only blocks in old browsers."
+
+  tq_browser_rendering_difference_between_reflow_repaint:
+    c: [browser_rendering]
+    d: easy
+    t: conceptual
+    f: "reflow and repaint"
+    q: "What's the difference between reflow and repaint?"
+    a: "Reflow (layout) calculates sizes and positions again: triggered by width, height, font, adding elements. It can affect many others. Repaint only draws anew, for example another colour or shadow, without moving. The cheapest are transform and opacity: often only putting layers together, on the graphics card. So for a moving box take transform: translateX and not left. In DevTools' performance panel, one sees layout in purple and paint in green."
+    k: ["!Layout is dear, paint cheaper, composite cheapest", "Animate transform and opacity", "Look in DevTools"]
+    h: ["What does changing \"left\" trigger, and what transform?"]
+    fu: ["Which of the two does a colour change need?"]
+    m: "Both reload the page."
+
+  tq_browser_rendering_side_menu_slides_left:
+    c: [browser_rendering]
+    d: core
+    t: debugging
+    f: "reflow and repaint"
+    q: "A side menu that slides in with left: -300px to 0 stutters on phones. What do you change?"
+    a: "left triggers layout and paint for each picture, and there are only 16 milliseconds for it, 8 at 120 hertz. With transform: translateX(-100%) to 0, only the finished layer's moved. will-change: transform shortly beforehand can help, but not on everything, as each layer takes memory. In addition check that nothing heavy runs at that moment, such as loading the menu's content. Respect prefers-reduced-motion."
+    k: ["!transform in place of left", "16 ms per picture", "will-change sparingly"]
+    h: ["How many milliseconds are there at 60 pictures a second?"]
+    fu: ["What does will-change cost on 500 elements?"]
+    m: "Make the animation slower."
+
+  tq_browser_rendering_long_calculation_javascript_freeze:
+    c: [browser_rendering]
+    d: core
+    t: conceptual
+    f: "the event loop"
+    q: "Why does a long calculation in JavaScript freeze the page, and what are the ways out?"
+    a: "There's one main thread for scripts, input, layout and drawing. If a loop takes two seconds, nothing else happens in that time: no click, no scrolling. Ways out: calculate less; cut into pieces and give way in between, with scheduler.yield() or setTimeout; move it to a web worker, which has its own thread but can't touch the DOM. An async function alone doesn't help, as the calculation still runs on the main thread. Over 50 milliseconds counts as a long task."
+    k: ["!One main thread", "Pieces or a worker", "async doesn't help with calculating"]
+    h: ["What does the user notice at 200 milliseconds?"]
+    fu: ["What can't a worker do?"]
+    m: "Make the function async."
+
+  tq_browser_rendering_page_script_did_people:
+    c: [browser_rendering]
+    d: easy
+    t: conceptual
+    f: "script loading"
+    q: "Where in the page does the script go, and why did people put it at the end of the body?"
+    a: "Without defer, a script stops the reading of the HTML until it's loaded and has run. At the end of the body, the page was already there. Today script defer in the head is better: it loads at the same time, runs after the HTML in the given order. type=\"module\" behaves like that by itself. async runs as soon as it's there, in any order, good for independent things such as statistics. Inline scripts without a source always run at once."
+    k: ["!Normal scripts stop the page", "defer in the head", "async for independent ones"]
+    h: ["What happens to the order with async?"]
+    fu: ["What does type=\"module\" do?"]
+    m: "In the head without anything, so that it's loaded first."
+
+  tq_browser_rendering_preload_preconnect_prefetch_danger:
+    c: [browser_rendering]
+    d: core
+    t: conceptual
+    f: "script loading"
+    q: "What do preload, preconnect and prefetch do, and what's the danger?"
+    a: "preload: \"you'll need this for sure right now\", such as the main font or the largest picture that's only found in the CSS. preconnect: make the connection to another host already. prefetch: for the next page, at low priority. The danger is too much: if I preload ten things, they push out what's really important, and the browser warns if something wasn't used. So one or two, and measure before and after. fetchpriority=\"high\" on the main picture is often enough."
+    k: ["!Now, connection, next page", "Too much harms", "fetchpriority for the main picture"]
+    h: ["What does your page find too late?"]
+    fu: ["How do you see if it helped?"]
+    m: "The more preload, the faster."
+
+  tq_browser_rendering_requestanimationframe_setinterval_differ_an:
+    c: [browser_rendering]
+    d: core
+    t: conceptual
+    f: "reflow and repaint"
+    q: "How do requestAnimationFrame and setInterval differ for animations?"
+    a: "requestAnimationFrame calls my function right before the next picture, so at the screen's own rate, and it pauses in hidden tabs. setInterval(fn, 16) fires regardless of it: sometimes twice per picture, sometimes none, and goes on using power in the background. Calculate movement by elapsed time and not by the number of calls, or it runs twice as fast on a 120 hertz screen. Many movements are simpler and smoother with CSS."
+    k: ["!Before each picture, pauses in the background", "By elapsed time", "CSS is often enough"]
+    h: ["How fast does your animation run at 120 hertz?"]
+    fu: ["What happens to setInterval in a hidden tab?"]
+    m: "setInterval is more exact."
+
+  tq_browser_rendering_find_out_first_page:
+    c: [browser_rendering]
+    d: easy
+    t: scenario
+    f: "critical rendering path"
+    q: "How do you find out why the first page takes so long to appear?"
+    a: "DevTools, a new private window, with the network slowed down to \"Slow 4G\" and the processor by four. In the network tab: how long does the HTML take, what comes in front of the first picture, what's large, what comes one after another? In the performance panel: when's the first drawing, what was the main thread doing before? Then the first long thing on this chain. Lighthouse gives a list but not the order of importance."
+    k: ["!Test under poor conditions", "Chain up to the first picture", "Fix the first long piece"]
+    h: ["What comes before the first picture on your page?"]
+    fu: ["Why a private window?"]
+    m: "Measure on your fast computer with a full cache."
+
+  tq_browser_rendering_text_invisible_seconds_appears:
+    c: [browser_rendering]
+    d: core
+    t: debugging
+    f: "critical rendering path"
+    q: "Your text is invisible for two seconds, then it appears. What's the reason, and what do you do?"
+    a: "A web font is still loading, and the browser hides the text for up to three seconds. font-display: swap shows a replacement font at once and exchanges it later. So it doesn't jump, size-adjust on the replacement makes both equally wide. Preload the one most important font, in woff2, with only the needed characters. Host it yourself, that saves a connection. Fewer weights: often two are enough. Or a system font, which needs nothing."
+    k: ["!Text waits for the font", "font-display: swap", "Fewer, smaller, own host"]
+    h: ["How many font files does your page load?"]
+    fu: ["What jumps when it's exchanged?"]
+    m: "Put the text in as a picture."
+
+  tq_browser_rendering_tasks_microtasks_rendering_follow:
+    c: [browser_rendering]
+    d: hard
+    t: conceptual
+    f: "the event loop"
+    q: "How do tasks, microtasks and rendering follow each other in the browser?"
+    a: "One task from the queue, such as a click or timer. Then all microtasks until none are left, such as promise callbacks. Then the browser may draw: requestAnimationFrame, style, layout, paint. Then the next task. So an endless chain of microtasks prevents drawing completely, while setTimeout lets it happen. If I set a class and want to see it before heavy work begins, I need to give way: await scheduler.yield() or two frames."
+    k: ["!Task, all microtasks, perhaps drawing", "Microtasks can starve drawing", "Give way before heavy work"]
+    h: ["Why does \"Loading...\" not appear before a long loop?"]
+    fu: ["What's the difference between Promise.then and setTimeout here?"]
+    m: "The browser draws after each line."
+
+  tq_browser_rendering_update_progress_bar_processing:
+    c: [browser_rendering]
+    d: core
+    t: scenario
+    f: "reflow and repaint"
+    q: "How do you update a progress bar while processing 50,000 entries in the browser?"
+    a: "In a plain loop nobody would see it, since drawing only happens afterwards. So in portions: work for up to about 10 milliseconds, set the bar, give way with scheduler.yield() or setTimeout, go on. Or in a worker, which reports progress by postMessage every few hundred entries, not for each. The bar's changed by transform: scaleX and has role=\"progressbar\" with a value. With a button to cancel."
+    k: ["!Portions and giving way", "Or a worker with reports", "Reachable for screen readers, cancel"]
+    h: ["What does the user see with a plain loop?"]
+    fu: ["How often should the worker report?"]
+    m: "Set width after each entry in the loop."
+
+  tq_browser_rendering_page_cards_scrolls_badly:
+    c: [browser_rendering]
+    d: hard
+    t: optimisation
+    f: "reflow and repaint"
+    q: "A page with 3,000 cards scrolls badly on a phone. What do you try, in which order?"
+    a: "Record first: is it scripts, layout or paint? A scroll listener that measures is a frequent cause: IntersectionObserver in its place. Then content-visibility: auto with contain-intrinsic-size on the cards, so what's outside isn't calculated; one line, large effect. Pictures in the right size and lazy. Expensive shadows, blur and fixed backgrounds away. If it's still too much, virtualise: only some 30 exist in the DOM. After every step, measure on a real cheap phone."
+    k: ["!Record, find the cause", "content-visibility, pictures, effects", "Virtualise last"]
+    h: ["What does content-visibility save?"]
+    fu: ["What does virtualising break, for example the browser's search?"]
+    m: "Load fewer cards, always 10."
+
+  tq_browser_rendering_third_party_scripts_such:
+    c: [browser_rendering]
+    d: easy
+    t: scenario
+    f: "script loading"
+    q: "Third-party scripts, such as chat and statistics, slow down your page. What do you do?"
+    a: "Measure how much each costs: block it in DevTools and compare. Then ask who needs it; often nobody remembers. What stays: async, or only when it's needed: the chat loads when somebody clicks on its picture. Statistics after the page is ready. A limit on size in the build, and a list with an owner for each. They're also a risk to privacy and security, as they can read everything on the page."
+    k: ["!Measure cost, remove the unnecessary", "Load late or on click", "Owner and security"]
+    h: ["Which script has no owner any more?"]
+    fu: ["What can a foreign script read on your page?"]
+    m: "Load them first, so they're finished."
+
+  tq_browser_rendering_layer_browser_too_many:
+    c: [browser_rendering]
+    d: core
+    t: conceptual
+    f: "critical rendering path"
+    q: "What's a \"layer\" in the browser, and why can too many of them hurt?"
+    a: "The browser can draw parts on their own surfaces and put these together on the graphics card. So a moving part needn't be drawn anew. transform with animation, video, or will-change create one. Each needs memory: width times height times four bytes, so a full phone screen of 1,080 by 2,400 is about 10 MB. A hundred of those bring a phone to its knees, and it stutters or the tab's closed. DevTools has a layers panel."
+    k: ["!Own surfaces, moved without redrawing", "Memory per layer, about 10 MB full screen", "Few, on purpose"]
+    h: ["How much memory do 50 such layers take?"]
+    fu: ["What creates a layer without your meaning it?"]
+    m: "Layers are the z-index levels."
+
+  tq_browser_rendering_click_filter_takes_milliseconds:
+    c: [browser_rendering]
+    d: core
+    t: scenario
+    f: "the event loop"
+    q: "A click on \"filter\" takes 600 milliseconds before anything's seen. How do you make it feel quick and be quick?"
+    a: "First show something at once: the button is pressed, the list a bit paler, in under 100 milliseconds; for that the work must begin after a drawing. Then make it shorter: what's taking the time? Often it's not the filtering, 2 milliseconds, but drawing 2,000 rows anew. So fewer rows, only the changed ones, or virtualise. In React startTransition, so that typing stays smooth. The measured value for this is INP; under 200 milliseconds is good."
+    k: ["!Reaction at once", "Find what's slow, mostly drawing", "INP under 200 ms"]
+    h: ["What takes longer: filtering or drawing?"]
+    fu: ["What do you show in the first 100 milliseconds?"]
+    m: "Show a spinner for a second."
+
+  tq_web_accessibility_screen_reader_people_move:
+    c: [web_accessibility]
+    d: intro
+    t: conceptual
+    f: "semantic structure for assistive technology"
+    q: "What does a screen reader do, and how do people move about a page with it?"
+    a: "It reads aloud what's there or shows it on a braille line. Few read from top to bottom: they jump from heading to heading, to landmarks such as main and nav, or call up a list of all links. So good headings, landmarks and links that make sense by themselves are important; ten times \"click here\" doesn't help. It knows only what's in the HTML, not what the CSS shows. I'd try one myself for ten minutes: NVDA or VoiceOver."
+    k: ["!Jumps by headings, landmarks, links", "Works from the HTML", "Try it yourself"]
+    h: ["What does your page's list of links sound like?"]
+    fu: ["What does it read for a button with just an icon?"]
+    m: "It describes the picture of the page."
+
+  tq_web_accessibility_test_five_minutes_page:
+    c: [web_accessibility]
+    d: easy
+    t: conceptual
+    f: "keyboard access and focus"
+    q: "How do you test in five minutes if a page can be used without a mouse?"
+    a: "Put the mouse away. Tab through: do I reach everything, in a sensible order, and do I always see where I am? Enter and space work on buttons, arrow keys in menus and radio groups, Escape closes. Do I get out of everything again? After opening a dialog the focus is in it, after closing back at the button. A \"skip to content\" link at the beginning. Whatever I can't do, others can't do either."
+    k: ["!Reach all, see the focus", "Enter, space, arrows, Escape", "Focus goes in and back"]
+    h: ["Where did you lose the focus?"]
+    fu: ["Who apart from blind people uses the keyboard?"]
+    m: "A tool gives 100 points, so it's all right."
+
+  tq_web_accessibility_designer_asks_remove_blue:
+    c: [web_accessibility]
+    d: core
+    t: debugging
+    f: "keyboard access and focus"
+    q: "A designer asks you to remove the blue frame around focused buttons. What do you say?"
+    a: "Without it, keyboard users don't know where they are. But I understand that it disturbs with the mouse. :focus-visible shows it only for keyboard use, so both are happy. And we design it to fit: two or three pixels in our colour, with enough contrast of 3 to 1 and some distance by outline-offset. outline: none without a replacement is a clear fault. So it's a matter of form and not of whether."
+    k: ["!Needed for the keyboard", ":focus-visible", "Own design with contrast"]
+    h: ["When does :focus-visible show it?"]
+    fu: ["What contrast does the frame need?"]
+    m: "Remove it, looks matter more."
+
+  tq_web_accessibility_first_rule_aria_aria:
+    c: [web_accessibility]
+    d: core
+    t: conceptual
+    f: "ARIA"
+    q: "What's the first rule of ARIA, and why does ARIA often make things worse?"
+    a: "Use the right HTML element if there's one. ARIA changes only what's announced and no behaviour: role=\"button\" on a div doesn't make it reachable or react to the space bar. Wrong ARIA is worse than none, as it promises something: role=\"menu\" makes users expect arrow keys. Pages with much ARIA have more errors on average. Good uses: aria-expanded on a button, aria-live for messages, aria-label for icon buttons."
+    k: ["!Right element first", "Only announcement, no behaviour", "Few good uses"]
+    h: ["What do you have to add to a div with role=\"button\"?"]
+    fu: ["Where do you really need ARIA?"]
+    m: "The more ARIA, the more accessible."
+
+  tq_web_accessibility_form_shows_saved_three:
+    c: [web_accessibility]
+    d: core
+    t: scenario
+    f: "ARIA"
+    q: "A form shows \"Saved\" for three seconds in the corner. How does someone who can't see it learn of this?"
+    a: "With a live region: an element with role=\"status\" that's already in the page, empty, and into which the text is written. The screen reader then says it when there's a pause. role=\"alert\" interrupts at once, for errors only. If the element is only added with its text, it's often not announced. Three seconds are also too short for some who can see: it should stay longer or be closable. No important information just there."
+    k: ["!role=\"status\", already present", "alert for errors only", "Longer than three seconds"]
+    h: ["Why must the element already be there?"]
+    fu: ["What would you do for a failure to save?"]
+    m: "Play a sound."
+
+  tq_web_accessibility_contrast_mean_less_allowed:
+    c: [web_accessibility]
+    d: easy
+    t: conceptual
+    f: "colour and contrast"
+    q: "What does contrast 4.5 to 1 mean, and when is less allowed?"
+    a: "The ratio of brightness between text and background; black on white is 21 to 1. Normal text needs at least 4.5, large text from about 24 pixels, or 19 bold, 3. Icons and borders of fields that matter need 3 too. Light grey text on white, #999, has only 2.8 and fails. The DevTools show it in the colour picker. It helps not just people with poor sight but everybody in the sun on a phone."
+    k: ["!4.5 for text, 3 for large and icons", "#999 on white fails", "Helps in sunlight too"]
+    h: ["What's the contrast of your grey hint text?"]
+    fu: ["What isn't covered by the rule, such as disabled buttons?"]
+    m: "It only concerns blind people."
+
+  tq_web_accessibility_chart_shows_five_lines:
+    c: [web_accessibility]
+    d: core
+    t: scenario
+    f: "colour and contrast"
+    q: "A chart shows five lines in five colours. How do you make it usable for someone with red-green colour blindness?"
+    a: "Not colour alone: name each line directly at its end, use different dashes or symbols, and colours that also differ in brightness. About one man in twelve has trouble telling red and green apart. In DevTools one can simulate it. The same with \"fields in red are wrong\": in addition an icon and text. For screen readers a short summary of the statement and the figures as a table. Fewer lines often help everyone."
+    k: ["!Not by colour alone", "Direct labels, patterns, brightness", "Table and summary"]
+    h: ["How does your chart look in grey?"]
+    fu: ["Where else in your app does colour carry the meaning alone?"]
+    m: "Use brighter colours."
+
+  tq_web_accessibility_button_only_magnifying_glass:
+    c: [web_accessibility]
+    d: easy
+    t: scenario
+    f: "semantic structure for assistive technology"
+    q: "What does a button that has only a magnifying glass need?"
+    a: "A name: aria-label=\"Search\" on the button, or visually hidden text inside it. The icon itself gets aria-hidden=\"true\", so it isn't read as well. title isn't enough, as it doesn't appear on touch screens. A large enough area, at least 24 by 24 pixels, better 44. Text beside the icon would be the best for everybody, since many icons aren't understood. The name says what it does and not what it looks like."
+    k: ["!Name through aria-label or hidden text", "Icon hidden", "Large enough, best with text"]
+    h: ["What does the screen reader say without a name?"]
+    fu: ["What would you call the button with three dots?"]
+    m: "alt=\"magnifying glass\"."
+
+  tq_web_accessibility_build_tabs_they_keyboard:
+    c: [web_accessibility]
+    d: core
+    t: scenario
+    f: "keyboard access and focus"
+    q: "How do you build tabs so that they can be used by keyboard and screen reader?"
+    a: "role=\"tablist\", in it buttons with role=\"tab\", aria-selected and aria-controls, and the areas with role=\"tabpanel\". Only the active tab is reachable by Tab, the others have tabindex=\"-1\", and the arrow keys move between them. Then Tab goes into the content. The pattern's described in the ARIA Authoring Practices, with examples. Or a ready-made library such as Radix or React Aria. If they're really pages of their own, simple links are better."
+    k: ["!Roles and aria-selected", "Arrows between tabs, Tab into the content", "Library or links"]
+    h: ["What does the Tab key do on the second press?"]
+    fu: ["When are links the better choice?"]
+    m: "Five divs with onclick."
+
+  tq_web_accessibility_error_shown_red_below:
+    c: [web_accessibility]
+    d: core
+    t: debugging
+    f: "semantic structure for assistive technology"
+    q: "An error's shown in red below a field, but a screen reader user sends the form ten times without understanding. What's missing?"
+    a: "The connection. The field needs aria-invalid=\"true\" and aria-describedby with the id of the error text, so it's read when the field gets the focus. After sending, move the focus to the first wrong field, or to a summary at the top with links to the fields. The text says how to put it right, \"PIN has six digits\", and not \"invalid\". The page title may say \"Error:\". Then try it with the screen turned off."
+    k: ["!aria-describedby and aria-invalid", "Focus to the first error", "Text says how to fix it"]
+    h: ["Where's the focus after sending?"]
+    fu: ["What does your error text say?"]
+    m: "Make the red stronger."
+
+  tq_web_accessibility_landmarks_ones_normal_page:
+    c: [web_accessibility]
+    d: core
+    t: conceptual
+    f: "semantic structure for assistive technology"
+    q: "What are landmarks, and which ones does a normal page have?"
+    a: "Areas that a screen reader can jump to: header (banner), nav, main, aside (complementary), footer (contentinfo), and search. They come by themselves with the right HTML elements. With two navs, each gets a name: aria-label=\"Main\" and \"Breadcrumb\". main exists once. Too many are no help, or it's as if everything were underlined. Content outside any landmark is easily missed. The first link, \"skip to content\", goes to main."
+    k: ["!header, nav, main, aside, footer", "Names if there are several", "One main"]
+    h: ["How many navs does your page have, and what are they called?"]
+    fu: ["What does \"skip to content\" do?"]
+    m: "Markers on a map."
+
+  tq_web_accessibility_build_accessible_dropdown_yourself:
+    c: [web_accessibility]
+    d: hard
+    t: tradeoff
+    f: "ARIA"
+    q: "Build an accessible dropdown yourself, use a library, or the native select: how do you decide?"
+    a: "The native select first: works with every device, on the phone with its own wheel, and needs nothing. Its look can be changed more and more by now. If one must search in it, choose several, or show pictures: a library that's been tested with screen readers, such as React Aria, Radix or Headless UI. Building it oneself looks like two hours and becomes weeks: focus, arrow keys, typing letters, touch, three screen readers. The design rarely justifies that."
+    k: ["!Native first", "Tested library for more", "Own building is weeks"]
+    h: ["What does the design demand that select can't do?"]
+    fu: ["With which screen readers would you test?"]
+    m: "Build it yourself, then it's exactly as you want."
+
+  tq_web_accessibility_users_zoom_page_percent:
+    c: [web_accessibility]
+    d: easy
+    t: scenario
+    f: "colour and contrast"
+    q: "Can users zoom your page to 200 percent, and what must still work?"
+    a: "Yes, they must be able to, and nothing may be lost or lie on top of something else. At 400 percent on a 1,280 screen, it's like a phone with 320 pixels: one column, no scrolling sideways, apart from tables and maps. So sizes in rem, no fixed heights around text, no viewport with user-scalable=no. Sticky bars take up half the picture then, so loosen them. I test it with Ctrl and plus, a minute per page."
+    k: ["!200 percent without loss", "400 percent is a 320 pixel layout", "rem, no fixed heights"]
+    h: ["What happens to your sticky header at 400 percent?"]
+    fu: ["Where's text cut off?"]
+    m: "Zooming is the user's own problem."
+
+  tq_web_accessibility_page_changes_content_without:
+    c: [web_accessibility]
+    d: core
+    t: scenario
+    f: "ARIA"
+    q: "A page changes its content without reloading, in a single-page app. What does a screen reader user notice, and what do you do about it?"
+    a: "Without help: nothing. They click on a link, and it's silent, the focus is on a link that's gone. So after changing: set the title, move the focus to the heading of the new page (with tabindex=\"-1\"), or announce the new title in a live region. Some routers do the announcing by themselves, as Next.js does. Scroll to the top, and on going back to the old position. I test it with the screen reader on, going through three pages."
+    k: ["!Set the title, move the focus", "Or announce it", "Scroll position on back"]
+    h: ["Where's the focus after the change?"]
+    fu: ["What does your router do by itself?"]
+    m: "They notice it by the address bar."
+
+  tq_web_accessibility_team_says_blind_users:
+    c: [web_accessibility]
+    d: core
+    t: behavioural
+    f: "colour and contrast"
+    q: "Your team says, \"We've no blind users, so why bother?\" What do you answer?"
+    a: "How would we know? Who can't use it goes away. And it's about far more: one in six people has some disability, others have a broken arm, bright sun, a baby on one arm, or are 70. In many countries it's the law, in the EU since 2025 for shops as well. Much of it is simply good work: right elements, contrast, keyboard, clear text, and helps search engines too. Early it costs little, afterwards a lot. I'd begin with the ordering process."
+    k: ["!One doesn't see those who leave", "Temporary limits, law", "Early is cheap"]
+    h: ["What would it cost you to repair it later?"]
+    fu: ["Where would you begin?"]
+    m: "Then we needn't do it."
