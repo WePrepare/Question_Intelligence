@@ -1,0 +1,1257 @@
+# =============================================================================
+#  DEEP BANK: Mobile development, app (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: mobile_verbal
+provenance: generated
+items:
+  tq_mobile_app_archite_phone_end_app_moment:
+    c: [mobile_app_architecture]
+    d: intro
+    t: conceptual
+    f: "the app lifecycle"
+    q: "Why can a phone end your app at any moment, and what does that mean for how you write it?"
+    a: "Memory is limited and there's little swap space, so the system ends apps in the background when the one in front needs room. The user doesn't see this and expects to go on where they were. So anything important is saved while it's happening, not when closing, because closing often isn't announced. On the next start the app restores the last screen from small saved facts, such as the order's id, and loads the rest."
+    k: ["!System frees memory by ending background apps", "Save as it happens", "Restore from small facts"]
+    h: ["What would be lost in your app if it ended right now?"]
+    fu: ["Why can't you rely on a \"closing\" event?"]
+    m: "Only the user can end an app."
+
+  tq_mobile_app_archite_difference_between_cold_warm:
+    c: [mobile_app_architecture]
+    d: easy
+    t: conceptual
+    f: "the app lifecycle"
+    q: "What's the difference between a cold, warm and hot start of an app?"
+    a: "Cold: there's no process yet; the system makes one, loads the code and builds the first screen: the slowest. Warm: the process is still there, but the screen has to be rebuilt. Hot: everything's in memory and is only brought to the front. When users complain about a slow start, they mostly mean the cold one. So test it by ending the app first, on a cheap phone. Aim for under two seconds."
+    k: ["!Cold: new process", "Warm: screen rebuilt", "Hot: only brought to the front"]
+    h: ["Which one do you measure when you open the app twice in a row?"]
+    fu: ["What runs only on a cold start?"]
+    m: "Cold start means that the phone was switched off."
+
+  tq_mobile_app_archite_single_source_truth_mean:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "navigation and state"
+    q: "What does \"single source of truth\" mean in a mobile app with a local database?"
+    a: "The screen always reads from the database and never straight from the network. A request writes its answer into the database, and the screen sees the change since it observes the table. So all screens show the same thing, the app starts with data at once, and it works without a network. The network is only a way of refreshing the database. The price: a table and mapping for each kind of data."
+    k: ["!Screen reads only the database", "Network writes into it", "Works offline, consistent"]
+    h: ["What does the screen show while the request's running?"]
+    fu: ["What does it cost in extra code?"]
+    m: "The server is asked before each display."
+
+  tq_mobile_app_archite_navigation_give_app_four:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "navigation and state"
+    q: "Which navigation would you give an app with four main areas, and where do details open?"
+    a: "A bar at the bottom with four entries, each with its own back stack: if I go from \"Orders\" to \"Search\" and back, I'm still at the order where I was. Details open within their area. Things that interrupt, such as signing in or paying, open as a full screen over it with \"Cancel\". Hidden menus with important things get found less often. Tapping the active entry again goes to its beginning. On tablets the bar moves to the side."
+    k: ["!Bottom bar, own history per area", "Details within the area", "Interruptions on top"]
+    h: ["What should back do on the first page of an area?"]
+    fu: ["What would you put into a menu?"]
+    m: "A menu button at the top left for everything."
+
+  tq_mobile_app_archite_user_taps_pay_quickly:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "navigation and state"
+    q: "The user taps \"Pay\" quickly twice, and two payment screens open on top of each other. How do you prevent it?"
+    a: "Navigate only if the current screen is still the one the tap came from, or use a \"single top\" option, so the same target isn't opened twice. Lock the button after the first tap. But protection against double payment belongs on the server: an id made once for this cart is sent along, and a second request with the same id gives the same result. The first makes it feel right, the second makes it right."
+    k: ["!Don't open the same target twice", "Lock the button", "Id for the server against double payment"]
+    h: ["Which of these protects the user's money?"]
+    fu: ["When is the id made: on tapping or when the cart opens?"]
+    m: "Ask the user not to tap so fast."
+
+  tq_mobile_app_archite_nurse_records_values_cellar:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "working offline"
+    q: "A nurse records values in a cellar without a network. How do you make sure nothing's lost and nothing's stored twice?"
+    a: "Save each entry in the local database at once with an id made on the phone and the time. A queue sends it when there's a network, also if the app's closed (WorkManager, BGTaskScheduler). The server stores by id, so sending again does no harm. In the app one sees \"3 not yet sent\". On logging out with open entries, warn. Encrypt, as it's health data. And decide what happens if two people changed the same value."
+    k: ["!Store locally with an own id", "Queue, server recognises repeats", "Show what's unsent"]
+    h: ["What happens if the phone gets lost before sending?"]
+    fu: ["What does the user see if the server refuses an entry?"]
+    m: "Lock the app until there's a network."
+
+  tq_mobile_app_archite_last_write_wins_merging:
+    c: [mobile_app_architecture]
+    d: core
+    t: conceptual
+    f: "working offline"
+    q: "What are \"last write wins\", merging and asking the user, as ways of solving conflicts?"
+    a: "Last write wins: the later change counts, simple, but the other one is lost silently; fine for a status or setting. Merging: by field, so changed phone number and changed address both survive; or with special data types for texts and lists. Asking the user: right for valuable contents, annoying if frequent. Don't trust the phones' clocks for \"later\", as they may be wrong; use version numbers from the server."
+    k: ["!Simple but loses", "By field", "Ask rarely; no trust in phone clocks"]
+    h: ["Which would you use for a shopping list?"]
+    fu: ["What can go wrong with the phone's clock?"]
+    m: "Conflicts can't happen with a good network."
+
+  tq_mobile_app_archite_decide_app_keeps_phone:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "working offline"
+    q: "How do you decide what the app keeps on the phone and for how long?"
+    a: "By use and by risk. Keep what's looked at often and changes little: own orders, profile, product list. Give each a time after which it's refreshed, and a limit in size, with the oldest removed first. Sensitive data only as needed, encrypted, and deleted on logout. Pictures go into the cache folder, which the system may clear. Tell the user how much is used, with \"clear\". Test the app with a full store as well."
+    k: ["!Often used, seldom changed", "Time and size limits", "Sensitive: short and encrypted"]
+    h: ["What must be deleted on logout?"]
+    fu: ["What happens in your app if the storage is full?"]
+    m: "Everything, storage is cheap."
+
+  tq_mobile_app_archite_app_asks_server_every:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "battery and network limits"
+    q: "Your app asks the server every 10 seconds whether there are new messages. What does this mean for battery and server, and what's better?"
+    a: "Each request wakes the mobile radio, which stays awake for some seconds afterwards, so with a 10-second beat it never sleeps. With 100,000 users that's 10,000 requests a second, nearly all answered with \"nothing new\". Better: a push when something's there, and one request on opening. While the chat is open, a WebSocket. So no polling in the background at all; systems prevent it anyway."
+    k: ["!Radio never sleeps", "10,000 requests a second", "Push, WebSocket only when open"]
+    h: ["Why is a small request nearly as dear as a large one?"]
+    fu: ["What if the push doesn't arrive?"]
+    m: "Poll every second, so messages come sooner."
+
+  tq_mobile_app_archite_better_battery_send_ten:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "battery and network limits"
+    q: "Why is it better for the battery to send ten things together rather than one each minute?"
+    a: "The mobile radio needs energy for waking up and stays in a high state for some seconds after each transfer. Ten single ones mean ten times waking and running on. Bundled, it's once. So collect analytics and logs and send them when the radio's on anyway, or at charging and with Wi-Fi. What the user's waiting for goes at once, of course. The systems help with this: jobs with conditions are bundled across all apps."
+    k: ["!Waking and running on costs", "Bundle what isn't urgent", "Urgent at once"]
+    h: ["Which data in your app could wait?"]
+    fu: ["How long does the radio stay awake after a transfer?"]
+    m: "Ten small ones need less, as each is short."
+
+  tq_mobile_app_archite_release_new_version_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "releasing an app"
+    q: "How do you release a new version of an app to users step by step, and what do you look at?"
+    a: "On Google Play: 1%, 5%, 20%, 50%, 100% over some days, and it can be stopped. Apple has a phased release over seven days that can be paused. I look at crashes and ANRs compared with the old version, ratings, and the important ways such as sign-ups and purchases. People already updated keep the bad version, so there's no going back, only a new, higher version. Risky new things are behind a switch on the server that I can turn off at once."
+    k: ["!Growing share, can be stopped", "Compare crashes and main ways", "No way back, so server switches"]
+    h: ["What do you do at 5% if crashes double?"]
+    fu: ["Why can't you simply go back to the old version?"]
+    m: "To all at once, so that everyone has the same."
+
+  tq_mobile_app_archite_apple_rejects_app_guideline:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "releasing an app"
+    q: "Apple rejects your app: \"Guideline 4.2, minimum functionality\", as it's only a website in a frame. What do you do?"
+    a: "The app must offer more than the web page: notifications, offline use, camera, widgets, a proper navigation. Read the reviewer's text exactly and answer politely in the resolution centre, with a video if they've overlooked something. Other common reasons: no test account given, a sign-in without deleting the account, digital goods without Apple's payment, missing reasons for permissions. Plan time for a rejection before a fixed date."
+    k: ["!More than a web page", "Answer politely with evidence", "Know usual reasons, plan time"]
+    h: ["What can your app do that the web page can't?"]
+    fu: ["What does the reviewer need to test it?"]
+    m: "Submit the same version again until it goes through."
+
+  tq_mobile_app_archite_mvc_mvvm_mvi_mobile:
+    c: [mobile_app_architecture]
+    d: intro
+    t: scenario
+    f: "navigation and state"
+    q: "What are MVC, MVVM and MVI in mobile apps, in one sentence each?"
+    a: "MVC: the controller takes input and changes model and view; on iOS it often grows huge. MVVM: a view model holds the state and logic, the view observes it and knows nothing of the network. MVI: one state object for the screen, changed only by named events, so each state can be traced. In practice, today's Compose and SwiftUI apps are MVVM with one state object, so close to MVI. The name matters less than testable logic outside the view."
+    k: ["!MVC: controller", "MVVM: observed view model", "MVI: one state, named events"]
+    h: ["Where's the logic in your last app?"]
+    fu: ["What can you test without a screen?"]
+    m: "They're three programming languages."
+
+  tq_mobile_app_archite_user_begins_order_phone:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "the app lifecycle"
+    q: "A user begins an order on the phone and wants to go on on the tablet. What do you need?"
+    a: "The state belongs to the server and not only to the phone: the cart as a draft, saved after each step under the user's account. The tablet fetches it on opening: \"Continue your order?\" If both change it, there's a version number to notice conflicts. Offline changes are sent later. What stays on the device: half-typed fields and scroll position. iOS also has Handoff, which passes on the current activity."
+    k: ["!Draft on the server under the account", "Version against conflicts", "Small things stay local"]
+    h: ["What if both devices are open at the same time?"]
+    fu: ["What about a user who isn't signed in?"]
+    m: "Send the data by Bluetooth."
+
+  tq_mobile_app_archite_build_sign_app_navigation:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "navigation and state"
+    q: "How do you build the sign-in into the app's navigation, so signed-out people see only what they should?"
+    a: "At the root the app observes the state \"signed in or not\" and shows one of two trees. So no single screen needs to check it, and on signing out, all the protected ones vanish at once with their history. At start, a short waiting state until it's known, so the sign-in page doesn't flash. A link from outside is remembered and opened after signing in. If the server answers 401 anywhere, the central place changes the state."
+    k: ["!Two trees at the root", "Waiting state at start", "401 changes the state centrally"]
+    h: ["What does the user see for the first half second?"]
+    fu: ["What happens to a link opened while signed out?"]
+    m: "Each screen checks by itself in its constructor."
+
+  tq_mobile_app_archite_after_phone_call_entry:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "the app lifecycle"
+    q: "After a phone call during an entry, the app continues, but its timer shows the wrong time. Why?"
+    a: "In the background the app was paused, and a counter that's raised each second stood still. Don't count but calculate: save the start time, and show now minus start each time. So it's right after any pause and even after ending the app. For the difference use a clock that the user can't change (elapsedRealtime, or systemUptime with care), as the ordinary one can be altered. For an alarm at the end, plan a notification."
+    k: ["!Counting stops in the background", "Save the start and calculate", "Notification for the end"]
+    h: ["What if the user changes the phone's clock?"]
+    fu: ["How do you signal the end when the app is closed?"]
+    m: "Forbid calls during the entry."
+
+  tq_mobile_app_archite_feature_flags_app_they:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "releasing an app"
+    q: "What are feature flags in an app, and why are they more important on phones than on the web?"
+    a: "Switches fetched from the server that turn a function on or off, for all or for a share. On the web I can deploy a correction in minutes. An app version stays on phones for months, and a review takes hours to days. So a flag is the only quick way of switching off something broken. Rules: a sensible default if the server can't be reached, saved values from last time, and old flags are cleared out, or there'll be hundreds of combinations."
+    k: ["!Switch by server", "No quick correction on phones", "Default value, clear out old ones"]
+    h: ["What does the app do if it can't fetch the flags?"]
+    fu: ["Who removes a flag, and when?"]
+    m: "Flags show the user's country."
+
+  tq_mobile_app_archite_app_loads_every_start:
+    c: [mobile_app_architecture]
+    d: core
+    t: optimisation
+    f: "battery and network limits"
+    q: "Your app loads 8 MB on every start. How do you reduce it?"
+    a: "See what's loaded: with a proxy such as Charles or Proxyman, sorted by size. Usually: pictures in full size, a long list with all details, the same configuration anew each time, JSON uncompressed. Then: pictures by display size and as WebP, only the first 20 entries with the needed fields, ETag so that unchanged things answer 304, compression. Set a goal, such as 300 KB, and check it automatically. Many users pay per MB."
+    k: ["!Look with a proxy", "Smaller pictures, fewer fields, ETag, compression", "Set a limit"]
+    h: ["What does the first screen really need?"]
+    fu: ["What does 8 MB cost a user with a small data plan?"]
+    m: "Only start the app with Wi-Fi."
+
+  tq_mobile_app_archite_test_app_works_offline:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "working offline"
+    q: "How would you test that your app works offline, other than by switching on flight mode?"
+    a: "Flight mode is the easy case, as the phone knows it's offline. Harder and more frequent: connected to Wi-Fi but no internet; very slow; breaking off in the middle of sending; the server answers with a hotel's login page. Use the network link conditioner or the emulator's settings, and in tests a fake server that waits, breaks off and answers 500. Then watch: does anything hang endlessly, is anything sent twice, does the user know what's going on?"
+    k: ["!Flight mode is the easy case", "Slow, broken off, wrong answer", "No endless waiting, no doubles"]
+    h: ["What does your app do with a hotel's login page as the answer?"]
+    fu: ["How long do you wait before giving up?"]
+    m: "Only ask the system if there's a connection."
+
+  tq_mobile_app_archite_users_say_offline_wrote:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "working offline"
+    q: "Users say: \"I was offline, wrote a note, and it's gone.\" It's in your database as \"not sent\". What could have gone wrong?"
+    a: "Perhaps the sync fetched the server's list first and replaced the local table with it, unsent notes included. So on receiving never delete what's marked as unsent: send first, then fetch, or merge by id. Other causes: signing out cleared the table; the server refused the note and nobody showed that; the list filters unsent ones out. Write a test for just this course. And find the notes, as they may still be there."
+    k: ["!Sync overwrote unsent entries", "Send first, merge by id", "Show refusals"]
+    h: ["What order do you use on syncing?"]
+    fu: ["What does the app do with a note the server refuses?"]
+    m: "The user forgot to save."
+
+  tq_mobile_app_archite_app_switcher_picture_matter:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "the app lifecycle"
+    q: "What's the \"app switcher\" picture, and why does it matter for a banking app?"
+    a: "When going to the background the system takes a picture of the screen for the overview. If the account balance is on it, anyone can see it there, and it's stored on the phone. So banking apps cover the screen on going to the background, on iOS with a view of their own, on Android with FLAG_SECURE, which also prevents screenshots. On returning after some minutes, ask for the fingerprint again. Weigh up: forbidding screenshots annoys users who want to save a receipt."
+    k: ["!System stores a picture", "Cover it or FLAG_SECURE", "Lock after a time"]
+    h: ["Which screens in your app would you cover?"]
+    fu: ["What does FLAG_SECURE take away from the user?"]
+    m: "It's an advertising picture for the store."
+
+  tq_mobile_app_archite_shop_app_list_filter:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "navigation and state"
+    q: "A shop app has a list, filter and detail. The user filters, opens a product, and goes back. What must still be there, and how do you keep it?"
+    a: "The filter, the scroll position, and the loaded entries, without waiting again. The list screen stays in the stack with its view model, so state remains; the position is kept by the list if the items have keys and are there at once. After an ending by the system: save filter and position as small facts, and load the entries from the database. If the product was changed in the meantime, such as \"favourite\", the list shows it by the common source."
+    k: ["!Filter, position, entries remain", "View model in the stack", "Small facts for the case of ending"]
+    h: ["What's lost if the list is loaded anew on each return?"]
+    fu: ["How does the list learn that a heart was tapped in the detail?"]
+    m: "Always start at the top, so that it's fresh."
+
+  tq_mobile_app_archite_ask_location_delivery_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "battery and network limits"
+    q: "How do you ask for the location in a delivery app without draining the battery or annoying people?"
+    a: "The customer needs it once: ask on \"find my address\" with \"while using\", approximate is enough at first. The driver needs it all along: a clear reason, a visible notification, precise only during a delivery, every 5 to 10 seconds or after 50 metres and not each second. Stop at the end of the shift. Let the system merge GPS, Wi-Fi and cell. Without permission, typing the address must work."
+    k: ["!Customer once, driver during the delivery", "Interval by need", "Works without permission too"]
+    h: ["What does the driver's phone do between two deliveries?"]
+    fu: ["How precise does the customer's map need to be?"]
+    m: "Always, precisely, for both."
+
+  tq_mobile_app_archite_number_app_versions_numbers:
+    c: [mobile_app_architecture]
+    d: core
+    t: practical
+    f: "releasing an app"
+    q: "How do you number app versions, and why are there two numbers?"
+    a: "A readable one for people, such as 3.4.1, and an internal one that rises with every build, such as 3041 (versionCode, CFBundleVersion). The stores demand that the internal one always increases. The build server gives it out and not a person. In crash reports and in requests to the server both go along, so one knows exactly which version it was. The server can say \"below 3.2 please update\", so a lowest supported version has to be planned from the start."
+    k: ["!Readable and internal, rising", "Given by the build server", "Sent to the server, lowest version"]
+    h: ["What does the store do with a number that was already used?"]
+    fu: ["How do you force an update in an emergency?"]
+    m: "Only for the look in the store."
+
+  tq_mobile_app_archite_divide_large_app_developers:
+    c: [mobile_app_architecture]
+    d: hard
+    t: scenario
+    f: "navigation and state"
+    q: "How would you divide a large app with 15 developers into modules?"
+    a: "By areas and not by layers: orders, search, profile, each with its own surface, logic and data, plus common ones: network, design, sign-in. Areas don't know each other but speak through small interfaces, so that each can be built and tested alone. Gain: quicker builds, as only the changed is rebuilt, and clear owners. Cost: more setup and care for borders. With three people it isn't worth it yet. Let the build check that nobody imports across."
+    k: ["!By area, common base", "Areas don't know each other", "Quicker builds, clear owners"]
+    h: ["How does \"orders\" open a page of \"profile\"?"]
+    fu: ["From what size is it worth it?"]
+    m: "A module for all screens, one for all models."
+
+  tq_mobile_app_archite_deal_app_user_changing:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "the app lifecycle"
+    q: "How do you deal with an app user changing the system language or the text size while the app's running?"
+    a: "The system rebuilds the screens, so the state has to survive this, as with rotating. No text in the code, all of it in resource files, with plural forms by the system, since many languages have more than two. Dates, numbers and money by the region, not by hand. Leave room: German is longer, Arabic runs from right to left, so \"start\" and \"end\" instead of left and right. Texts from the server need the language with the request."
+    k: ["!State survives", "Texts, plural and numbers through the system", "Room and direction"]
+    h: ["What does your screen look like in Arabic?"]
+    fu: ["Who decides the language of a push message?"]
+    m: "Tell the user to restart the app."
+
+  tq_mobile_app_archite_since_last_update_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "battery and network limits"
+    q: "Since the last update your app uses three times as much data in the background. How do you find the cause?"
+    a: "Compare the versions: what's changed about jobs, pushes, analytics? Per app the phone shows background data. With a proxy, let the app lie for an hour and see what it sends. Suspects: a failing upload that repeats endlessly without a growing pause, a sync that fetches everything rather than changes, a new library with its own tracking, each push triggering a full load. Server logs by app version show which address is asked more often."
+    k: ["!Compare versions", "Watch with a proxy at rest", "Endless repeats, full sync, new library"]
+    h: ["What does your app send if nobody touches it for an hour?"]
+    fu: ["Which address rose in the server's logs?"]
+    m: "The users use the app more."
+
+  tq_mobile_app_archite_team_wants_release_every:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "releasing an app"
+    q: "Your team wants to release every two weeks. How do you organise this for an app?"
+    a: "Fixed days: on Monday a release branch, from then only corrections; internal testing and TestFlight until Thursday; then submit; from Friday or, better, Monday in stages. Whatever isn't ready stays switched off by a flag and doesn't hold up the others. A build at the push of a button, with signing, notes and pictures by fastlane. A list for the test by hand, short, for things machines can't judge. One person leads each release, in turn."
+    k: ["!Fixed rhythm, branch, stages", "Unfinished behind a flag", "Automated building"]
+    h: ["What do you do if a serious bug turns up on Thursday?"]
+    fu: ["Why not begin a release on a Friday evening?"]
+    m: "Release whenever everything's finished."
+
+  tq_mobile_app_archite_difference_between_cache_offline:
+    c: [mobile_app_architecture]
+    d: easy
+    t: conceptual
+    f: "working offline"
+    q: "What's the difference between a cache and an offline store in an app?"
+    a: "A cache is a copy for speed: it may vanish at any time, and the app fetches it again. An offline store holds things that exist only here, such as unsent notes, so it must never be cleared just like that. So they belong in different places: cache folder against database in the app's own data. If one mixes them, \"clear cache\" deletes a user's work. On a new phone the cache is empty and the store may come from a backup."
+    k: ["!Cache: copy, may vanish", "Offline store: only copy, must stay", "Keep apart"]
+    h: ["What would \"clear cache\" delete in your app?"]
+    fu: ["Which of the two belongs in a backup?"]
+    m: "They're the same, only the name's different."
+
+  tq_mobile_app_archite_synchronise_products_sales_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "working offline"
+    q: "How do you synchronise 50,000 products to a sales app without downloading everything every day?"
+    a: "The first time in pages, best by night with Wi-Fi, or as a finished database file. After that only changes: \"everything since version 81234\", with deleted ones listed too, or they stay for ever on the phone. Use the server's number and not the phone's time. Apply it in one transaction, so a break doesn't leave half a state, and remember the number only after that. If the phone's far behind, begin anew."
+    k: ["!First complete, then changes since a number", "Deletions too", "Transaction, then save the number"]
+    h: ["Why are deletions easily forgotten?"]
+    fu: ["What happens on a break in the middle?"]
+    m: "Delete all of it every morning and load it again."
+
+  tq_mobile_app_archite_test_logic_mobile_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: practical
+    f: "navigation and state"
+    q: "How do you test the logic of a mobile app without starting an emulator?"
+    a: "Put it into classes that know nothing of screens and the system: view model, rules, mapping. Network, database and clock come in from outside by interfaces, and tests pass in fakes. So hundreds run in seconds on the build server. What remains for the device: the database's migrations, a few complete ways, permissions. If a test for a calculation needs an emulator, the calculation is in the wrong place."
+    k: ["!Logic without system classes", "Fakes for network, clock, database", "Few tests on the device"]
+    h: ["Which class would be hard to test at present?"]
+    fu: ["Why pass in the clock?"]
+    m: "You can only test apps by hand."
+
+  tq_mobile_app_archite_tapping_push_message_opens:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "navigation and state"
+    q: "Tapping a push message opens the app, but the start page instead of the message. When does it happen, and why?"
+    a: "Mostly when the app wasn't running. Then the tap starts it anew, and the information about the target has to be read at the start, a different way than when it's running. In addition the navigation may not be ready yet or the sign-in's checked first, and the target gets lost. So: remember the target at one place, wait until navigation and sign-in are ready, then go there. Test three cases: running in front, in the background, ended."
+    k: ["!Another way on a cold start", "Remember the target until ready", "Test three cases"]
+    h: ["Which of the three cases did you test last?"]
+    fu: ["What if the user isn't signed in?"]
+    m: "Push messages can only open the start page."
+
+  tq_mobile_app_archite_exponential_backoff_jitter_mean:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "battery and network limits"
+    q: "What does \"exponential backoff with jitter\" mean for an app, and why jitter?"
+    a: "After a failed request the app waits before trying again: 1, 2, 4, 8 seconds, up to a limit, so it doesn't use up battery and server. Jitter is a random shift. Without it, after an outage all 200,000 apps would come back in step at the same second and knock the server over again. So a random time between 0 and the limit. For things the user's waiting for, a few quick attempts, then \"try again\" as a button."
+    k: ["!Growing pauses", "Random shift against rushes", "Limit and a button"]
+    h: ["What do 200,000 apps do in the second after an outage?"]
+    fu: ["How often would you try before showing an error?"]
+    m: "Repeat at once until it works."
+
+  tq_mobile_app_archite_chat_app_messages_must:
+    c: [mobile_app_architecture]
+    d: hard
+    t: scenario
+    f: "working offline"
+    q: "A chat app: messages must appear in the right order and exactly once, even with a bad network. How do you design the client?"
+    a: "Each message gets an id on the phone and appears at once as \"sending\". The server stores by this id, so a repeat makes no second one, and gives a consecutive number per conversation, by which the app sorts, not by the phone's clock. After a break the app asks \"everything after number 512\". Messages come in by push or socket, and both ways end in the same database. Gaps in the numbers are noticed and fetched."
+    k: ["!Id from the phone against doubles", "Number from the server for order", "Fetch from the last known one"]
+    h: ["What does the user see until the server's confirmed?"]
+    fu: ["What do you do if 513 is missing but 514 has arrived?"]
+    m: "Sort by the phone's time."
+
+  tq_mobile_app_archite_should_app_keep_running:
+    c: [mobile_app_architecture]
+    d: core
+    t: tradeoff
+    f: "the app lifecycle"
+    q: "Should an app keep running in the background, or is it better to start anew each time?"
+    a: "It isn't my choice: the system decides. I plan for both: quick start with stored data, and saved state. Working in the background is only for things the user expects, such as music, navigation, uploads, and by the ways intended for them. Tricks to stay alive, such as silent music, drain the battery and lead to rejection. Users judge by the battery list, and an app at the top of it gets deleted."
+    k: ["!System decides", "Only for what the user expects", "No tricks"]
+    h: ["What does your app do in the background, and does the user know?"]
+    fu: ["How quickly is it back after being ended?"]
+    m: "Always keep running, then it's faster."
+
+  tq_mobile_app_archite_app_sometimes_shows_white:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "the app lifecycle"
+    q: "Your app sometimes shows a white screen on returning after hours. Restarting helps. What do you suspect?"
+    a: "The system ended the process, and on returning the last screen was rebuilt without the data it expects: a global variable is null, the sign-in isn't loaded yet, or the session's expired and the error isn't shown. Test it by ending the process in the background. Then: no screen may depend on another one having been there before; it loads what it needs by the id. An expired session leads to signing in and not to emptiness."
+    k: ["!Process ended, data in memory gone", "Screen loads by itself from an id", "Treat an expired session"]
+    h: ["Which global variables does your screen need?"]
+    fu: ["How do you reproduce it in a minute?"]
+    m: "The phone needs a restart."
+
+  tq_mobile_app_archite_show_errors_app_message:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "navigation and state"
+    q: "How do you show errors in an app: message at the bottom, dialog or whole page? Give rules."
+    a: "Whole page if nothing can be shown: \"Couldn't load your orders\", with \"Try again\". If old data's there, keep it and give a small note: \"As of 14:20, no connection\". A short message at the bottom for something passing that needs no decision. A dialog only if the user has to decide. For fields, right at the field. Always say what happened and what one can do, never only \"Error 1009\". And typed things remain."
+    k: ["!By weight: page, note, field, dialog", "Say what to do", "Keep data and typed text"]
+    h: ["What do you show if old data's there?"]
+    fu: ["When is a dialog justified?"]
+    m: "A dialog for each error, so that nobody misses it."
+
+  tq_mobile_app_archite_app_plays_audio_lessons:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "battery and network limits"
+    q: "Your app plays audio lessons that people listen to in the underground. What do you build in?"
+    a: "Downloading beforehand, with a choice \"only with Wi-Fi\", showing the size and progress and resuming broken downloads. Playing in the background with controls on the lock screen. Remember the position every few seconds and sync it later. Pause for calls and when the headphones are pulled out. Loading ahead for people who stream. Delete listened ones by a rule, with the user's consent. Keep the screen off, as audio alone needs little battery."
+    k: ["!Download beforehand, resume", "Lock-screen controls, position", "Calls and headphones"]
+    h: ["What happens when the headphones are pulled out?"]
+    fu: ["How do you deal with a download broken off at 80%?"]
+    m: "Require internet while listening."
+
+  tq_mobile_app_archite_signing_keys_android_ios:
+    c: [mobile_app_architecture]
+    d: core
+    t: conceptual
+    f: "releasing an app"
+    q: "What are signing keys for Android and iOS apps, and what happens if you lose one?"
+    a: "They prove that an update comes from the same maker; the phone accepts it only with the same key. On Android with Play App Signing, Google keeps the real key, and I only have an upload key, which can be replaced. Without it, a lost key means: no more updates, a new app from zero. On iOS, Apple gives out certificates, which can be made anew. Never put keys in the repository; keep them in a vault with a second person knowing the way."
+    k: ["!Proof of the same maker", "Play App Signing keeps the real one", "Store safely, never in the repository"]
+    h: ["Who in your team could release if you were ill?"]
+    fu: ["What could someone do with your key?"]
+    m: "You can simply make a new one for the next update."
+
+  tq_mobile_app_archite_app_slow_first_seconds:
+    c: [mobile_app_architecture]
+    d: hard
+    t: optimisation
+    f: "battery and network limits"
+    q: "Your app is slow in the first seconds after opening since twelve things start at once. How do you sort them?"
+    a: "List them with duration and who needs them. Three groups: needed for the first picture, such as sign-in state and stored data; soon afterwards, such as refreshing; sometime, such as analytics, chat, prefetching. Only the first group before the first picture; the second after it, side by side; the third when idle or on use. Then measure on a cheap phone. Often four of the twelve can go altogether, since nobody knows any more what they're for."
+    k: ["!List with duration and need", "Three groups", "Measure and remove"]
+    h: ["Which of the twelve does the first picture need?"]
+    fu: ["Who may add something to the start in future?"]
+    m: "Start all on their own threads."
+
+  tq_mobile_app_archite_state_mobile_screen_should:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "navigation and state"
+    q: "What is \"state\" in a mobile screen, and why should there be only one place for it?"
+    a: "All that decides what's to be seen: the list, loading or not, error, chosen filter, typed text. If parts of it are in the view, in the view model and in a global object, they contradict each other: the spinner turns though the data's there. One object with all of it, from which the screen is drawn, makes each display repeatable: given this state, this picture. That makes tests and bug reports simple too."
+    k: ["!All that decides the display", "One object, no contradictions", "Same state, same picture"]
+    h: ["Which contradiction have you seen in an app?"]
+    fu: ["What would you attach to a bug report?"]
+    m: "State is the country in which the user lives."
+
+  tq_mobile_app_archite_add_download_offline_button:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "working offline"
+    q: "How would you add a \"download for offline\" button to a travel guide app with maps and pictures?"
+    a: "Per city as a package: texts, pictures in phone size, map tiles to a certain zoom. Show the size beforehand: \"Mumbai, 85 MB\". Load in the background, resumable, check with a hash, unpack only when complete, so there's never half a city. Mark what's offline, show the age and offer an update that only fetches changes. A place to delete. Check the free storage first. Mind the map provider's licence, as many forbid storing."
+    k: ["!Package per city, size shown", "Complete or not at all", "Update, delete, licence"]
+    h: ["What happens if the storage gets full at 60%?"]
+    fu: ["What does the search do offline?"]
+    m: "Save all pages as screenshots."
+
+  tq_mobile_app_archite_new_version_out_but:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "releasing an app"
+    q: "Your new version is out, but after a week only 30% have it. How do you handle this in planning?"
+    a: "That's normal: automatic updates take days to weeks, and some never update. So the server has to serve old versions for months: only add to answers, never remove or rename. Look at the spread of versions before switching anything off. Fixes for serious mistakes should be possible by a flag or on the server. A note \"new version available\" in the app helps; force it only in an emergency, as it locks people out who can't update."
+    k: ["!Weeks until most have it", "Server supports old ones", "Force only in an emergency"]
+    h: ["From what share would you drop an old version?"]
+    fu: ["What about phones that can't get the new version?"]
+    m: "Send everyone an email that they must update."
+
+  tq_mobile_app_archite_app_field_workers_gloves:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "the app lifecycle"
+    q: "An app for field workers is used with gloves, in the sun, with one hand. What does this mean for the design and technology?"
+    a: "Large targets of 56 dp or more, important things at the bottom within the thumb's reach, strong contrast and a light theme for the sun. Little typing: scan, choose, speak. Work without a network and save at once. Undo instead of \"are you sure?\". The screen stays on during a task. Try it outside with real gloves and not at the desk. Barcode by a hardware button if the device has one."
+    k: ["!Large, reachable, high contrast", "Little typing, offline", "Try it on site"]
+    h: ["Which action is needed most often?"]
+    fu: ["How do you type a number with gloves?"]
+    m: "The same as for office people."
+
+  tq_mobile_app_archite_change_structure_local_database:
+    c: [mobile_app_architecture]
+    d: core
+    t: practical
+    f: "working offline"
+    q: "How do you change the structure of a local database in an app when users skip versions?"
+    a: "Number each structure and write a step from each to the next: 1 to 2, 2 to 3. Whoever comes from 1 to 4 runs through all three. Never change an old step afterwards, since phones have already run it. In tests: databases of each old version with data as files, run through, and check that the contents are still there. Make a copy before if it's risky. If it does fail, the app should fetch what's on the server and not end in a crash at each start."
+    k: ["!Step by step, all in order", "Never change old steps", "Test with real old databases"]
+    h: ["What happens to someone coming from version 1 straight to 4?"]
+    fu: ["What does the app do if a step fails?"]
+    m: "Delete the old one and create a new one."
+
+  tq_mobile_app_archite_rest_graphql_finished_sync:
+    c: [mobile_app_architecture]
+    d: hard
+    t: tradeoff
+    f: "working offline"
+    q: "REST, GraphQL or a finished sync service such as Firebase for a mobile app: what do you weigh up?"
+    a: "REST: simple, well cached, everyone knows it, but a screen may need several requests. GraphQL: one request with just the fields needed, good for many different screens, more effort on the server. Firebase: offline and live updates finished, a prototype in days, but the costs rise with reads, complex queries are hard, and moving away is laborious. For a start-up trying out an idea, Firebase can be right; for an existing server, REST."
+    k: ["!REST simple, GraphQL exact, Firebase quick", "Costs and dependence", "By situation"]
+    h: ["How many requests does your busiest screen need?"]
+    fu: ["What would leaving Firebase cost in two years?"]
+    m: "GraphQL, since it's newer."
+
+  tq_mobile_app_archite_users_complain_phone_gets:
+    c: [mobile_app_architecture]
+    d: core
+    t: debugging
+    f: "battery and network limits"
+    q: "Users complain that the phone gets hot during your video call. What do you look at?"
+    a: "Which part's working: camera, encoding, drawing, network. Hardware encoding should be used; if it falls back to the processor because of an unusual size, it gets hot. Lower resolution and frames, 720p at 24 is often enough. Effects such as a blurred background are dear. Draw small pictures of the others small, not fully decoded. Listen to the system's heat level and reduce step by step before the system does it harshly."
+    k: ["!Hardware encoding", "Lower resolution and effects", "React to the heat level"]
+    h: ["How do you tell whether hardware encoding is active?"]
+    fu: ["What would you switch off first?"]
+    m: "It's the summer."
+
+  tq_mobile_app_archite_testflight_equivalent_android_well:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "releasing an app"
+    q: "What is TestFlight, and what's the equivalent for Android? How do you use them well?"
+    a: "Ways of giving an unreleased version to chosen people. TestFlight: up to 100 internal and 10,000 external testers; external ones after a short review; a build runs for 90 days. Google Play has internal, closed and open testing. Use: first the team, then 20 to 50 real users with different phones, with a clear task: \"Try to change an order\", and an easy way of answering. Testers who are all colleagues with new phones find little."
+    k: ["!Versions for chosen people", "Stages: team, then real users", "Clear tasks, various phones"]
+    h: ["Which phones do your testers have?"]
+    fu: ["What do you ask the testers to do?"]
+    m: "A tool for writing automatic tests."
+
+  tq_mobile_app_archite_app_opens_payment_page:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "navigation and state"
+    q: "Your app opens a payment page of a bank in the browser and must continue afterwards. How do you build that?"
+    a: "Open it in the system's browser window inside the app (Custom Tabs, ASWebAuthenticationSession), not in an own web view, as there the app could read passwords, and banks forbid it. The bank returns to an address that opens the app, best a verified https link and not only shop://, which any app could claim. On returning ask the server whether it's paid, since the user may close the window, or the address may be forged."
+    k: ["!System browser, no own web view", "Verified link back", "Server decides about \"paid\""]
+    h: ["What happens if the user closes the window halfway?"]
+    fu: ["Why's shop:// alone unsafe?"]
+    m: "Copy the bank's page into the app."
+
+  tq_mobile_app_archite_devices_same_user_show:
+    c: [mobile_app_architecture]
+    d: hard
+    t: debugging
+    f: "working offline"
+    q: "Two devices of the same user show different numbers of unread messages. Where do you look?"
+    a: "What does each count: from the server or its own database? If each counts itself, reading on one must reach the other. Check: does reading send an event, does the other receive it in the background, or only on opening? Is it stored by message or as \"read up to number 512\"? The latter is more robust. The number on the app's icon comes from the push and may be older. Best: the server keeps the position, and devices calculate from it."
+    k: ["!Who counts", "Position \"read up to\" on the server", "Icon number comes by push"]
+    h: ["What happens when reading offline on one device?"]
+    fu: ["Which of the numbers do you trust?"]
+    m: "Add the two numbers and halve them."
+
+  tq_mobile_app_archite_operating_system_save_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: conceptual
+    f: "the app lifecycle"
+    q: "What does the operating system save for you when your app is ended, and what not?"
+    a: "It remembers which screens were open and small state that I've handed over: on Android the saved state bundle, on iOS scene storage or restoration. Not saved: what's in memory, such as loaded lists, objects, open connections, running requests. So a screen has to be able to rebuild itself from an id and small values. If the user swipes the app away themselves, even the small state is normally gone; what has to survive that belongs in the database."
+    k: ["!Open screens and small handed-over state", "Not memory, requests, connections", "Swiped away: even that's gone"]
+    h: ["What should survive swiping away?"]
+    fu: ["What size may the small state have?"]
+    m: "Everything, as with a computer going to sleep."
+
+  tq_mobile_app_archite_app_shows_live_map:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "battery and network limits"
+    q: "An app shows a live map with 500 vehicles that move every second. How do you keep it smooth and economical?"
+    a: "Only what's in the visible part, and at a low zoom group them. Values in bundles once a second or less, and calculate the movement in between on the phone, so it looks smooth. Move markers instead of making new ones; draw them as one layer rather than 500 views. In the background close the connection. Send only changed vehicles as differences. When standing still, ask less. Ask which update rate the user really needs: often 5 seconds."
+    k: ["!Only visible ones, grouped", "Move instead of making new, smooth in between", "Stop in the background"]
+    h: ["How many vehicles are in view at once?"]
+    fu: ["What does the user decide from the map?"]
+    m: "Send all 500 positions as pictures."
+
+  tq_mobile_app_archite_prepare_day_after_release:
+    c: [mobile_app_architecture]
+    d: core
+    t: scenario
+    f: "releasing an app"
+    q: "What do you prepare for the day after the release of a big new version of an app?"
+    a: "A dashboard comparing the version with the previous one: crashes, slow starts, sign-in, purchase. Someone on duty who can switch off flags and pause the stage. The support team knows what's new and has prepared answers. A correction version can be built within the hour. Read reviews and mails with care, as they name things that no number shows. No other releases on that day, or one doesn't know what caused what."
+    k: ["!Compare with the old version", "On-call person with the switches", "Inform support, change nothing else"]
+    h: ["Which number would make you pause it?"]
+    fu: ["Who's allowed to pause?"]
+    m: "Holiday, as the work's done."
+
+  tq_mobile_app_archite_put_business_rules_such:
+    c: [mobile_app_architecture]
+    d: core
+    t: tradeoff
+    f: "navigation and state"
+    q: "Would you put business rules, such as discounts, in the app or on the server?"
+    a: "On the server, as they decide about money: app versions stay in use for months, so an old rule would live on, and anyone can alter an app. The app may calculate for display so it reacts at once, but the server's sum counts. Then there's the same rule twice, and they drift apart; so better let the server give the total with the lines and show just that. Purely for display, such as formatting, stays in the app."
+    k: ["!Server decides", "App only displays or estimates", "Old versions carry old rules"]
+    h: ["What happens to a discount rule in a version from last year?"]
+    fu: ["How do you react if the app's sum and the server's differ?"]
+    m: "In the app, then the server has less to do."
+
+  tq_mobile_app_archite_data_phone_survives_uninstalling:
+    c: [mobile_app_architecture]
+    d: easy
+    t: scenario
+    f: "working offline"
+    q: "Which data on a phone survives uninstalling an app, and why should you know?"
+    a: "On Android the app's folder is deleted, but an automatic backup may bring it back on reinstalling. On iOS the files are deleted, but the keychain has kept its entries so far. So a \"new\" installation may suddenly be signed in, or have a token without the other data. On the first start check whether it's a new installation, and if so clear old keychain entries. For users who delete an app for privacy reasons, \"delete my account\" is the honest way."
+    k: ["!Backup and keychain can survive", "Clear old ones on a first start", "Offer deleting the account"]
+    h: ["What does your app do if there's a token but no database?"]
+    fu: ["How do you recognise a first start?"]
+    m: "Nothing survives, ever."
+
+  tq_mobile_app_archite_changing_between_tabs_app:
+    c: [mobile_app_architecture]
+    d: core
+    t: optimisation
+    f: "navigation and state"
+    q: "Changing between tabs in your app reloads each page every time. Is this right, and what would you change?"
+    a: "It costs data and time, and the position's lost. Better keep each tab with its state, show stored data at once, and refresh in the background if it's older than, say, five minutes. Pulling down fetches at once. After an own change, such as a new order, mark what's affected as old. For really live things, such as a price, shorter. So the rule is by age and event and not by \"tab opened\"."
+    k: ["!Keep the state", "Refresh by age", "After own changes mark as old"]
+    h: ["How old may the order list be?"]
+    fu: ["What triggers an immediate reload?"]
+    m: "Yes, that way the data is always fresh."
+
+  tq_mobile_app_archite_bug_release_locks_out:
+    c: [mobile_app_architecture]
+    d: core
+    t: behavioural
+    f: "releasing an app"
+    q: "A bug in your release locks out all users with an old account. How do you handle the hour after it's noticed?"
+    a: "Stop the staged release at once, so nobody else gets it. Can it be cured on the server or by a flag? That's the quickest way, since a new version needs review and installing. Tell support and write a short, honest note: who's affected, what they can do, when the next word comes. Then the correction as a small change, with a test for just this case, and ask for an expedited review. Afterwards: why was there no old account in the tests?"
+    k: ["!Stop the release", "Cure by server or flag", "Honest note, small correction, test"]
+    h: ["What can you do without a new app version?"]
+    fu: ["What do you tell the users in the first message?"]
+    m: "Wait to see if many complain."
+
+  tq_swift_ios_difference_between_let_var:
+    c: [swift_ios]
+    d: intro
+    t: conceptual
+    f: "optionals and value types"
+    q: "What's the difference between let and var in Swift, and what does let mean for a class?"
+    a: "let can't be assigned again, var can. For a struct, let fixes everything inside: let p = Point(...), then p.x = 5 is an error. For a class, let fixes only the reference: I can't put another object there, but can change its properties. The compiler warns if a var is never changed. Start with let, and change to var when it's needed; that way a reader sees what can change."
+    k: ["!let: no reassignment", "Struct fixed inside, class only the reference", "Start with let"]
+    h: ["What happens with let array = [1, 2] and array.append(3)?"]
+    fu: ["Why does let on a class not protect its properties?"]
+    m: "let is for numbers and var for text."
+
+  tq_swift_ios_operator_swift_optional_chaining:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "optionals and value types"
+    q: "What does the ?? operator do in Swift, and what does optional chaining do?"
+    a: "name ?? \"Guest\" gives the value if there is one, or else the substitute. user?.address?.city goes on step by step and gives nil as soon as something's missing, without crashing; the result is always optional. Together: user?.address?.city ?? \"unknown\". Careful: a substitute can hide a mistake. If the price is missing, 0 is worse than an error message, as then something's sold for nothing."
+    k: ["!?? gives a substitute", "?. ends in nil if something's missing", "Substitute can hide mistakes"]
+    h: ["When would a substitute be dangerous?"]
+    fu: ["What type does user?.name have?"]
+    m: "?? forces the value out."
+
+  tq_swift_ios_arrays_swift_behave_pass:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "optionals and value types"
+    q: "How do arrays in Swift behave when you pass them to a function, and why isn't that slow?"
+    a: "They're value types: the function gets its own copy, and changes don't affect the original. But it's only copied when somebody writes (\"copy on write\"); until then both share the same memory. So passing a million entries is cheap. If the function should change the original, inout. A trap: an array of class objects copies only the references, so the objects are shared."
+    k: ["!Own value for each", "Copied only on writing", "Class objects inside are shared"]
+    h: ["When exactly is the copying done?"]
+    fu: ["What's shared in an array of class objects?"]
+    m: "Each call copies the whole array at once."
+
+  tq_swift_ios_enums_associated_values_swift:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "optionals and value types"
+    q: "What are enums with associated values in Swift good for?"
+    a: "Each case can carry its own data: enum LoadState { case loading, loaded([Order]), failed(String) }. So \"loaded but without data\" or \"error and loading\" can't even be written. switch must cover all cases, and if a new one's added, the compiler shows every place that's missing it. That's much safer than three optional variables. Result<Success, Failure> in the standard library is made that way."
+    k: ["!Cases with their own data", "Impossible states can't be written", "switch must be complete"]
+    h: ["What does the compiler do when you add a case?"]
+    fu: ["Why's default in a switch sometimes harmful?"]
+    m: "Enums can only hold numbers."
+
+  tq_swift_ios_protocols_swift_they_help:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "What are protocols in Swift, and how do they help with testing?"
+    a: "A protocol says what something can do, without saying how: protocol OrderService { func orders() async throws -> [Order] }. The view model takes any OrderService. In the app it's the real one with the network, in a test a small struct that returns two fixed orders or throws an error. Protocol extensions give default behaviour. Don't make a protocol for each class: only where there are really two versions, and the test counts as one."
+    k: ["!Says what, not how", "Replace in tests", "Only where there's a second version"]
+    h: ["What would your fake return for the error case?"]
+    fu: ["When's a protocol needless?"]
+    m: "A protocol is the log of the app."
+
+  tq_swift_ios_try_decoder_decode_user:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "optionals and value types"
+    q: "do { try decoder.decode(User.self, from: data) } catch { print(error) } prints \"typeMismatch ... expected Int but found a string\". How do you read this and solve it?"
+    a: "The path in the message names the field, such as \"age\", and the type: the server sends \"42\" as text. First clear up what the agreement is; best the server is corrected. If I have to live with it: read in init(from:) first as Int, and if that fails as String and convert. Don't make everything optional with try?, as then the field's silently empty. Save the example answer as a test file, so it doesn't come back."
+    k: ["!Message names field and type", "Clear it up with the server", "Don't swallow it with try?"]
+    h: ["What does the coding path tell you?"]
+    fu: ["What does try? do to the error?"]
+    m: "Declare all fields as String."
+
+  tq_swift_ios_swiftui_know_redraw_view:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "SwiftUI and UIKit"
+    q: "How does SwiftUI know when to redraw a view, and what happens to the struct?"
+    a: "A View is a small struct, a description that's made anew all the time. State lives outside it, kept by SwiftUI for @State. When a state that body has read changes, body is called again, compared with the earlier one, and only the differences reach the screen. So body has to be quick and without side effects: no request, no saving. With @Observable it's noted by property, so only views that read the changed one are redrawn."
+    k: ["!View is a throwaway description", "State kept outside", "body quick and without side effects"]
+    h: ["How often may body be called?"]
+    fu: ["What's better about @Observable compared with ObservableObject?"]
+    m: "SwiftUI redraws everything 60 times a second."
+
+  tq_swift_ios_observable_environment_bindable_swiftui:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "SwiftUI and UIKit"
+    q: "What are @Observable, @Environment and @Bindable in SwiftUI for?"
+    a: "@Observable makes a class whose properties can be observed: the view model. A view keeps it in @State if it owns it. @Environment passes something through the tree without each view handing it on: a user session, colours, the dismiss action. @Bindable gives bindings to an observable object's properties, for TextField(text: $model.name). In older code you'll see ObservableObject with @Published, @StateObject, @ObservedObject for the same purpose."
+    k: ["!@Observable: observed class", "@Environment: through the tree", "@Bindable: $ for fields"]
+    h: ["Who owns the model in your view?"]
+    fu: ["What does the older code use in place of @Observable?"]
+    m: "They're needed only for animations."
+
+  tq_swift_ios_swiftui_app_observedobject_var:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "In a SwiftUI app using @ObservedObject var model = OrdersModel(), the list becomes empty when the parent redraws. Why?"
+    a: "The parent makes the view struct anew, and so runs OrdersModel() again: a fresh, empty model. @ObservedObject doesn't own it, it only observes. With @StateObject, or @State for an @Observable class, SwiftUI keeps the first one as long as the view's there. Rule: who creates it uses @StateObject or @State; who's given it uses @ObservedObject or a plain variable."
+    k: ["!Created anew at each redraw", "@StateObject or @State owns", "Given from outside: observe only"]
+    h: ["How often is OrdersModel() called in this code?"]
+    fu: ["What do you use if the parent passes the model in?"]
+    m: "SwiftUI empties lists to save memory."
+
+  tq_swift_ios_load_data_swiftui_screen:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How do you load data in SwiftUI when a screen appears, and what happens when it's left early?"
+    a: ".task { await model.load() }. It starts on appearing and is cancelled when the view disappears, as long as the code inside respects cancelling, which URLSession does. .task(id: customerId) starts anew if the id changes, and cancels the old one. onAppear can't wait and doesn't cancel. Mind that the task runs again on coming back, so the model should check whether it already has fresh data. A CancellationError isn't an error to be shown."
+    k: ["!.task starts and cancels", "id restarts it", "Don't show cancelling as an error"]
+    h: ["What happens when you come back to the screen?"]
+    fu: ["What's the difference from onAppear with Task { }?"]
+    m: "In the init of the view."
+
+  tq_swift_ios_uikit_component_such_camera:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How do you use a UIKit component, such as a camera view, in SwiftUI?"
+    a: "With UIViewRepresentable, or UIViewControllerRepresentable: makeUIView creates it once, updateUIView passes on new values and is called often, so it must be cheap. A Coordinator receives the delegate's calls and passes them back by a binding or closure. The other way, UIHostingController puts a SwiftUI view into UIKit. So one can move over bit by bit. Clean up in dismantleUIView, for example stop the camera."
+    k: ["!Representable: make and update", "Coordinator for delegates", "HostingController the other way"]
+    h: ["What happens if updateUIView does heavy work?"]
+    fu: ["Who stops the camera?"]
+    m: "You have to rewrite it in SwiftUI."
+
+  tq_swift_ios_scenes_ios_did_they:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "the app lifecycle on iOS"
+    q: "What are scenes in iOS, and what did they change compared with the app delegate?"
+    a: "Since iOS 13 one app can have several windows, for instance two side by side on an iPad. Each is a scene with its own life: active, inactive, background. The app delegate still handles what concerns the whole app, such as start and push registration, and the scene delegate the window. In SwiftUI one observes scenePhase. So \"the app's in the background\" really means that all scenes are. State such as \"chosen order\" belongs to the scene and not to the app."
+    k: ["!Several windows, each with its own life", "App delegate for the whole", "State per scene"]
+    h: ["What happens with a global \"current order\" and two windows?"]
+    fu: ["What does scenePhase tell you?"]
+    m: "Scenes are for games only."
+
+  tq_swift_ios_long_may_ios_app:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "How long may an iOS app go on working after the user leaves it, and what do you do for a longer upload?"
+    a: "Only seconds. With beginBackgroundTask you get perhaps 30 more to finish something. For large uploads a URLSession with a background configuration: the system carries out the transfer itself, even if the app's ended, and wakes it when it's done. For regular things, BGAppRefreshTask or BGProcessingTask, whose time the system decides. Constant running exists only for certain modes such as audio, navigation, or location, and Apple checks this."
+    k: ["!Seconds, a bit more on request", "Background URLSession for transfers", "System chooses the time for the rest"]
+    h: ["What happens if you don't end the background task in time?"]
+    fu: ["Who carries out the upload when the app's been ended?"]
+    m: "As long as you like if you start a thread."
+
+  tq_swift_ios_ios_app_ended_x8badf00d:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "the app lifecycle on iOS"
+    q: "Your iOS app is ended with \"0x8badf00d\". What does it mean, and where do you look?"
+    a: "\"Ate bad food\": the watchdog ended it since the main thread didn't answer for too long, often at launch, on returning or going to the background. The report shows where the main thread stood: a synchronous network request, a lock, a database migration, reading a big file. Move it away from the main thread, show something first. It doesn't happen under the debugger, as the watchdog's switched off there, so it only appears at users."
+    k: ["!Watchdog: main thread blocked", "Report shows the place", "Not seen under the debugger"]
+    h: ["Why does it never happen when running from Xcode?"]
+    fu: ["What are you doing on launch that could take seconds?"]
+    m: "The user has deleted the app."
+
+  tq_swift_ios_arc_work_swift_different:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "memory and ARC"
+    q: "How does ARC work in Swift, and how is it different from a garbage collector?"
+    a: "Each object of a class counts how many strong references there are. The compiler puts in the counting. At zero it's freed at once, in a predictable place, and deinit runs. A garbage collector looks from time to time for objects nobody reaches. So with ARC there are no pauses, but two objects that hold each other never come to zero, and one of the references must be weak. Structs aren't counted, but what they contain is."
+    k: ["!Counts strong references, frees at zero", "At once, no pauses", "Cycles need weak"]
+    h: ["When exactly does deinit run?"]
+    fu: ["What does a garbage collector do with a cycle?"]
+    m: "ARC runs every few seconds."
+
+  tq_swift_ios_find_memory_leak_ios:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "memory and ARC"
+    q: "How do you find a memory leak in an iOS app?"
+    a: "Put print into deinit of the suspected screen, open and close it: if nothing's printed, someone's holding it. In Xcode, the memory graph shows who holds whom; cycles are marked. Instruments with \"Leaks\" and \"Allocations\": open and close the screen ten times, and compare what's grown. Usual culprits: closures with self stored in the object, a delegate that isn't weak, a timer, a notification observer, a Task that never ends."
+    k: ["!deinit as a check", "Memory graph", "Open ten times and compare"]
+    h: ["Which closures does your screen store?"]
+    fu: ["Why does a repeating timer keep the screen alive?"]
+    m: "Restart the phone and look at the storage."
+
+  tq_swift_ios_protocol_playerdelegate_class_var:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "memory and ARC"
+    q: "protocol PlayerDelegate { ... } and in the class var delegate: PlayerDelegate?. The screen's never freed. What do you change?"
+    a: "The screen holds the player, and the player holds the screen as its delegate: a circle. weak var delegate: PlayerDelegate? breaks it. For that the protocol must be restricted to classes: protocol PlayerDelegate: AnyObject, as weak is only possible with objects. Then the delegate becomes nil by itself when the screen goes. The one below always holds the one above weakly. The same with closures: [weak self]."
+    k: ["!Circle of two strong references", "weak and AnyObject", "Below holds above weakly"]
+    h: ["Why does weak require AnyObject?"]
+    fu: ["What's in the variable after the screen's been closed?"]
+    m: "Set the player to nil every minute."
+
+  tq_swift_ios_lay_out_screen_swiftui:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How do you lay out a screen in SwiftUI that has to work from the iPhone SE to the iPad?"
+    a: "Stacks, Spacer and flexible widths instead of fixed positions; maxWidth: .infinity, and a limit of about 600 points for text on the iPad. horizontalSizeClass decides between list-then-detail and side by side; NavigationSplitView does this by itself. ViewThatFits picks the version that has room. Use system text styles, so the size setting works, and put it into a ScrollView. Look at previews with the smallest device and the largest text."
+    k: ["!Flexible sizes", "Size class, NavigationSplitView", "System text styles, small device with large text"]
+    h: ["What happens on the SE with the largest text size?"]
+    fu: ["Where do you limit the width?"]
+    m: "GeometryReader around everything with percentages."
+
+  tq_swift_ios_swiftui_list_rows_scrolls:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "A SwiftUI list of 5,000 rows scrolls badly. What do you check?"
+    a: "List and LazyVStack build rows only when needed; a VStack in a ScrollView builds all 5,000 at once. Stable ids: \\.id and not \\.self with changing values, and never UUID() made in body, as everything's then new each time. No heavy work in the row: formatting dates, loading pictures in full size. Keep the row's structure even. Instruments' SwiftUI template shows how often and how long body runs."
+    k: ["!List or LazyVStack", "Stable ids", "No heavy work in body"]
+    h: ["What does UUID() in body cause?"]
+    fu: ["Which work in the row could be done beforehand?"]
+    m: "SwiftUI can't do more than 1,000 rows."
+
+  tq_swift_ios_ios_app_ask_permission:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "How does an iOS app ask for permission for notifications in such a way that people agree?"
+    a: "Not at first start: the system's question comes only once, and after \"No\" only the settings help. First show the use: after an order, \"Shall we tell you when it's on the way?\", with own buttons; only on \"Yes\" the system's question. Alternatively provisional: messages arrive quietly without asking, and the user decides later. Without permission everything must still work. The number who agree is measured, as it depends mainly on the moment."
+    k: ["!Only once, so choose the moment", "Explain first", "Provisional as an alternative"]
+    h: ["What do you do after a \"No\"?"]
+    fu: ["What's the best moment in your app?"]
+    m: "At once on the first start, before anything else."
+
+  tq_swift_ios_unowned_mean_swift_weak:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "memory and ARC"
+    q: "What does unowned mean in Swift, and why's weak usually the safer choice?"
+    a: "Both don't count. weak becomes nil when the object's gone, so it's optional. unowned assumes that the object still exists; if it doesn't, the app crashes on access. unowned fits if both live equally long for certain, such as a credit card and its customer. In closures that run later, nobody knows that for certain, so [weak self]. The small gain in comfort isn't worth a crash."
+    k: ["!weak becomes nil", "unowned crashes if gone", "Only if the lifetime's certain"]
+    h: ["When's the lifetime really certain?"]
+    fu: ["What does the app do on access to a freed unowned object?"]
+    m: "unowned means that nobody may read the object."
+
+  tq_swift_ios_guard_early_exit_readability:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "What does guard with an early exit do for the readability of a Swift function?"
+    a: "The conditions stand at the top: guard let user, user.isActive else { return }. After that, the values are there and unpacked, and the main way isn't indented. With nested if let the actual work lies four levels deep. guard forces leaving in else, so nobody can forget it. Don't write a guard that silently returns if something important's missing: at least log or show it, or one looks for hours for why nothing happens."
+    k: ["!Conditions first, then the main way", "Compiler enforces leaving", "Don't return silently"]
+    h: ["What do you do in else if it should never happen?"]
+    fu: ["How deep is the nesting in your longest function?"]
+    m: "guard protects from attackers."
+
+  tq_swift_ios_actor_swift:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "memory and ARC"
+    q: "When do you use an actor in Swift?"
+    a: "When several tasks change the same data, for example a store of loaded pictures. An actor lets only one in at a time, and access from outside needs await. So there are no data races, and the compiler checks it. Trap: during an await inside the actor, others may come in between, so the state can be different afterwards; check anew. For everything on the screen there's @MainActor. For data that nobody changes, a struct is enough."
+    k: ["!One at a time, await from outside", "State can change during an await", "@MainActor for the screen"]
+    h: ["What can happen to the store during an await?"]
+    fu: ["Why's a plain struct often enough?"]
+    m: "Actors are for animations of figures."
+
+  tq_swift_ios_compiler_warns_main_actor:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "memory and ARC"
+    q: "The compiler warns: \"Main actor-isolated property 'items' can not be mutated from a non-isolated context\". What does it want from me?"
+    a: "items belongs to the main thread as the screen reads it, and this place might run elsewhere. Do the calculation outside, then await MainActor.run { items = result }, or mark the function with @MainActor. If it's a view model, best the whole class: @MainActor. An async function in it may still wait for the network without blocking. DispatchQueue.main.async works but tells the compiler nothing. In Swift 6 such warnings become errors."
+    k: ["!Screen data only on the main thread", "@MainActor for the model", "Waiting doesn't block"]
+    h: ["Does await block the main thread?"]
+    fu: ["What does the class-wide mark cost with heavy calculation?"]
+    m: "Switch the check off in the build settings."
+
+  tq_swift_ios_store_something_ios_userdefaults:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "How do you store something on iOS: UserDefaults, file, keychain or database?"
+    a: "UserDefaults for small settings, as it's all in memory and not encrypted. Keychain for tokens and passwords. Files for documents and pictures: Documents is backed up, Caches may be cleared by the system. For lists with searching and relations, SwiftData, Core Data or SQLite by GRDB. The usual mistakes: a token in UserDefaults, a list of 10,000 entries as JSON in it, or downloaded films in the folder that's backed up to iCloud."
+    k: ["!Settings, secrets, files, lists", "Caches may vanish", "No tokens in UserDefaults"]
+    h: ["Where would you put a downloaded film?"]
+    fu: ["What's in your UserDefaults?"]
+    m: "Everything in UserDefaults, it's the simplest."
+
+  tq_swift_ios_viewdidload_viewwillappear_viewdidappear_uikit:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "the app lifecycle on iOS"
+    q: "What do viewDidLoad, viewWillAppear and viewDidAppear do in UIKit, and what goes where?"
+    a: "viewDidLoad: once, after the view's created: set up, build lists. viewWillAppear: each time before it's visible: refresh what may have changed. viewDidAppear: when it's visible: start animations, count the visit. viewDidDisappear: stop. Sizes aren't final in viewDidLoad; they are in viewDidLayoutSubviews. Typical mistake: registering an observer in viewWillAppear and never removing it, so it runs two, three, four times."
+    k: ["!Once, each time, when visible", "Sizes later", "Register and remove in pairs"]
+    h: ["Why are sizes wrong in viewDidLoad?"]
+    fu: ["What happens if you load data in viewWillAppear?"]
+    m: "All three run once."
+
+  tq_swift_ios_screen_ios_loads_data:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "the app lifecycle on iOS"
+    q: "Your screen in iOS loads data in viewDidLoad. The user changes something on another tab and returns, and it's old. What do you do?"
+    a: "viewDidLoad doesn't run again on returning, as the screen still exists. Either refresh in viewWillAppear if the data's old, or better observe a common source, so that the change arrives by itself, also when both are visible on an iPad. Don't load blindly each time, or it flickers and costs data. The same in SwiftUI: a common @Observable model or a database query (@Query) solves it."
+    k: ["!viewDidLoad only once", "Refresh on appearing or observe the source", "Not blindly each time"]
+    h: ["How does the screen learn of a change while visible?"]
+    fu: ["What does the user see during a refresh?"]
+    m: "Close the tab each time."
+
+  tq_swift_ios_add_dark_mode_large:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How do you add dark mode and large text to an existing iOS app?"
+    a: "Colours from the asset catalogue with a light and dark version, or system colours such as .label and .systemBackground; search for fixed ones like UIColor.white. Pictures and logos need a dark version or a template picture. Shadows can hardly be seen in the dark, so use a slightly lighter surface. Text with preferredFont or .body, with adjustsFontForContentSizeCategory, and no fixed heights. Check in Xcode's environment overrides, without restarting."
+    k: ["!Colours with two versions", "Text styles, no fixed heights", "Check with the overrides"]
+    h: ["Which screens still have fixed white?"]
+    fu: ["What replaces a shadow in the dark?"]
+    m: "Invert all colours."
+
+  tq_swift_ios_auto_layout_work_unable:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How does Auto Layout work, and what does \"Unable to simultaneously satisfy constraints\" mean?"
+    a: "I describe relations: 16 points from the edge, below the title, at least 44 high. The system calculates positions from them. The message says that two rules contradict each other; it lists them, and drops one, so the layout may be wrong. Read the list, give constraints identifiers, and find the superfluous one. Priorities allow \"if possible\": 999 rather than 1000. If something's missing, the position is ambiguous, which the view debugger shows."
+    k: ["!Relations instead of positions", "Contradicting rules, one is dropped", "Priorities below 1000"]
+    h: ["Which of the listed rules is superfluous?"]
+    fu: ["What happens if there are too few?"]
+    m: "The phone's screen is too small."
+
+  tq_swift_ios_difference_between_swift_simple:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "optionals and value types"
+    q: "What's the difference between Any, some and any in Swift, in simple words?"
+    a: "Any is anything at all; I have to check its type before using it. some View means: one definite type, I'm not telling which, but the compiler knows; so it's quick. any Shape is a box in which different types with this protocol can be, even in one array; it costs a bit when used. So return some if it's always the same type, any if it really varies, and Any nearly never."
+    k: ["!some: one definite hidden type", "any: box for various", "Any: avoid"]
+    h: ["Why does body return some View?"]
+    fu: ["Which do you need for an array of circles and squares?"]
+    m: "They're three ways of writing the same thing."
+
+  tq_swift_ios_test_ios_app_sign:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "How do you test an iOS app's sign-in by machine without the real server?"
+    a: "Unit tests for the model with a fake service: right, wrong password, no network. For the way through the surface XCUITest: start the app with a launch argument such as -useFakeServer, type into the fields, tap, check that \"Welcome\" appears. Fields are found by accessibility identifiers. Wait with waitForExistence and not with sleep. Few of these, as they're slow. Swift Testing (@Test, #expect) makes unit tests shorter than XCTest."
+    k: ["!Fake service for the logic", "XCUITest with a launch argument", "Identifiers and waiting"]
+    h: ["Which cases do you test without the surface?"]
+    fu: ["How does the app know that it's being tested?"]
+    m: "Sign in by hand before each release."
+
+  tq_swift_ios_swiftui_promises_less_code:
+    c: [swift_ios]
+    d: core
+    t: tradeoff
+    f: "SwiftUI and UIKit"
+    q: "SwiftUI promises less code. Where do you still meet its limits, and what do you do then?"
+    a: "Very special scrolling, complex text editing, camera, some gestures; behaviour differs between iOS versions, and new functions often need the newest. Errors in body give puzzling messages if the view's large, so make smaller ones. Then embed UIKit for just this part and leave the rest. Performance with very long lists needs measuring. For apps from iOS 17 on it's mature for most screens. The lowest version one supports decides much."
+    k: ["!Special scrolling, text, camera", "Depends on the iOS version", "Embed UIKit for that part"]
+    h: ["Which iOS version do you have to support?"]
+    fu: ["Which screen would you begin with in UIKit?"]
+    m: "It has none, UIKit is dead."
+
+  tq_swift_ios_ios_app_must_show:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "memory and ARC"
+    q: "Your iOS app must show 200 photos from the server in a grid. How do you load them without using too much memory?"
+    a: "Small versions from the server in the size shown. LazyVGrid or a collection view builds only visible cells. Decode in the background and scale down while doing it (ImageIO thumbnail), as a 12-megapixel photo takes 48 MB unpacked. NSCache for finished ones, which clears itself when memory's short, and a disk cache by URLCache. Cancel loading when a cell leaves. Finished: Nuke or Kingfisher. Check in Instruments while scrolling fast."
+    k: ["!Small versions, lazily", "Scale down while decoding", "Cache with limits, cancel"]
+    h: ["How much memory do 20 unscaled photos take?"]
+    fu: ["What does NSCache do that a dictionary doesn't?"]
+    m: "Load all 200 at the start into an array."
+
+  tq_swift_ios_swift_struct_contains_class:
+    c: [swift_ios]
+    d: hard
+    t: debugging
+    f: "optionals and value types"
+    q: "A Swift struct contains a class object. You copy the struct, change something, and the original changes too. Explain it."
+    a: "Copying a struct copies its fields, and for a class the field is a reference. So both structs point to the same object. The struct looks like a value but behaves half like a reference. Remedies: make the inner thing a struct as well; or copy on write oneself: before changing, check with isKnownUniquelyReferenced and copy if it's shared, as Array does. Mark classes that may be shared as unchangeable (let properties)."
+    k: ["!Reference is copied, not the object", "Inner struct", "Copy on write by hand"]
+    h: ["How does Array avoid this?"]
+    fu: ["How would you test for this mistake?"]
+    m: "Structs in Swift are always references."
+
+  tq_swift_ios_defer_statement_swift_useful:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "optionals and value types"
+    q: "What does the defer statement do in Swift, and where's it useful?"
+    a: "It runs a block when the current scope is left, by whatever way: return, error, end. So opening and closing stand beside each other: let file = open(); defer { close(file) }. Also for unlocking and for setting isLoading = false at the end, even if an error is thrown. Several run in reverse order. It must come after opening and before the first possible exit, or it isn't registered. Don't hide surprising things in it."
+    k: ["!Runs on leaving, by any way", "Cleaning up beside opening", "Several in reverse"]
+    h: ["What happens if the function returns before reaching defer?"]
+    fu: ["In which order do two of them run?"]
+    m: "It delays the code by one second."
+
+  tq_swift_ios_app_crashes_fatal_error:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "optionals and value types"
+    q: "An app crashes with \"Fatal error: Index out of range\" in cellForRowAt. How can this be with correct code?"
+    a: "The data changed between two questions: the table asked for 10 rows, then the array was replaced by one with 8, and now row 9 is requested. Change data only on the main thread and tell the table at the same moment; for single insertions the numbers must match exactly. A diffable data source solves this: I hand over a snapshot, and it works out the changes. A check \"if index < count\" prevents the crash but hides the disorder."
+    k: ["!Data changed after counting", "Change and report together on the main thread", "Diffable data source"]
+    h: ["On which thread is the array replaced?"]
+    fu: ["What does a snapshot contain?"]
+    m: "Arrays in Swift begin at 1."
+
+  tq_swift_ios_universal_links_work_ios:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "How do universal links work on iOS, and what do you check if a link opens Safari instead of the app?"
+    a: "The website has a file /.well-known/apple-app-site-association with the app's id and paths, and the app has the domain in its associated domains. iOS fetches the file when the app's installed, by Apple's servers, so changes can take time. If Safari opens: is the file reachable without a redirect, as JSON, are id and path right? Typing the address into Safari doesn't open the app; tap a link in Notes or Messages. A user can also have chosen Safari."
+    k: ["!File on the domain plus associated domain", "Fetched on installing, delayed", "Test by tapping, not typing"]
+    h: ["Why does typing the address not open the app?"]
+    fu: ["What do you do if the path isn't known in the app?"]
+    m: "Every link with the app's name opens it."
+
+  tq_swift_ios_swiftui_screen_redraws_completely:
+    c: [swift_ios]
+    d: core
+    t: optimisation
+    f: "SwiftUI and UIKit"
+    q: "A SwiftUI screen redraws completely with each letter in a text field. How do you find it and reduce it?"
+    a: "let _ = Self._printChanges() in body shows what triggered it. If the text lies in the state of the large view, all of body is calculated anew. Move the field with its state into a small view, or use an @Observable model in which only the field reads the text. Split a large body into own View structs, not into computed properties, as those belong to the same view. Then check whether it's noticeable at all, since body alone is often cheap."
+    k: ["!_printChanges", "State into a small view", "Own structs, not computed properties"]
+    h: ["Which part of the screen needs the text?"]
+    fu: ["Why don't computed properties help?"]
+    m: "Use UIKit for text fields."
+
+  tq_swift_ios_async_let_taskgroup_swift:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "memory and ARC"
+    q: "How do you use async let and TaskGroup in Swift? Give an example of each."
+    a: "async let for a fixed number: async let user = api.user(); async let orders = api.orders(); then let (u, o) = try await (user, orders), and both run at the same time. A TaskGroup for an unknown number: load a thumbnail for each of 30 ids, collect the results as they arrive. Limit it to five at once by adding a new one only when one's finished. If an error is thrown, the others are cancelled. Results arrive in any order, so carry the id along."
+    k: ["!async let: fixed number", "TaskGroup: any number, limited", "Order isn't guaranteed"]
+    h: ["How do you limit it to five at once?"]
+    fu: ["What happens to the others if one throws?"]
+    m: "Both run one after the other."
+
+  tq_swift_ios_must_ios_app_declare:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "What must an iOS app declare about data and tracking before it goes to the App Store?"
+    a: "The privacy label in the store: which data are collected, linked to the person or not, for what. A privacy manifest file with reasons for certain functions, and used libraries must bring theirs too. If the app follows people across other companies' apps, it must ask with App Tracking Transparency; after \"No\", no other trick may be used. Each permission needs a reason in the Info.plist, or the app crashes on asking. Accounts must be deletable in the app."
+    k: ["!Label, manifest, tracking question", "Reason for each permission", "Deleting the account"]
+    h: ["Which data do your libraries collect?"]
+    fu: ["What happens without a camera reason in Info.plist?"]
+    m: "Nothing, Apple finds out by itself."
+
+  tq_swift_ios_xcode_builds_app_take:
+    c: [swift_ios]
+    d: hard
+    t: optimisation
+    f: "memory and ARC"
+    q: "Xcode builds of your app take six minutes. What do you do?"
+    a: "Measure: build with the timing summary, and warnings for functions that take over 200 milliseconds to check. Long expressions without types are slow for the compiler, so split them or name the type. Modules by Swift packages, so that only changed parts are built. Precompile rarely changed libraries. In debug only the active architecture and no optimisation. Look at script steps that run each time, such as a linter over everything. SwiftUI previews of a small package are far quicker than the whole app."
+    k: ["!Timing summary", "Split expressions, modules", "Check script steps"]
+    h: ["Which file takes the longest?"]
+    fu: ["What do your build scripts do each time?"]
+    m: "Buy a new Mac for everyone."
+
+  tq_swift_ios_sheet_swiftui_opens_empty:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "A sheet in SwiftUI opens empty the first time and right the second time. Code: selected = item; showSheet = true. Why?"
+    a: ".sheet(isPresented:) may build its contents with the state from before the change, so selected is still nil the first time. Use .sheet(item: $selected) { item in DetailView(item: item) }: it opens when there's a value and passes exactly this one. Then there's also only one state instead of two that have to fit together. item must be Identifiable. On closing, selected becomes nil by itself."
+    k: ["!Two states, old value on opening", ".sheet(item:)", "One state instead of two"]
+    h: ["What does the sheet get with item:?"]
+    fu: ["What other pairs of states in your app must fit together?"]
+    m: "SwiftUI needs a warm-up first."
+
+  tq_swift_ios_errors_work_swift_throws:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "How do errors work in Swift, and when do you use throws, Result and optionals?"
+    a: "throws for things that can fail where the caller should know why: try await api.orders(), with do and catch. Optional if there's only \"there or not\" and no reason, such as finding in a list. Result if the outcome is stored or passed on, as in old callbacks. Own errors as an enum with a readable message. fatalError only for programming mistakes, never for a missing network. try! only where it can't fail, such as a file in the app itself."
+    k: ["!throws with a reason", "Optional without a reason", "Result for storing"]
+    h: ["What does the caller need to know in your case?"]
+    fu: ["Where is try! acceptable?"]
+    m: "try? everywhere, so nothing crashes."
+
+  tq_swift_ios_choose_core_data_swiftdata:
+    c: [swift_ios]
+    d: core
+    t: tradeoff
+    f: "memory and ARC"
+    q: "Would you choose Core Data, SwiftData or plain SQLite for a new iOS app?"
+    a: "SwiftData: short, fits SwiftUI, sync by iCloud nearly for free; needs iOS 17 and still has gaps with complex queries and large amounts. Core Data: mature, powerful, with a steep learning curve and strict rules about threads. SQLite with GRDB: full control, SQL, quick, the same on Android; more by hand. For a simple app from iOS 17 on, SwiftData; with much data or shared logic, GRDB. Hide it behind a repository so it can be exchanged."
+    k: ["!SwiftData short, from iOS 17", "Core Data mature, difficult", "GRDB: control and speed"]
+    h: ["How much data does the app hold?"]
+    fu: ["What's the lowest iOS version?"]
+    m: "Core Data, since Apple made it first."
+
+  tq_swift_ios_bring_swiftui_uikit_app:
+    c: [swift_ios]
+    d: hard
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How would you bring SwiftUI into a UIKit app that's been running for eight years?"
+    a: "From the edges: new screens or cells by UIHostingController and UIHostingConfiguration, while navigation remains in UIKit. First bring colours, type and distances into one place that both use. The data layer stays and gets observable view models. After some screens decide on navigation. Set the lowest iOS version, as this decides what's possible. Measure size and crashes. Don't convert screens that work and are never changed; there's nothing to gain there."
+    k: ["!From the edges, navigation later", "Common design values", "Don't touch stable screens"]
+    h: ["Which screen changes most often?"]
+    fu: ["What stays in UIKit for a long time?"]
+    m: "All screens at the same time in a big branch."
+
+  tq_swift_ios_closure_network_call_uses:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "memory and ARC"
+    q: "A closure in a network call uses self.label.text, and after closing the screen it still runs. Is this a leak?"
+    a: "Not necessarily. URLSession holds the closure until the answer's there, and it holds the screen: so the screen lives somewhat longer, then everything's freed. It's a leak only if self holds the closure too, since then it's a circle. Still: [weak self] so that the screen goes at once, or better cancel the request on leaving. With Task { } it's the same: it holds self until it ends, and an endless loop in it never ends."
+    k: ["!Only longer life, no circle", "A leak if self holds the closure", "Cancel or weak"]
+    h: ["When does it become a real circle?"]
+    fu: ["What about a Task with an endless for await loop?"]
+    m: "Every closure with self is a leak."
+
+  tq_swift_ios_happens_memory_assign_struct:
+    c: [swift_ios]
+    d: intro
+    t: scenario
+    f: "memory and ARC"
+    q: "What happens in memory when you assign a struct and when you assign a class instance to a new variable?"
+    a: "Struct: the new variable gets its own values; changing one leaves the other alone. Class: both point to the same object, so a change is seen through both, and the reference count rises by one. Small structs often lie on the stack or directly in the array, which is quick; objects on the heap need reserving and counting. That's why Swift's own String, Array and Dictionary are structs from the outside."
+    k: ["!Struct: own values", "Class: same object, count rises", "Heap and counting cost"]
+    h: ["What does b.name = \"X\" do to a in each case?"]
+    fu: ["Why are arrays structs in Swift?"]
+    m: "Both are copied completely."

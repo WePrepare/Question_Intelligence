@@ -1,0 +1,717 @@
+# =============================================================================
+#  DEEP BANK: Mobile development, android (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: mobile_verbal
+provenance: generated
+items:
+  tq_kotlin_android_difference_between_onpause_onstop:
+    c: [kotlin_android]
+    d: intro
+    t: conceptual
+    f: "activity and fragment lifecycle"
+    q: "What's the difference between onPause and onStop in an Android activity?"
+    a: "onPause comes when the activity loses the focus but may still be partly visible, for example behind a permission dialog or in split screen. onStop comes when it's no longer visible at all. So onPause must be quick, because the next screen waits for it; release only what others need, such as the camera. Larger things, such as saving a draft or stopping updates, belong in onStop."
+    k: ["!onPause: focus lost, maybe still visible", "onStop: not visible", "Keep onPause short"]
+    h: ["What happens to a video in split screen when you tap the other app?"]
+    fu: ["Why must onPause be short?"]
+    m: "onStop means the app has been closed for good."
+
+  tq_kotlin_android_intent_android_kinds:
+    c: [kotlin_android]
+    d: intro
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "What is an Intent in Android, and what are the two kinds?"
+    a: "A message saying what should happen. An explicit intent names the class: open DetailActivity, with extras such as the order's id. An implicit one names only the action, such as \"show this web address\" or \"share this text\", and Android offers the apps that can do it. Check that some app can handle it, or catch ActivityNotFoundException. Pass only small things in extras; there's a limit of about 1 MB for all of them together."
+    k: ["!Explicit names the class", "Implicit names the action", "Only small data in extras"]
+    h: ["What happens if no app can handle the intent?"]
+    fu: ["Why shouldn't you pass a photo as an extra?"]
+    m: "Intents are only for sending messages between phones."
+
+  tq_kotlin_android_difference_between_activity_fragment:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "activity and fragment lifecycle"
+    q: "What's the difference between an Activity and a Fragment, and do you still need fragments with Compose?"
+    a: "An activity is a window with its own life, started by the system. A fragment is a part of a screen that lives inside an activity and has its own lifecycle, with a separate one for its view. Many apps have one activity and a fragment for each screen. With Compose, screens are functions, and navigation works without fragments. So in new Compose apps they're rarely needed, but in existing apps you'll meet them for years."
+    k: ["!Activity: window started by the system", "Fragment lives inside, own lifecycle", "Compose rarely needs them"]
+    h: ["Why does a fragment have a separate lifecycle for its view?"]
+    fu: ["What does one activity per app make simpler?"]
+    m: "A fragment is a broken activity."
+
+  tq_kotlin_android_fragment_app_crashes_nullpointerexception:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "activity and fragment lifecycle"
+    q: "A fragment app crashes with \"NullPointerException\" on binding after going back quickly while data is loading. What's the cause?"
+    a: "The fragment's view has been destroyed, and binding set to null in onDestroyView, but the loading finishes later and touches it. The fragment itself is still alive. So collect data with viewLifecycleOwner.lifecycleScope together with repeatOnLifecycle(STARTED), and not with the fragment's own scope: then the work for the view ends with the view. Writing binding?. everywhere only hides that the work's still running."
+    k: ["!View gone, fragment alive", "Use viewLifecycleOwner", "Null checks only hide it"]
+    h: ["How long does the fragment live compared with its view?"]
+    fu: ["What does repeatOnLifecycle do when the app goes to the background?"]
+    m: "The binding library has a bug."
+
+  tq_kotlin_android_test_android_app_survives:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "How do you test that your Android app survives when the system ends its process?"
+    a: "Open the screen, fill something in, go to the home screen, and run adb shell am kill with the package name; then return through the recent apps. Android starts a new process and rebuilds the last screen with the saved state. ViewModel data is gone, while SavedStateHandle and rememberSaveable remain. \"Don't keep activities\" in the developer options tests a similar thing but keeps the process. It happens on real phones every day when memory is short."
+    k: ["!am kill, then return", "ViewModel is lost, saved state remains", "Common with little memory"]
+    h: ["What's still there after the process was ended?"]
+    fu: ["How is it different from rotating?"]
+    m: "Swipe the app away and start it again."
+
+  tq_kotlin_android_lateinit_keyword_kotlin_lazy:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What does the lateinit keyword do in Kotlin, and when is by lazy better?"
+    a: "lateinit var promises: I'll set this before using it, so the type needn't be nullable; if I don't, there's an UninitializedPropertyAccessException. It's for things set in onCreate or by a dependency framework. by lazy is for val: calculated on first use, then kept, and safe between threads by default. So lazy if I know how to make the value, lateinit if somebody else sets it. lateinit doesn't work for Int or other primitive types."
+    k: ["!lateinit: set later by someone", "lazy: calculated at first use", "Exception if forgotten"]
+    h: ["What happens if you read a lateinit too early?"]
+    fu: ["Why does lateinit not work for Int?"]
+    m: "Both only make the start of the app quicker."
+
+  tq_kotlin_android_data_class_kotlin_give:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What does a data class in Kotlin give you, and what should you watch out for with copy()?"
+    a: "equals, hashCode, toString, copy and destructuring, all by the properties in the constructor. Ideal for state on a screen: state.copy(loading = true) gives a new object with one change. Watch out: copy is shallow, so a mutable list inside is shared by both, and changing it changes both. So use read-only lists. Properties declared in the body don't count for equals. toString prints everything, including a password."
+    k: ["!Generated equals, copy and so on", "copy is shallow", "toString prints all fields"]
+    h: ["What's shared between the original and the copy?"]
+    fu: ["Why is copy so handy for screen state?"]
+    m: "A data class is stored in the database automatically."
+
+  tq_kotlin_android_states_loading_data_error:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "How do you describe the states \"loading\", \"data\" and \"error\" of a screen in Kotlin?"
+    a: "As a sealed interface: Loading, Success(orders), Error(message). A when over it must cover all of them, and the compiler complains if a new one is added and forgotten. That's better than three variables isLoading, data, error, which could be set in contradictory ways. If old data should stay visible while refreshing, a data class with orders, isRefreshing and message is more practical. So choose by which combinations really occur."
+    k: ["!Sealed type with exhaustive when", "No contradictory combinations", "Data class when states overlap"]
+    h: ["Which combination of three booleans makes no sense?"]
+    fu: ["How would you show old data together with an error?"]
+    m: "An Int with 0, 1 and 2."
+
+  tq_kotlin_android_extension_functions_kotlin_they:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What are extension functions in Kotlin? Do they really change the class?"
+    a: "No. fun String.isEmail(): Boolean looks like a method of String when called, but is compiled into an ordinary function with the string as its first parameter. So it can't see private things, and it's chosen by the declared type, not the real one. If the class has a method of the same name, that one wins. Useful for readable helpers close to where they're used; a hundred of them on String make the suggestions in the editor useless."
+    k: ["!Ordinary function with nicer calling", "No private access", "A real member wins"]
+    h: ["What's called if the class has a method with the same name?"]
+    fu: ["Can you override an extension function?"]
+    m: "They add the method to the class in all apps."
+
+  tq_kotlin_android_launch_try_api_load:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Kotlin null safety and coroutines"
+    q: "launch { try { api.load() } catch (e: Exception) { showError() } } shows an error whenever the user leaves the screen. Why?"
+    a: "Leaving cancels the coroutine, and cancelling travels as a CancellationException, which this catch swallows as well. So an error appears for something that isn't one, and the coroutine may go on although it's cancelled. Catch only what's expected, such as IOException and HttpException, or rethrow the CancellationException. The same trap is in runCatching, which catches everything too."
+    k: ["!Cancelling is an exception", "catch (Exception) swallows it", "Catch only expected ones or rethrow"]
+    h: ["What does runCatching do in this case?"]
+    fu: ["What happens to a cancelled coroutine that catches everything?"]
+    m: "The API sends an error when you leave."
+
+  tq_kotlin_android_need_profile_orders_messages:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "You need profile, orders and messages from three requests for one screen. How do you load them at the same time with coroutines?"
+    a: "coroutineScope { val p = async { api.profile() }; val o = async { api.orders() }; val m = async { api.messages() }; Screen(p.await(), o.await(), m.await()) }. Then it takes as long as the slowest. If one fails, the others are cancelled and the error reaches me. If messages may be missing, supervisorScope and an own try for that one. Without async, one after another, it would take the sum of all three."
+    k: ["!async for each, then await", "One failure cancels the others", "supervisorScope if one may fail"]
+    h: ["How long does it take with 200, 300 and 500 milliseconds?"]
+    fu: ["What should the user see if only the messages fail?"]
+    m: "Three launch calls and then sleep for a second."
+
+  tq_kotlin_android_difference_between_launch_async:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What's the difference between launch and async in Kotlin coroutines?"
+    a: "launch starts something with no result: it returns a Job that I can cancel or wait for. async returns a Deferred, whose result I get with await(). Errors differ as well: with launch, they go up at once to the scope; with async at the top level, they only show on await, so a forgotten await can hide an error. async directly followed by await is useless, since then it's an ordinary call."
+    k: ["!launch: no result", "async: result by await", "Errors appear in different ways"]
+    h: ["What does async { x() }.await() gain?"]
+    fu: ["Where does an exception in launch go?"]
+    m: "launch is for the main thread, async for others."
+
+  tq_kotlin_android_flow_kotlin_rather_suspend:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "What is a Flow in Kotlin, and when do you use it rather than a suspend function?"
+    a: "A suspend function returns one value and is finished. A Flow delivers several over time, such as each change of a table in Room or the text in a search box. It's cold: nothing runs until someone collects it, and each collector starts it anew. With operators such as map, debounce and flatMapLatest one builds processing. So a single request needs no Flow. StateFlow is the hot form that always holds a current value for the screen."
+    k: ["!Several values over time", "Cold: runs when collected", "One answer: suspend function"]
+    h: ["What does Room do with a Flow when a row changes?"]
+    fu: ["What does \"cold\" mean if two screens collect it?"]
+    m: "A Flow is a faster list."
+
+  tq_kotlin_android_remember_differ_remembersaveable_compose:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Jetpack Compose"
+    q: "How does remember differ from rememberSaveable in Compose?"
+    a: "remember keeps a value as long as the composable stays on the page; rotating the phone or ending the process loses it. rememberSaveable also puts it into the saved state, so typed text and the selected tab survive. It only takes types that fit into a Bundle, or I supply a Saver. Large things don't belong there, only what's needed to find them again. State that logic needs belongs in the ViewModel."
+    k: ["!remember: until it leaves the page", "rememberSaveable: also rotation and process end", "Small things only"]
+    h: ["What happens to the text in a field on rotation?"]
+    fu: ["What would you do with a list of 500 items?"]
+    m: "remember writes to the disk."
+
+  tq_kotlin_android_state_hoisting_mean_compose:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "Jetpack Compose"
+    q: "What does \"state hoisting\" mean in Compose?"
+    a: "The composable doesn't hold its state but gets it and reports changes: SearchField(text: String, onTextChange: (String) -> Unit). So the caller decides: it can store it in the ViewModel, clear it, or share it with others. The field becomes reusable and easy to preview and test. Small things that nobody else needs, such as \"is this menu open\", may stay inside. The rule of thumb: as high as necessary and as low as possible."
+    k: ["!Value in, change out", "Reusable, testable", "Small private state stays inside"]
+    h: ["Which state would you leave inside?"]
+    fu: ["What does it make easier in a test?"]
+    m: "All state in the Application class."
+
+  tq_kotlin_android_recomposition_compose_must_not:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Jetpack Compose"
+    q: "What is recomposition in Compose, and what must you not do in a composable because of it?"
+    a: "When a state that was read changes, Compose calls the affected functions again. This may happen often, in any order, and be broken off. So a composable must only describe: no requests, no saving, no counting up, since they'd happen an unknown number of times. For such things there are LaunchedEffect(key), events such as onClick, or the ViewModel. Heavy calculation goes into remember(input) { ... } or out of the function."
+    k: ["!Functions are called again on state change", "Any number of times", "Effects into LaunchedEffect or events"]
+    h: ["How often may a composable run during an animation?"]
+    fu: ["What does the key in LaunchedEffect decide?"]
+    m: "The entire app is drawn anew each second."
+
+  tq_kotlin_android_lazycolumn_loses_scroll_position:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Jetpack Compose"
+    q: "Your LazyColumn loses the scroll position and jumps when a new item is added at the top. What's missing?"
+    a: "Keys: items(messages, key = { it.id }). Without them each item is known by its position; when one's added at the top, all move by one, so state and animation end up at the wrong ones, and everything's recomposed. With an id Compose recognises the items and holds the position at the same one. The id must be unique, or it crashes. It should be of a type that fits in a Bundle, so the position survives a rotation."
+    k: ["!key with a stable id", "Otherwise identified by position", "Must be unique"]
+    h: ["What happens with two equal keys?"]
+    fu: ["Which other things go wrong without keys?"]
+    m: "LazyColumn can't handle new items."
+
+  tq_kotlin_android_existing_app_xml_layouts:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Jetpack Compose"
+    q: "You have an existing app with XML layouts. How do you begin with Compose without rewriting everything?"
+    a: "Bit by bit; both work together. ComposeView in an XML layout or fragment shows a Compose part, and AndroidView shows an old view inside Compose, such as a map. Begin with a new screen or a small shared part. First bring colours and type sizes into a common theme, so the two don't look different. ViewModel and data stay as they are. Screens that nobody touches can stay in XML for years."
+    k: ["!ComposeView and AndroidView", "New screens first", "Common theme"]
+    h: ["Which screen would you begin with?"]
+    fu: ["What stays unchanged in the ViewModel?"]
+    m: "A new app in Compose, and the old one is thrown away."
+
+  tq_kotlin_android_compose_text_field_loses:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Jetpack Compose"
+    q: "A Compose text field loses letters when typing quickly; its value comes from a StateFlow that's updated through a database. Why?"
+    a: "Between typing and coming back there's a detour: ViewModel, database, Flow, other threads. Meanwhile the next letter's typed, and then the older text arrives and overwrites it. The field's text has to be updated immediately and on the main thread: keep it as mutableStateOf in the ViewModel, or in the field, and save to the database afterwards with a debounce. The database is a copy here and not the source."
+    k: ["!Slow round trip overwrites newer text", "Update at once on the main thread", "Save later"]
+    h: ["What arrives after the user has typed \"abc\" quickly?"]
+    fu: ["How would you save without waiting for each letter?"]
+    m: "The phone's keyboard is broken."
+
+  tq_kotlin_android_user_wants_reminder_every:
+    c: [kotlin_android]
+    d: easy
+    t: scenario
+    f: "background work"
+    q: "A user wants a reminder every day at 8. Which tool do you use on Android, and what can go wrong?"
+    a: "AlarmManager if it has to be punctual; for exact alarms there's a special permission in newer versions that the user must grant. WorkManager is for \"roughly every day\" and may shift by a good while when the phone sleeps. After restarting the phone, alarms are gone, so set them again on BOOT_COMPLETED. Some makers stop apps in the background aggressively. And notifications need the user's permission since Android 13. If the time isn't critical, a push from the server may be simpler."
+    k: ["!AlarmManager for exact, WorkManager for roughly", "Set again after restart", "Permissions"]
+    h: ["What happens to alarms after a restart?"]
+    fu: ["What does the user see if notifications are forbidden?"]
+    m: "An endless loop with Thread.sleep."
+
+  tq_kotlin_android_foreground_service_may_today:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "background work"
+    q: "What is a foreground service, and what may it be used for today?"
+    a: "A service that shows a constant notification, so the user knows something's running: playing music, navigation, recording a run. The system ends it much less readily. Since Android 14 each needs a declared type, such as location or mediaPlayback, with the fitting permission, and Google Play asks for a justification. Starting one from the background is mostly forbidden. To upload or synchronise something, WorkManager is the right way."
+    k: ["!With a visible notification", "Declared type and permission", "Not for ordinary syncing"]
+    h: ["What does the user see while it runs?"]
+    fu: ["When would Play reject the app because of this?"]
+    m: "A service that makes the app faster."
+
+  tq_kotlin_android_workmanager_job_upload_data:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "background work"
+    q: "A WorkManager job to upload data has not run for hours on some phones, and at once on others. How do you explain and check this?"
+    a: "WorkManager promises that it'll run, not when. Conditions such as \"with Wi-Fi\" or \"charging\", Doze when the phone's lying still, and the standby class of rarely used apps delay it. Some makers add rules of their own. Look with adb shell dumpsys jobscheduler at what it's waiting for. If the user's waiting for it, start it as expedited work. In the app show \"3 uploads pending\" with a button, so nobody's surprised."
+    k: ["!Guaranteed but not when", "Conditions, Doze, standby class", "Expedited if urgent"]
+    h: ["Which condition did you set for the job?"]
+    fu: ["What does the user see in the meantime?"]
+    m: "WorkManager is broken on these phones."
+
+  tq_kotlin_android_context_android_lead_memory:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "activity and fragment lifecycle"
+    q: "What's the Context in Android, and how does it lead to memory leaks?"
+    a: "It's the door to the system: resources, starting screens, databases, preferences. An activity is a context too. If I keep the activity in a static variable or a singleton, it can't be freed after closing, with all its views and pictures: several MB on each rotation. So for long-lived things take applicationContext. For dialogs and anything with a look, the activity is needed. LeakCanary finds such leaks in the test version by itself."
+    k: ["!Access to the system", "Activity held in a long-lived object leaks", "applicationContext for long-lived things"]
+    h: ["What hangs on an activity when it can't be freed?"]
+    fu: ["Why can't you make a dialog with the applicationContext?"]
+    m: "Context is the text on the screen."
+
+  tq_kotlin_android_save_app_settings_such:
+    c: [kotlin_android]
+    d: core
+    t: practical
+    f: "Kotlin null safety and coroutines"
+    q: "How do you save app settings such as \"dark mode\" on Android today?"
+    a: "Jetpack DataStore: it reads as a Flow and writes with a suspend function, so the main thread isn't blocked, and errors arrive as exceptions. SharedPreferences still works but reads the file at first access, on the main thread if one isn't careful, and apply() can delay closing a screen. DataStore Preferences for simple pairs, Proto DataStore for typed ones. Lists and anything to be searched belong in Room, and secrets are encrypted."
+    k: ["!DataStore: Flow and suspend", "SharedPreferences may block", "Lists into Room"]
+    h: ["Why should there be only one DataStore instance per file?"]
+    fu: ["What would you not store there?"]
+    m: "A text file on the SD card."
+
+  tq_kotlin_android_room_change_table_already:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "What does Room do for you, and how do you change a table that's already on users' phones?"
+    a: "Room makes objects from rows and checks the SQL while building, so a typing mistake in a column name is a build error. When changing: raise the version and write a migration, such as ALTER TABLE orders ADD COLUMN note TEXT. Simple ones Room can derive itself from the exported schema. Test it with MigrationTestHelper from each old version, as people skip updates. fallbackToDestructiveMigration deletes the data, so only for pure caches."
+    k: ["!Checks SQL at build time", "Raise version and write a migration", "Test from all old versions"]
+    h: ["What happens without a migration when the app starts?"]
+    fu: ["When is deleting everything acceptable?"]
+    m: "Room changes the tables by itself in every case."
+
+  tq_kotlin_android_room_throws_cannot_access:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Kotlin null safety and coroutines"
+    q: "Room throws \"Cannot access database on the main thread\". A colleague suggests allowMainThreadQueries(). What do you say?"
+    a: "No. The message protects the user: a slow query would freeze the screen, and after five seconds without a reaction the system offers to close the app. Make the DAO functions suspend, or let them return a Flow; Room then does the work on its own threads. Then no withContext is needed around them. In tests with an in-memory database the switch is all right."
+    k: ["!Would freeze the screen", "suspend or Flow", "Only in tests"]
+    h: ["What happens after five seconds of blocking?"]
+    fu: ["Where does Room run a suspend function?"]
+    m: "Yes, that's what the function's there for."
+
+  tq_kotlin_android_dependency_injection_hilt_android:
+    c: [kotlin_android]
+    d: easy
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What does dependency injection with Hilt do in an Android app, in simple terms?"
+    a: "Classes say in the constructor what they need, and Hilt creates and passes it: class OrdersViewModel @Inject constructor(repo: OrderRepository). Modules explain how to make things that aren't mine, such as Retrofit. Scopes such as @Singleton say how long one lives. The use: in tests I pass a fake repository, and nobody has to pass objects through five layers by hand. For small apps, one container class written by hand does the same."
+    k: ["!Declare in the constructor, Hilt creates", "Scopes", "Easy to replace in tests"]
+    h: ["What do you gain in a test?"]
+    fu: ["What does @Singleton cost if the object is large?"]
+    m: "It injects code into other apps."
+
+  tq_kotlin_android_pass_result_second_screen:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "How do you pass the result of a second screen back to the first in Android?"
+    a: "With activities: registerForActivityResult and a contract, for example TakePicture or an own one; the old onActivityResult is outdated. In Navigation: write into the savedStateHandle of the previous entry, and the first screen observes it. For fragments setFragmentResult. Often it's simplest that both use the same data: the second saves in the repository and the first sees the change by its Flow. Then nothing needs to be passed at all."
+    k: ["!Activity Result contract", "savedStateHandle of the previous entry", "Or shared data source"]
+    h: ["What happens to the result if the process ends in between?"]
+    fu: ["When is the shared source better?"]
+    m: "A global variable."
+
+  tq_kotlin_android_side_effect_compose_launchedeffect:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Jetpack Compose"
+    q: "What is a side effect in Compose, and what are LaunchedEffect, DisposableEffect and rememberCoroutineScope for?"
+    a: "Anything that reaches beyond drawing. LaunchedEffect(key) starts a coroutine when it comes onto the page and restarts it when the key changes: loading, showing a message. DisposableEffect needs cleaning up: register a listener and remove it in onDispose. rememberCoroutineScope is for starting something from a click, such as scrolling to the top. All of them are ended when the composable leaves the page."
+    k: ["!LaunchedEffect by key", "DisposableEffect with clean-up", "Scope for clicks"]
+    h: ["Which would you use for a location listener?"]
+    fu: ["What happens to LaunchedEffect(Unit) on recomposition?"]
+    m: "They make animations smoother."
+
+  tq_kotlin_android_compose_screen_noticeably_slower:
+    c: [kotlin_android]
+    d: core
+    t: optimisation
+    f: "Jetpack Compose"
+    q: "A Compose screen is noticeably slower than the old one. How do you go about it?"
+    a: "First measure in a release build with R8, since the debug build of Compose is far slower. Then the layout inspector's recomposition counts: what runs though nothing's changed? Usual finds: state read too high up, unstable parameters such as List or lambdas made anew, calculation without remember, missing keys. Read quickly changing values as late as possible, for example Modifier.offset { } with a lambda. A baseline profile speeds up the first start."
+    k: ["!Measure the release build", "Count recompositions", "Read state late, stable parameters, baseline profile"]
+    h: ["How big's the difference between debug and release?"]
+    fu: ["What does a baseline profile do?"]
+    m: "Go back to XML."
+
+  tq_kotlin_android_anr_different_crash:
+    c: [kotlin_android]
+    d: easy
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "What's an ANR and how is it different from a crash?"
+    a: "A crash is an uncaught exception: the app is gone at once. An ANR, \"Application Not Responding\", means that it's alive but the main thread has been busy or blocked for about five seconds after a touch. The user gets asked whether to wait or close. Causes: network or database on the main thread, waiting for a lock, a very long loop. The Play Console lists both, with the stack of the main thread at that moment, which shows what it was waiting for."
+    k: ["!Crash: ended by an exception", "ANR: main thread blocked about 5 s", "Stack trace shows the cause"]
+    h: ["What does the main thread's stack show?"]
+    fu: ["Why does Google Play count ANRs?"]
+    m: "ANR is a crash without internet."
+
+  tq_kotlin_android_app_calls_rest_api:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "An app calls a REST API with Retrofit. How do you deal with errors so that the user sees something sensible?"
+    a: "Tell apart: IOException, so no network or a timeout: \"No connection, try again\". HttpException with a code: 401 leads to signing in, 404 \"no longer available\", 5xx \"our fault\". A parsing error is a programming mistake and gets reported. The repository turns these into its own result types, so the screen knows nothing of Retrofit. Repeat automatically only for reading, and with a pause. The text the user already typed always stays."
+    k: ["!Network, code, parsing separately", "Own result types", "Repeat only what's safe"]
+    h: ["What should happen on a 401?"]
+    fu: ["What does the user see in an underground train?"]
+    m: "\"Error 500\" as a toast."
+
+  tq_kotlin_android_make_android_app_usable:
+    c: [kotlin_android]
+    d: core
+    t: practical
+    f: "activity and fragment lifecycle"
+    q: "How do you make an Android app usable for people who use TalkBack?"
+    a: "contentDescription for pictures with meaning, null for decoration. Buttons with a name and at least 48 dp. In Compose: semantics to merge parts of a row, so it's read as one, and roles for things made clickable by hand. Text sizes in sp, and try the layout at 200%. Not by colour alone. Then switch TalkBack on and do the main task with closed eyes; Accessibility Scanner finds some of it by itself."
+    k: ["!Descriptions, sizes, roles", "Text in sp and large", "Try it with TalkBack"]
+    h: ["What does TalkBack say about your icon button?"]
+    fu: ["What happens to your layout with 200% text?"]
+    m: "TalkBack describes everything automatically."
+
+  tq_kotlin_android_mean_target_new_android:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "What does it mean to \"target\" a new Android version, and what does Google Play demand?"
+    a: "compileSdk decides which functions I can use when building; minSdk the oldest phone; targetSdk says \"I've tested for this version\", and switches on its new rules, such as stricter background limits or edge-to-edge display. Play demands a target from the last year or so for updates. So yearly: read the list of changes, raise it, test the affected parts. Raising only the number without testing shifts problems to the users."
+    k: ["!compile, min, target", "target switches on new behaviour", "Play demands a recent one"]
+    h: ["What changed for your app with the last version?"]
+    fu: ["Which phones do you lose with a higher minSdk?"]
+    m: "targetSdk is the only version on which the app runs."
+
+  tq_kotlin_android_crash_report_release_build:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "activity and fragment lifecycle"
+    q: "A crash report from your release build shows only names such as a.b.c(). Why, and how do you read it?"
+    a: "R8 has shortened the names while building, to make the app smaller. For each build there's a mapping.txt that translates back; upload it to Play or Crashlytics, or use retrace by hand. Without the right file for just this version, the trace is worthless, so store it with each release. If a class is only found by reflection, such as with some JSON libraries, it needs a keep rule, otherwise it only breaks in the release."
+    k: ["!R8 shortens names", "mapping.txt per release", "Keep rules for reflection"]
+    h: ["What happens if you lose the mapping file?"]
+    fu: ["Why does it crash only in the release build?"]
+    m: "Someone has hacked the app."
+
+  tq_kotlin_android_app_takes_seconds_start:
+    c: [kotlin_android]
+    d: hard
+    t: optimisation
+    f: "activity and fragment lifecycle"
+    q: "Your app takes 4 seconds to start on cheap Android phones. How do you approach it?"
+    a: "Measure: adb shell am start -W or Macrobenchmark on such a phone, release build. A cold start includes making the process, Application.onCreate, and the first screen. Usually many libraries are started in Application: analytics, ads, a chat. Start them later or on demand. Nothing heavy before the first picture; show stored data at once. A baseline profile often gives 20 to 30%. The splash screen shouldn't hide that something's waiting."
+    k: ["!Measure cold start on a cheap phone", "Start libraries later", "Baseline profile, show stored data"]
+    h: ["What runs in your Application.onCreate?"]
+    fu: ["Which of the libraries does the first screen really need?"]
+    m: "A nicer splash screen."
+
+  tq_kotlin_android_preview_test_compose_screen:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Jetpack Compose"
+    q: "How do you preview and test a Compose screen without starting the whole app?"
+    a: "Split it: OrdersRoute gets the ViewModel, and OrdersScreen(state, onClick) only draws. For the latter @Preview with example states: loading, empty, error, long names, dark, large text. In tests createComposeRule: setContent, then onNodeWithText(\"Pay\").performClick() and check that the function was called. Tests with pictures (Paparazzi, Roborazzi) compare the look without an emulator. If a preview needs a ViewModel, the split's missing."
+    k: ["!Screen without a ViewModel", "Previews of all states", "createComposeRule"]
+    h: ["Which state do you always forget to preview?"]
+    fu: ["What does a test with pictures find that others don't?"]
+    m: "Install the app and click through it."
+
+  tq_kotlin_android_difference_between_kotlin_between:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Kotlin null safety and coroutines"
+    q: "What's the difference between == and === in Kotlin, and between List and MutableList?"
+    a: "The operator == compares the content by equals and copes with null. === asks if it's the same object. That's the reverse of Java's habits. List is a read-only view: I can't call add on it, but someone else holding the same object as a MutableList can still change it. So it isn't a guarantee of being unchangeable. For screen state, hand out toList() or an immutable collection, or a change goes unnoticed because it's the same object."
+    k: ["!Two signs compare content, three ask for the same object", "List is only a read-only view", "Hand out copies"]
+    h: ["What does a StateFlow do if you change the list inside it?"]
+    fu: ["What does == do when the left side is null?"]
+    m: "They're the same as in Java."
+
+  tq_kotlin_android_add_item_list_inside:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Kotlin null safety and coroutines"
+    q: "You add an item to the list inside a MutableStateFlow with value.add(item), and the screen doesn't change. Why?"
+    a: "It's still the same list object. StateFlow only passes on something when the new value isn't equal to the old one, and here nothing was set at all. Make a new list: _items.update { it + item }. update is also safe if two coroutines change it at the same time, whereas value = value + item can lose one. So keep the type inside as List, not MutableList, and the mistake no longer compiles."
+    k: ["!Same object, no new value", "update { it + item }", "Use List as the type"]
+    h: ["What does update do that a simple assignment doesn't?"]
+    fu: ["How would the type prevent this mistake?"]
+    m: "StateFlow doesn't work with lists."
+
+  tq_kotlin_android_fitness_app_must_record:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "background work"
+    q: "Your fitness app must record a run for an hour with the screen off. What do you need on Android?"
+    a: "A foreground service of type location, started while the app's visible, with a notification showing the distance. The location permission \"while using\" is enough for it if it was started in the foreground. Write points into the database as they come, not into memory, so that nothing's lost if it's ended. Choose the interval by battery: every few seconds is enough for running. Tell the user about battery settings of certain makers that stop such apps."
+    k: ["!Foreground service of type location", "Save points at once", "Sensible interval"]
+    h: ["What's lost if the process is ended after 50 minutes?"]
+    fu: ["How do you find out what it does to the battery?"]
+    m: "Keep the screen on for the whole time."
+
+  tq_kotlin_android_support_tablets_folding_phones:
+    c: [kotlin_android]
+    d: core
+    t: practical
+    f: "Jetpack Compose"
+    q: "How do you support tablets and folding phones with one Android app?"
+    a: "Decide by the window's width and not by the device: WindowSizeClass compact, medium, expanded. Compact shows a list, then the detail; expanded shows both side by side, for example with ListDetailPaneScaffold. Navigation moves from the bottom to the side. The window can change at any time by folding or split screen, so the state must survive this. Limit the line length instead of stretching text over 1,200 dp. Try with the resizable emulator."
+    k: ["!By window size, not device", "List and detail side by side", "State survives resizing"]
+    h: ["What happens to a half-written text when the phone's unfolded?"]
+    fu: ["Why shouldn't you ask \"is it a tablet\"?"]
+    m: "A separate app for tablets."
+
+  tq_kotlin_android_null_safety_kotlin_mean:
+    c: [kotlin_android]
+    d: intro
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "What does \"null safety\" in Kotlin mean, and how can a NullPointerException still happen?"
+    a: "Types say whether null's allowed: String never, String? maybe. The compiler forces me to deal with it. It still happens: with !!, with values from Java without annotations, with a JSON library that fills a non-null field with null by reflection, or when a constructor uses something not yet set. So look carefully at borders, such as JSON and Java. kotlinx.serialization and Moshi with Kotlin support respect the types."
+    k: ["!Type says whether null is allowed", "Exceptions: !!, Java, reflection", "Check at the borders"]
+    h: ["What does Gson do with a missing field?"]
+    fu: ["How do you treat a value coming from Java?"]
+    m: "In Kotlin there's no null."
+
+  tq_kotlin_android_handle_deep_link_such:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "How do you handle a deep link such as https://shop.example/p/42 in an Android app?"
+    a: "An intent filter with autoVerify for the domain, and on the website the file .well-known/assetlinks.json with the package name and the fingerprint of the signing key. Then Android opens the app without asking. In the app the navigation takes id 42 from the address. Check it like foreign input. If the user isn't signed in, remember the target and go there after signing in. The back button should lead to the shop's list and not out of the app."
+    k: ["!Intent filter plus assetlinks.json", "Treat the id as foreign input", "Think of login and back"]
+    h: ["What happens if the product no longer exists?"]
+    fu: ["Which fingerprint do you need with Play App Signing?"]
+    m: "Every link with the app's name opens it."
+
+  tq_kotlin_android_show_push_notification_android:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "background work"
+    q: "How do you show a push notification on Android that opens the right message when tapped?"
+    a: "A channel, such as \"Messages\", with importance; the user can switch off single channels. A PendingIntent with FLAG_IMMUTABLE and the message's id opens the right screen, with a sensible way back. Give one id per conversation so that ten messages update one notification. From Android 13 ask for the permission, at the moment when its use is clear. If the message is already read on another device, remove it."
+    k: ["!Channel, PendingIntent with the id", "Same id updates", "Ask for permission at a good moment"]
+    h: ["When would you ask for the permission?"]
+    fu: ["What does the back button do after opening from it?"]
+    m: "A toast is enough."
+
+  tq_kotlin_android_doze_mode_mean_app:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "background work"
+    q: "What is Doze mode, and what does it mean for your app?"
+    a: "If the phone lies still, unplugged and with the screen off, Android bundles the work: network access, jobs and ordinary alarms wait for short windows that become rarer with time. So a timer in the app doesn't run on, and polling every minute doesn't work. For urgent things the server sends a high-priority push, which wakes the app briefly. Test with adb shell dumpsys deviceidle force-idle. Asking to be exempt is only permitted for few kinds of app."
+    k: ["!Work is bundled in windows", "High-priority push for urgent things", "Test with force-idle"]
+    h: ["What happens to a job that's due during Doze?"]
+    fu: ["Which apps really need an exemption?"]
+    m: "The phone is switched off."
+
+  tq_kotlin_android_store_login_token_securely:
+    c: [kotlin_android]
+    d: core
+    t: practical
+    f: "Kotlin null safety and coroutines"
+    q: "How do you store a login token securely on Android?"
+    a: "Encrypted with a key from the Android Keystore, which lies in protected hardware on most phones and doesn't leave it. The encrypted text can then be in DataStore. Exclude it from backups, as the key doesn't move to a new phone and reading would fail there. The token itself should be short-lived and be renewed. Never in plain preferences, in the log or on external storage. On a rooted phone there's no perfect protection, so limit what a token can do."
+    k: ["!Key from the Keystore", "Exclude from backups", "Short-lived token"]
+    h: ["What happens on a new phone after restoring a backup?"]
+    fu: ["What helps if the phone's rooted?"]
+    m: "In a file with a name nobody guesses."
+
+  tq_kotlin_android_compose_screen_shows_snackbar:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "Jetpack Compose"
+    q: "A Compose screen shows the snackbar \"Saved\" again after rotating the phone. Why, and how do you solve it?"
+    a: "The message is part of the state, and the new screen reads the state again. So it has to be marked as shown: after showing, call viewModel.messageShown(), which sets it to null. Alternatively an event through a Channel, which is delivered only once, but can get lost when nobody's collecting. The first is safer for important messages. A SharedFlow without a buffer loses events during the rotation."
+    k: ["!State is read again", "Mark as shown", "Event through a channel can be lost"]
+    h: ["What's lost if nobody's collecting at the moment?"]
+    fu: ["How would you treat an important error message?"]
+    m: "Forbid rotating the screen."
+
+  tq_kotlin_android_xml_views_compose_new:
+    c: [kotlin_android]
+    d: core
+    t: tradeoff
+    f: "Jetpack Compose"
+    q: "XML views or Compose for a new Android app in 2026? What would speak against Compose?"
+    a: "Compose nearly always: less code, one language, previews, state and page can't drift apart, and Google puts its effort there. Against it: a team with no experience and a deadline in three weeks; a very old minSdk below 21; a large library of own views that would have to be wrapped; and special views such as some map or video parts, which still come as views. All of these can be combined with AndroidView."
+    k: ["!Compose as the default", "Against: experience, deadline, own views", "Can be mixed"]
+    h: ["What does your team already know?"]
+    fu: ["Which parts still come only as views?"]
+    m: "XML, since Compose is still an experiment."
+
+  tq_kotlin_android_write_unit_test_viewmodel:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "How do you write a unit test for a ViewModel that loads data with coroutines?"
+    a: "runTest gives virtual time, so delays don't take real seconds. Replace Dispatchers.Main by a test dispatcher with setMain in a rule, as there's no main thread in a unit test. Pass a fake repository to the ViewModel. Call load(), then advanceUntilIdle(), and check the state: Success with two orders. To check the way there, Loading and then Success, collect the StateFlow with Turbine. Also test the failure."
+    k: ["!runTest and setMain", "Fake repository", "Check states in order"]
+    h: ["Why does the test fail without setMain?"]
+    fu: ["How do you test that Loading was shown?"]
+    m: "Thread.sleep(2000) in the test."
+
+  tq_kotlin_android_user_picks_photo_upload:
+    c: [kotlin_android]
+    d: easy
+    t: scenario
+    f: "background work"
+    q: "A user picks a photo to upload. Which permission do you need for this on newer Android versions?"
+    a: "None: with the photo picker, PickVisualMedia, the user chooses, and the app gets access to just this one. No permission for the whole gallery, which many refuse and for which Play demands reasons. The returned address isn't a file path: open it with contentResolver.openInputStream. Access ends with the process unless it's extended, so for a later upload copy it to own storage first. Scale it down before sending."
+    k: ["!Photo picker without permission", "Address through contentResolver", "Copy it for later upload"]
+    h: ["What does the user see in the picker?"]
+    fu: ["What happens if you upload it only an hour later?"]
+    m: "READ_EXTERNAL_STORAGE, as always."
+
+  tq_kotlin_android_app_uploads_run_twice:
+    c: [kotlin_android]
+    d: hard
+    t: debugging
+    f: "background work"
+    q: "Your app's uploads run twice now and then: once by the user's tap, once by the background job. How do you prevent it?"
+    a: "Give the job a unique name: enqueueUniqueWork(\"upload-42\", ExistingWorkPolicy.KEEP, request), so a second one for the same photo isn't started. Let the tap start the same job instead of its own code. And since a job can be repeated after a lost answer, send an id made on the phone, and the server ignores the second. Without the last point it can still happen when the network breaks at the wrong moment."
+    k: ["!Unique work name", "One way for both triggers", "Id so that the server recognises repeats"]
+    h: ["What happens if the answer's lost after a successful upload?"]
+    fu: ["What does KEEP do compared with REPLACE?"]
+    m: "A boolean isUploading in the activity."
+
+  tq_kotlin_android_activity_asks_location_permission:
+    c: [kotlin_android]
+    d: core
+    t: scenario
+    f: "activity and fragment lifecycle"
+    q: "Your activity asks for the location permission, and the user taps \"Don't allow\" twice. What now?"
+    a: "After two refusals Android no longer shows the dialog; the request fails straight away. So the app must work without it: let them type the city. Where it's needed, explain briefly what it's for, with a button that leads to the settings. Never ask at the first start without a reason; ask when they tap \"Shops near me\". Often the approximate location is enough, and people agree to that more readily."
+    k: ["!No more dialog after two refusals", "Offer another way", "Ask at the right moment"]
+    h: ["Which part of your app works without a location?"]
+    fu: ["When's the approximate location enough?"]
+    m: "Ask again until they agree."
+
+  tq_kotlin_android_coroutines_rxjava_android_project:
+    c: [kotlin_android]
+    d: hard
+    t: tradeoff
+    f: "Kotlin null safety and coroutines"
+    q: "Coroutines or RxJava in an Android project that already uses RxJava: would you switch?"
+    a: "New code with coroutines and Flow: they're part of the language, easier to read, cancel with the lifecycle, and Compose and Room expect them. The existing RxJava code may stay as long as it works; there are bridges (kotlinx-coroutines-rx3) for the borders. Convert a class when it's being changed anyway. A total conversion costs weeks and brings subtle changes in error handling. But two ways side by side for ever are a burden, so set a goal."
+    k: ["!New with coroutines", "Bridges, convert on occasion", "Total conversion is risky"]
+    h: ["Where are the borders between the two in your app?"]
+    fu: ["What would be the first class to convert?"]
+    m: "RxJava is forbidden by Google."
+
+  tq_kotlin_android_after_opening_same_screen:
+    c: [kotlin_android]
+    d: core
+    t: debugging
+    f: "activity and fragment lifecycle"
+    q: "After opening the same screen several times from a notification, the user has to press back five times. What's wrong?"
+    a: "Each notification starts a new copy of the activity on top of the others. With FLAG_ACTIVITY_SINGLE_TOP or launchMode=\"singleTop\" the existing one gets the new intent in onNewIntent. In Navigation Compose: launchSingleTop = true. If the screen's opened from outside, build a sensible way back with TaskStackBuilder: detail, then list, then home. Remember to treat the new intent, or the old message's shown."
+    k: ["!New copy each time", "singleTop and onNewIntent", "Build a sensible back stack"]
+    h: ["What do you do with the new intent?"]
+    fu: ["Where should back lead from a notification?"]
+    m: "Switch the back button off."
+
+  tq_kotlin_android_build_android_app_test:
+    c: [kotlin_android]
+    d: core
+    t: practical
+    f: "activity and fragment lifecycle"
+    q: "How do you build one Android app for a test server and the real one, and install both side by side?"
+    a: "Product flavours or build types: applicationIdSuffix \".test\" gives its own id, so both can be installed; its own name and icon colour, so nobody confuses them; the server address as a buildConfigField. Keys for services are separate too. No if (isTest) spread through the code, only one configuration. The test version that people try should be built with R8 like the real one, as some faults only show there. Secrets don't belong in the app at all."
+    k: ["!Flavour with its own id", "Address from the build", "Build with R8 like the real one"]
+    h: ["How does a tester tell the two apart?"]
+    fu: ["Why don't secrets belong in the app?"]
+    m: "Change the address by hand before each release."
+
+  tq_kotlin_android_take_android_app_java:
+    c: [kotlin_android]
+    d: hard
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "You take over an Android app in Java. Would you convert it to Kotlin, and how?"
+    a: "Yes, but on the way. Both languages work together in one project. New files in Kotlin; an old class when it's being changed anyway, ideally with tests beforehand. Android Studio converts automatically, but the result is Java in Kotlin's clothes, with !! everywhere, so go over it by hand. Annotate the remaining Java with @Nullable and @NonNull, and the compiler helps at the border. Begin with models and helpers, not with the largest activity."
+    k: ["!Side by side, bit by bit", "Automatic conversion needs reworking", "Nullability annotations"]
+    h: ["Which file would you begin with?"]
+    fu: ["What does the automatic converter leave behind?"]
+    m: "Convert everything in one go on Friday."
+
+  tq_kotlin_android_compose_decide_skip_composable:
+    c: [kotlin_android]
+    d: core
+    t: conceptual
+    f: "Jetpack Compose"
+    q: "How does Compose decide that it can skip a composable, and what does \"stable\" mean?"
+    a: "If all parameters are equal to last time and their types are stable, the function's skipped. Stable means that Compose can rely on equals and is told about changes: numbers, strings, data classes of such values. An ordinary List isn't, since a MutableList might be behind it. Remedies: immutable collections, @Immutable, or strong skipping, which is on in newer compilers and compares unstable ones by identity. The compiler report shows which are unstable. Only worth it for places that are really slow."
+    k: ["!Same parameters and stable types", "List counts as unstable", "Compiler report, only where slow"]
+    h: ["Why can't Compose trust a List?"]
+    fu: ["What does strong skipping change?"]
+    m: "Compose always skips everything on the screen."
+
+  tq_kotlin_android_kotlin_scope_function_apply:
+    c: [kotlin_android]
+    d: easy
+    t: scenario
+    f: "Kotlin null safety and coroutines"
+    q: "What does Kotlin's scope function apply do, and when do let, run and also fit?"
+    a: "apply configures an object and returns it: Intent(...).apply { putExtra(\"id\", 5) }. also does something in passing, such as logging, and returns it as well. let works with the value and returns the result, often user?.let { show(it) }. run is similar, with this. The choice is about reading: nested ones quickly become unclear, as no one knows any more which it or this is meant. A simple if (user != null) is often clearer."
+    k: ["!apply: configure and return the object", "let: use the value, return the result", "Don't nest"]
+    h: ["What does apply return?"]
+    fu: ["When's a simple if clearer than ?.let?"]
+    m: "They change the visibility of variables."
+
+  tq_kotlin_android_android_app_listed_battery:
+    c: [kotlin_android]
+    d: hard
+    t: optimisation
+    f: "background work"
+    q: "Your Android app is listed as a battery eater. How do you find out what's draining it?"
+    a: "Android vitals in the Play Console show wake locks held too long, frequent wake-ups and location use compared with others. On a phone: dumpsys batterystats with the energy profiler in Android Studio. Typical causes: location at the highest precision without a break, a socket kept open with a ping each second, many small jobs instead of one bundled, animations running unseen. Then change one thing, and compare over a few days of real use."
+    k: ["!Vitals and batterystats", "Location, sockets, many wake-ups", "Change one thing and compare"]
+    h: ["Which of these does your app use?"]
+    fu: ["Why does waking up cost more than the work itself?"]
+    m: "Users should charge more often."
