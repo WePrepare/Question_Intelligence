@@ -1,0 +1,1043 @@
+# =============================================================================
+#  DEEP BANK: Computer systems and practice, machine (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: systems_verbal
+provenance: generated
+items:
+  tq_computer_architect_processor_program_runs:
+    c: [computer_architecture_basics]
+    d: intro
+    t: conceptual
+    q: "What does a processor do, over and over, while a program runs?"
+    a: "It fetches the next instruction from memory, works out what it means, does it, and stores the result. Then the next. The program counter says where the next one is. An instruction is something tiny, such as \"add these two registers\" or \"jump there if zero\". Modern ones do several at once and begin before the last is finished, but the result must look as if they'd gone one after another."
+    k: ["!Fetch, decode, execute, store", "Program counter", "Several at once, but the same result"]
+    h: ["What does the program counter hold after a jump?"]
+    fu: ["What can go wrong if it begins too early?"]
+    m: "It reads the whole program and then runs it."
+
+  tq_computer_architect_register_aren_thousands:
+    c: [computer_architecture_basics]
+    d: intro
+    t: conceptual
+    q: "What's a register, and why aren't there thousands of them?"
+    a: "A tiny store right in the processor, for one value such as 64 bits, reached within a cycle. Calculations happen there; values from memory are loaded first. An ordinary x86-64 has 16 general ones, ARM 31. More would make each instruction longer, as it must name them, and the paths in the chip too, so slower. The compiler decides which variables live there, and the rest goes to the stack."
+    k: ["!In the processor, reached at once", "Few, as they have to be named and be near", "Compiler assigns them"]
+    h: ["How many bits do you need to name one of 16?"]
+    fu: ["What happens if there are more variables than registers?"]
+    m: "Registers are part of the RAM."
+
+  tq_computer_architect_ghz_mean_doesn_say:
+    c: [computer_architecture_basics]
+    d: easy
+    t: conceptual
+    q: "What does 3 GHz mean, and why doesn't it say how fast a processor is?"
+    a: "Three thousand million cycles a second, so one lasts a third of a nanosecond. But how much is done in a cycle differs: one processor finishes one instruction, another four. And if it waits for memory, cycles pass with nothing done. So the time is instructions times cycles per instruction times length of a cycle. Compare by your own program, not by GHz."
+    k: ["!Cycles per second", "Work per cycle differs", "Waiting for memory wastes cycles"]
+    h: ["How far does light get in a third of a nanosecond?"]
+    fu: ["What would you measure to compare two laptops?"]
+    m: "Double the GHz, half the time, always."
+
+  tq_computer_architect_byte_largest_number_fits:
+    c: [computer_architecture_basics]
+    d: easy
+    t: conceptual
+    q: "What's a byte, and what's the largest number that fits in one, in two and in four of them?"
+    a: "Eight bits. Without a sign, one byte goes up to 255, two up to 65,535, four up to about 4.29 thousand million. With a sign it's half: 127, 32,767, about 2.15 thousand million. So a counter of views in four bytes with a sign breaks at 2.15 thousand million, which has really happened to large sites. It either wraps to a negative number or gives an error, by language."
+    k: ["!8 bits, 255", "65,535 and about 4.29 thousand million", "Half with a sign, overflow"]
+    h: ["How many different values does one byte have?"]
+    fu: ["Which number would you use for the views of a video?"]
+    m: "One byte holds up to 256."
+
+  tq_computer_architect_computer_store_negative_whole:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "How does a computer store negative whole numbers, and what's the advantage?"
+    a: "In two's complement: to get minus five, flip all bits of five and add one. In eight bits, 5 is 00000101 and minus 5 is 11111011. The advantage: the same adder works for both signs, and there's only one zero. The range is uneven: from minus 128 to 127. So the opposite of minus 128 doesn't fit in eight bits, a known trap for abs()."
+    k: ["!Flip and add one", "Same adder, one zero", "Range -128 to 127"]
+    h: ["What's minus one in eight bits?"]
+    fu: ["What does abs(-128) give in eight bits?"]
+    m: "The first bit is a minus sign, the rest is the number."
+
+  tq_computer_architect_isn_exactly_most_languages:
+    c: [computer_architecture_basics]
+    d: core
+    t: debugging
+    q: "0.1 + 0.2 isn't exactly 0.3 in most languages. Why, and what do you do with money?"
+    a: "In binary, 0.1 has no end, like a third in decimal, so the nearest value of 53 bits is stored. The tiny errors add up to 0.30000000000000004. For money I count in the smallest unit, paise, as whole numbers, or use a decimal type. For measured values I compare with a tolerance and never with ==. It isn't a fault of the language; it's the standard for floating point."
+    k: ["!0.1 isn't exact in binary", "Whole paise or decimal", "Compare with a tolerance"]
+    h: ["Which fractions are exact in binary?"]
+    fu: ["What does adding 0.1 ten times give?"]
+    m: "It's a bug in JavaScript."
+
+  tq_computer_architect_memory_hierarchy_rough_times:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What's the memory hierarchy, with rough times?"
+    a: "Register under a nanosecond, L1 cache about one, L2 about four, L3 some 10 to 40, main memory about 100, SSD about 100 microseconds, hard disk about ten milliseconds, a server across the ocean 150. Each level is larger, cheaper and slower. If L1 were one second, memory would be nearly two minutes and the hard disk about four months. So it's all about having the right things near."
+    k: ["!Smaller and faster on top", "About 100 ns memory, 100 µs SSD, 10 ms disk", "Keep what's needed near"]
+    h: ["How much slower is the SSD than memory?"]
+    fu: ["Where does the network in the same building belong?"]
+    m: "Memory's as fast as the processor."
+
+  tq_computer_architect_doesn_program_run_eight:
+    c: [computer_architecture_basics]
+    d: core
+    t: scenario
+    q: "Why doesn't a program run eight times as fast on eight cores?"
+    a: "Because some of it can't be divided. If 10 percent has to run alone, eight cores give 1 / (0.1 + 0.9/8), about 4.7 times, and endless cores never more than ten. On top come waiting for locks, sharing memory and dividing the work itself. So first look for the part that runs alone. For many independent requests, as in a web server, it does scale nearly fully."
+    k: ["!Part that can't be divided", "4.7 times with 10 percent", "Locks and memory cost as well"]
+    h: ["What's the most you could get with 5 percent alone?"]
+    fu: ["What would you measure first?"]
+    m: "Because the system needs seven cores."
+
+  tq_computer_architect_difference_between_core_hardware:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What's the difference between a core and a hardware thread?"
+    a: "A core has its own calculating units. With hyper-threading it holds the state of two threads and lets the second use the units while the first waits, for instance for memory. The system then shows 16 for eight cores. It brings perhaps 20 or 30 percent and not double, and with pure calculating nearly nothing. So with heavy calculating I start as many workers as there are cores."
+    k: ["!Core has its own units", "Two threads share them", "20 to 30 percent, not double"]
+    h: ["What does the second thread use while the first is waiting?"]
+    fu: ["How many workers would you start for video encoding?"]
+    m: "A thread is half a core."
+
+  tq_computer_architect_difference_between_cpu_gpu:
+    c: [computer_architecture_basics]
+    d: core
+    t: design
+    q: "How do you explain the difference between a CPU and a GPU to a friend, and when's each better?"
+    a: "A CPU is a few very clever workers who can do anything, also with many \"if\"s. A GPU is thousands of simple ones who all do the same step on different data. Pictures and neural networks are just that: the same multiplication a million times. A program with many branches and few data is slower on it, and the data must first be carried over. So a small job isn't worth it."
+    k: ["!Few clever against many simple", "Same step on much data", "Carrying the data costs"]
+    h: ["Which kind of work do matrices bring?"]
+    fu: ["When is the carrying dearer than the calculating?"]
+    m: "A GPU is a faster CPU."
+
+  tq_computer_architect_bit_mean_processor_did:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What does \"64-bit\" mean in a processor, and what did it change for memory?"
+    a: "Addresses and registers are 64 bits wide. With 32 bits you can name 4 GiB, so no program could see more. With 64 it would be 16 exbibytes; today's use 48 or 57 of the bits, which is 256 TiB or more. Pointers became twice as long, so some programs need more memory. Calculating with large numbers got quicker. A 32-bit program runs on it, but the other way round it doesn't."
+    k: ["!Width of addresses and registers", "4 GiB limit gone", "Pointers twice as long"]
+    h: ["How many bytes can you name with 32 bits?"]
+    fu: ["Why might a program need more memory in 64 bits?"]
+    m: "It calculates twice as precisely."
+
+  tq_computer_architect_endianness:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What's endianness, and when do you notice it?"
+    a: "In which order the bytes of a number lie in memory. 1 as four bytes: little-endian 01 00 00 00, big-endian 00 00 00 01. x86 and mostly ARM use little, network protocols big. Within one machine you don't notice. You do when you read a binary file or a packet from elsewhere: 1 suddenly becomes 16,777,216. So formats state the order, and one converts at the border."
+    k: ["!Order of the bytes of a number", "Little on PCs, big in network protocols", "Only matters when exchanging"]
+    h: ["What becomes of 1 if you read it the wrong way round?"]
+    fu: ["Why doesn't text in UTF-8 have this problem?"]
+    m: "The order of the bits in a byte."
+
+  tq_computer_architect_interrupt_computer_without:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What's an interrupt, and what would a computer do without it?"
+    a: "A signal that makes the processor leave its work for a moment: key pressed, packet arrived, timer run out. It saves where it was, runs a short handler and goes on. Without it, it'd have to ask each device all the time, \"anything new?\". The timer interrupt also lets the system take the processor away from a program. Handlers must be short, and the longer part is done later."
+    k: ["!Signal, short handler, back again", "Otherwise constant asking", "Timer allows sharing the processor"]
+    h: ["What must be saved before the handler runs?"]
+    fu: ["What happens with 1 million packets a second?"]
+    m: "A fault that stops the program."
+
+  tq_computer_architect_add_large_dimensional_array:
+    c: [computer_architecture_basics]
+    d: core
+    t: optimisation
+    q: "You add up a large two-dimensional array once by rows and once by columns. In C, one takes ten times as long. Why?"
+    a: "The rows lie one after the other in memory. By rows, one fetch from memory brings 64 bytes, so 16 whole numbers, and the next 15 are already there. By columns, each step jumps to another line, so nearly every access has to go to memory. Same number of additions, but another order. So the inner loop should go over the last index. In Fortran it's the other way round."
+    k: ["!Rows lie together", "One cache line brings 16 numbers", "By columns nearly each access misses"]
+    h: ["How many bytes come along with one fetch?"]
+    fu: ["What would you do if you need the columns often?"]
+    m: "Columns are longer than rows."
+
+  tq_computer_architect_going_through_sorted_array:
+    c: [computer_architecture_basics]
+    d: hard
+    t: debugging
+    q: "Going through a sorted array and adding all values above 128 is several times faster than with the same values unsorted. Why?"
+    a: "Branch prediction. The processor guesses at the \"if\" how it'll go and works on. Sorted, it's \"no, no, no, ... yes, yes, yes\", so nearly always right. Unsorted it's like a coin toss: half wrong, and each time some 15 to 20 cycles of work are thrown away. Without the branch, with a conditional move or vector instructions, both are equally quick. Many compilers do that by themselves today."
+    k: ["!Guesses the branch", "Sorted easy, unsorted half wrong", "Without a branch no difference"]
+    h: ["How often does it guess right with random values?"]
+    fu: ["How would you write it without an \"if\"?"]
+    m: "Sorted numbers are smaller on average."
+
+  tq_computer_architect_vector_simd_instructions_good:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What are vector (SIMD) instructions good for?"
+    a: "One instruction works on several values at once: with 256 bits, eight numbers of 32 bits are added in one step. Good for pictures, sound, search in text, matrices. The compiler does it by itself with simple loops if it's sure that nothing depends on the step before. Libraries such as NumPy use it, so a + b on arrays is far faster than a loop in Python. With many ifs it brings little."
+    k: ["!One instruction, many values", "8 floats in 256 bits", "For uniform work, often by compiler or library"]
+    h: ["How many 8-bit pixels fit in 256 bits?"]
+    fu: ["What stops the compiler from doing it?"]
+    m: "Several cores do the same thing."
+
+  tq_computer_architect_risc_cisc_still_matter:
+    c: [computer_architecture_basics]
+    d: hard
+    t: tradeoff
+    q: "RISC or CISC: does this still matter today?"
+    a: "Less than it used to. RISC, such as ARM and RISC-V: simple instructions of one length, only load and store touch memory. CISC, x86: many, of different lengths. Inside, x86 breaks them down into simple steps too. What counts today: power use, licences, and which programs exist for it. That ARM does so well in phones, laptops and cloud servers is due to good designs and little power, not just to the instruction set."
+    k: ["!Simple uniform against complex instructions", "x86 splits them inside", "Power, licences, programs count"]
+    h: ["What has to be done differently in a program for ARM?"]
+    fu: ["Why does a fixed length help?"]
+    m: "RISC is always faster."
+
+  tq_computer_architect_program_runs_arm_server:
+    c: [computer_architecture_basics]
+    d: core
+    t: scenario
+    q: "Your program runs on an ARM server for less money. What do you have to check before moving?"
+    a: "Is there a build for ARM for each part: base image, database driver, libraries with C inside? Java, Python and Node run, but their native packages must be there. Then test with real load, as some parts are faster and others slower. Images are built for both, so that developers with other machines can go on. Rare: errors between threads that x86 forgave, as ARM orders memory accesses more loosely. Then move over a part of the traffic."
+    k: ["!Native parts available?", "Measure with own load", "Threads errors can show up"]
+    h: ["Which of your packages contain C code?"]
+    fu: ["How do you go back if it doesn't work?"]
+    m: "Nothing, programs run everywhere."
+
+  tq_computer_architect_memory_ordering_mean_threads:
+    c: [computer_architecture_basics]
+    d: hard
+    t: conceptual
+    q: "What does \"memory ordering\" mean, and why do two threads sometimes see things in another order?"
+    a: "Processor and compiler may swap accesses as long as one thread doesn't notice. Another can: A writes the data and then \"ready\", B sees \"ready\" but still the old data. On ARM that happens in practice, on x86 less often. The remedy isn't guessing but the language's tools: locks, atomic, volatile in Java. They set barriers. Without them the program is wrong, even if it's worked for years."
+    k: ["!Accesses may be swapped", "Another thread sees it", "Locks and atomics set barriers"]
+    h: ["What does B see if \"ready\" comes before the data?"]
+    fu: ["Why does it show up on ARM first?"]
+    m: "Threads always see all at once."
+
+  tq_computer_architect_dma_matter_disk_network:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "What does DMA do, and why does it matter for a disk or a network card?"
+    a: "Direct memory access: the device writes its data into memory by itself, and the processor only gives the order and gets an interrupt at the end. Without it, the processor would carry each piece itself and have no time for anything else. With a card of 10 gigabits a second, that's over a thousand million bytes a second. The system must take care that caches and memory agree, and that a device writes only where it may."
+    k: ["!Device writes to memory itself", "Processor only starts and gets a signal", "Protection by the system"]
+    h: ["How many bytes a second are 10 gigabits?"]
+    fu: ["What could a harmful device do with it?"]
+    m: "A faster kind of memory."
+
+  tq_computer_architect_difference_between_ram_rom:
+    c: [computer_architecture_basics]
+    d: easy
+    t: conceptual
+    q: "What's the difference between RAM and ROM or flash, seen from a program?"
+    a: "RAM is quick, can be written any number of times, and is empty when the power goes. Flash keeps its content, is much slower, and wears out after some thousand to hundred thousand writes per place. The program lies on the SSD and is brought into RAM to run. What must survive a power cut has to be on flash or disk before you say \"saved\". ROM in the old sense can't be changed at all."
+    k: ["!RAM quick, lost without power", "Flash stays, slower, wears", "\"Saved\" only once it's on flash"]
+    h: ["Where's your text before you press save?"]
+    fu: ["Why must a small device not write its state every second?"]
+    m: "RAM is just smaller than the disk."
+
+  tq_computer_architect_find_out_whether_program:
+    c: [computer_architecture_basics]
+    d: core
+    t: scenario
+    q: "How do you find out whether your program is held up by the processor, by memory or by the disk?"
+    a: "First: does it use a core fully? If not, it's waiting: disk, network, locks. If yes, a profiler shows where, and hardware counters show how many instructions it does per cycle and how many cache misses there are. Few per cycle with many misses means memory. Many per cycle means it's really calculating. Then the remedy differs: another algorithm, another layout, or fewer reads."
+    k: ["!Core full or waiting?", "Instructions per cycle and misses", "Remedy depends on it"]
+    h: ["What does 100 percent processor load hide?"]
+    fu: ["Which tool shows cache misses on Linux?"]
+    m: "More RAM always helps."
+
+  tq_computer_architect_spectre_explained_simply_not:
+    c: [computer_architecture_basics]
+    d: hard
+    t: scenario
+    q: "What was Spectre about, explained simply, and why could it not be mended by an ordinary update?"
+    a: "Processors guess and calculate ahead. If the guess was wrong, the result's thrown away, but the cache keeps traces of what was read. By measuring times, someone could find out secrets that the program should never have read. That's in the design of the chip, so systems and browsers could only make it harder: barriers, less exact clocks, own processes for sites. New chips help partly. The lesson: speed-ups can have side effects that leak."
+    k: ["!Work done on a guess leaves traces in the cache", "Times betray them", "In the design, only softened"]
+    h: ["What stays behind when a guess is thrown away?"]
+    fu: ["Why did browsers make their clocks less exact?"]
+    m: "A virus that infects processors."
+
+  tq_computer_architect_call_operating_system_cost:
+    c: [computer_architecture_basics]
+    d: core
+    t: conceptual
+    q: "Why does a call to the operating system cost more than an ordinary function call?"
+    a: "The processor has to change from user to kernel mode, save the state, check the request and go back. That's some 100 nanoseconds or more against one or two. So programs collect: writing one byte 1 million times is slow, writing blocks of 64 KB quick; libraries buffer for you. If a program makes a hundred thousand calls a second, it's worth a look with strace."
+    k: ["!Change of mode, checks", "Around 100 times dearer", "Collect in buffers"]
+    h: ["How many calls do you need for 1 MB in blocks of 64 KB?"]
+    fu: ["What happens to the buffer if the program crashes?"]
+    m: "It's the same as any function."
+
+  tq_caching_and_locali_cache_everyday_words_computer:
+    c: [caching_and_locality]
+    d: intro
+    t: conceptual
+    q: "What's a cache, in everyday words and in a computer?"
+    a: "A small quick place for things you'll probably need again, as the spices beside the stove and not in the cellar. In a computer: results or copies that are dear to fetch lie somewhere near. There are caches in the processor, for files, in the browser, in front of the database. All have the same questions: what stays, what goes when it's full, and what if the original has changed?"
+    k: ["!Copies kept near", "Exists on many levels", "What stays, what goes, when old"]
+    h: ["What do you do if the shelf by the stove is full?"]
+    fu: ["Where's a cache between you and a website?"]
+    m: "A second memory for safety."
+
+  tq_caching_and_locali_hit_miss_hit_rate:
+    c: [caching_and_locality]
+    d: easy
+    t: conceptual
+    q: "What do hit, miss and hit rate mean, and how do you work out the average time?"
+    a: "Hit: it's in the cache. Miss: it has to be fetched. Rate: hits by all. With 95 percent hits at 1 nanosecond and 5 percent at 100, the average is about 6. With 99 percent it's about 2. So going from 95 to 99 makes it three times as fast, although it sounds like little: the misses count, and these fell to a fifth."
+    k: ["!Share of hits", "0.95·1 + 0.05·100 ≈ 6", "Look at the misses"]
+    h: ["How much is it at 90 percent?"]
+    fu: ["What if a miss costs 10 milliseconds?"]
+    m: "95 and 99 percent are nearly the same."
+
+  tq_caching_and_locali_cache_line_follows_programmer:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What's a cache line, and what follows from it for a programmer?"
+    a: "The processor doesn't fetch single bytes but blocks of mostly 64. So whoever reads one value gets its neighbours for free. So: put together what's used together, go through arrays in order, keep structures small. An array of numbers is far quicker to go through than a linked list with the same content, whose nodes lie anywhere. And two threads shouldn't write into the same line."
+    k: ["!64 bytes at once", "Neighbours for free", "Array beats linked list, no shared lines"]
+    h: ["How many 8-byte numbers come with one fetch?"]
+    fu: ["What does it mean for a structure of 72 bytes?"]
+    m: "The cache stores single variables."
+
+  tq_caching_and_locali_linked_list_array_both:
+    c: [caching_and_locality]
+    d: core
+    t: debugging
+    q: "A linked list and an array both hold ten million numbers. Adding up takes 10 milliseconds for one and nearly a second for the other. Which one, and why?"
+    a: "The list is slow. In the array, the numbers lie side by side: one fetch brings several, and the processor notices the pattern and fetches ahead. In the list, each node lies somewhere, and only when it's there do I know where the next is, so no fetching ahead: ten million times up to 100 nanoseconds. Both are O(n), but the constant differs by a factor of 100. If the nodes were created in order, it's less bad."
+    k: ["!List: jumps and no fetching ahead", "Array: neighbours come along", "Same O(n), other constant"]
+    h: ["How long are ten million misses of 100 nanoseconds?"]
+    fu: ["When's a linked list still right?"]
+    m: "The array, as it has to be copied."
+
+  tq_caching_and_locali_direct_mapped_set_associative:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "Direct-mapped, set-associative, fully associative: what do these mean for a processor's cache?"
+    a: "Where a memory block may lie. Direct-mapped: exactly one place, quick, but two that share it push each other out all the time. Fully associative: anywhere, no such trouble, but all places must be searched. In between, set-associative: one group of, say, eight places. That's the usual one. So a program that jumps in steps of exactly a power of two can be oddly slow, as everything falls into the same group."
+    k: ["!Where a block may lie", "One, any, or one of a few", "Conflicts with steps of powers of two"]
+    h: ["What happens if nine blocks want the same group of eight?"]
+    fu: ["How do you notice such a conflict in a program?"]
+    m: "Three brands of cache."
+
+  tq_caching_and_locali_lru_mean_bad_choice:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What does LRU mean, and when is it a bad choice?"
+    a: "Least recently used: when it's full, what hasn't been used for the longest goes. That fits mostly, since what was just used comes again. Bad when someone goes through everything once, such as a backup: it pushes out all the useful things. Or going round in a circle over 101 items with room for 100: then each one's a miss. Better ones also count how often, such as LFU, or let new things prove themselves first."
+    k: ["!Oldest use goes first", "A single scan spoils it", "Circle over a bit too much: all misses"]
+    h: ["What does a backup do to your cache?"]
+    fu: ["How would you keep hot things safe from a scan?"]
+    m: "The largest one goes first."
+
+  tq_caching_and_locali_build_lru_cache_reading:
+    c: [caching_and_locality]
+    d: core
+    t: scenario
+    q: "How would you build an LRU cache in which reading and writing both take constant time?"
+    a: "A hash table from key to node, and a doubly linked list by last use. Reading: find it by the table, move the node to the front. Writing: put it in front; if it's too full, take the last from the list and out of the table. Both always together. In Python there's OrderedDict or lru_cache, in Java LinkedHashMap. With several threads it needs a lock, since even reading changes the order."
+    k: ["!Hash table plus doubly linked list", "Move to front, remove at the end", "Reading changes too, so a lock"]
+    h: ["Why must the list be doubly linked?"]
+    fu: ["What must you remove from the table when it's full?"]
+    m: "A list sorted by time at each access."
+
+  tq_caching_and_locali_put_cache_front_slow:
+    c: [caching_and_locality]
+    d: core
+    t: debugging
+    q: "You put a cache in front of a slow function, and now users sometimes see another person's data. What went wrong?"
+    a: "The key doesn't contain everything the result depends on: the user is missing, or the language, or the rights. So the first one's answer goes to all. Everything that changes the result belongs in the key, or it's not cached. For personal things I ask if a cache is needed at all. A test: the same call with two users must give two answers. And as it's a data leak, it has to be reported."
+    k: ["!Key lacks the user", "All that affects the result goes in", "Test with two users, treat as a leak"]
+    h: ["What does the result depend on besides the number?"]
+    fu: ["What do you do right now, before the fix?"]
+    m: "The cache was too small."
+
+  tq_caching_and_locali_compulsory_capacity_conflict_misses:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What are compulsory, capacity and conflict misses?"
+    a: "Compulsory: the first time, it can't be there yet; larger lines or fetching ahead help. Capacity: more is used than fits; a larger cache or working in smaller blocks helps. Conflict: there'd be room, but too many want the same place; more places per group or another layout helps. For an application cache it's the same: first call, too small, and badly divided keys. So first find out which kind it is."
+    k: ["!First time", "Too small", "Same place wanted by too many"]
+    h: ["Which of them does a restart bring?"]
+    fu: ["Which of them does twice the size not help?"]
+    m: "Three sizes of cache."
+
+  tq_caching_and_locali_multiply_large_matrices_three:
+    c: [caching_and_locality]
+    d: core
+    t: optimisation
+    q: "You multiply two large matrices with three loops. How can you make it several times faster without changing the number of multiplications?"
+    a: "By the order and by blocks. With the order i, k, j, the inner loop goes along rows in both, so neighbours are used. With blocks of, for example, 64 by 64, three small blocks fit in the cache, and each is used many times before it's pushed out. That brings a factor of five to ten. In real life I take a library such as BLAS or NumPy, which does this and vector instructions too."
+    k: ["!Loop order along rows", "Blocks that fit in the cache", "Use a library in practice"]
+    h: ["Which index does the inner loop run over in the simple version?"]
+    fu: ["How large may a block be with 32 KB?"]
+    m: "Fewer multiplications by skipping zeros."
+
+  tq_caching_and_locali_large_should_cache_application:
+    c: [caching_and_locality]
+    d: core
+    t: scenario
+    q: "How large should a cache be for your application?"
+    a: "As large as what's used again and again, and not more. I measure the hit rate at several sizes: at first it rises quickly, then hardly. At the bend I stop. Often 20 percent of the entries bring 80 percent of the hits. Too large costs memory, and with Java long pauses. Also set a limit in bytes and not only in number, as one entry of 50 MB counts as well."
+    k: ["!Measure hit rate against size", "Stop at the bend", "Limit by bytes too"]
+    h: ["How does the curve look when doubling brings nothing?"]
+    fu: ["What happens without a limit?"]
+    m: "As large as the free memory."
+
+  tq_caching_and_locali_cache_inside_server_common:
+    c: [caching_and_locality]
+    d: core
+    t: tradeoff
+    q: "Cache inside each server, or a common one such as Redis: what speaks for each?"
+    a: "Inside: nanoseconds, no network, but each server has its own, so they differ, and after a restart it's empty. Common: about a millisecond, but all see the same, and deleting works for all. For things that seldom change and are read all the time, such as settings: inside, with a short time. For sessions or counters: common. Both together also work: a small one inside for the hottest."
+    k: ["!Inside quickest, but differs", "Common consistent, with network", "By kind of data, or both"]
+    h: ["How do you delete an entry in eight servers?"]
+    fu: ["What happens after all restart at once?"]
+    m: "Redis is always faster."
+
+  tq_caching_and_locali_after_restart_service_slow:
+    c: [caching_and_locality]
+    d: core
+    t: debugging
+    q: "After a restart, your service is slow for ten minutes, and the database nearly breaks down. Why, and what do you do?"
+    a: "The cache is empty, so every request goes to the database. Remedies: restart servers one after another and not all at once; load the most important entries before accepting traffic; let only one request at a time fetch a missing entry; keep the cache outside the process. And the database should be able to survive a cold start, at least with a limit in front. If it can't live without a cache, the cache is no longer an extra."
+    k: ["!Empty cache, all to the database", "One after another, warm up", "One request per missing entry"]
+    h: ["What does the database see in the first minute?"]
+    fu: ["What if the common cache itself fails?"]
+    m: "The program has to compile first."
+
+  tq_caching_and_locali_operating_system_page_cache:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What does the operating system's page cache do, and why is \"free\" memory on Linux nearly always small?"
+    a: "The system keeps files it's read in unused memory, so the second reading comes from RAM. If a program needs memory, it gives it up at once. So \"free\" is small, but \"available\" is large, and that's what counts. Writing goes there first too and to disk some seconds later, therefore a database calls fsync. So the second run of a measurement is faster than the first."
+    k: ["!Files stay in unused memory", "\"Available\" counts", "Written later, fsync forces it"]
+    h: ["Which number do you look at to see if memory's short?"]
+    fu: ["Why is the second run of grep faster?"]
+    m: "Something is eating my memory."
+
+  tq_caching_and_locali_design_data_layout_game:
+    c: [caching_and_locality]
+    d: hard
+    t: scenario
+    q: "How do you design a data layout for a game with 100,000 moving objects, so that updating positions is quick?"
+    a: "Not an object with 30 fields each, in which I need only the position and speed, as each fetch brings mostly useless things. Instead separate arrays: all x, all y, all speeds. Then the loop runs along tight arrays, and vector instructions work too. It's called structure of arrays. Fields that are used together stay together. It costs some readability, so only for the hot loops and after measuring."
+    k: ["!Separate arrays in place of large objects", "Only useful data in a line", "For hot loops, measured"]
+    h: ["How many bytes of an object do you really need for the update?"]
+    fu: ["When's the array of objects better?"]
+    m: "Give each object its own thread."
+
+  tq_caching_and_locali_prefetching_mean_help_harm:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What does \"prefetching\" mean, and when does it help or harm?"
+    a: "Fetching something before it's asked for. The processor notices when you go through memory in even steps and fetches ahead. The disk reads on after a piece of a file. A browser loads the next page when the mouse is over the link. It helps with a predictable pattern and spare bandwidth. It harms if the guess is wrong: useful things are pushed out, and data volume is wasted, on a phone for real money."
+    k: ["!Fetch before it's needed", "Good with predictable patterns", "Wrong guesses push out and waste"]
+    h: ["What pattern can the processor recognise?"]
+    fu: ["What would you load ahead in a photo app?"]
+    m: "The cache is filled when the computer starts."
+
+  tq_caching_and_locali_new_larger_data_set:
+    c: [caching_and_locality]
+    d: hard
+    t: debugging
+    q: "A new, larger data set makes your program ten times slower, though it's only 20 percent larger. What do you suspect?"
+    a: "A threshold. Before, the hot part just fitted into the L3 cache or into memory, now it doesn't. If it no longer fits in memory, the system swaps, and one access takes 100 microseconds in place of 100 nanoseconds. I look at swap and page faults, then at cache misses. Remedies: smaller types, only the needed columns, working in blocks. If neither's the cause, look for a query plan that's switched."
+    k: ["!Something no longer fits", "Check swapping, then misses", "Smaller data or blocks"]
+    h: ["What's 20 percent more of 15 GB with 16 GB of memory?"]
+    fu: ["How do you see that it's swapping?"]
+    m: "Ten times slower comes from 20 percent more by O(n squared)."
+
+  tq_caching_and_locali_name_three_things_not:
+    c: [caching_and_locality]
+    d: easy
+    t: scenario
+    q: "Name three things you'd not put in a cache."
+    a: "What must be exactly right at that moment, such as the balance when paying. What's hardly ever asked twice, such as rare search words, as it only takes up room. And secrets or personal things in a place that several share. Also what's quicker to compute than to look up. A cache costs something: memory, one more source of errors. So I first measure what's really slow and often."
+    k: ["!Exactly needed values", "Rarely repeated", "Personal data in shared places"]
+    h: ["How often must something be asked for so that it's worth it?"]
+    fu: ["What's in your cache that nobody ever reads?"]
+    m: "Everything can be cached."
+
+  tq_caching_and_locali_cache_coherence_mean_processor:
+    c: [caching_and_locality]
+    d: core
+    t: conceptual
+    q: "What does cache coherence mean in a processor with several cores?"
+    a: "Each core has its own L1 and L2. If core 1 changes a value of which core 2 has a copy, that copy must become invalid, or 2 calculates with something old. The hardware does this by itself with a protocol such as MESI: before writing, a core has to have the line alone. That's correct but costs time if many write to the same thing. It doesn't replace locks: count++ is still three steps."
+    k: ["!Copies in other cores become invalid", "By hardware, costs time", "No replacement for locks"]
+    h: ["What happens to a line that two cores write in turn?"]
+    fu: ["Why is count++ still wrong with two threads?"]
+    m: "All cores share all caches."
+
+  tq_caching_and_locali_function_same_input_called:
+    c: [caching_and_locality]
+    d: core
+    t: scenario
+    q: "A function with the same input is called thousands of times. When's memoisation right?"
+    a: "If it's pure, so the same input always gives the same result and nothing else happens, and if it's dearer than looking up. With recursive Fibonacci, it turns millions of calls into 40. Watch out: the store grows for ever without a limit; lists as keys don't work; if it reads the time or a file, the result gets old. In Python @lru_cache(maxsize=1000) is one line. Then measure if it helps."
+    k: ["!Pure and dear", "Limit for the store", "Not if it depends on time or files"]
+    h: ["How many calls does fib(40) need without it?"]
+    fu: ["What happens if the result is a list that somebody changes?"]
+    m: "Always, as it can only get faster."
+
+  tq_caching_and_locali_measure_large_caches_computer:
+    c: [caching_and_locality]
+    d: hard
+    t: design
+    q: "How do you measure how large the L1 and L2 caches of a computer are, using only a small program?"
+    a: "Read an array of growing size again and again, in a random order so that fetching ahead doesn't help, and measure the time per access. While it fits in L1, it's about a nanosecond. Beyond 32 or 48 KB it jumps to some four, after L2 to ten or more, after L3 to about 100. The steps in the curve are the sizes. Best with pointers that lead from one to the next, and long enough."
+    k: ["!Growing array, time per access", "Random order against prefetching", "Steps show the sizes"]
+    h: ["Why does going through in order hide the steps?"]
+    fu: ["What disturbs the measurement?"]
+    m: "Look at the size of the RAM."
+
+  tq_caching_and_locali_write_through_write_back:
+    c: [caching_and_locality]
+    d: core
+    t: tradeoff
+    q: "Write-through or write-back in your own application: a counter for views that rises 5,000 times a second. What do you choose?"
+    a: "Not writing each one to the database: collect in memory or Redis and write the sum every few seconds. That's write-back: 5,000 writes become one. The price: if it crashes, a few seconds are lost. For views that's fine; for money it isn't, and there each goes through at once. With several servers, each adds its own sum with \"+ n\" and doesn't set a total. The page may show a value that's slightly old."
+    k: ["!Collect and write the sum", "Loss at a crash is accepted", "Not for money"]
+    h: ["How many views are lost with ten seconds between writes?"]
+    fu: ["What goes wrong if two servers write the total?"]
+    m: "Write each one, a database can do that."
+
+  tq_compilation_and_in_compiler_interpreter:
+    c: [compilation_and_interpretation]
+    d: intro
+    t: conceptual
+    q: "What does a compiler do, and what does an interpreter do?"
+    a: "A compiler translates the whole program beforehand into another form, often machine code, and that runs later without it. An interpreter reads the program and carries it out at once. Compiled runs quicker and finds many errors before the start; interpreted can be tried at once. Many do both: Java and Python compile to bytecode, which a virtual machine carries out. So it's a property of the tool, not of the language."
+    k: ["!Translate first against run at once", "Speed against quick trying", "Often both together"]
+    h: ["What do you give a customer in each case?"]
+    fu: ["What's in a .pyc file?"]
+    m: "Python isn't compiled at all."
+
+  tq_compilation_and_in_steps_lie_between_file:
+    c: [compilation_and_interpretation]
+    d: easy
+    t: conceptual
+    q: "Which steps lie between a C file and a program that runs?"
+    a: "The preprocessor inserts headers and replaces macros. The compiler turns this into assembly, the assembler makes an object file from it. The linker joins the object files and libraries into one program and fills in the addresses. When starting, the loader brings it into memory with the shared libraries. So an \"undefined reference\" is an error of the linker and not of the compiler: declared, but found nowhere."
+    k: ["!Preprocess, compile, assemble, link", "Loader at the start", "Undefined reference comes from the linker"]
+    h: ["Which step complains about a missing semicolon?"]
+    fu: ["Why can one change a single file without compiling all?"]
+    m: "The compiler makes the program in one step."
+
+  tq_compilation_and_in_lexer_parser_compiler:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What do the lexer and the parser do in a compiler?"
+    a: "The lexer cuts the text into words: name, number, plus, bracket. The parser checks if they form valid sentences and builds a tree: for 1 + 2 * 3, plus at the top, with the multiplication below it, so the precedence is in the tree. Then come the meaning, such as types, and the output. The same tree is used by formatters, linters and editors. A missing bracket is found by the parser, a wrong type only later."
+    k: ["!Text to tokens", "Tokens to a tree with precedence", "Types come afterwards"]
+    h: ["What does the tree for (1 + 2) * 3 look like?"]
+    fu: ["Which other tools use such a tree?"]
+    m: "They run the program line by line."
+
+  tq_compilation_and_in_jit_compiler_program_get:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What does a JIT compiler do, and why does a program get faster in the first seconds?"
+    a: "It translates while running. At first it's interpreted, and it counts what runs often. The hot functions become machine code, and with knowledge a normal compiler doesn't have: \"here it's always been a whole number\", so it leaves out the general case. If this turns out wrong, it goes back to the slow way. So measurements need a warm-up, and short programs gain nothing by it."
+    k: ["!Translates hot parts while running", "Uses what it's seen", "Warm-up, back if the guess was wrong"]
+    h: ["What does it know that a compiler beforehand can't?"]
+    fu: ["What does this mean for a function in the cloud that lives for one second?"]
+    m: "It's a compiler that's quicker at compiling."
+
+  tq_compilation_and_in_program_works_debug_mode:
+    c: [compilation_and_interpretation]
+    d: core
+    t: debugging
+    q: "A program works in debug mode, but in the optimised build it crashes. What's your suspicion?"
+    a: "Undefined behaviour in the code, seldom the compiler: a variable without a start value, one element beyond the end, a missing lock. In debug the memory is laid out differently and often set to zero, so nothing's noticed. The optimiser assumes that such things never happen. I'd turn on the sanitizers for address, undefined and thread, and all warnings. Only at the very end do I suspect the compiler."
+    k: ["!Hidden mistake in own code", "Debug hides it", "Sanitizers and warnings"]
+    h: ["What does an uninitialised variable hold in each build?"]
+    fu: ["What if it only fails with many threads?"]
+    m: "The optimiser is broken, turn it off."
+
+  tq_compilation_and_in_undefined_behaviour_mean_example:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What does \"undefined behaviour\" mean in C, with an example?"
+    a: "The standard says nothing about what happens, so the compiler may assume that it doesn't occur. Example: x + 1 > x with a signed int. If x is the largest number, this overflows, which is undefined, so the compiler makes \"always true\" of it. A check for overflow written like that disappears. So check before: if (x < INT_MAX). Languages such as Java and Rust define such cases or stop."
+    k: ["!No rule, compiler assumes it never happens", "Signed overflow as an example", "Check before, not after"]
+    h: ["What happens to a check that relies on overflow?"]
+    fu: ["How does Java treat the overflow of an int?"]
+    m: "The program always crashes."
+
+  tq_compilation_and_in_bytecode:
+    c: [compilation_and_interpretation]
+    d: easy
+    t: conceptual
+    q: "What's bytecode, and what's the use of it?"
+    a: "Instructions for a machine that doesn't exist in hardware, only as a program, such as the JVM. One translation runs wherever there's such a machine: Windows, Linux, ARM. It's more compact and quicker to read than source text, and can be checked before running. The virtual machine interprets it or turns it into real machine code. WebAssembly is a similar idea for the browser, from C or Rust."
+    k: ["!Instructions for a virtual machine", "Runs everywhere with one", "Interpreted or compiled further"]
+    h: ["What does \"write once, run anywhere\" rely on?"]
+    fu: ["How does WebAssembly differ from JavaScript?"]
+    m: "Encrypted source code."
+
+  tq_compilation_and_in_name_things_compiler_itself:
+    c: [compilation_and_interpretation]
+    d: core
+    t: optimisation
+    q: "Name some things a compiler does by itself to make code faster."
+    a: "It calculates constants beforehand: 60 * 60 * 24 becomes 86,400. It puts small functions in place of the call. It takes out of loops what's the same each time, removes what nobody uses, keeps values in registers, and uses vector instructions. So I write clearly and leave that to it. It can't do much about a bad algorithm, about needless memory requests or a poor layout of data."
+    k: ["!Constants, inlining, moving out of loops", "Write clearly", "Doesn't replace a better algorithm"]
+    h: ["Which of these would you do by hand after all?"]
+    fu: ["How do you see what it made of your code?"]
+    m: "It turns O(n squared) into O(n)."
+
+  tq_compilation_and_in_project_takes_minutes_build:
+    c: [compilation_and_interpretation]
+    d: core
+    t: scenario
+    q: "Your C++ project takes 25 minutes to build. How do you make it quicker?"
+    a: "First measure which files and headers take the time. Then: fewer includes, forward declarations in place of headers, precompiled headers or modules; ccache so that what's unchanged isn't done again; all cores with ninja; a quicker linker such as lld or mold. In the build server, share the cache. Templates used everywhere are compiled in one place. After each step, measure again, both for a full build and for one changed file."
+    k: ["!Measure first", "Fewer headers, caches, all cores, faster linker", "Look at the build after a small change"]
+    h: ["What happens if you change a header that 500 files use?"]
+    fu: ["Which time matters more to a developer?"]
+    m: "Buy a faster computer for all."
+
+  tq_compilation_and_in_difference_between_static_dynamic:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What's the difference between static and dynamic typing, and between strong and weak?"
+    a: "Static: types are checked before running, as in Java or Go. Dynamic: values have types, and errors show when the line runs, as in Python. Strong: \"3\" + 4 gives an error, as in Python. Weak: it's converted silently, \"34\" in JavaScript. So Python is dynamic but strong. Type hints with mypy or TypeScript bring checks beforehand to dynamic languages, without changing how they run."
+    k: ["!When it's checked", "If it's silently converted", "Python: dynamic and strong"]
+    h: ["What does JavaScript make of \"3\" * 4?"]
+    fu: ["What does TypeScript check while running?"]
+    m: "Python has no types."
+
+  tq_compilation_and_in_service_container_starts_seconds:
+    c: [compilation_and_interpretation]
+    d: core
+    t: scenario
+    q: "A service in a container starts in 40 seconds, and scaling is thus too slow. It's Java. What are your options?"
+    a: "First look what the 40 seconds are: often reading in classes, building up the framework, database migration, waiting for others. Leave out what's not needed at the start. Class data sharing keeps classes ready. Compile ahead with GraalVM: starts in a tenth of a second or so and needs less memory, but reflection has to be declared, builds take minutes, and long-running peak speed may be lower. Or keep a few spare ones running."
+    k: ["!Measure what takes the time", "Class data sharing, native image", "Drawbacks: reflection, build time"]
+    h: ["What does it do in the first ten seconds?"]
+    fu: ["What's cheaper: two spare ones or a conversion?"]
+    m: "Java always needs 40 seconds."
+
+  tq_compilation_and_in_computer_program_starts_server:
+    c: [compilation_and_interpretation]
+    d: hard
+    t: debugging
+    q: "On your computer the program starts, on the server it says \"version GLIBC_2.38 not found\". What's happened, and what do you do?"
+    a: "It was built on a newer system and expects functions that the server's older C library doesn't have. Newer ones run old programs, but not the other way. So: build on the oldest system that it has to run on, best in a container that equals the server. Or link statically, for example with musl, or deliver the container with everything. Replacing glibc by hand on the server is dangerous, as everything there depends on it."
+    k: ["!Built against a newer library", "Build on the oldest target or in a container", "Never swap glibc on the server"]
+    h: ["In which direction is it compatible?"]
+    fu: ["How do you see which libraries a program needs?"]
+    m: "Copy the file from my computer to /lib."
+
+  tq_compilation_and_in_difference_between_cross_compiling:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What's the difference between \"cross-compiling\" and running in an emulator?"
+    a: "Cross-compiling: on my x86 computer I create a program for ARM; it doesn't run here, but the building is quick. Emulation: a program such as QEMU plays the other processor, so I can also run it here, but often ten times slower. For container images for two kinds, both exist: with Go it's just GOARCH=arm64; with Python packages with C, one emulates or uses a real ARM machine. Tests should run on the real one at least once."
+    k: ["!Build for another machine", "Emulate to run it", "Tests on the real thing"]
+    h: ["Why can't you start the result here?"]
+    fu: ["What makes cross-compiling with C libraries hard?"]
+    m: "It's the same, only the name differs."
+
+  tq_compilation_and_in_build_green_computer_server:
+    c: [compilation_and_interpretation]
+    d: core
+    t: debugging
+    q: "The build is green on your computer, on the server it fails with \"cannot find symbol\", though the file is there. What might it be?"
+    a: "Case: Windows and mostly macOS don't distinguish user.java from User.java, Linux does. Or an old result on my disk hides that something's missing: a clean build shows it. Or the file isn't in Git, because .gitignore takes it out. Or other versions of the compiler or a library. I clone the repository anew into an empty folder and build there: then I see what the server sees."
+    k: ["!Upper and lower case", "Old results locally", "Not committed, clean clone shows it"]
+    h: ["What does git status say about ignored files?"]
+    fu: ["How do you see which version the server uses?"]
+    m: "The server's too slow."
+
+  tq_compilation_and_in_python_small_command_line:
+    c: [compilation_and_interpretation]
+    d: core
+    t: tradeoff
+    q: "Go or Python for a small command-line tool that 200 colleagues will use. What do you consider?"
+    a: "Handing it out: Go makes one file for each system, copy and done. With Python, everybody needs the right version and the packages; pipx or a packed file helps. Start: Go in milliseconds, Python in a few hundred with many imports. Writing: Python's quicker if you know it, and good with data. If only my team uses it, Python; with 200 on three systems, Go. And who'll look after it later?"
+    k: ["!One file against an environment", "Start time", "Who maintains it"]
+    h: ["What does a colleague have to do to install it?"]
+    fu: ["What if it needs a Python library for data?"]
+    m: "Python, since it's interpreted and thus runs everywhere."
+
+  tq_compilation_and_in_linker_functions_same_name:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What does the linker do about two functions with the same name in two files?"
+    a: "In C, it reports \"multiple definition\" if both are visible from outside. Static ones stay within their file, so no clash. In C++ names contain the parameter types and the namespace, so print(int) and print(double) are different. With shared libraries it's more dangerous: the first found wins silently, and one library may call another's function. So give them prefixes or namespaces, and only show what others need."
+    k: ["!Error with two visible ones", "static and namespaces avoid it", "Shared libraries: first one wins silently"]
+    h: ["What does \"static\" before a function do in C?"]
+    fu: ["Why do C++ names look so odd in error messages?"]
+    m: "It takes the quicker one."
+
+  tq_compilation_and_in_run_rules_customers_write:
+    c: [compilation_and_interpretation]
+    d: hard
+    t: scenario
+    q: "You have to run rules that customers write themselves, such as \"price > 100 and country is IN\". How do you do this?"
+    a: "Never eval: that'd be foreign code in my server. A small language of my own: the parser makes a tree with only allowed parts, comparisons, and, or, known fields. Then I check the tree and walk it to get the result. Limits on length and depth. Ready-made ones exist, such as CEL or JSONLogic, and I'd look at these first. Errors are shown while writing, with the place. If it's run often, keep the tree."
+    k: ["!No eval", "Tree with only allowed parts", "Ready-made language, limits"]
+    h: ["What could a customer do with eval?"]
+    fu: ["How do you tell them that a field's name is wrong?"]
+    m: "eval, with a list of forbidden words."
+
+  tq_compilation_and_in_garbage_collected_being_compiled:
+    c: [compilation_and_interpretation]
+    d: core
+    t: conceptual
+    q: "What does \"garbage collected\" have to do with being compiled?"
+    a: "Nothing directly. Go is compiled to machine code and has a garbage collector; it's built into each program. Java has one in the virtual machine. C is compiled without one, Rust compiled and decides at compile time when something's freed. Python counts references. So there are two questions: how does the program get to run, and who tidies up the memory? Both affect start, speed and pauses."
+    k: ["!Two separate questions", "Go: compiled with collector", "Rust: decided at compile time"]
+    h: ["What's in a Go program besides your code?"]
+    fu: ["How does Rust know when to free something?"]
+    m: "Only interpreted languages have one."
+
+  tq_compilation_and_in_read_compiler_output_errors:
+    c: [compilation_and_interpretation]
+    d: easy
+    t: scenario
+    q: "How do you read a compiler's output with 200 errors?"
+    a: "From the top: the first real one often causes the rest, for example a missing bracket or import. Correct it, build again, and often 180 are gone. I read the text to the end, as modern compilers say what they expected and where. With templates the interesting line is often \"required from here\" with my own file. If I don't understand it, I make the smallest example. And I build often, so there never are 200."
+    k: ["!First error first", "Build again after each", "Build in small steps"]
+    h: ["Why does a missing bracket cause 50 errors?"]
+    fu: ["What do you do if the line shown looks right?"]
+    m: "Begin with the last, it's the newest."
+
+  tq_compilation_and_in_python_loop_ten_million:
+    c: [compilation_and_interpretation]
+    d: core
+    t: optimisation
+    q: "In Python, a loop over ten million numbers takes a second or more, and NumPy does it in ten milliseconds. Why?"
+    a: "Python's loop reads bytecode for each step, looks up the type, creates number objects, counts references. NumPy goes once into compiled C code, where the numbers lie tightly together with one type, and uses vector instructions. So: formulate for whole arrays and not in a loop. If that's not possible, Numba compiles the function. But for a hundred numbers, the overhead of NumPy is larger than the gain."
+    k: ["!Overhead at each step", "Once into C with tight data", "Whole arrays, or Numba"]
+    h: ["What does Python do for one single addition?"]
+    fu: ["When is NumPy slower than a list?"]
+    m: "NumPy uses the graphics card."
+
+  tq_compilation_and_in_tail_call_optimisation_should:
+    c: [compilation_and_interpretation]
+    d: hard
+    t: conceptual
+    q: "What's \"tail call optimisation\", and why should you not count on it?"
+    a: "If a function's last act is a call, its own frame is no longer needed, and the compiler can jump in place of calling. So a recursion runs in constant stack, like a loop. Scheme guarantees it, C compilers mostly do it when optimising, Java and Python don't. \"return n * f(n-1)\" isn't a tail call, since it multiplies afterwards. In Python it ends after about 1,000 levels. So I write a loop there."
+    k: ["!Last act is the call: reuse the frame", "Not in Java or Python", "n * f(n-1) isn't one"]
+    h: ["What's still to be done after f(n-1) comes back?"]
+    fu: ["How do you turn factorial into a tail call?"]
+    m: "Every recursion is turned into a loop."
+
+  tq_compilation_and_in_transpiler_web_projects:
+    c: [compilation_and_interpretation]
+    d: core
+    t: scenario
+    q: "What's a transpiler, and why do web projects use one?"
+    a: "It translates from one high-level language to another: TypeScript to JavaScript, new JavaScript to older for old browsers. So one can use new language features before everyone has them. With it come bundling and shrinking. The browser then runs something other than I've written, so source maps are needed for searching for errors. If all my users have new browsers, less translating makes the files smaller."
+    k: ["!High-level to high-level", "New features for old browsers", "Source maps for searching errors"]
+    h: ["What does the browser get to see of your TypeScript?"]
+    fu: ["How do you decide which browsers to support?"]
+    m: "A program that translates English into code."
+
+  tq_compilation_and_in_build_same_source_gives:
+    c: [compilation_and_interpretation]
+    d: hard
+    t: debugging
+    q: "A build with the same source gives another file each time. Why's that a problem, and where does it come from?"
+    a: "You can't check if the program really came from this source, caches don't work, and a comparison shows false differences. It comes from times and paths written into it, from the random order of files or hash tables, from versions that aren't fixed. Remedies: fixed versions with hashes, a fixed time through SOURCE_DATE_EPOCH, sorted lists, building in a container. Test: build twice in different folders and compare the hashes."
+    k: ["!Origin can't be checked, caches fail", "Times, paths, order, versions", "Build twice and compare"]
+    h: ["What did you put into the file that has nothing to do with the source?"]
+    fu: ["Who might want to check your build?"]
+    m: "Each build is unique, that's normal."
+
+  tq_compilation_and_in_customer_wants_program_without:
+    c: [compilation_and_interpretation]
+    d: core
+    t: tradeoff
+    q: "A customer wants the program without the source being readable. What do you tell them about Java, Python and C++?"
+    a: "Bytecode of Java and Python can be turned back into readable code nearly completely; tools that mix up names only make it more tiresome. From C++ you get assembly, which experts read, but slowly. So nothing that runs with the customer is secret, least of all passwords or keys in it. What's really secret stays on my server and is offered as a service. The rest is protected by contract and licence."
+    k: ["!Bytecode is easy to turn back", "Machine code harder, not impossible", "Secrets belong on the server"]
+    h: ["What does \"strings program.exe\" show?"]
+    fu: ["Which part's really worth protecting?"]
+    m: "Compiled means secret."
+
+  tq_compilation_and_in_start_script_stops_after:
+    c: [compilation_and_interpretation]
+    d: easy
+    t: scenario
+    q: "You start a script, and it stops after 20 minutes with a name error in the last line. How do you avoid this?"
+    a: "In Python, an unknown name is noticed only when the line runs. So a checker before: ruff or mypy finds it in a second. A run with ten rows before the one with ten million. Save results along the way, so that not everything is lost. And a small test for the last part, the one that writes. In a compiled language this error couldn't happen, but a missing folder could just as well."
+    k: ["!Only noticed at that line", "Checker and a small run first", "Save intermediate results"]
+    h: ["What could you have found out with ten rows?"]
+    fu: ["Which errors does no checker find?"]
+    m: "That's how scripts are, start it again."
+
+  tq_hashing_internals_hash_function_must_always:
+    c: [hashing_internals]
+    d: intro
+    t: conceptual
+    q: "What does a hash function do, and what must always hold?"
+    a: "It makes a number of fixed size from any input: from a whole book or one letter, always 64 bits, for example. The same input always gives the same value. Different ones should mostly give different values, but can't always, as there are more inputs than values. A small change should change everything. For a table, it must be quick. For passwords and signatures there are extra demands."
+    k: ["!Any input to a fixed size", "Same input, same value", "Collisions can't be avoided"]
+    h: ["Why must two inputs share a value sometime?"]
+    fu: ["What would a bad hash function look like?"]
+    m: "It encrypts the text."
+
+  tq_hashing_internals_hash_table_find_entry:
+    c: [hashing_internals]
+    d: easy
+    t: conceptual
+    q: "How does a hash table find an entry so quickly?"
+    a: "From the key it calculates a hash, and from that the number of a slot, for example the rest after dividing by the number of slots. It looks there straight away and doesn't search. There it compares the key itself, since another could have the same slot. So on average it takes the same time with ten entries as with ten million. It has no order, and \"all from A to C\" can't be answered quickly."
+    k: ["!Hash to slot number", "Compare the key too", "Constant on average, no order"]
+    h: ["Why must the key be stored as well?"]
+    fu: ["What's slow in a hash table?"]
+    m: "It sorts the keys and halves."
+
+  tq_hashing_internals_chaining_open_addressing:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What are chaining and open addressing?"
+    a: "Two ways of dealing with collisions. Chaining: each slot has a list, into which all with the same slot go. Simple, and it copes with being overfull. Open addressing: if the slot's taken, take the next free one by a rule, all in one array. That's better for the cache, since neighbours come along, but it gets slow above 70 to 80 percent full, and deleting needs a mark. Python's dict uses the second, Java's HashMap the first."
+    k: ["!List per slot", "Next free slot", "Cache against tolerance of filling"]
+    h: ["What happens when you delete with the second way?"]
+    fu: ["Why does it get slow when nearly full?"]
+    m: "With a collision the old entry is overwritten."
+
+  tq_hashing_internals_load_factor_happens_exceeded:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What's the load factor, and what happens when it's exceeded?"
+    a: "Entries divided by slots. In Java's HashMap 0.75: with 16 slots, it grows when the 13th entry arrives. Then a table twice as large is created and everything's put in anew, as the slot depends on the size. That one insertion is dear, but spread over all it stays constant on average. If you know that a million are coming, give the size at the start, 1.34 million or more."
+    k: ["!Entries by slots", "Double and redistribute", "Dear once, constant on average"]
+    h: ["How many times does it double from 16 to a million entries?"]
+    fu: ["When is that one slow insertion a problem?"]
+    m: "Then nothing more goes in."
+
+  tq_hashing_internals_among_many_people_probably:
+    c: [hashing_internals]
+    d: core
+    t: scenario
+    q: "Among how many people do two probably share a birthday, and what does this have to do with hashing?"
+    a: "With just 23, it's over 50 percent. The reason: it's the number of pairs that counts, 253. With hashes it's the same: collisions come at about the square root of the number of values. With 32 bits, that's around 77,000 entries for 50 percent, and not thousands of millions. With 64 bits about 5 thousand million, with 128 practically never. So don't use a 32-bit hash as a unique number."
+    k: ["!23 people, by pairs", "Square root of the number of values", "32 bits: about 77,000"]
+    h: ["How many pairs are there with 23 people?"]
+    fu: ["What size would you take for a thousand million files?"]
+    m: "With 32 bits you need two thousand million for a collision."
+
+  tq_hashing_internals_put_object_hashset_change:
+    c: [hashing_internals]
+    d: core
+    t: debugging
+    q: "You put an object in a HashSet, change its name, and now contains() says it isn't in there. Why?"
+    a: "The hash was calculated from the old name, and the object lies in that slot. Now the new name leads to another slot, and nothing's there. The object is in the set and can't be found or removed. So keys mustn't change: use final fields, or only a number that never changes in equals and hashCode. Python doesn't allow lists as keys at all for this reason. If it has to change: take it out, change, put in."
+    k: ["!Hash from the old value", "Lies in the wrong slot", "Keys must not change"]
+    h: ["In which slot does contains() look?"]
+    fu: ["How do you get it out again?"]
+    m: "HashSet makes a copy."
+
+  tq_hashing_internals_written_equals_java_but:
+    c: [hashing_internals]
+    d: core
+    t: debugging
+    q: "You've written equals() in Java but not hashCode(). What happens?"
+    a: "Two equal objects have different hashes, as the default comes from the object itself. The HashMap looks in another slot and doesn't find the equal one: the same customer is in it twice. The rule: whoever's equal must have the same hash. The other way isn't demanded. So always write both, from the same fields, or use a record, which does it by itself. The compiler doesn't complain, but linters do."
+    k: ["!Equal ones land in different slots", "Equal means same hash", "Both from the same fields, or a record"]
+    h: ["Is it allowed for two different ones to have the same hash?"]
+    fu: ["What if hashCode always returns 1?"]
+    m: "Nothing, equals is enough."
+
+  tq_hashing_internals_every_key_same_hash:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What if every key has the same hash?"
+    a: "All lie in one slot, and each search goes through all: O(n) in place of O(1). It's still correct, just slow. Java turns long lists in a slot into a tree, so O(log n), if the keys can be compared. An attacker can bring it about on purpose, by sending thousands of parameters with the same hash. So languages such as Python mix a secret random number, new at each start, into the hashes of strings."
+    k: ["!Correct but O(n)", "Tree in Java", "Attack, therefore a random seed"]
+    h: ["How long do 100,000 insertions take then?"]
+    fu: ["Why does the order of a set of strings differ between two runs in Python?"]
+    m: "Then only one entry can be stored."
+
+  tq_hashing_internals_demands_cryptographic_hash_such:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What are the demands on a cryptographic hash such as SHA-256, compared with one for a table?"
+    a: "No one may find an input for a given hash, nor a second one with the same hash, nor any two that collide. That takes more calculating. A table needs only speed and even spreading; whoever finds a collision there gains nothing much. MD5 and SHA-1 no longer meet this: collisions have been made for both. For checking a download against transmission errors, MD5 still does; against forgery it doesn't."
+    k: ["!Not reversible, no second input, no collisions", "Slower than table hashes", "MD5 and SHA-1 broken"]
+    h: ["What could someone do with two contracts with the same hash?"]
+    fu: ["When may you still use MD5?"]
+    m: "SHA-256 can be decrypted with the key."
+
+  tq_hashing_internals_find_duplicates_among_million:
+    c: [hashing_internals]
+    d: core
+    t: scenario
+    q: "How do you find duplicates among a million photos without comparing each with each?"
+    a: "First by size: only equal ones can be the same. Then a hash of the content, and group by it. A million hashes in place of 500 thousand million comparisons. With SHA-256, the same hash practically means the same file; with a short one, compare the bytes too. Photos that only look the same, smaller or stored anew, have quite different hashes. For those there are perceptual hashes, where similar pictures get similar values."
+    k: ["!Group by size, then by hash", "Comparison of all pairs avoided", "Similar pictures need a perceptual hash"]
+    h: ["How many pairs do a million photos have?"]
+    fu: ["What does one changed pixel do to SHA-256?"]
+    m: "Compare the file names."
+
+  tq_hashing_internals_consistent_hashing_problem_solve:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What's consistent hashing, and which problem does it solve?"
+    a: "With \"hash modulo number of servers\", nearly every key moves when one server's added: from four to five, 80 percent. With consistent hashing, servers and keys lie on a ring, and a key belongs to the next server along the ring. If a fifth comes, only about a fifth moves. So that they're evenly loaded, each server gets a hundred or more points on the ring. Used in caches and distributed databases."
+    k: ["!Modulo moves almost all", "Ring: only a share moves", "Several points per server"]
+    h: ["What happens to the keys of a server that fails?"]
+    fu: ["Why does each server get several points?"]
+    m: "A hash that always stays the same."
+
+  tq_hashing_internals_bloom_filter:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What's a Bloom filter?"
+    a: "A bit array that says \"certainly not in it\" or \"probably in it\". When putting in, several hashes each set one bit; when asking, all must be set. For one percent of false alarms you need about ten bits per entry, no matter how long it is. Databases use it to avoid needless reads, browsers for lists of harmful pages. You can't list the contents nor take something out simply."
+    k: ["!\"Certainly not\" or \"probably\"", "Several hashes set bits", "About 10 bits per entry for 1 percent"]
+    h: ["Can it say \"not in it\" wrongly?"]
+    fu: ["Why can't you simply set bits back to zero?"]
+    m: "A filter for harmful words."
+
+  tq_hashing_internals_order_entries_hash_map:
+    c: [hashing_internals]
+    d: core
+    t: scenario
+    q: "Why's the order of entries in a hash map not something to rely on?"
+    a: "It depends on the hash and the size of the table, so it changes when growing, between versions and in Go even on purpose at each run. A test that passes by chance fails later. If I need order: sorted when printing, a tree map for sorted keys, or a linked map for the order of insertion. Python's dict has kept the insertion order since 3.7, by promise, but its sets don't."
+    k: ["!Depends on hash and size", "Sort, tree or linked map", "Python's dict keeps order, sets don't"]
+    h: ["Why does Go mix the order on purpose?"]
+    fu: ["What happens to a test that compares printed maps?"]
+    m: "It's always alphabetical."
+
+  tq_hashing_internals_hash_table_balanced_tree:
+    c: [hashing_internals]
+    d: core
+    t: tradeoff
+    q: "Hash table or balanced tree: how do you choose?"
+    a: "Only looking up by exact key: hash table, on average constant. If I need order, \"from to\", the smallest, the next: tree, O(log n), which with a million is 20 steps. A tree has no bad surprise when growing, and none by bad hashes. A hash table needs a good hash, a tree only a comparison. In databases it's the same choice, and there B-trees are nearly always taken, since ranges are so frequent."
+    k: ["!Exact key: hash", "Order and ranges: tree", "20 steps for a million"]
+    h: ["Which question can't a hash table answer?"]
+    fu: ["When is the one slow insertion a problem?"]
+    m: "A tree is always slower, so never."
+
+  tq_hashing_internals_servers_divide_work_hash:
+    c: [hashing_internals]
+    d: core
+    t: debugging
+    q: "Two servers divide work by hash(name) % 8 in Python, but don't agree on who does what. Why?"
+    a: "Python mixes a random number into the hash of strings, new for each process. So the same name gives different values on each server, and even after a restart. That's a protection against attacks and not meant for storing or exchange. For this I take a fixed function: int(hashlib.sha256(name.encode()).hexdigest(), 16) % 8, or crc32. Also agree on the encoding and on upper and lower case."
+    k: ["!hash() of strings differs per process", "Use a fixed function", "Agree on the encoding"]
+    h: ["What happens after a restart with stored values?"]
+    fu: ["Why does it work with whole numbers?"]
+    m: "The servers' clocks differ."
+
+  tq_hashing_internals_rolling_hash_useful:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What's a rolling hash, and where is it useful?"
+    a: "A hash of a window that can be moved on cheaply: take out the left character, add the right one, without calculating everything anew. So one finds a pattern of length m in a text in O(n + m) on average (Rabin-Karp): only when the hash is the same are the letters compared. Backup programs use it to cut files at places that depend on the content, so an inserted letter doesn't shift all the blocks."
+    k: ["!Move the window cheaply", "Compare only with equal hash", "Cutting files by content in backups"]
+    h: ["What do you do when the hash is the same?"]
+    fu: ["What happens to fixed blocks if you insert one letter in front?"]
+    m: "A hash that changes each second."
+
+  tq_hashing_internals_git_hashes_follows:
+    c: [hashing_internals]
+    d: core
+    t: scenario
+    q: "How does Git use hashes, and what follows from it?"
+    a: "Each file content, folder and commit gets its hash as its name. The same content is stored once, no matter how many files have it. A commit contains the hash of its folder and of its parent, so a change far back would change all later hashes: forging would be noticed. Comparing two folders is quick, as the same hash means the same content. Git is moving from SHA-1 to SHA-256, as collisions exist for SHA-1."
+    k: ["!Content determines the name", "Chain makes changes visible", "Same content stored once"]
+    h: ["What changes if you reword an old commit's message?"]
+    fu: ["How does Git see quickly that two folders are equal?"]
+    m: "As a password for the repository."
+
+  tq_hashing_internals_need_hash_key_several:
+    c: [hashing_internals]
+    d: hard
+    t: scenario
+    q: "You need a hash for a key of several fields, such as x and y of a point. What do you watch out for?"
+    a: "Simply adding is bad: (1,2) and (2,1) and (0,3) are all the same. Multiplying by an odd number and adding, 31 * x + y, is better, or use the language's ready-made one: Objects.hash, hash((x, y)). Joining texts needs a separator: \"ab\"+\"c\" and \"a\"+\"bc\" are the same without it. All fields that count for being equal belong in, and no others. For a grid with small numbers, x * width + y has no collisions at all."
+    k: ["!Not just adding", "Separator when joining texts", "Same fields as for equality"]
+    h: ["What do (\"ab\",\"c\") and (\"a\",\"bc\") give when joined?"]
+    fu: ["When does x * width + y work without collisions?"]
+    m: "x XOR y is always good."
+
+  tq_hashing_internals_checksum_such_crc32_cryptographic:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What does a checksum such as CRC32 do that a cryptographic hash isn't needed for, and what can't it do?"
+    a: "It finds chance errors: flipped bits on the line or on disk. It's very quick, often in hardware, and only four bytes long. It doesn't protect against intent: whoever changes the content can work out the CRC anew, or even choose the change so that it stays the same. ZIP, Ethernet and PNG use it. For \"nobody has changed it\" you need a hash from a safe source or a signature with a key."
+    k: ["!Finds chance errors, quick", "No protection against intent", "For that, key or signature"]
+    h: ["Who could also change the checksum?"]
+    fu: ["Where does a CRC sit in a network packet?"]
+    m: "CRC32 is a weak encryption."
+
+  tq_hashing_internals_map_program_holds_million:
+    c: [hashing_internals]
+    d: hard
+    t: debugging
+    q: "A map in your program holds a million entries, each with a small key and a number, and takes 100 MB. The data itself is 16 MB. Where's the rest?"
+    a: "In the overhead: with chaining in Java, each entry is an object with a header, hash, pointers to key, value and next, and key and value are objects themselves. Then the array of slots, a quarter or more empty. So 80 to 100 bytes for 16 of content. Remedies: maps for primitive types, such as fastutil, two sorted arrays with binary search if nothing changes, or a more compact key. First measure if it matters."
+    k: ["!Objects, pointers and empty slots", "80 to 100 bytes per entry", "Primitive maps or sorted arrays"]
+    h: ["How many objects are there per entry?"]
+    fu: ["When are two sorted arrays better?"]
+    m: "The map has a leak."
+
+  tq_hashing_internals_bad_store_phone_numbers:
+    c: [hashing_internals]
+    d: easy
+    t: scenario
+    q: "Why's it bad to store phone numbers \"anonymously\" as a SHA-256 hash?"
+    a: "There are too few of them: an Indian mobile number has ten digits, so at most ten thousand million, and a graphics card tries all of them within seconds or minutes. So the hash can be turned back by trying. With a secret key, HMAC, it can't be done without the key, but whoever has it can. Truly anonymous is only what no longer leads to a person at all. By law, such hashes remain personal data."
+    k: ["!Few possible inputs, all can be tried", "HMAC with a secret key helps", "Still personal data"]
+    h: ["How many ten-digit numbers are there?"]
+    fu: ["Why does it work with long random values?"]
+    m: "SHA-256 can't be reversed, so it's safe."
+
+  tq_hashing_internals_cache_key_hash_long:
+    c: [hashing_internals]
+    d: hard
+    t: tradeoff
+    q: "For a cache key you hash long texts. xxHash, MD5 or SHA-256?"
+    a: "If nobody can harm me with a collision, the quickest: xxHash with 128 bits, many gigabytes a second. If the texts come from strangers and a false hit would show someone else's content, a cryptographic one: SHA-256, or BLAKE3, which is quick as well. I don't take MD5: it's broken and not even especially quick. For texts of a few kilobytes, the difference is microseconds, so in doubt the safe one."
+    k: ["!Quick if harmless", "Cryptographic with foreign input", "Difference tiny with short texts"]
+    h: ["What would someone gain by a collision in your cache?"]
+    fu: ["How long are 5 KB at 500 MB a second?"]
+    m: "MD5, as it's the best known."
+
+  tq_hashing_internals_build_counter_hundred_most:
+    c: [hashing_internals]
+    d: core
+    t: design
+    q: "How would you build a counter for the hundred most frequent words in a text of 1 terabyte?"
+    a: "Read in pieces and count in a hash table; there are perhaps some ten million different words, which fit in memory. Then the hundred largest with a small heap, without sorting all. On several machines: divide the words by hash, so that each word is counted by just one, and then join their top hundreds. If there were too many different ones, a count-min sketch gives estimates in fixed memory. I'd first try with 1 GB."
+    k: ["!Hash table, then heap", "Several machines: divide by hash", "Sketch if memory isn't enough"]
+    h: ["Why must one word always go to the same machine?"]
+    fu: ["What happens to \"Word\" and \"word\"?"]
+    m: "Sort the terabyte."

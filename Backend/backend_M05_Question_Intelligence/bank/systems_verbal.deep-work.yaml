@@ -1,0 +1,957 @@
+# =============================================================================
+#  DEEP BANK: Computer systems and practice, work (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: systems_verbal
+provenance: generated
+items:
+  tq_sdlc_and_agile_usual_phases_software_project:
+    c: [sdlc_and_agile]
+    d: intro
+    t: conceptual
+    f: "phases of the lifecycle"
+    q: "What are the usual phases of a software project, from the idea to the end?"
+    a: "Finding out what's needed, designing, building, testing, releasing, and then running and changing it for years. At the end comes switching it off, which many forget. In practice these aren't done once in a row but again and again in small rounds. The longest and dearest phase is mostly the running and changing, so it pays to build with that in mind."
+    k: ["!Requirements, design, build, test, release, run", "Repeated in small rounds", "Running and changing takes longest"]
+    h: ["What happens after the first release?"]
+    fu: ["Which phase do people underestimate most?"]
+    m: "The project ends with the release."
+
+  tq_sdlc_and_agile_main_weakness_waterfall_way:
+    c: [sdlc_and_agile]
+    d: intro
+    t: conceptual
+    f: "phases of the lifecycle"
+    q: "What's the main weakness of the waterfall way of working, and when is it still fine?"
+    a: "You see the product only at the end, so a mistake in the requirements is found when it's dearest to fix. It fits where the needs are really fixed and changes are very expensive, such as software for a medical device or a tender with a fixed specification. Even there, early trials of risky parts help. For an app whose users you don't know yet, it's the wrong choice."
+    k: ["!Mistakes found late", "Fine with fixed needs and dear changes", "Wrong for unknown needs"]
+    h: ["When does the customer first see something?"]
+    fu: ["How would you add early feedback to such a project?"]
+    m: "Waterfall is old, so it's always wrong."
+
+  tq_sdlc_and_agile_difference_between_scrum_kanban:
+    c: [sdlc_and_agile]
+    d: easy
+    t: conceptual
+    f: "agile and scrum"
+    q: "What's the difference between Scrum and Kanban?"
+    a: "Scrum works in fixed rounds of one to four weeks, with a goal, set meetings and roles. Kanban has no rounds: work flows across a board, and the number of things in progress in each column is limited. Scrum suits building a product in steps; Kanban suits work that arrives by itself, such as support. Many teams mix: a board with limits and a review every two weeks."
+    k: ["!Fixed rounds against steady flow", "Limit on work in progress", "Scrum for products, Kanban for arriving work"]
+    h: ["What does the limit on a column do?"]
+    fu: ["What would you choose for a support team?"]
+    m: "Kanban is Scrum without discipline."
+
+  tq_sdlc_and_agile_limit_work_progress_make:
+    c: [sdlc_and_agile]
+    d: easy
+    t: conceptual
+    f: "agile and scrum"
+    q: "Why does a limit on \"work in progress\" make a team faster, although people sometimes wait?"
+    a: "With ten things begun at once, each lies around most of the time, and people lose time switching. With three, each is done sooner and is of use sooner. If someone's free and the column's full, they help to finish something, such as reviewing. So the limit shows where things are stuck. What counts isn't how busy people are, but how quickly a thing goes from start to finish."
+    k: ["!Fewer begun things finish sooner", "Less switching", "Shows the bottleneck, people help finish"]
+    h: ["What does someone do who's free when the column's full?"]
+    fu: ["How do you find the right number?"]
+    m: "It keeps people from being lazy."
+
+  tq_sdlc_and_agile_daily_stand_takes_minutes:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "agile and scrum"
+    q: "Your daily stand-up takes 40 minutes, and most people look at their phones. What would you change?"
+    a: "It should take ten minutes and answer: what stops us from reaching the goal? We go along the board from right to left, by task and not by person. Discussions of two people go on afterwards with only those two. No report to the manager. If there's nothing to agree, a written note is enough. After two weeks I'd ask the team if it helps."
+    k: ["!Short, about obstacles to the goal", "By task on the board", "Discussions afterwards in small groups"]
+    h: ["Who's the stand-up for?"]
+    fu: ["What do you do if the manager wants a report?"]
+    m: "Do it only once a week."
+
+  tq_sdlc_and_agile_story_points_teams_instead:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "estimating and planning"
+    q: "What are story points, and why do teams use them instead of hours?"
+    a: "A comparison of size: this one's about twice as big as that one. People compare better than they guess hours, and a quick and a slow person can agree on the size. After a few rounds you see how many points the team manages, and that gives a forecast. They're no measure of a person and can't be compared between teams. If a boss rewards points, the numbers grow and the work doesn't."
+    k: ["!Relative size", "Forecast from past rounds", "Not for judging people or teams"]
+    h: ["Which is easier to say: \"six hours\" or \"twice as much as that\"?"]
+    fu: ["What happens if a boss rewards points?"]
+    m: "One point is one day."
+
+  tq_sdlc_and_agile_said_three_days_day:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "estimating and planning"
+    q: "You said \"three days\", and on day two you see it'll be eight. What do you do?"
+    a: "Say so at once, not on day three: what I found, what the new estimate is and how sure I am. And offer choices: a smaller version by the old date, someone to help, or the later date. Then others can still plan. Afterwards I look at why: was it the old code or something not asked? Late news is what annoys people, seldom the news itself."
+    k: ["!Say it at once", "New estimate with choices", "Learn why it was off"]
+    h: ["Who's planned something on the basis of your three days?"]
+    fu: ["How do you keep it from happening the next time?"]
+    m: "Work nights and say nothing."
+
+  tq_sdlc_and_agile_estimate_piece_work_never:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "estimating and planning"
+    q: "How do you estimate a piece of work that you've never done before?"
+    a: "I don't guess the whole. First a short trial with a fixed limit, say two days, that answers the riskiest question, such as \"can this library read our files?\". Then I split the work into pieces of a day or two and give a range: five to twelve days, and what the twelve would come from. As I learn, the range gets narrower, and I report that. A single number would sound surer than I am."
+    k: ["!Short trial for the biggest risk", "Split into small pieces", "Range with reasons"]
+    h: ["What do you know after two days that you don't know now?"]
+    fu: ["What do you say if the boss wants one number?"]
+    m: "Double your first guess."
+
+  tq_sdlc_and_agile_team_finishes_all_points:
+    c: [sdlc_and_agile]
+    d: core
+    t: debugging
+    f: "agile and scrum"
+    q: "A team finishes all its points every sprint, but users are unhappy. What's going wrong?"
+    a: "They're measuring output, not effect. The points say how much was built, not if it helped anybody. I'd give each sprint a goal from the user's side, such as \"a new user finds a job in five minutes\", and look afterwards whether that's so. Show it to real users at the review. And ask which of the last ten features are used at all. Fewer things that work are better."
+    k: ["!Output isn't effect", "Goal from the user's side", "Real users and usage figures"]
+    h: ["Who sees the product at your review?"]
+    fu: ["How would you measure if a feature helped?"]
+    m: "The team should finish more points."
+
+  tq_sdlc_and_agile_developer_says_task_done:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "definition of done"
+    q: "A developer says a task is \"done\", but it's not tested, not described and not live. How do you deal with this as a team?"
+    a: "Agree what done means, short and visible: works for the agreed cases, tested, reviewed, live or ready to be, someone can support it. On the board only that counts as done. Not to blame the one person: until now, no one had said it. If this makes tasks too large, cut them smaller. The list is looked at every few months, since rules nobody keeps harm."
+    k: ["!Agreed, visible list", "Only that counts as done", "Smaller tasks in place of a weaker rule"]
+    h: ["What does the user get from code that isn't live?"]
+    fu: ["What would be on your list?"]
+    m: "Each decides for themselves when it's done."
+
+  tq_sdlc_and_agile_good_user_story_look:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "phases of the lifecycle"
+    q: "What does a good user story look like, and what belongs with it?"
+    a: "Who wants what, and why: \"As a student I want to see my last results, so I know what to practise.\" With it come two to five examples of when it's right: \"with no results, a hint appears\". It's small enough for a few days and useful by itself. The sentence is a reminder to talk, not a contract. If nobody can say the \"why\", it probably isn't needed."
+    k: ["!Who, what, why", "Examples for checking", "Small and useful by itself"]
+    h: ["What happens if there are no results yet?"]
+    fu: ["How would you split a story that takes three weeks?"]
+    m: "As a developer I want a new table."
+
+  tq_sdlc_and_agile_customer_changes_mind_week:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "phases of the lifecycle"
+    q: "A customer changes their mind each week. How do you work with that without going mad?"
+    a: "Changes are normal, so plan for them: short rounds, and within a round it stays fixed. New wishes go on the list, and the customer decides the order: \"this one in, so which one out?\". I show something working each week, as many changes come from never having seen it. And I note why something changed. If the direction itself changes each time, we need a talk about the goal, not about features."
+    k: ["!Short rounds, fixed inside", "Something in means something out", "Show early, talk about the goal"]
+    h: ["What does the customer see after a week?"]
+    fu: ["How do you handle a fixed price?"]
+    m: "Have them sign the requirements and refuse changes."
+
+  tq_sdlc_and_agile_retrospective_keep_being_just:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "agile and scrum"
+    q: "What's a retrospective, and how do you keep it from being just talk?"
+    a: "A regular look at how we work, not at what we built. Everyone writes what helped and what hindered; then we choose one thing, at most two, with a name and a date. The next one begins with \"did we do it, did it help?\". If nothing ever changes, people stop speaking, rightly. It's not for finding who's guilty, and a boss who grades people had better not lead it."
+    k: ["!About how we work", "One or two changes with a name", "Begins with checking the last ones"]
+    h: ["What came of the last one?"]
+    fu: ["What do you do if nobody says anything?"]
+    m: "A list of all complaints for the manager."
+
+  tq_sdlc_and_agile_weeks_planning_detail_start:
+    c: [sdlc_and_agile]
+    d: core
+    t: tradeoff
+    f: "agile and scrum"
+    q: "Two weeks of planning in detail, or start at once? How do you decide how much planning is right?"
+    a: "By how dear a mistake would be to undo. A colour or a text: start at once. A data model, a public interface or a contract: think longer, as changing it hurts. I'd plan the next two weeks in detail, the next two months roughly, and beyond that only the direction. An hour with a drawing often saves days, while a plan for next year is mostly fiction."
+    k: ["!Depends on the cost of undoing", "Detail near, rough far", "An hour's thought is nearly always worth it"]
+    h: ["Which decisions can you take back within a day?"]
+    fu: ["What would you write down before starting?"]
+    m: "Agile means no planning."
+
+  tq_sdlc_and_agile_team_done_points_last:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "estimating and planning"
+    q: "Your team has done 20, 32, 18 and 26 points in the last four sprints. 120 points are left. What do you tell the boss?"
+    a: "The average is 24, so about five sprints. But it swings between 18 and 32, so four to seven. At two weeks each, that's eight to fourteen weeks, most likely ten. I'd say this range, and that new wishes make it longer. If the date is fixed, I'd ask what could be left out. After each sprint I update it, and the range gets narrower."
+    k: ["!Average 24, so five sprints", "Range from slowest and fastest", "Fixed date means fewer things"]
+    h: ["What if all go as badly as the worst one?"]
+    fu: ["How do holidays change it?"]
+    m: "120 divided by 32, so four sprints."
+
+  tq_sdlc_and_agile_write_down_requirements_login:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "phases of the lifecycle"
+    q: "How do you write down requirements for a login page so that a developer can't misunderstand them?"
+    a: "As examples, not adjectives. \"Wrong password: message X, the address stays filled in.\" \"After five failures: wait one minute.\" \"Works by keyboard alone.\" \"Answer within one second for 95 of 100.\" Also what it doesn't do: no login by phone number yet. I go through it with a developer and a tester, and each asks \"and what if?\". \"User-friendly and secure\" says nothing that could be checked."
+    k: ["!Examples that can be checked", "Also what's not included", "Go through it with developer and tester"]
+    h: ["What happens after the fifth wrong password?"]
+    fu: ["Who'd find the gaps in it?"]
+    m: "\"The login should be secure and simple.\""
+
+  tq_sdlc_and_agile_company_says_agile_but:
+    c: [sdlc_and_agile]
+    d: hard
+    t: scenario
+    f: "agile and scrum"
+    q: "Your company says it's agile, but every feature needs six signatures and is released twice a year. What would you change first?"
+    a: "I wouldn't begin with meetings but with the way to the user. Pick one small product and release it every two weeks, with automatic tests as the reason why fewer signatures suffice. Each signature protects from something: I ask what, and find a quicker way, such as an automatic check. Then show numbers: time from idea to user, faults. A working example convinces more than a course."
+    k: ["!Shorten the way to the user", "Ask what each signature protects from", "Small example with numbers"]
+    h: ["Which of the six signatures ever stopped anything?"]
+    fu: ["How do you win over the person who signs?"]
+    m: "Introduce daily stand-ups."
+
+  tq_sdlc_and_agile_estimate_badly_wrong_did:
+    c: [sdlc_and_agile]
+    d: core
+    t: behavioural
+    f: "estimating and planning"
+    q: "Tell me about a time when your estimate was badly wrong. What did you learn?"
+    a: "A good answer has one real case: what I promised, how long it took, and why, such as \"I thought of the code, but not of the data from the old system\". Then what I do differently since: ask about data first, split into pieces, give a range. It should be my own mistake and not that of others. And I say when I told people, since that's the part that counts."
+    k: ["!One real case with numbers", "Own part in it", "What's different since"]
+    h: ["When did you know that it wouldn't work?"]
+    fu: ["Whom did you tell first?"]
+    m: "My estimates have always been right."
+
+  tq_sdlc_and_agile_should_ready_before_team:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "definition of done"
+    q: "What should be ready before a team begins a task?"
+    a: "Enough that nobody gets stuck on the first day: the aim is clear, there are examples of right and wrong, the design's there if it has a screen, others we depend on have agreed, and it's small enough. Not every detail, as those come up while working. If tasks often come back with questions, the list is too short; if nothing ever gets ready, it's too long."
+    k: ["!Aim and examples clear", "Dependencies agreed", "Not every detail"]
+    h: ["What stopped the last task half way?"]
+    fu: ["Who makes sure that it's ready?"]
+    m: "A full specification with all details."
+
+  tq_sdlc_and_agile_every_estimate_team_half:
+    c: [sdlc_and_agile]
+    d: core
+    t: debugging
+    f: "estimating and planning"
+    q: "Every estimate in your team is about half of the real time. What do you do?"
+    a: "First see where the time goes: note for some weeks how long parts take. Often the estimate has only the writing in it, and not review, tests, waiting for others and disturbances. Then estimate by comparing with finished ones: \"like the export, and that took six days\". Until it gets better, use the real factor of two in plans, openly. And check if the boss pushes the numbers down."
+    k: ["!Find what's missing in the estimate", "Compare with finished work", "Use the real factor openly"]
+    h: ["What's between \"code written\" and \"live\"?"]
+    fu: ["How do you react if someone says \"that's too much\"?"]
+    m: "Tell people to work faster."
+
+  tq_sdlc_and_agile_idea_user_small_change:
+    c: [sdlc_and_agile]
+    d: hard
+    t: optimisation
+    f: "agile and scrum"
+    q: "From idea to user, a small change takes 30 days in your team, though the work itself is two days. How do you shorten this?"
+    a: "Two of 30 days are work, so 28 are waiting. I follow three real changes and note where they lay: waiting for a decision, for review, for the tester, for the release day. The longest wait first. Mostly it's: smaller changes, review on the same day, tests by machine, release whenever ready. Asking people to type faster changes at most the two days. Then measure again."
+    k: ["!28 of 30 days are waiting", "Follow real changes to find the waits", "Smaller pieces, quick review, release any time"]
+    h: ["How much would twice as fast programming save?"]
+    fu: ["Where would you expect the longest wait?"]
+    m: "Employ more developers."
+
+  tq_sdlc_and_agile_mvp_not:
+    c: [sdlc_and_agile]
+    d: easy
+    t: conceptual
+    f: "phases of the lifecycle"
+    q: "What's an MVP, and what's it not?"
+    a: "The smallest thing with which you learn from real users if the idea holds. For a job exchange that could be a form and someone who matches by hand. It isn't a bad version of the whole, and it isn't the first tenth of a big plan. What's in it must work properly. Before building, I write down what we want to find out and what number would make us stop."
+    k: ["!Smallest thing to learn from real users", "What's in it works properly", "Question and stopping rule before"]
+    h: ["What do you want to find out with it?"]
+    fu: ["What would you do by hand at first?"]
+    m: "A version with all features, but full of bugs."
+
+  tq_sdlc_and_agile_half_team_sits_india:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "agile and scrum"
+    q: "Half your team sits in India, half in Canada, with ten hours between them. How do you organise the work?"
+    a: "As little as possible that needs an answer the same day. Tasks are cut so that one side can finish them alone. Decisions and their reasons are written down where all can read them. One short common time, and it changes sides, so not always the same ones sit there at night. A handover note at the end of the day. Review can even be quicker: one sleeps, the other reads."
+    k: ["!Tasks one side can finish alone", "Decisions written down", "Common time changes sides"]
+    h: ["What happens to a question that's asked at 6 p.m. in India?"]
+    fu: ["What must be discussed live in any case?"]
+    m: "Everybody works Canadian hours."
+
+  tq_sdlc_and_agile_customer_wants_fixed_price:
+    c: [sdlc_and_agile]
+    d: hard
+    t: tradeoff
+    f: "phases of the lifecycle"
+    q: "A customer wants a fixed price, a fixed date and a fixed scope. What do you offer?"
+    a: "All three fixed means that quality gives way, or I put a large reserve on top. I offer: price and date fixed, and the scope in an order: these must be there, those if there's time, and they can swap things of the same size. Working parts every two weeks. Or first a paid small phase, after which I know enough for an honest price. In the contract stands how changes are handled."
+    k: ["!If all three are fixed, quality suffers", "Fixed price and date with ordered scope", "Small first phase to learn"]
+    h: ["What gives way if none of the three may?"]
+    fu: ["Which part would a customer rather leave out?"]
+    m: "Agree and hope."
+
+  tq_sdlc_and_agile_product_owner_happens_team:
+    c: [sdlc_and_agile]
+    d: easy
+    t: scenario
+    f: "agile and scrum"
+    q: "What does a product owner do, and what happens if a team has none?"
+    a: "They decide what comes first and why, talk with users and others who want something, and are there for questions. One person, so that there's one order. Without them, the loudest gets their wish, or developers decide by what's fun. If they've no time, tasks are unclear and wait. They don't say how it's built; that's the team's part."
+    k: ["!Decides the order and the reason", "One person, reachable", "Not how it's built"]
+    h: ["Who decides if two departments both want to be first?"]
+    fu: ["What do you do if the product owner has no time?"]
+    m: "They're the boss of the developers."
+
+  tq_sdlc_and_agile_new_urgent_tasks_keep:
+    c: [sdlc_and_agile]
+    d: easy
+    t: debugging
+    f: "agile and scrum"
+    q: "New urgent tasks keep coming into your sprint, and the planned ones aren't finished. What do you do?"
+    a: "First count: how many came, from whom, and were they really urgent? If it's always about a quarter of the time, plan that quarter as free. One person a week takes the disturbances, so that the others can work. Whoever brings something new says what falls out for it. And look for the cause: if the same fault causes ten calls, mend it. If everything's urgent, Kanban may suit better."
+    k: ["!Count and keep time free", "One person catches disturbances", "Something in, something out"]
+    h: ["What would really burn if it waited till Monday?"]
+    fu: ["Which cause is behind most of them?"]
+    m: "Refuse everything until the sprint's over."
+
+  tq_sdlc_and_agile_documentation_part_done_much:
+    c: [sdlc_and_agile]
+    d: core
+    t: scenario
+    f: "definition of done"
+    q: "Is documentation part of \"done\"? How much is right?"
+    a: "As much as someone needs who comes in a year: how to start it, why it's built like this, what to do at night if it fails. How the code works is best said by the code and its tests. A note on each larger decision, half a page, stays right for ever, while a detailed description of the code is wrong after a month. It lies beside the code and is reviewed with it."
+    k: ["!Start, reasons, emergencies", "Details are in code and tests", "Beside the code, reviewed"]
+    h: ["What would you ask on your first day?"]
+    fu: ["How do you notice that a page is out of date?"]
+    m: "A 100-page manual at the end of the project."
+
+  tq_sdlc_and_agile_project_been_percent_done:
+    c: [sdlc_and_agile]
+    d: hard
+    t: debugging
+    f: "phases of the lifecycle"
+    q: "A project's been \"90 percent done\" for three months. How do you find out where it really stands?"
+    a: "I ask for what works, not for percent: which of the 40 functions can a user do from beginning to end today? That's counted, say 22. What's left is written down, with the unpleasant parts that were pushed ahead: old data, load, rights, release. Then weekly: how many more work? From that pace comes an honest date. If it's too late, decide now what's left out. Percentages are feelings."
+    k: ["!Count what works from end to end", "List the pushed-ahead parts", "Date from the real pace"]
+    h: ["What can a user do with it today?"]
+    fu: ["Why do the last ten percent take so long?"]
+    m: "Ten percent left, so another week."
+
+  tq_code_quality_and_r_makes_good_name_variable:
+    c: [code_quality_and_review]
+    d: intro
+    t: conceptual
+    f: "readability and naming"
+    q: "What makes a good name for a variable or a function?"
+    a: "It says what it is or does, so that I needn't look inside: daysUntilDue rather than d, sendReminder rather than process. Functions have verbs, yes-or-no values start with is or has. As long as needed: i is fine in a loop of three lines. The same thing has the same name everywhere, not customer here and client there. If I can't find a name, the thing probably does two things."
+    k: ["!Says what it is without looking", "Verbs, is/has", "Same word for the same thing"]
+    h: ["What would you call a function that checks and saves?"]
+    fu: ["When is a name of one letter fine?"]
+    m: "Short names, as they're quicker to type."
+
+  tq_code_quality_and_r_comment_useful_sign_bad:
+    c: [code_quality_and_review]
+    d: easy
+    t: conceptual
+    f: "readability and naming"
+    q: "When is a comment useful, and when is it a sign of bad code?"
+    a: "Useful when it says why: \"the bank rounds down, so we do too\", \"this order matters because of a bug in version 3\". Bad when it repeats what's there or explains a tangled line that could be written more clearly. Old comments that no longer hold are worse than none. Before writing one, I try a better name or a small function. Warnings and reasons stay."
+    k: ["!Why, not what", "First try to make the code clearer", "Wrong comments harm"]
+    h: ["What does \"i++ // add one to i\" tell you?"]
+    fu: ["Where would you put a longer explanation?"]
+    m: "Each line needs a comment."
+
+  tq_code_quality_and_r_see_status_days_code:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "readability and naming"
+    q: "You see if (status == 3 && days > 14) in the code. What's wrong, and what would you write?"
+    a: "Nobody knows what 3 and 14 mean. I'd write if (order.isShipped() && daysSinceShipping > RETURN_PERIOD_DAYS). The number stands in one place with a name and perhaps the reason, \"by law\". If it's changed, then only there. An enum takes the place of the 3. Not every number needs a name: 0, 1 or 100 for percent speak for themselves."
+    k: ["!Names for numbers and states", "One place for changes", "Obvious numbers may stay"]
+    h: ["Where else in the code might there be a 14?"]
+    fu: ["What if two 14s have different meanings?"]
+    m: "Write a comment \"3 = shipped\" everywhere."
+
+  tq_code_quality_and_r_function_seven_parameters_three:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "readability and naming"
+    q: "A function has seven parameters, three of them true or false. Why is that a problem, and what do you do?"
+    a: "The call create(\"Ann\", true, false, true, 5, null, 2) can't be read, and swapping two goes unnoticed. Things that belong together become an object, such as an address. True and false often mean that there are two functions in one: sendNow and sendLater. Named parameters help where the language has them. Often it also shows that the function does too much."
+    k: ["!Calls unreadable, easy to swap", "Group into an object", "Split instead of a flag"]
+    h: ["What does the third \"true\" mean?"]
+    fu: ["When is a boolean parameter fine?"]
+    m: "Seven are fine if the order's documented."
+
+  tq_code_quality_and_r_mend_bug_messy_file:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "refactoring safely"
+    q: "You're to mend a bug in a messy file. Do you clean up at the same time?"
+    a: "Separately. First a test that shows the bug, then the small fix, so that it can go out quickly and be undone alone. Then, in an extra commit or request, the cleaning of what I touched. Mixed together, no reviewer finds the one line that counts. And I clean only what I understand and what's near; the rest goes on a list. A little better each time adds up."
+    k: ["!Fix and cleaning separate", "Only what's near and understood", "Fix first"]
+    h: ["What does the reviewer see if both are mixed?"]
+    fu: ["What if the cleaning is needed for the fix?"]
+    m: "Rewrite the file, then the bug is gone too."
+
+  tq_code_quality_and_r_after_pure_clean_totals:
+    c: [code_quality_and_review]
+    d: core
+    t: debugging
+    f: "refactoring safely"
+    q: "After a \"pure clean-up\", the totals on invoices are off by one paisa. What probably happened, and how would you have noticed?"
+    a: "Someone changed the order of rounding: first sum, then round, in place of rounding each line. Both look equally sensible, but the results differ. Cleaning up must keep behaviour, even strange behaviour. Notice it by taking 1,000 real invoices, computing them with old and new code and comparing before release. A test should say which way is right, with the reason, best from the accountant."
+    k: ["!Order of rounding changed", "Behaviour must stay the same", "Old and new compared on real data"]
+    h: ["Which is right: round each line or the sum?"]
+    fu: ["What do you do with invoices already sent?"]
+    m: "One paisa doesn't matter."
+
+  tq_code_quality_and_r_replace_old_function_called:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "refactoring safely"
+    q: "How do you replace an old function that's called in 200 places?"
+    a: "Not all in one go. The new one comes beside it, and the old one calls the new one inside, so there's one truth. It's marked as outdated, and a rule in the build stops new uses. Then I go through the calls in groups of 20, each a small request that can go live. A counter shows how many are left. At zero, the old one is deleted, and that belongs to the work."
+    k: ["!Old one calls new one", "Rule against new uses", "Small groups, delete at the end"]
+    h: ["What if you stop half way?"]
+    fu: ["How do you find calls that aren't in your repository?"]
+    m: "Search and replace over all files."
+
+  tq_code_quality_and_r_get_pull_request_lines:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "reviewing someone else's code"
+    q: "You get a pull request with 1,500 lines from a new colleague. What do you do?"
+    a: "I don't click \"approve\" and don't write 80 comments. I talk to them: \"can we split it?\", say first the clean-up, then the table, then the page. If that isn't possible, they walk me through it for 20 minutes, and I look at the risky places: money, rights, data changes. For next time we agree on a talk about the plan before the code. It's friendly, since nobody had told them."
+    k: ["!Ask to split it", "Walk through it, risky places first", "Talk about the plan earlier next time"]
+    h: ["How well do you read line 1,200?"]
+    fu: ["How would you split a change that hangs together?"]
+    m: "Approve it, the tests are green."
+
+  tq_code_quality_and_r_say_review_something_wrong:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "reviewing someone else's code"
+    q: "How do you say in a review that something's wrong without hurting someone?"
+    a: "About the code, not the person: \"with an empty list this crashes in line 40\" and not \"you forgot\". I say why and show a way. I mark what's a must and what's just taste, often with \"small thing:\". Questions where I'm not sure: \"is this on purpose?\". And I say what's good. If it goes back and forth three times, I pick up the phone."
+    k: ["!About the code, with reasons", "Must and taste kept apart", "Talk instead of long threads"]
+    h: ["What does \"this is wrong\" tell the other person?"]
+    fu: ["How do you react if they get angry?"]
+    m: "Write as little as possible, just \"no\"."
+
+  tq_code_quality_and_r_look_first_review_only:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "reviewing someone else's code"
+    q: "What do you look at first in a review, if you've only 15 minutes?"
+    a: "First the description: what's it for, and is this the right way? Then the places where mistakes hurt: rights, money, changes to data, things that can't be undone. Then the tests: do they check what matters? What's the case nobody thought of, such as empty, twice, or failing half way? Formatting and names last, as machines do half of that. And I say honestly which parts I didn't look at."
+    k: ["!Purpose first", "Risky places", "Tests and forgotten cases, style last"]
+    h: ["Which line would do the most harm if it were wrong?"]
+    fu: ["What do you leave to tools?"]
+    m: "From the top, line by line, until time's up."
+
+  tq_code_quality_and_r_should_every_change_reviewed:
+    c: [code_quality_and_review]
+    d: core
+    t: tradeoff
+    f: "reviewing someone else's code"
+    q: "Should every change be reviewed, even a typing error in a text?"
+    a: "A second pair of eyes is worth it for nearly everything, but it needn't take long. For a typing error, one look of 30 seconds is enough, or a rule: texts may go in alone, and someone looks later. Code that touches money, rights or data: always, sometimes by two. If reviews take days, people make them larger and rarer, and that's worse. So the effort follows the risk."
+    k: ["!Effort by risk", "Money, rights, data always", "Slow reviews lead to big ones"]
+    h: ["What could go wrong with a text change?"]
+    fu: ["What do you do in an emergency at night?"]
+    m: "Yes, two people for each change."
+
+  tq_code_quality_and_r_someone_without_technical_knowledge:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "technical debt"
+    q: "How do you explain to someone without technical knowledge what technical debt is?"
+    a: "Like a kitchen in which nobody washes up: you cook faster today, but each day it takes longer to find a clean pan. Some debt is sensible, if you've got to be ready by Friday, and you pay it back next week. Then with a real number: \"each change to the price takes three days in place of one, and we do two a month.\" Without such an example it sounds like an excuse."
+    k: ["!Faster now, slower later", "Can be sensible if paid back", "Example with a number"]
+    h: ["What does it cost you each month?"]
+    fu: ["When would you take on debt on purpose?"]
+    m: "It's bad code that others have written."
+
+  tq_code_quality_and_r_list_ugly_places_code:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "technical debt"
+    q: "You've a list of 40 ugly places in the code. Which do you tackle?"
+    a: "Where it's ugly and often changed. An ugly file nobody's touched for three years costs nothing. The Git history shows which files change most, and the bug list shows where faults come from. The top five of both are the candidates. I do it along with the next feature that goes through there. The rest stays on the list, and after a year without being touched it's removed."
+    k: ["!Ugly and often changed", "Git history and bug list", "Along with the next feature"]
+    h: ["How do you find out which files change most?"]
+    fu: ["What do you do with ugly code that works?"]
+    m: "Alphabetically, one a week."
+
+  tq_code_quality_and_r_rewrite_old_system_beginning:
+    c: [code_quality_and_review]
+    d: core
+    t: tradeoff
+    f: "technical debt"
+    q: "Rewrite an old system from the beginning, or improve it step by step?"
+    a: "Step by step nearly always. A rewrite takes longer than planned, the old one must be kept running meanwhile, and the many small rules hidden in it are forgotten. I'd put something new around it and take over one part after the other, each going live. A rewrite makes sense if it's small, or the technology is dead, or the purpose is quite different. Even then, compare the two with real data."
+    k: ["!Step by step mostly", "Hidden rules are lost in a rewrite", "Rewrite if small or technology dead"]
+    h: ["What does the old system know that nobody's written down?"]
+    fu: ["How would you know after three months if it works?"]
+    m: "Rewrite, as old code is always bad."
+
+  tq_code_quality_and_r_code_smells_name:
+    c: [code_quality_and_review]
+    d: easy
+    t: conceptual
+    f: "refactoring safely"
+    q: "What are \"code smells\"? Name some."
+    a: "Signs that something might be wrong, though the program works: very long functions, the same code in three places, a class that does everything, long chains such as a.b().c().d(), many flags, dead code. They're hints and no proof. I ask what it would cost if this had to be changed. Smelly code that's never touched may stay. Tools find some of them, but not whether they matter."
+    k: ["!Hints, not faults", "Examples: long, copied, does everything", "Matters when it has to change"]
+    h: ["Which of them have you written yourself?"]
+    fu: ["When would you leave a smell?"]
+    m: "Faults that the compiler reports."
+
+  tq_code_quality_and_r_same_ten_lines_three:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "readability and naming"
+    q: "The same ten lines are in three places. Do you always make one function of them?"
+    a: "If they mean the same, yes: one rule for the discount belongs in one place, or somebody changes just two of the three. If they only look the same by chance, such as a check for customers and one for suppliers, joining them ties together things that will go different ways, and soon the function has five flags. With two copies I wait; the third shows what they've in common."
+    k: ["!Same meaning: one place", "Alike by chance: leave apart", "Wait for the third"]
+    h: ["If one changes, must the others change too?"]
+    fu: ["What does a wrong common function look like after a year?"]
+    m: "Yes, copies are always wrong."
+
+  tq_code_quality_and_r_read_function_six_levels:
+    c: [code_quality_and_review]
+    d: core
+    t: debugging
+    f: "readability and naming"
+    q: "You read a function with six levels of nested ifs. How do you make it readable?"
+    a: "Turn the conditions round and leave early: \"if no user, return\", \"if not active, return\". So the exceptions stand at the top, and the real work at the bottom without indentation. Then the inner parts become functions with names. Conditions with three parts get a name, such as canOrder. Many cases of the same kind can go in a table. First a few tests, so that it does the same afterwards."
+    k: ["!Early returns", "Named conditions and functions", "Tests before"]
+    h: ["Which case is the normal one?"]
+    fu: ["What does a table of cases look like in code?"]
+    m: "Use a wider screen."
+
+  tq_code_quality_and_r_linters_formatters_team_they:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "technical debt"
+    q: "What can linters and formatters do for a team, and what can't they?"
+    a: "A formatter ends every discussion about spaces: it runs when saving. A linter finds unused variables, forgotten awaits, risky patterns. Both run in the build, so reviews are about content. They can't see if the logic's right, if a name misleads or if the feature makes sense. With old code I begin with few rules and only for changed files, or there are 5,000 warnings that nobody reads."
+    k: ["!Ends discussions on style", "Finds simple mistakes", "Not logic, start small with old code"]
+    h: ["What did your last review discuss that a tool could do?"]
+    fu: ["What do you do with 5,000 warnings?"]
+    m: "With a linter you need no reviews."
+
+  tq_code_quality_and_r_someone_criticised_code_harshly:
+    c: [code_quality_and_review]
+    d: core
+    t: behavioural
+    f: "reviewing someone else's code"
+    q: "Someone criticised your code harshly in a review. How did you deal with it?"
+    a: "A good answer names one real case. First let the anger pass, then ask: what's right about it? Mostly something was, such as a case I'd not thought of. I thanked them for that and mended it. For the tone, I talked to them alone: \"the point was right, but this way it's hard to hear\". Since then I ask earlier for opinions. It shouldn't end with me being right."
+    k: ["!Real case", "Looks for what was right", "Speaks about the tone in private"]
+    h: ["What was right about the criticism?"]
+    fu: ["What do you do differently in your own reviews since?"]
+    m: "I explained to them why they were wrong."
+
+  tq_code_quality_and_r_reviews_team_take_three:
+    c: [code_quality_and_review]
+    d: core
+    t: debugging
+    f: "reviewing someone else's code"
+    q: "Reviews in your team take three days on average. How do you get that to under one?"
+    a: "See why: are the requests too large, does nobody feel responsible, or are there too few who may do it? Smaller requests are the strongest means, under 200 lines or so. Then a habit: first thing in the morning and after lunch, reviews come before own work. Someone is named, not \"the team\". More people are allowed to approve. And measure the time to the first answer. A day's waiting is dearer than it looks."
+    k: ["!Smaller requests", "Fixed times and a named person", "Measure time to first answer"]
+    h: ["What does the writer do in those three days?"]
+    fu: ["What if only one person knows this part?"]
+    m: "Leave out reviews for experienced people."
+
+  tq_code_quality_and_r_give_rules_good_code:
+    c: [code_quality_and_review]
+    d: core
+    t: design
+    f: "readability and naming"
+    q: "You're to give rules for good code to a team of ten. What do you write down?"
+    a: "One page, not fifty. What the machine can check is in the tools and not on paper. On the page stand what we often argue about, with an example for each: how we handle errors, where which logic belongs, what's tested, how names are formed. Each rule has a reason and may be broken with a reason. The team decides together, and each half year we strike what nobody needs."
+    k: ["!Short, with examples and reasons", "Tools for what can be checked", "Decided and revised together"]
+    h: ["Which discussion do you have every week?"]
+    fu: ["What do you do with old code that breaks the rules?"]
+    m: "Take over a 100-page guide from a large company."
+
+  tq_code_quality_and_r_got_change_class_others:
+    c: [code_quality_and_review]
+    d: hard
+    t: debugging
+    f: "refactoring safely"
+    q: "You've got to change a class that 30 others depend on, and each change breaks something somewhere. How do you get control?"
+    a: "First see who uses what: often each of the 30 needs only a small part. So the class is really four in one. I give each group a small interface of its own, and the old class fulfils them all for now. Then callers move to them, group by group. When nobody uses the whole, the parts can be separated behind it. Tests at the borders beforehand. That takes weeks, along with normal work."
+    k: ["!Find who uses which part", "Small interfaces per group", "Then separate behind them"]
+    h: ["What do all 30 have in common?"]
+    fu: ["How do you stop new code from using the old class?"]
+    m: "Copy the class for each user."
+
+  tq_code_quality_and_r_boy_scout_rule_code:
+    c: [code_quality_and_review]
+    d: easy
+    t: scenario
+    f: "refactoring safely"
+    q: "What's the \"boy scout rule\" in code, and where are its limits?"
+    a: "Leave the place a bit cleaner than you found it: a better name, a dead function gone, a test added. So code gets better without a big project. Limits: it must stay small and near the change, in its own commit, and what I don't understand I leave alone. If every small fix brings 30 changed files, reviewers suffer and faults creep in. Not on the day before a release either."
+    k: ["!Small improvements along the way", "Near the change, own commit", "Not without understanding"]
+    h: ["What's the smallest useful clean-up?"]
+    fu: ["How large may it become?"]
+    m: "Clean the whole module each time."
+
+  tq_code_quality_and_r_clever_liner_five_plain:
+    c: [code_quality_and_review]
+    d: core
+    t: tradeoff
+    f: "readability and naming"
+    q: "Clever one-liner or five plain lines: what do you choose?"
+    a: "Mostly the five lines, as code is read far more often than it's written, often by someone tired at night. But short isn't bad: a well-known form such as names = [u.name for u in users] is clearer than a loop. The test: does a colleague understand it on first reading? If it has to be clever for speed, there's a measurement and a comment with it."
+    k: ["!Code is read more than written", "Known short forms are fine", "Clever only with a measured reason"]
+    h: ["Who'll read it in two years?"]
+    fu: ["Which one-liners are normal in your language?"]
+    m: "The shortest code is the best."
+
+  tq_code_quality_and_r_manager_says_cleaning_features:
+    c: [code_quality_and_review]
+    d: core
+    t: scenario
+    f: "technical debt"
+    q: "Your manager says, \"No time for cleaning up, features only\". How do you act?"
+    a: "I don't ask for a \"refactoring month\", but put it into the work: the estimate for a feature includes making room for it, as a builder clears the floor first. For larger things I bring numbers: \"the last three changes here took three times as long and brought four bugs; a week's work ends that\". And I offer a trial with one place. I don't do it secretly for weeks, since that costs trust."
+    k: ["!Part of normal work", "Numbers for larger things", "Open, not secret"]
+    h: ["What's in it for the manager?"]
+    fu: ["Which of your clean-ups has saved time, provably?"]
+    m: "Do it secretly at weekends."
+
+  tq_code_quality_and_r_tool_wrote_pull_request:
+    c: [code_quality_and_review]
+    d: hard
+    t: scenario
+    f: "reviewing someone else's code"
+    q: "An AI tool wrote a pull request of 600 lines, and a colleague submits it. How do you review it?"
+    a: "Like any other, but with some special eyes: does the colleague understand it? I ask \"why this way?\", and whoever submits it answers for it. I look for functions or packages that don't exist, for doubles of what we already have, for tests that only repeat the code, and for errors that are quietly swallowed. It reads smoothly, so mistakes hide well. And 600 lines are too many here as well."
+    k: ["!Submitter must understand and answer for it", "Look for invented things, doubles, weak tests", "Smooth isn't right"]
+    h: ["What do you ask the colleague first?"]
+    fu: ["What if they can't explain a part?"]
+    m: "Let another AI review it, then it's fine."
+
+  tq_troubleshooting_user_says_doesn_work:
+    c: [troubleshooting]
+    d: intro
+    t: conceptual
+    f: "reproducing and isolating a fault"
+    q: "A user says, \"It doesn't work\". What do you ask?"
+    a: "What did you want to do, what did you do, what happened, and what did you expect? Since when, always or sometimes, on which device, and do others have it too? Best is a picture of the message and the time, as I can find it in the log by that. I ask in a friendly way, not like a form, and repeat what I've understood. With the answers I try to make it happen myself."
+    k: ["!What was done, happened, expected", "Since when, how often, who else", "Time and picture"]
+    h: ["Which one answer helps you most?"]
+    fu: ["What if they can't remember?"]
+    m: "Which version do you have? Please reinstall."
+
+  tq_troubleshooting_fault_happens_only_user:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "reproducing and isolating a fault"
+    q: "A fault happens only with one user out of 10,000. How do you proceed?"
+    a: "Ask what's different with this one: their data, rights, device, language, time zone, age of the account. In the log I look for their number at that time. Then I build a test user with the same peculiarity, such as an apostrophe in the name or 5,000 orders. Often it isn't one user but the first who complained, so I search for others with the same error. Then the fix helps all of them."
+    k: ["!Find what's different", "Rebuild it with a test user", "Look for others with the same error"]
+    h: ["What could be special about their data?"]
+    fu: ["How do you find others who haven't written?"]
+    m: "One in 10,000 doesn't matter."
+
+  tq_troubleshooting_yesterday_worked_today_doesn:
+    c: [troubleshooting]
+    d: easy
+    t: debugging
+    f: "reproducing and isolating a fault"
+    q: "Yesterday it worked, today it doesn't, and \"nobody changed anything\". Where do you look?"
+    a: "Something always changed. The list of releases, settings, switches; the database's size; an expired certificate or key; an update of the system or a library; a service from outside; the date, such as the first of the month or a leap day; more users. I put all on a time line and lay the start of the fault next to it. What happened just before is the first suspect, not yet the proof."
+    k: ["!Something always changed", "List: release, settings, certificates, outside, date, amount", "Time line against the start"]
+    h: ["What runs out by itself without anybody doing something?"]
+    fu: ["How do you prove that the suspect is guilty?"]
+    m: "Restart, then it'll be all right."
+
+  tq_troubleshooting_suspect_last_release_check:
+    c: [troubleshooting]
+    d: core
+    t: debugging
+    f: "reproducing and isolating a fault"
+    q: "You suspect the last release. How do you check this without guessing?"
+    a: "Compare: does the fault exist in the old version with the same data? Start both side by side, or roll back one server and look if its error rate falls. If yes, look at the changes between them, halving the list each time. If the fault's also in the old one, the release is innocent, and I've lost ten minutes and not a day. In an emergency, roll back first and search afterwards."
+    k: ["!Old and new under equal conditions", "Halve the changes", "Roll back first in an emergency"]
+    h: ["What does it mean if the old version has the fault too?"]
+    fu: ["How many steps do you need for 64 changes?"]
+    m: "Read all the changes until something looks odd."
+
+  tq_troubleshooting_should_good_log_line:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "reading logs and metrics"
+    q: "What should a good log line contain?"
+    a: "When, how serious, which service, what happened, and with which: order 4711, user 7, took 830 ms. The number of the request, so I can put the lines of several services together. Best as fields and not prose, so one can filter. No passwords, no card numbers, few personal data. \"Error occurred\" helps nobody; \"payment refused by bank, code 51, order 4711\" does."
+    k: ["!Time, level, event, identifiers", "Request number", "Fields, no secrets"]
+    h: ["What do you want to know at three in the morning?"]
+    fu: ["What must never be in it?"]
+    m: "As much text as possible."
+
+  tq_troubleshooting_log_levels_debug_info:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "reading logs and metrics"
+    q: "What are the log levels for: debug, info, warning, error?"
+    a: "Error: something failed that should have worked, somebody should look. Warning: it went on, but is unusual, such as a second attempt. Info: important steps, such as \"order placed\". Debug: details for searching, switched off in production. If a user types a wrong password, that's info and not an error. When everything's an error, nobody looks any more, and the real one drowns."
+    k: ["!Error means someone has to look", "Warning: unusual but went on", "Wrong use makes alarms worthless"]
+    h: ["Which level has \"wrong password\"?"]
+    fu: ["How do you turn on debug for ten minutes in production?"]
+    m: "More red lines mean more safety."
+
+  tq_troubleshooting_average_answer_milliseconds_unchanged:
+    c: [troubleshooting]
+    d: core
+    t: debugging
+    f: "reading logs and metrics"
+    q: "The average answer time is 200 milliseconds and unchanged, but users complain that it's slow. What do you look at?"
+    a: "The average hides the slow ones: if 95 take 100 milliseconds and five take 2.1 seconds, the average is 200. I look at the 95th and 99th percentile, and split by page, country, device and customer. I also measure in the browser, since the server doesn't see the network and the script. Then I ask those who complained which page and when. Often it's one page or large customers."
+    k: ["!Averages hide the slow ones", "Percentiles, split by groups", "Measure at the user's"]
+    h: ["How slow is it for the slowest five of 100?"]
+    fu: ["What does your server not see?"]
+    m: "The average's fine, so users are mistaken."
+
+  tq_troubleshooting_four_numbers_watch_web:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "reading logs and metrics"
+    q: "Which four numbers would you watch for any web service?"
+    a: "How many requests, how many fail, how long they take (as percentiles), and how full it is, such as memory, connections or a queue. With these you see most faults: falling requests can mean that something before you is broken. For each, know what's normal on a Monday at ten. An alarm goes only for what users feel; the rest is for searching. Business figures such as \"orders per minute\" are the best alarm of all."
+    k: ["!Requests, failures, times, fullness", "Know what's normal", "Alarm on what users feel"]
+    h: ["What does it mean if there are suddenly no errors and no requests?"]
+    fu: ["Which business figure would you watch?"]
+    m: "Processor load is enough."
+
+  tq_troubleshooting_wake_someone_night_wait:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "escalation and communication"
+    q: "When do you wake someone up at night, and when does it wait until morning?"
+    a: "Wake: users can't do something important, data is being lost or could leak, or it's getting worse by the minute. Wait: one report is late, a test server is down, there's a way round. If I'm not sure, I wake, as asking for nothing is cheaper than an outage. It should be written down beforehand, with names and numbers. And no one's blamed for a call too many."
+    k: ["!Users, data, getting worse: wake", "Way round exists: wait", "In doubt call, no blame"]
+    h: ["What will it be like at eight if nobody does anything?"]
+    fu: ["Who decides if you can't reach the person?"]
+    m: "Never, people need their sleep."
+
+  tq_troubleshooting_outage_five_people_searching:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "escalation and communication"
+    q: "During an outage, five people are searching at once, and everybody's typing in the chat. How do you bring order?"
+    a: "One person leads and doesn't search: they hand out tasks, \"Ann looks at the database, Raj rolls back\". One writes down what was done and when. One informs users and bosses every 30 minutes, so nobody disturbs the others. Changes only after saying so, one at a time, or nobody knows what helped. Aim number one is that it works again; the cause can wait until tomorrow."
+    k: ["!One leads, one informs, one writes", "One announced change at a time", "Working again before the cause"]
+    h: ["What happens if two people change something at the same time?"]
+    fu: ["Who should lead, the most experienced?"]
+    m: "All look for the cause until it's found."
+
+  tq_troubleshooting_write_users_service_down:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "escalation and communication"
+    q: "What do you write to users when your service is down and you don't know why yet?"
+    a: "Early, short and honest: \"Since 14:10 you can't log in. Your data is safe. We're working on it; next news at 15:00.\" What's affected, what isn't, what they can do meanwhile. No guess at the cause, no promise of a time I can't keep, but I do keep the time of the next news, even if there's nothing new. At the end: it's over, sorry, and what we're doing so that it doesn't come again."
+    k: ["!What's affected, since when, next news", "No guessing at causes or times", "Final word with consequences"]
+    h: ["What does a user want to know first?"]
+    fu: ["What do you write at 15:00 if nothing's new?"]
+    m: "Nothing, until the cause is known."
+
+  tq_troubleshooting_five_whys_limit:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "writing a root-cause analysis"
+    q: "What are the \"five whys\", and where's their limit?"
+    a: "Ask on from the visible fault: the site was down. Why? Disk full. Why? Logs weren't deleted. Why? The job had been off since the move. Why? It wasn't on the list. So the measure is a better list and an alarm at 80 percent, not only an emptied disk. The limit: there's seldom just one chain. Often several things came together, and \"why did nobody notice?\" is a chain of its own."
+    k: ["!Go behind the first cause", "Measure at the deeper level", "Usually several causes"]
+    h: ["What would you do if you stopped after the first why?"]
+    fu: ["Which second chain would you ask about?"]
+    m: "Ask five times until the guilty person's found."
+
+  tq_troubleshooting_report_after_outage_says:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "writing a root-cause analysis"
+    q: "In the report after an outage it says \"cause: human error by the technician\". What do you make of that?"
+    a: "That's where the search begins, not ends. Why could one command delete the live database? Why did live and test look the same? Why was there no question back? Tomorrow someone else would do the same thing. So measures are: separate accounts, a red prompt, a tested backup. If people are blamed, next time they'll hide what they did, and we learn nothing. The report names roles, not persons."
+    k: ["!Ask why it was so easy", "Measures on the system", "Blame leads to hiding"]
+    h: ["What would have stopped a tired person?"]
+    fu: ["How do you write it so that no one's exposed?"]
+    m: "The technician gets a warning, case closed."
+
+  tq_troubleshooting_services_blame_other_says:
+    c: [troubleshooting]
+    d: core
+    t: debugging
+    f: "reproducing and isolating a fault"
+    q: "Two services blame each other: A says B answers wrongly, B says A asks wrongly. How do you settle it?"
+    a: "Look at what really goes over the line: record one request with its answer, with the request's number, on both sides. Then compare with what was agreed. Often both are \"right\", and the description has a gap, such as time zone or empty value. I repeat the recorded call by hand, without A. Then all sit together with this one example. Opinions end when the data lies on the table."
+    k: ["!Record the real exchange", "Compare with the agreement", "Repeat it by hand with one example"]
+    h: ["What did A really send?"]
+    fu: ["What if the agreement doesn't say anything about it?"]
+    m: "The one with more errors in the log is guilty."
+
+  tq_troubleshooting_server_doesn_answer_order:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "reproducing and isolating a fault"
+    q: "The server doesn't answer. In which order do you check?"
+    a: "From the outside in, halving the way. Is it only me, or others too? Does the name resolve, does the server answer to ping, does the port accept? Does the web server answer with an error, or not at all? Then on the server: is the process running, disk and memory full, what's in the log at the end? Each step excludes a part. What changed today I ask at the same time."
+    k: ["!Outside to inside, step by step", "Name, port, process, disk, log", "Each step excludes something"]
+    h: ["What do you know if the port accepts but nothing comes back?"]
+    fu: ["What if it's only slow?"]
+    m: "Restart the server first."
+
+  tq_troubleshooting_log_says_connection_refused:
+    c: [troubleshooting]
+    d: easy
+    t: debugging
+    f: "reading logs and metrics"
+    q: "A log says \"connection refused\", another \"connection timed out\". What's the difference?"
+    a: "Refused: the machine answered, but nothing's listening on that port, so the service is down or it's the wrong port. Timed out: no answer at all; the machine is off, the address is wrong or a firewall swallows it. So with \"refused\" I look at the service, with \"timed out\" at network and rules. \"Reset\" would be a third: it was open and was cut in the middle."
+    k: ["!Refused: machine there, nobody listening", "Timed out: no answer, network or firewall", "Leads to different places"]
+    h: ["Which of the two comes at once?"]
+    fu: ["What do you check first for each?"]
+    m: "Both mean the internet's down."
+
+  tq_troubleshooting_errors_rise_every_hour:
+    c: [troubleshooting]
+    d: core
+    t: debugging
+    f: "reading logs and metrics"
+    q: "Errors rise every hour, exactly on the hour, for two minutes. What do you suspect?"
+    a: "Something that runs by the clock: a job every hour that reads a big table, locks rows or fills up the connections. I look at the list of all scheduled jobs, including those of others on the same database, and at what the database is doing at that minute. Then make it lighter, spread it out, or run it on a copy. It could also come from outside: clients that all fetch at full hour."
+    k: ["!Scheduled job", "Look at the list and the database at that minute", "Lighter, spread out, or a copy"]
+    h: ["Who else uses the same database?"]
+    fu: ["What if it isn't your job but your customers'?"]
+    m: "Chance, watch it further."
+
+  tq_troubleshooting_every_search_fault_system:
+    c: [troubleshooting]
+    d: hard
+    t: optimisation
+    f: "reproducing and isolating a fault"
+    q: "Every search for a fault in your system takes hours, since nobody knows where to look. What do you build up?"
+    a: "One place for all logs, with a number for each request that runs through all services. One page per service: requests, errors, times, last release. Marks for releases in all graphs, as \"what changed?\" is the first question. For each alarm a short note: what it means, what to look at first. And after each search we ask what we'd have needed, and build that. Not everything at once."
+    k: ["!Logs in one place with a request number", "Overview page and release marks", "Notes for each alarm, grow from cases"]
+    h: ["What did you look for longest last time?"]
+    fu: ["What's in the note for an alarm?"]
+    m: "Employ someone who knows it all by heart."
+
+  tq_troubleshooting_week_after_outage_all:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "writing a root-cause analysis"
+    q: "A week after an outage, all agree it \"won't happen again\". How do you make sure?"
+    a: "Agreement isn't a measure. Each point needs a name, a date and a way to see that it works: \"alarm at 80 percent disk, Raj, by the 12th, tested by filling it\". Few strong ones: something that prevents it, something that notices it sooner, something that mends it more quickly. \"Be more careful\" doesn't count. After a month somebody looks if it's done. Then I try the fault on purpose on a test system."
+    k: ["!Name, date, check", "Prevent, notice, mend", "Tried out, looked at later"]
+    h: ["How would you see that the measure works?"]
+    fu: ["What do you do if there's never time for it?"]
+    m: "Send everyone the report."
+
+  tq_troubleshooting_hardest_fault_ever_found:
+    c: [troubleshooting]
+    d: core
+    t: behavioural
+    f: "escalation and communication"
+    q: "Tell me about the hardest fault you've ever found."
+    a: "A good answer has a course: what one saw, what I suspected first and why that was wrong, which test led me on, what it was. The wrong ways are the interesting part. Then what I did so that it's found faster next time, such as a test or an alarm. In three minutes, understandable for someone who doesn't know the system. And who helped, if anybody did."
+    k: ["!Course with wrong suspicions", "Decisive test", "What was changed afterwards"]
+    h: ["What made you drop the first suspicion?"]
+    fu: ["What would you do sooner today?"]
+    m: "I saw it at once in the code."
+
+  tq_troubleshooting_fault_repeated_comes_once:
+    c: [troubleshooting]
+    d: hard
+    t: debugging
+    f: "reproducing and isolating a fault"
+    q: "A fault can't be repeated, comes about once a week, and leaves nothing in the log. How do you catch it?"
+    a: "I lay a trap: more logging exactly around the place, or a check that writes down the whole state as soon as something impossible is seen, such as a negative stock. Then collect what the cases have in common: time, server, amount, neighbours. Weekly points to races, memory or a job. I raise the odds: more load, small delays built in at the suspicious place. And ask what would have to be true for this to happen."
+    k: ["!Trap that stores the state", "Look for common features", "Raise the odds by load and delays"]
+    h: ["What do you want to know the next time it comes?"]
+    fu: ["Which causes come and go like this?"]
+    m: "Wait until it goes away by itself."
+
+  tq_troubleshooting_should_change_only_thing:
+    c: [troubleshooting]
+    d: easy
+    t: scenario
+    f: "reproducing and isolating a fault"
+    q: "Why should you change only one thing at a time when searching for a fault?"
+    a: "If I change three and it works, I don't know which it was, and maybe two of them do harm later. One change, one look, note the result; if it didn't help, take it back. Otherwise after an hour the system's in a state nobody knows. In an emergency one may do several things to get going again, but then somebody writes them down, and afterwards it's found out on a test system."
+    k: ["!Otherwise you don't know what helped", "Take back what didn't help", "Emergency: write it down"]
+    h: ["What do you do with changes that brought nothing?"]
+    fu: ["When would you change several things on purpose?"]
+    m: "One at a time takes too long, so all at once."
+
+  tq_troubleshooting_graph_shows_memory_grows:
+    c: [troubleshooting]
+    d: core
+    t: scenario
+    f: "reading logs and metrics"
+    q: "A graph shows that memory grows for five days and then falls to the start. What does this tell you?"
+    a: "It grows steadily, so something's kept that should go: a leak or a cache without a limit. The fall is the restart, either after a crash or a release. I look at the time: did the process die? How fast it grows, and with what: with requests, with time? If it doesn't grow at night, it's tied to use. Then I take two memory pictures, hours apart, and compare what's become more."
+    k: ["!Steady growth: leak or endless cache", "Fall is a restart", "Two snapshots compared"]
+    h: ["Does it also grow at night?"]
+    fu: ["What would a daily restart hide?"]
+    m: "Memory's being used well."
+
+  tq_troubleshooting_own_monitoring_says_all:
+    c: [troubleshooting]
+    d: hard
+    t: debugging
+    f: "reading logs and metrics"
+    q: "Your own monitoring says all's green, while users report that nothing works. What do you learn from this?"
+    a: "It measures the wrong thing or from the wrong place: \"process runs\" isn't \"users can order\". Perhaps the way to us is broken, such as DNS or the certificate, and nothing arrives; then there are no errors. Now believe the users and try it from outside, on a phone. Later: a test from outside that logs in and orders every few minutes, and an alarm if orders per minute fall far below normal."
+    k: ["!Green measures the wrong thing", "No requests, no errors", "Test from outside and alarm on orders"]
+    h: ["What does the server see if nobody can reach it?"]
+    fu: ["Which number would have shown it?"]
+    m: "Users must have the wrong address."
+
+  tq_troubleshooting_difference_between_workaround_fix:
+    c: [troubleshooting]
+    d: easy
+    t: conceptual
+    f: "escalation and communication"
+    q: "What's the difference between a workaround and a fix, and when is a workaround right?"
+    a: "A workaround makes the harm go away and not the cause: restart each night, switch the feature off, correct data by hand. During an outage that's right, since users come first. But then there has to be a task with a name for the real fix, and a note where the workaround is. Otherwise, after two years, there are ten, and nobody dares to remove them. For a rare small harm it may stay, by decision."
+    k: ["!Harm gone, cause remains", "Right in an emergency", "With a task and a note for later"]
+    h: ["How do you make sure it doesn't stay for ever?"]
+    fu: ["When would you never fix the cause?"]
+    m: "A workaround is always bad work."
