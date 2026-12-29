@@ -32,12 +32,12 @@ items:
     fu: ["What if the repair replaces a resource?"]
     m: "Change the module directly, then all have it."
 
-  tq_infrastructure_as_immutable_infrastructure_mean_gain:
+  tq_infrastructure_as_teams_nobody_ever_changes:
     c: [infrastructure_as_code]
     d: core
     t: conceptual
     f: "declaring infrastructure"
-    q: "What does \"immutable infrastructure\" mean, and what do you gain by it?"
+    q: "In some teams nobody ever changes a running server; it's only replaced. What's behind this, and what must be true for it to work?"
     a: "A running server is never changed. For an update I build a new image, start new servers from it and throw the old ones away. So all are the same, and what I tested is what's running; there are no servers that somebody mended by hand two years ago. Going back means starting the old image. Conditions: nothing important lies on the server, logs and data are outside, and starting is quick. With containers this is normal."
     k: ["!Replace in place of changing", "All the same, easy return", "Data and logs outside"]
     h: ["What's lying on your servers that you'd miss?"]
