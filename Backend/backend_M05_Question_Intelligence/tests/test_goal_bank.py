@@ -8,12 +8,15 @@ skipped the human review FR-5.6 requires before an answer counts.
 
 from __future__ import annotations
 
+from collections import Counter
+
 import pytest
 import yaml
 from ai_core.guard import identity_headers
 from fastapi.testclient import TestClient
 
 from backend_M05_Question_Intelligence import bank as bank_module
+from backend_M05_Question_Intelligence import review
 from backend_M05_Question_Intelligence.app import app
 from backend_M05_Question_Intelligence.contracts import Provenance
 from backend_M05_Question_Intelligence.jobs import audit_bank
@@ -154,3 +157,14 @@ def test_a_whole_subject_jobs_ask_for_holds_fifty(client, track):
     held = client.get("/v1/bank/coverage").json()["concepts"]
     tracks = {t["round_type"]: t for t in client.get("/v1/bank/tracks").json()["tracks"]}
     assert sum(held[c]["total"] for c in tracks[track]["concept_ids"]) >= 50
+
+
+#: Subjects that hold fewer than 300 for now, and the number each may not fall below.
+STILL_SHORT = {"security_verbal": 128}
+
+
+def test_every_subject_holds_three_hundred():
+    """The owner, 29 December: "atleast 300-400 each". Counted as the review page counts."""
+    held = Counter(review.track_of(q) for q in bank_module.load().questions)
+    assert len(held) == 23
+    assert {t: n for t, n in held.items() if n < STILL_SHORT.get(t, 300)} == {}
