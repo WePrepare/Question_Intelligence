@@ -1,0 +1,1005 @@
+# =============================================================================
+#  DEEP BANK: Backend engineering, design (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: backend_verbal
+provenance: generated
+items:
+  tq_message_queues_difference_between_queue_topic:
+    c: [message_queues]
+    d: easy
+    t: conceptual
+    f: "queues versus topics"
+    q: "What's the difference between a queue and a topic? Give an example for each."
+    a: "Queue: each message goes to exactly one of the workers, such as \"make this invoice\". More workers mean faster work. Topic: each subscriber gets its own copy, such as \"order was placed\", which stock, mail and statistics all want to know. You often combine them: a topic, and behind it a queue for each subscriber, so that one that's down catches up later."
+    k: ["!Queue: one worker per message", "Topic: a copy for each subscriber", "Often combined"]
+    h: ["How many should handle \"make this invoice\"?"]
+    fu: ["What happens to a subscriber that's switched off?"]
+    m: "A topic is a queue with a title."
+
+  tq_message_queues_rabbitmq_kafka_sending_mails:
+    c: [message_queues]
+    d: core
+    t: scenario
+    f: "queues versus topics"
+    q: "Would you use RabbitMQ or Kafka for sending mails, and for a stream of clicks?"
+    a: "Mails: RabbitMQ or SQS. Single jobs, repeats, delay, priority, and a message is gone when done. Clicks: Kafka. Huge amounts, several readers at their own pace, and you can read the last week again, as messages stay for a set time. Kafka for mails works but makes single repeats awkward. I also count who can run it; a managed service saves much."
+    k: ["!Jobs with repeats: a classic queue", "Streams and re-reading: Kafka", "Effort of running it counts"]
+    h: ["Does somebody want to read the message again later?"]
+    fu: ["How would you repeat one single failed message in Kafka?"]
+    m: "Kafka for all, since it's the fastest."
+
+  tq_message_queues_most_once_least_once:
+    c: [message_queues]
+    d: core
+    t: conceptual
+    f: "delivery guarantees"
+    q: "What do \"at most once\", \"at least once\" and \"exactly once\" mean for messages?"
+    a: "At most once: confirm before working; after a crash the message is lost. At least once: confirm after working; after a crash it comes again, so perhaps twice. Exactly once over all systems doesn't exist in general, since the confirmation can get lost as well. In practice you take at least once and make the work so that a second time does no harm. Kafka can do it within its own topics."
+    k: ["!Confirm before: may be lost", "Confirm after: may come twice", "Repeat without harm as the solution"]
+    h: ["What happens if the worker dies between working and confirming?"]
+    fu: ["How do you make \"send a mail\" safe to repeat?"]
+    m: "Exactly once is a setting that you switch on."
+
+  tq_message_queues_worker_takes_ten_minutes:
+    c: [message_queues]
+    d: core
+    t: debugging
+    f: "delivery guarantees"
+    q: "A worker takes ten minutes for a message, and suddenly a second one is doing the same work. Why?"
+    a: "The queue hides a message only for a certain time, such as 30 seconds with SQS. Without a confirmation by then, it thinks that the worker is dead and gives it to another. So extend the time while working, a heartbeat, or cut the work into short parts. And note in the database \"in progress by X\", so that a double one is noticed. In Kafka, too long between two polls has the same effect."
+    k: ["!Hidden only for a limited time", "Extend it or cut up the work", "Protection against double work"]
+    h: ["What does the queue know about the worker?"]
+    fu: ["How long would you set the time?"]
+    m: "The message was sent twice by the user."
+
+  tq_message_queues_set_repeats_worker_calls:
+    c: [message_queues]
+    d: core
+    t: scenario
+    f: "retries and dead letters"
+    q: "How do you set up repeats for a worker that calls an outside service?"
+    a: "First decide by the kind of error: a timeout or 503 is worth repeating, \"invalid address\" isn't, and goes straight to the side queue. Repeats with growing pauses and some randomness: 10 seconds, a minute, 10 minutes. After five or so, the message goes into the dead letter queue with the last error. An alarm if anything's in there. And a tool to put them back after the fault is repaired."
+    k: ["!Only passing errors are repeated", "Growing pauses, upper limit", "Side queue with an alarm and a way back"]
+    h: ["Does it make sense to repeat \"invalid address\"?"]
+    fu: ["Why randomness in the pauses?"]
+    m: "Repeat at once until it works."
+
+  tq_message_queues_morning_messages_dead_letter:
+    c: [message_queues]
+    d: core
+    t: practical
+    f: "retries and dead letters"
+    q: "In the morning there are 4,000 messages in the dead letter queue. What do you do?"
+    a: "Look first, don't put them back. I group them by error: perhaps 3,900 have the same cause, such as a service that was down from two to three. Is that over? Then put back ten, watch, then the rest slowly, so I don't overload anything. The other 100 are real faults, and I look at one of each kind. Are they still meaningful, or is a reminder for yesterday's appointment nonsense now?"
+    k: ["!Groups by cause", "Tries a few first, then slowly", "Checks if they still make sense"]
+    h: ["What do most of them have in common?"]
+    fu: ["What's changed in the meantime for these orders?"]
+    m: "Put all back at once."
+
+  tq_message_queues_system_several_workers_address:
+    c: [message_queues]
+    d: core
+    t: scenario
+    f: "ordering"
+    q: "In a system with several workers, \"address changed\" was processed before \"customer created\". What do you do?"
+    a: "Order is only promised within one partition or group, so both must have the same key, the customer's number. If they come from different senders, there's no order at all: then the worker must cope. Put the message back for later if the customer is unknown, or keep a version number and ignore older ones. The best is messages that carry the whole state, since the latest one is then enough."
+    k: ["!Same key for things that belong together", "Worker copes with a wrong order", "Version number or whole state"]
+    h: ["By which key are the messages divided?"]
+    fu: ["How often do you put it back before you give up?"]
+    m: "Only one worker for everything."
+
+  tq_message_queues_backpressure_system_queue_happens:
+    c: [message_queues]
+    d: core
+    t: conceptual
+    f: "backpressure"
+    q: "What's backpressure in a system with a queue, and what happens without it?"
+    a: "If more comes in than the workers manage, the queue grows. That's fine for a peak; if it lasts, waiting gets endless, and the memory or disk fills. Backpressure means the front learns of it: refuse with 429, slow down, or leave out unimportant things. More workers help only if the database behind them isn't the limit. The most telling number is the age of the oldest message, not the count."
+    k: ["!Growing queue when input exceeds work", "Slows down or refuses at the front", "Age of the oldest message as a measure"]
+    h: ["What's the limit if you add more workers?"]
+    fu: ["What would you leave out first?"]
+    m: "The queue is endless, so nothing happens."
+
+  tq_message_queues_jobs_come_nine_morning:
+    c: [message_queues]
+    d: core
+    t: scenario
+    f: "backpressure"
+    q: "100,000 jobs come at nine each morning, and the workers need three hours. The users complain. What are your ideas?"
+    a: "Not all are equally urgent: split into two queues, and those that someone's waiting for go first. Prepare at night what's known already. Start more workers at nine by the length of the queue, if the database can take it. Look at what a job costs: perhaps each loads the same data anew, and doing 100 together is ten times faster. And tell the users honestly when it'll be ready."
+    k: ["!Separate urgent from other", "Scale by the queue, watch the database", "Bundling makes jobs cheaper"]
+    h: ["Who's really waiting at nine?"]
+    fu: ["What does a single job spend its time on?"]
+    m: "Ask the users to come at noon."
+
+  tq_message_queues_queue_wrong_solution:
+    c: [message_queues]
+    d: core
+    t: tradeoff
+    f: "delivery guarantees"
+    q: "When is a queue the wrong solution?"
+    a: "When the caller needs the answer now, such as \"is the password right?\"; then you've only built a slow function call. If the work takes 20 milliseconds, it's not worth it either. A queue brings its own effort: running it, repeats, watching, order, and faults that are hard to follow. For small amounts a table with jobs in the existing database does the same, with less."
+    k: ["!Answer needed at once", "Very short work", "A table is enough for small amounts"]
+    h: ["Does somebody wait for the result?"]
+    fu: ["How long does a table as a queue hold up?"]
+    m: "Never, as queues make everything more stable."
+
+  tq_api_design_design_api_parking_app:
+    c: [api_design]
+    d: core
+    t: scenario
+    f: "modelling resources"
+    q: "Design an API for a parking app: find places, reserve, extend, pay. Which resources do you see?"
+    a: "Car parks, reservations and payments. GET /carparks?near=12.97,77.59&free=true finds. POST /reservations with car park and time creates one. Extending is a PATCH of its end, which may fail with 409 if the place is taken. Payment is POST /reservations/7/payments with a key against doubles. Cancel is a state and not a deletion, as there may be a fee. The price is shown before, with a time it holds for."
+    k: ["!Car parks, reservations, payments", "Extending may fail with 409", "Payment with a key against repeats"]
+    h: ["What does the driver do from start to end?"]
+    fu: ["What happens if the price changes between looking and reserving?"]
+    m: "/doParking with an action parameter."
+
+  tq_api_design_belongs_error_answer_api:
+    c: [api_design]
+    d: core
+    t: conceptual
+    f: "status codes and error contracts"
+    q: "What belongs in an error answer of an API so that another developer can work with it?"
+    a: "A fixed code, such as \"card_declined\", for the program; a sentence for the person; the field, if there's one; a request number to ask about; perhaps a link. The status code fits. All errors have the same form, also those from the gateway. Texts may change, codes never. No inner details, such as names of tables. I list the possible codes for each address."
+    k: ["!Stable code, text, field, request number", "Same form everywhere", "No inner details"]
+    h: ["By what does the program decide what to do?"]
+    fu: ["What happens if somebody compares the text in their code?"]
+    m: "The stack trace, so they can find it themselves."
+
+  tq_api_design_list_people_scroll_entries:
+    c: [api_design]
+    d: core
+    t: scenario
+    f: "pagination and filtering"
+    q: "In a list that people scroll, entries appear twice or are missing when new ones are added. What's wrong with the pages?"
+    a: "Page 2 by offset means \"skip 20\". If three new ones arrive on top in the meantime, the last three of page 1 slide to page 2. A cursor solves this: \"20 after the entry with time X and number Y\", for which nothing shifts. The order needs a unique second field, the number. The cursor is given out as an unreadable mark, so that I can change its content later."
+    k: ["!Offset shifts with new entries", "Cursor after the last seen one", "Unique order"]
+    h: ["What does \"skip 20\" mean when three new ones came?"]
+    fu: ["What do you lose with a cursor?"]
+    m: "Reload the list each time."
+
+  tq_api_design_usual_calls_must_safe:
+    c: [api_design]
+    d: core
+    t: scenario
+    f: "idempotency"
+    q: "Which of the usual calls must be safe to repeat, and how do you achieve it for \"create\"?"
+    a: "GET, PUT and DELETE should be by their nature: setting the same thing twice changes nothing more. POST isn't. For \"create\", the client sends its own key, and the server gives the same answer for the same key. Or the client chooses the number itself, a UUID, and uses PUT /orders/{uuid}. Repeats are certain on mobile networks, so this isn't a special case but everyday life."
+    k: ["!GET, PUT, DELETE by nature", "POST with a key or number of the client", "Repeats are normal"]
+    h: ["What does the client do after a timeout?"]
+    fu: ["How long do you keep the keys?"]
+    m: "Users should click only once."
+
+  tq_api_design_change_api_breaking_name:
+    c: [api_design]
+    d: core
+    t: scenario
+    f: "versioning"
+    q: "When is a change to an API \"breaking\"? Name three that people overlook."
+    a: "Clear ones: removing or renaming a field, making one required. Overlooked: a new value in a list, such as status \"paused\", which an app's switch doesn't know; a number that becomes larger than 32 bits; stricter checks on input; another order in a list; a field that can now be null; a shorter time limit. I assume that everything that can be observed is used by someone. So clients should ignore unknown things, and I say that from the start."
+    k: ["!New enum values, null, stricter checks", "Everything observable is used by someone", "Tells clients to ignore unknown things"]
+    h: ["What does an old app do with the status \"paused\"?"]
+    fu: ["How do you find such changes in the build?"]
+    m: "Only deleting fields."
+
+  tq_api_design_rest_graphql_grpc_public:
+    c: [api_design]
+    d: core
+    t: tradeoff
+    f: "modelling resources"
+    q: "REST, GraphQL or gRPC for: a public API, a mobile app with many screens, and calls between your own services?"
+    a: "Public: REST, as everybody can use it with any tool, and it's easy to cache and limit. Mobile app with many different screens: GraphQL can pay off, since each asks for just what it needs. Between services: gRPC, with a strict description, small messages and streams; hard to use directly in browsers. The team's knowledge counts as well. One kind for all is simpler to run."
+    k: ["!REST for the public", "GraphQL for varied screens", "gRPC inside"]
+    h: ["Who uses the API, and can you help them?"]
+    fu: ["What gets harder with GraphQL?"]
+    m: "GraphQL for everything, as it replaces REST."
+
+  tq_api_design_keep_documentation_api_getting:
+    c: [api_design]
+    d: core
+    t: practical
+    f: "versioning"
+    q: "How do you keep the documentation of an API from getting out of date?"
+    a: "It's made from the same source as the code: either the description comes first and the code is checked against it, or it's made from the types. In the build, tests compare real answers with it. The examples are run as well. What a machine can't write, such as \"how do I make my first payment\", is a text with a date and an owner. Out-of-date documentation is worse than none, as people believe it."
+    k: ["!From the same source as the code", "Tests check answers and examples", "Texts with an owner"]
+    h: ["What happens if someone adds a field and forgets the docs?"]
+    fu: ["How do you notice what users don't understand?"]
+    m: "Update the wiki after each release."
+
+  tq_api_design_partner_sends_orders_call:
+    c: [api_design]
+    d: core
+    t: scenario
+    f: "status codes and error contracts"
+    q: "A partner sends you 200 orders in one call, and 3 of them are wrong. What does your API answer?"
+    a: "That must be settled beforehand: all or nothing, or each by itself. For independent orders I'd take the good ones and answer with a list: for each its own state and error, in the same order, with the partner's own number. The code is 200 or 207, and never a plain 400 if 197 were taken. Repeating the whole must not create the 197 again, so each has a key. Limit the number for each call."
+    k: ["!Rule agreed: all or each", "Result for each entry", "Repeat without doubles"]
+    h: ["What does the partner have to do with the three?"]
+    fu: ["What would you do if the orders belong together?"]
+    m: "400, since something was wrong."
+
+  tq_api_design_partner_says_filter_status:
+    c: [api_design]
+    d: core
+    t: debugging
+    f: "pagination and filtering"
+    q: "A partner says your filter \"?status=open,paid\" returns nothing. How could the interface have avoided this misunderstanding?"
+    a: "Perhaps you expected status=open&status=paid and searched for the text \"open,paid\". The mistake wasn't the partner's: an unknown value should give 400 with \"allowed are open, paid, cancelled\" and not an empty list. The same for an unknown parameter, such as \"statsu\". Empty means \"nothing found\", not \"I didn't understand you\". One way for lists of values, the same in the whole API, with an example."
+    k: ["!Unknown values are refused with a hint", "Empty isn't the same as misunderstood", "One way everywhere, documented"]
+    h: ["What did your server search for?"]
+    fu: ["What about unknown parameters: refuse or ignore?"]
+    m: "The partner should read the documentation."
+
+  tq_authentication_difference_between_session_cookie:
+    c: [authentication]
+    d: easy
+    t: scenario
+    f: "sessions versus tokens"
+    q: "What's the difference between a session cookie and a token in a header, from the browser's point of view?"
+    a: "A cookie is sent by the browser by itself with each request to that site, so the page needs no code, and with HttpOnly no script can read it. Because it's sent by itself, you must protect against forged requests from other pages, with SameSite. A token in a header has to be added by the program; if it lies in local storage, an injected script can steal it. For normal websites I'd take the cookie."
+    k: ["!Cookie is sent automatically", "Token must be added, readable by scripts", "Different dangers: forged requests and theft"]
+    h: ["Who adds the token to the request?"]
+    fu: ["What does SameSite=Lax do?"]
+    m: "Cookies are outdated and forbidden."
+
+  tq_authentication_inside_jwt_user_read:
+    c: [authentication]
+    d: core
+    t: conceptual
+    f: "JWT"
+    q: "What's inside a JWT, and can the user read or change it?"
+    a: "Three parts: a header with the method, the claims such as user, role and end, and a signature. The first two are only encoded, so anybody can read them; no secrets in there. Changing it breaks the signature, which only the server can make. The server must check the signature with a method that it has fixed itself, the end, the issuer and for whom it was made."
+    k: ["!Header, claims, signature", "Readable, not changeable", "Server checks signature, end, issuer, audience"]
+    h: ["What do you see when you paste it into a decoder?"]
+    fu: ["What does \"alg: none\" have to do with it?"]
+    m: "It's encrypted, so passwords may be in it."
+
+  tq_authentication_log_google_server_get:
+    c: [authentication]
+    d: core
+    t: scenario
+    f: "OAuth 2.0 and OpenID Connect"
+    q: "In \"log in with Google\", what does your server get, and what must it check?"
+    a: "After the user agrees, the browser comes back with a short code. My server swaps it at Google for an ID token. It checks the signature with Google's public keys, that it was made for my app, the issuer, the end, and the state value from the start, so that nobody slips in a foreign login. The user is known by \"sub\" and not by the email, which can change. An email counts only if email_verified is true."
+    k: ["!Code swapped by the server", "Checks audience, issuer, signature, state", "Identified by sub"]
+    h: ["What's the code good for, and why not send the token directly?"]
+    fu: ["What happens if the user later changes their address?"]
+    m: "The user's Google password."
+
+  tq_authentication_change_old_weak_way:
+    c: [authentication]
+    d: core
+    t: scenario
+    f: "storing credentials"
+    q: "How do you change from an old, weak way of storing passwords to a good one without all users having to choose a new one?"
+    a: "You can't turn the old hashes back. So wrap at once: run the strong method, Argon2 or bcrypt, over the old hash and store this; now all are protected. At the next login, when you have the plain password for a moment, make a fresh strong hash of it. A field says which way each uses. After a year, those who never came get a reset. The old hashes also go from the backups in time."
+    k: ["!Strong hash over the old one at once", "Fresh one at the next login", "Marks the method used"]
+    h: ["When do you know the plain password?"]
+    fu: ["What do you do with users who never log in again?"]
+    m: "Send everyone their new password by mail."
+
+  tq_authentication_user_clicks_log_out:
+    c: [authentication]
+    d: core
+    t: scenario
+    f: "refresh and revocation"
+    q: "A user clicks \"log out on all devices\". How does this work with sessions, and how with JWTs?"
+    a: "Sessions: delete all rows of this user, done at once. JWTs stay valid until they end, as nobody asks the server. So make them short, 10 minutes, and withdraw the refresh tokens; then all are out within 10 minutes. If it must be at once, keep a number in the user, \"token version\", and compare it, which again needs a look-up, for example in Redis. After a password change it happens automatically."
+    k: ["!Sessions are simply deleted", "JWT: short life and withdrawn refresh tokens", "Version number for at once"]
+    h: ["Who decides if a JWT is still valid?"]
+    fu: ["What does a look-up on each request take away from JWT's advantage?"]
+    m: "Delete the cookie in the browser, that's enough."
+
+  tq_authentication_password_hashes_need_slow:
+    c: [authentication]
+    d: core
+    t: conceptual
+    f: "storing credentials"
+    q: "Why do password hashes need to be slow, and what's the salt for?"
+    a: "An attacker with the stolen table tries billions of passwords a second with a fast hash such as SHA-256. Argon2 or bcrypt take a tenth of a second and memory for each, so it becomes thousands. For a login that doesn't matter. The salt is a random value for each user, stored beside it: equal passwords look different, and lists worked out beforehand are useless. The library does both by itself."
+    k: ["!Slowness hinders trying out", "Salt makes equal ones differ", "Uses a ready library"]
+    h: ["How many tries a second are possible with a fast hash?"]
+    fu: ["What's a pepper in addition?"]
+    m: "So that hackers get bored."
+
+  tq_authentication_second_factor_offer_wrong:
+    c: [authentication]
+    d: core
+    t: scenario
+    f: "sessions versus tokens"
+    q: "Which second factor would you offer, and what's wrong with SMS?"
+    a: "Passkeys first: a key in the device, tied to the real address, so it doesn't work on a false page. Then an app with six-digit codes. SMS is better than nothing, but numbers get taken over at the phone shop, messages are read, and it costs money for each. Whatever it is, there must be a way back when the phone is lost: codes for one use, printed. This way back mustn't be the weak point."
+    k: ["!Passkeys tied to the real address", "App codes, SMS as the weakest", "Way back for a lost phone"]
+    h: ["What does a false page do with a code from the app?"]
+    fu: ["What does your support do when somebody has lost everything?"]
+    m: "SMS, since everybody has a phone."
+
+  tq_authentication_should_jwt_contain_user:
+    c: [authentication]
+    d: core
+    t: scenario
+    f: "JWT"
+    q: "Should a JWT contain the user's rights, for example a list of 200 projects?"
+    a: "Better not. It gets several kilobytes, goes along with each request and may break the limit for headers. And it's out of date: if someone is removed from a project, the token still says otherwise until it ends. Put in who it is and perhaps a coarse role. Rights that depend on data are looked up on the server, with a short cache. So taking them away works at once."
+    k: ["!Too large and soon out of date", "Only identity and coarse role", "Rights looked up on the server"]
+    h: ["When does a removed user really lose access?"]
+    fu: ["What's the usual limit for headers?"]
+    m: "Yes, then you never have to ask the database."
+
+  tq_authentication_users_thrown_out_random:
+    c: [authentication]
+    d: core
+    t: debugging
+    f: "refresh and revocation"
+    q: "Users are thrown out at random times, though the refresh token lasts for 30 days. The app opens several requests at the same time. What's happening?"
+    a: "Three requests see that the access token has ended, and all three refresh. With rotation, the first gets a new one and the old becomes invalid; the second comes with the old one, which looks like theft, so everything is withdrawn. Let the app refresh only once and make the others wait for it. The server can accept the previous one for some seconds and give the same answer."
+    k: ["!Several refresh at once", "Rotation takes it for theft", "One refresh for all, short grace period"]
+    h: ["What does the server see on the second refresh?"]
+    fu: ["How does it work with several tabs?"]
+    m: "30 days are too short."
+
+  tq_authentication_mistakes_look_review_login:
+    c: [authentication]
+    d: core
+    t: practical
+    f: "storing credentials"
+    q: "Which mistakes do you look for when you review a login?"
+    a: "Different texts for \"unknown\" and \"wrong password\". No limit on tries. Passwords in logs. Comparing hashes with a normal ==, though the library offers a safe one. The session number stays the same after login. Reset links that last for days or work twice. No minimum check against known leaks. A maximum length of 20, which hints at plain storage. I also ask what the user is told if someone new logs in."
+    k: ["!Limits, equal texts, no logs", "New session after login", "Reset link once and briefly"]
+    h: ["What does an attacker learn from \"unknown user\"?"]
+    fu: ["Why does the session number have to change?"]
+    m: "That the button has the right colour."
+
+  tq_authorization_role_don_give_rights:
+    c: [authorization]
+    d: easy
+    t: scenario
+    f: "roles and permissions"
+    q: "What's a role, and why don't you give rights to each person singly?"
+    a: "A role bundles rights: \"accounting\" may see and pay invoices. You give people roles. If someone changes departments, one line changes and not 40. New rights go to the role and hold for all at once. Singly, after two years nobody knows who may do what and why. For exceptions, a small extra role with an end date is better than a right for one person."
+    k: ["!Role bundles rights", "Change at one place", "Exceptions with an end date"]
+    h: ["What has to be done when someone moves to another department?"]
+    fu: ["How many roles are too many?"]
+    m: "A role is a job title in the contract."
+
+  tq_authorization_app_admin_editor_reader:
+    c: [authorization]
+    d: core
+    t: scenario
+    f: "roles and permissions"
+    q: "Your app has admin, editor and reader. A customer wants \"editor, but only for the blog in German\". What do you do?"
+    a: "Not a new role \"editor_blog_de\", or there'll be hundreds soon. The role is given for an area: user, role, resource, so \"editor on blog/de\". The check then asks \"may X edit this object?\" and goes up: page, area, whole. First I ask if others need that too. The question \"who may edit this?\" must be answerable, for the overview in the settings."
+    k: ["!Role tied to an area", "Check goes from object upwards", "No explosion of roles"]
+    h: ["How many roles would there be for ten areas and five languages?"]
+    fu: ["How do you show who has access to a page?"]
+    m: "A role for each case."
+
+  tq_authorization_code_check_rights_nobody:
+    c: [authorization]
+    d: core
+    t: scenario
+    f: "checking access on every request"
+    q: "Where in the code do you check rights, so that nobody can forget it?"
+    a: "As far down as all ways pass: page, API, export and jobs. The general part, \"logged in\" and \"role\", sits in front of whole groups of routes. For single objects, the function that loads them takes the user: orders.for_user(user).get(id). There's simply no function without. Default is \"no\". A test goes through all routes and checks that each refuses a stranger. In PostgreSQL, row level security can be a further net."
+    k: ["!Central, on loading the data", "Default is refusal", "Test over all routes"]
+    h: ["Through how many ways can one get to an order?"]
+    fu: ["What does a new colleague do wrong without this?"]
+    m: "In the page, by hiding buttons."
+
+  tq_authorization_export_function_shows_all:
+    c: [authorization]
+    d: core
+    t: debugging
+    f: "checking access on every request"
+    q: "An export function shows all customers' data, though the page itself is protected. How did that happen, and what do you change?"
+    a: "The page checks in its view, but the export was built later and loads directly. So the check was tied to the page and not to the data. I move it to where orders are loaded, so that both use it. Then I look for other side doors: search, mails with attachments, previews, the admin's tool, files with guessable addresses. I check in the log who's used the export, as this may have to be reported."
+    k: ["!Check belongs to the data, not to the page", "Looks for other side doors", "Checks who used it"]
+    h: ["Which other ways lead to the same data?"]
+    fu: ["Who has to be told?"]
+    m: "Delete the export."
+
+  tq_authorization_difference_between_role_based:
+    c: [authorization]
+    d: core
+    t: conceptual
+    f: "attribute-based rules"
+    q: "What's the difference between role-based and attribute-based rules? Give an example where roles aren't enough."
+    a: "Roles: \"doctors may read files\". Attributes: \"doctors may read files of patients in their own ward, during their shift\". There the decision depends on the person, the object and the time. Roles alone would need one for each ward. You often combine: the role as the coarse gate, attributes for the fine part. It's more flexible but harder to see through, so it needs good tests."
+    k: ["!Roles: by group", "Attributes: person, object, situation", "Combination is common"]
+    h: ["What does the rule about the ward have to know?"]
+    fu: ["How do you explain to a user why they were refused?"]
+    m: "Attribute-based means that each user has a list."
+
+  tq_authorization_put_rules_code_own:
+    c: [authorization]
+    d: core
+    t: scenario
+    f: "attribute-based rules"
+    q: "Would you put the rules into the code or into an own service such as OPA?"
+    a: "In the code as long as it's one app: simple, quick, testable with the rest. If ten services in several languages need the same rules, or if auditors want to read them, a common place pays off: OPA beside each service with rules as files. The price: a new language, and each decision needs the data, which must get there. I'd begin with a clean function can(user, action, object) so that it can be exchanged later."
+    k: ["!In the code for one app", "Common place for many services", "One function as the seam"]
+    h: ["Who else needs the same rules?"]
+    fu: ["What if the rule service fails: open or closed?"]
+    m: "An own service from the start."
+
+  tq_authorization_rights_give_database_user:
+    c: [authorization]
+    d: core
+    t: scenario
+    f: "least privilege in practice"
+    q: "Which rights would you give the database user of a web app?"
+    a: "Reading and writing on its own tables, no creating or deleting of tables, no other schemas. The migrations run with a second user, only during the release. Reports get one that can only read, on a replica. So an SQL injection can't delete the tables. The passwords come from a store and are changed regularly. I check now and then which rights are never used and take them away."
+    k: ["!Only what's needed", "Separate user for migrations and reports", "Limits the damage of an attack"]
+    h: ["What does the app need in daily work?"]
+    fu: ["What could an attacker do with the owner's rights?"]
+    m: "The administrator's, or something won't work one day."
+
+  tq_authorization_handle_developer_needs_access:
+    c: [authorization]
+    d: core
+    t: practical
+    f: "least privilege in practice"
+    q: "How do you handle it when a developer needs access to production data for one evening?"
+    a: "Not by a permanent account. They ask with a reason, someone else agrees, and the access ends by itself after two hours; everything's recorded. Reading only, and through a view that hides names and card numbers, if that's enough. If it's needed every week, we should build a tool that answers this one question. The aim: it's quick enough that nobody goes round it."
+    k: ["!Limited in time, with a reason and a second person", "Recorded and read-only", "Frequent need means building a tool"]
+    h: ["What do they really need to see?"]
+    fu: ["What if it burns at three in the morning?"]
+    m: "Give them the password of the administrator."
+
+  tq_authorization_check_access_files_users:
+    c: [authorization]
+    d: core
+    t: scenario
+    f: "checking access on every request"
+    q: "How do you check access to files that users have uploaded, if they lie in a cloud store?"
+    a: "The store is closed to the public. The app checks the right and then gives out a signed address that's valid for five minutes. So the file doesn't run through my server, and an address passed on is soon useless. Random names, not \"invoice_1001.pdf\". For very sensitive ones, the app sends them itself and logs each. The upload also gets a signed address, limited in size and type."
+    k: ["!Store isn't public", "Signed address with a short life after the check", "Random names"]
+    h: ["What if someone sends the address to a friend?"]
+    fu: ["How do you withdraw access before the five minutes end?"]
+    m: "A long file name is protection enough."
+
+  tq_caching_strategies_cache_three_questions_ask:
+    c: [caching_strategies]
+    d: easy
+    t: scenario
+    f: "what to cache and where"
+    q: "What's a cache, and which three questions do you ask before you add one?"
+    a: "A copy of something that's dear to get, kept where it's quick. The questions: how often is it read compared with changed? How bad is it if somebody sees an old value for a minute? And how do I notice that it's changed? If something is different for every user and used once, a cache brings nothing. First I measure whether that's the slow part at all."
+    k: ["!Copy that's quicker to reach", "Reading against changing, tolerable age", "How it's renewed"]
+    h: ["Who suffers from an old value?"]
+    fu: ["What does a cache cost apart from memory?"]
+    m: "A cache makes every program faster."
+
+  tq_caching_strategies_difference_between_write_through:
+    c: [caching_strategies]
+    d: core
+    t: conceptual
+    f: "cache-aside and write-behind"
+    q: "What's the difference between write-through, write-behind and cache-aside?"
+    a: "Cache-aside: the program looks into the cache, fetches from the database on a miss and puts it in; on changes it deletes the entry. Write-through: each change goes through the cache into the database, both current, but slower to write. Write-behind: only into the cache, and to the database later, in bundles: very quick, but lost in a crash. The first is the usual one, the last for counters."
+    k: ["!Aside: fill on a miss, delete on change", "Through: both at once", "Behind: later, can be lost"]
+    h: ["Which can lose data?"]
+    fu: ["What happens after a restart with an empty cache in each?"]
+    m: "Three names for storing in memory."
+
+  tq_caching_strategies_after_change_delete_key:
+    c: [caching_strategies]
+    d: core
+    t: debugging
+    f: "cache-aside and write-behind"
+    q: "After a change, you delete the key in the cache, but sometimes the old value is back at once. How can this be?"
+    a: "A reader has a miss, reads the old value from the database, and is then slow. Meanwhile the writer changes the database and deletes the key. Now the reader puts its old value in, and it stays until it ends. It's rare but happens. An end time limits the damage. More exactly: store a version and only write a newer one, or delete a second time after a second. Reading from a lagging replica has the same effect."
+    k: ["!Slow reader writes the old value afterwards", "End time limits it", "Version or second deletion"]
+    h: ["Who puts the old value in?"]
+    fu: ["Why does a replica make it more likely?"]
+    m: "The delete command failed."
+
+  tq_caching_strategies_choose_long_something_may:
+    c: [caching_strategies]
+    d: core
+    t: scenario
+    f: "expiry and eviction"
+    q: "How do you choose how long something may stay in the cache?"
+    a: "By the harm of an old value and not by feeling. Price: seconds or deleted on change. List of countries: a day. I add some randomness, 60 minutes plus or minus 5, so that not all end together. For important ones I combine: delete on change, and an end time as a net in case the deletion was lost. Then I look at the hits: if ten times the time gives only 1 percent more, I take the shorter one."
+    k: ["!By the harm of old values", "Randomness against ending together", "End time as a safety net"]
+    h: ["What happens if a price is an hour old?"]
+    fu: ["How does the hit rate change with the time?"]
+    m: "As long as possible."
+
+  tq_caching_strategies_users_see_other_users:
+    c: [caching_strategies]
+    d: core
+    t: scenario
+    f: "keeping a cache correct"
+    q: "Users see other users' names on their page for a moment. You've just introduced a cache. What's happened?"
+    a: "The key doesn't contain what the answer depends on: \"/profile\" was stored for all, without the user's number. Switch off the cache at once and empty it. Then the key gets everything that matters: user, language, rights. In a content network, personal answers get \"private, no-store\". It's a data leak, so check who saw what. In the test, two users ask one after another for the same page."
+    k: ["!Key lacks the user", "Off and emptied at once", "Test with two users, check the leak"]
+    h: ["What does your answer depend on?"]
+    fu: ["How do you see in the log who was affected?"]
+    m: "Shorten the time to a second."
+
+  tq_caching_strategies_cdn_good_backend_apart:
+    c: [caching_strategies]
+    d: core
+    t: conceptual
+    f: "CDNs"
+    q: "What's a CDN good for in a backend, apart from pictures?"
+    a: "It can also hold API answers that are the same for everyone, such as a product list for 30 seconds: with 1,000 requests a second only one every 30 seconds gets through. It ends TLS near the user, takes floods, and can show the last good answer if the server fails, with stale-if-error. Small programs run there too, for redirects or checking a token. Personal data must be kept out."
+    k: ["!Shared API answers for a short time", "TLS nearby, protection, old answer on failure", "Nothing personal"]
+    h: ["How many requests reach your server with 30 seconds?"]
+    fu: ["How do you delete one product from everywhere at once?"]
+    m: "Only for videos."
+
+  tq_caching_strategies_cache_inside_program_memory:
+    c: [caching_strategies]
+    d: core
+    t: scenario
+    f: "what to cache and where"
+    q: "Would you cache inside your program's memory or in Redis?"
+    a: "In memory: a thousand times faster, no network, but each server has its own copy, they differ after a change, and it's empty after each release. Good for settings and lists of countries, with a short time. Redis: common for all, survives a release, costs half a millisecond and must be run. Often both: a few seconds in memory for the hottest keys, behind it Redis. Limit the size in each case."
+    k: ["!Memory: fastest, but one for each server", "Redis: common, survives", "Both as two levels"]
+    h: ["What happens on ten servers after a change?"]
+    fu: ["How do you tell all servers to delete a key?"]
+    m: "Always Redis, since memory gets lost."
+
+  tq_caching_strategies_list_products_category_cached:
+    c: [caching_strategies]
+    d: core
+    t: scenario
+    f: "keeping a cache correct"
+    q: "A list \"products of a category\" is cached. A product changes its price. How do you find all the lists that it's in?"
+    a: "Three ways. Lists store only the numbers, and the products are cached singly; then one key changes. Or each list notes tags, \"product:7\", and you delete all with this tag. Or a version number for each category in the key, which you raise, and the old ones die out. I prefer the first, since a price is then in one place. A short time for the lists covers new and removed ones."
+    k: ["!Lists only with numbers", "Tags or versions", "Price in one place"]
+    h: ["In how many keys does the price stand today?"]
+    fu: ["What does it cost to load 50 products singly?"]
+    m: "Empty the whole cache on each change."
+
+  tq_caching_strategies_find_out_whether_cache:
+    c: [caching_strategies]
+    d: core
+    t: practical
+    f: "cache-aside and write-behind"
+    q: "How do you find out whether your cache is worth it?"
+    a: "The share of hits, the time with and without, and the load on the database. An example: 90 percent hits, 1 millisecond against 50, so 6 on average in place of 50. Also how large it is and how many entries are never read again. And the test: what happens without it? If the database then collapses, the cache isn't an extra but a necessary part, and must be run like one."
+    k: ["!Hits, times, load", "Average worked out", "What happens when it fails"]
+    h: ["What's the average with 90 percent hits?"]
+    fu: ["What does a hit rate of 99 percent hide?"]
+    m: "If the site feels faster."
+
+  tq_microservices_microservice_different_module_program:
+    c: [microservices]
+    d: easy
+    t: scenario
+    f: "drawing a service boundary"
+    q: "What's a microservice, and how is it different from a module in a program?"
+    a: "A service runs as its own process, has its own data, and is released on its own; others talk to it over the network. A module is separated in the code but runs together with the rest. Both draw borders. The service gives independence to a team, and brings the network: slow, can fail, no common transaction. If you can't manage borders in one program, services only make them more expensive."
+    k: ["!Own process, data and release", "Module is only separate in the code", "Network brings new problems"]
+    h: ["What happens to a function call that becomes a network call?"]
+    fu: ["How large should a service be?"]
+    m: "A small server with little memory."
+
+  tq_microservices_recognise_services_cut_wrongly:
+    c: [microservices]
+    d: core
+    t: scenario
+    f: "drawing a service boundary"
+    q: "How do you recognise that two services were cut wrongly?"
+    a: "They're always changed and released together. One can't do anything without asking the other, so there are ten calls for one page. Both want to change the same data. Teams wait for each other. Then I'd join them again; that's not a defeat. A good cut follows an area of the business, such as shipping, and not a technical thing, such as \"the database service\"."
+    k: ["!Always changed together", "Constant calls between them", "Cut by business area; joining is allowed"]
+    h: ["How many services does a normal change touch?"]
+    fu: ["What would \"the database service\" have to know?"]
+    m: "If they're of different sizes."
+
+  tq_microservices_service_another_needs_slow:
+    c: [microservices]
+    d: core
+    t: conceptual
+    f: "how services talk"
+    q: "What does a service do when another one that it needs is slow or gone?"
+    a: "A short time limit, so that it doesn't hang along. One or two repeats with a pause, only if that's safe. A circuit breaker: after many failures it doesn't ask for a while and answers at once. And a plan B for each: old value, default, or an honest error. If not, one slow service stops all in front of it, as their threads are waiting. I decide for each: necessary or nice to have?"
+    k: ["!Time limit, repeats, breaker", "Plan B for each dependency", "Otherwise the slowness spreads"]
+    h: ["What do the callers' threads do in the meantime?"]
+    fu: ["What does the shop show without recommendations?"]
+    m: "Wait, it'll come back."
+
+  tq_microservices_report_needs_data_orders:
+    c: [microservices]
+    d: core
+    t: scenario
+    f: "who owns which data"
+    q: "A report needs data from orders, customers and shipping, each with its own database. How do you build it?"
+    a: "Not by reaching into three databases. For a small page: ask the three services and put it together. For a real report: each service sends events, and a reporting service builds its own tables from them, made for the questions. That's a bit behind, which is fine for reports. It shows the price of separate data: joins are no longer free. A data warehouse is the same thing on a larger scale."
+    k: ["!No access to foreign databases", "Putting together for small cases", "Own copy from events for reports"]
+    h: ["How fresh must the report be?"]
+    fu: ["What happens if a service changes its tables?"]
+    m: "A join over three databases."
+
+  tq_microservices_three_kinds_client_web:
+    c: [microservices]
+    d: core
+    t: scenario
+    f: "the API gateway"
+    q: "Three kinds of client, web, app and partners, need different things from 15 services. What do you put in front?"
+    a: "A gateway for the common things: login, limits, routes, TLS. Behind it, for web and app each a \"backend for frontend\", owned by that team, which puts together just what its screens need. Partners get a stable public API with versions. The rules of the business stay in the services. If the gateway knows what an order is, it's become the new monolith."
+    k: ["!Gateway for general tasks", "Own backend for each frontend", "No business rules in the gateway"]
+    h: ["What do app and web need differently?"]
+    fu: ["Who changes it when the app gets a new screen?"]
+    m: "Each client talks to all 15 services."
+
+  tq_microservices_monolith_lines_must_become:
+    c: [microservices]
+    d: core
+    t: scenario
+    f: "when a monolith is the better answer"
+    q: "A monolith with 500,000 lines \"must become microservices\". What do you suggest?"
+    a: "First ask what hurts: long builds, teams in each other's way, one part that needs more machines? Often clear modules inside help more. If something is to go out, then the part that changes often and hangs on little else, one at a time: a proxy in front leads its addresses to the new service, the data move along, the old part is removed. After the first, we see if it was worth it. Not everything has to go."
+    k: ["!Asks for the real pain", "Modules first", "One part at a time behind a proxy"]
+    h: ["Which part would you take out first?"]
+    fu: ["What do you do with tables that both need?"]
+    m: "Write everything new, in two years it's done."
+
+  tq_microservices_request_goes_through_six:
+    c: [microservices]
+    d: core
+    t: debugging
+    f: "how services talk"
+    q: "A request goes through six services and takes two seconds. How do you find out where?"
+    a: "Tracing: the first gives it a number, all pass it on, and each reports when it started and ended. Then I see a picture with bars: perhaps four calls one after another that could run at the same time, or one service asks the same thing 30 times. Without tracing, I'd search by the number in the logs. OpenTelemetry is the usual way. Then I'd also ask if six are needed for that."
+    k: ["!Common number and tracing", "Sees sequence and repeats", "Asks if the chain is needed"]
+    h: ["What do you see in the picture of bars?"]
+    fu: ["How do you pass the number on through a queue?"]
+    m: "Look at the processor load of each one."
+
+  tq_microservices_who_owns_data_customer:
+    c: [microservices]
+    d: core
+    t: practical
+    f: "who owns which data"
+    q: "Who owns the data \"customer's address\" if shop, billing and shipping all use it?"
+    a: "One service is responsible, for example customers; only it changes them. The others hold a copy of what they need, kept up to date by events. Billing also stores the address as it was at the time of the invoice, which is a fact of its own. If two could change it, nobody would know which is right. I write a list: which data, who owns it, who has copies."
+    k: ["!One owner who changes", "Copies by events", "Address on the invoice is a separate fact"]
+    h: ["Who may change the address?"]
+    fu: ["What does shipping do if the copy is an hour old?"]
+    m: "Everybody, as it's a common table."
+
+  tq_microservices_test_system_services_without:
+    c: [microservices]
+    d: core
+    t: scenario
+    f: "how services talk"
+    q: "How do you test a system of 20 services without starting all 20 for each change?"
+    a: "Each by itself with stand-ins for its neighbours. For the seams, contract tests: the user writes down what it expects, and the provider checks this in its own build. So a removed field is noticed before the release. A few tests over everything for the most important way, such as \"buy something\". And in production, releases to 5 percent first with good watching, as some things only show there."
+    k: ["!Alone with stand-ins", "Contract tests at the seams", "Few over everything, careful release"]
+    h: ["What does the provider learn from the contract?"]
+    fu: ["Who keeps the common test environment running?"]
+    m: "A copy of everything for each developer."
+
+  tq_microservices_give_three_signs_should:
+    c: [microservices]
+    d: core
+    t: tradeoff
+    f: "when a monolith is the better answer"
+    q: "Give three signs that you should stay with one program."
+    a: "The team has fewer than ten people. The areas of the business aren't clear yet and move every month; wrong borders in one program are changed in an hour, between services in weeks. Nobody has time to run tracing, releases and alarms for many parts. One program can be started several times and carries a lot. Well-known shops ran like this for years. You can still cut later if the modules are clean."
+    k: ["!Small team", "Borders not clear yet", "No capacity for running many parts"]
+    h: ["How often have your borders changed this year?"]
+    fu: ["What would make you change your mind?"]
+    m: "If the program is written in Java."
+
+  tq_event_driven_archi_event_orderplaced_differ_call:
+    c: [event_driven_architecture]
+    d: easy
+    t: scenario
+    f: "events versus commands"
+    q: "What's an event? How does \"OrderPlaced\" differ from a call \"sendInvoice()\"?"
+    a: "An event says what's happened, in the past, and the sender doesn't care who listens. The call tells a certain service what to do. With the event, billing decides for itself to send an invoice, and next month loyalty points can be added without the order service knowing. The price: nobody sees in one place what happens after an order. So write down which events there are and who listens."
+    k: ["!Fact in the past", "Sender doesn't know the listeners", "Harder to overlook"]
+    h: ["Who decides that an invoice is sent?"]
+    fu: ["How do you find out who listens to an event?"]
+    m: "An event is a call with a longer name."
+
+  tq_event_driven_archi_put_event_orderplaced_only:
+    c: [event_driven_architecture]
+    d: core
+    t: scenario
+    f: "events versus commands"
+    q: "What do you put into the event \"OrderPlaced\": only the number or all the data?"
+    a: "Only the number: small, but each listener asks the order service, which gets a storm of calls, and by then the order may have changed. All: listeners are independent, but the format becomes a promise to many. I'd put in what most need: number, customer, lines, sum, time, and a version of the format. No personal data that nobody needs, since events are stored for long and are hard to delete."
+    k: ["!Number: calls back, may have changed", "Data: independent, format is a promise", "Personal data sparingly"]
+    h: ["What do most listeners need?"]
+    fu: ["How do you delete a person's data from old events?"]
+    m: "The whole database record, so nothing's missing."
+
+  tq_event_driven_archi_event_driven_shop_customer:
+    c: [event_driven_architecture]
+    d: core
+    t: scenario
+    f: "eventual consistency between services"
+    q: "In an event-driven shop, the customer has paid, but the stock is empty. How is this put right?"
+    a: "Not with a rollback, as each has saved its own. The stock service reports \"ReservationFailed\", and then the payment is returned and the order set to cancelled, with a mail. That's a saga: for each step there's a counter-step. Better order: reserve first, then collect the money, so that the dear counter-step is rare. For long chains, one coordinator that knows the state is clearer than events alone."
+    k: ["!Counter-steps in place of rollback", "Clever order avoids them", "Coordinator for longer chains"]
+    h: ["Which step is hardest to undo?"]
+    fu: ["What if the refund fails as well?"]
+    m: "A transaction over all services."
+
+  tq_event_driven_archi_outbox_pattern_problem_solve:
+    c: [event_driven_architecture]
+    d: core
+    t: conceptual
+    f: "the outbox pattern"
+    q: "What's the outbox pattern, and which problem does it solve?"
+    a: "Saving in the database and sending an event are two systems; between them the program can die. So the event is written into a table \"outbox\" in the same transaction as the order. A separate process reads it and sends, and marks it as sent. If it dies in between, it sends it again; so listeners must cope with doubles. In place of asking the table, a tool such as Debezium can read the database's log."
+    k: ["!Event in the same transaction", "Separate process sends", "May come twice"]
+    h: ["What can happen between saving and sending?"]
+    fu: ["How do you keep the table from growing?"]
+    m: "Put sending before saving."
+
+  tq_event_driven_archi_listener_processes_paymentreceived_twice:
+    c: [event_driven_architecture]
+    d: core
+    t: debugging
+    f: "eventual consistency between services"
+    q: "A listener processes \"PaymentReceived\" twice, and the customer gets double points. How do you prevent this?"
+    a: "Each event has a unique number. In the same transaction in which the points are booked, the listener stores this number in a table with a unique key; if it's there already, it does nothing. Or the booking itself carries it. \"Set to\" is safer than \"add\". That the queue delivers twice is normal and not a fault. In the test, I send each event twice on purpose."
+    k: ["!Store the event's number with the booking", "Unique key refuses the second", "Test with doubles"]
+    h: ["How do you recognise the same event?"]
+    fu: ["Why must both be in one transaction?"]
+    m: "Tell the queue to send only once."
+
+  tq_event_driven_archi_add_new_field_event:
+    c: [event_driven_architecture]
+    d: core
+    t: scenario
+    f: "events versus commands"
+    q: "How do you add a new field to an event that eight services listen to, and how do you remove one?"
+    a: "Adding is harmless if listeners ignore unknown fields and the new one is optional. Removing: first find out who uses it, let them change, then leave it out. If the meaning changes, make a new event, OrderPlaced.v2, and send both for a while. A schema registry refuses changes that don't fit in the build. Remember that old events may be read again, so the reader must know old forms."
+    k: ["!Optional additions are harmless", "Remove after checking the users", "New version for a new meaning, both for a time"]
+    h: ["What does an old listener do with a new field?"]
+    fu: ["How do you find out who uses a field?"]
+    m: "Change it and tell the others."
+
+  tq_event_driven_archi_users_complain_after_saving:
+    c: [event_driven_architecture]
+    d: core
+    t: scenario
+    f: "eventual consistency between services"
+    q: "Users complain: after saving, the search shows the old name for a few seconds. The search is fed by events. What do you do?"
+    a: "Explain where it comes from: the search is a copy that lags behind. For the person who saved, I show the new value directly on their page, or mark it \"is being updated\". For others, seconds are fine. Then I measure the lag and set an alarm at, say, 30 seconds. If it has to be exact somewhere, such as the balance, that page asks the source and not the copy."
+    k: ["!Copy lags by nature", "Own change visible at once", "Lag measured, exact pages ask the source"]
+    h: ["Who really notices it?"]
+    fu: ["How would you measure the lag?"]
+    m: "Switch back to one database."
+
+  tq_event_driven_archi_find_out_happened_order:
+    c: [event_driven_architecture]
+    d: core
+    t: practical
+    f: "the outbox pattern"
+    q: "How do you find out what happened to one order in a system with many events?"
+    a: "Every event carries the order's number and a common number for the whole process. A search over the logs by this shows the story in order. For support I'd build a page: \"placed 10:01, paid 10:02, stock failed 10:02\". Such a view can be made by a listener that hears everything and only writes down. Without that, you search in eight logs. Clocks differ a little, so the order of near things isn't certain."
+    k: ["!Common number in all events", "View of the story for each order", "Clocks differ slightly"]
+    h: ["What would the support staff like to see?"]
+    fu: ["How do you find an order for which the next event never came?"]
+    m: "Ask each team."
+
+  tq_rate_limiting_rate_limiting_name_three:
+    c: [rate_limiting]
+    d: easy
+    t: scenario
+    f: "token bucket and sliding window"
+    q: "What's rate limiting for? Name three reasons."
+    a: "Protection from overload, by accident as well, such as a client with an endless loop. Fairness: one customer mustn't take everything from the others. And against abuse: trying out passwords, copying the whole catalogue, driving up costs with an AI model. Each needs other numbers: logins 5 a minute, reading 1,000. The limit is told openly, so that good clients can keep to it."
+    k: ["!Overload, fairness, abuse", "Different numbers for each purpose", "Told openly"]
+    h: ["What happens if one client runs in an endless loop?"]
+    fu: ["What do you count for an AI function: requests or something else?"]
+    m: "So that users buy the dearer plan."
+
+  tq_rate_limiting_weak_point_fixed_window:
+    c: [rate_limiting]
+    d: core
+    t: conceptual
+    f: "token bucket and sliding window"
+    q: "What's the weak point of a fixed window, such as \"100 per minute from full minute to full minute\"?"
+    a: "At 11:59:59 somebody sends 100 and at 12:00:00 again 100: 200 in two seconds, and nobody objects. A sliding window counts the last 60 seconds at each moment. The cheap approximation: count of this minute plus a share of the last one, by how much of it still lies in the window. That needs just two numbers for each user and is accurate enough."
+    k: ["!Double at the border", "Sliding window over the last 60 seconds", "Approximation with two counters"]
+    h: ["What can happen around the full minute?"]
+    fu: ["How many values does the exact version store?"]
+    m: "Minutes are too long, seconds are better."
+
+  tq_rate_limiting_token_bucket_tokens_fit:
+    c: [rate_limiting]
+    d: core
+    t: scenario
+    f: "token bucket and sliding window"
+    q: "Token bucket: 10 tokens fit in, 2 are added each second. A client has been quiet for a minute and then sends 15 requests at once. What happens?"
+    a: "After a minute it's full with 10, not 120, as more doesn't fit. So 10 go through at once and 5 are refused; after half a second there's a token for the next one. So short bursts are allowed, and in the long run it's 2 a second. You needn't have a timer: store the count and the time and work out what's been added on each request."
+    k: ["!Full with 10", "10 pass, 5 are refused", "Added tokens are worked out on request"]
+    h: ["How many tokens are in it after a minute?"]
+    fu: ["How long until all five have gone through?"]
+    m: "All 15, since it saved up 120."
+
+  tq_rate_limiting_count_address_user_api:
+    c: [rate_limiting]
+    d: core
+    t: scenario
+    f: "where to enforce a limit"
+    q: "By what do you count: IP address, user, API key? What are the traps?"
+    a: "Logged in: by user or key, as that's exact. Before the login only the address is left; but a whole university may share one, and an attacker has thousands. For logins, count by account too. With IPv6 by the /64 block, as each home has billions. Behind a proxy, take the real address from the trusted header. Often several limits together: generous by address, strict by user."
+    k: ["!User or key if known", "Address shared or changeable", "Several limits combined"]
+    h: ["How many people sit behind one university's address?"]
+    fu: ["What does an attacker with 10,000 addresses do?"]
+    m: "By the browser's name."
+
+  tq_rate_limiting_put_limit_single_request:
+    c: [rate_limiting]
+    d: core
+    t: scenario
+    f: "where to enforce a limit"
+    q: "Where do you put the limit if a single request can cost very different amounts, such as a search and an export?"
+    a: "Not one per request but by cost: search costs 1, export 50, and each user has 100 points a minute. The coarse limit sits at the gateway; the costs are known by the service, so it takes the points there. In addition, a limit on how many run at the same time, since ten exports at once hurt more than 100 one after another. For AI, count the tokens afterwards and take them off the budget."
+    k: ["!Points by cost", "Coarse at the gateway, fine in the service", "Limit for running at the same time"]
+    h: ["What's dearer for your system?"]
+    fu: ["How do you know the cost before the request has run?"]
+    m: "All requests are the same."
+
+  tq_rate_limiting_limit_counts_redis_redis:
+    c: [rate_limiting]
+    d: core
+    t: scenario
+    f: "limiting across many servers"
+    q: "Your limit counts in Redis, and Redis fails. Do you let everything through or block everything?"
+    a: "Depends on what the limit protects. For general protection: let through, as otherwise the helper stops the whole shop; with a simple limit in each server's memory as a replacement. For logins and dear AI calls: refuse or a very low local limit. In each case a short time limit for the question to Redis, 20 milliseconds, and an alarm. It should be decided beforehand and tested once."
+    k: ["!Decided by what's protected", "Local limit as a replacement", "Short time limit and an alarm"]
+    h: ["What does each choice do to your users?"]
+    fu: ["How do you try this out?"]
+    m: "Block all, safety first."
+
+  tq_rate_limiting_allow_minute_but_servers:
+    c: [rate_limiting]
+    d: core
+    t: debugging
+    f: "limiting across many servers"
+    q: "You allow 100 a minute, but with 5 servers a user gets 500 through. Why, and what are the ways out?"
+    a: "Each server counts for itself. A common counter in Redis solves it: INCR and expiry in one step, half a millisecond more. If that's too much, each server gets a share, 20, which works only if the balancer spreads evenly. Or servers fetch small portions of tokens from the common store, and most requests need no question. Slightly inexact is usually fine."
+    k: ["!Each counts alone", "Common counter in one step", "Shares or portions as compromises"]
+    h: ["How does the balancer spread this user's requests?"]
+    fu: ["How exact does it have to be?"]
+    m: "Allow 20 a minute and tell nobody."
+
+  tq_rate_limiting_find_right_number_limit:
+    c: [rate_limiting]
+    d: core
+    t: practical
+    f: "where to enforce a limit"
+    q: "How do you find the right number for a limit?"
+    a: "I look at what normal clients do: the 99th percentile over two weeks, by user. The limit is clearly above it, perhaps three times. Then I check that the system can take it if many use it fully at the same time. First I run it in watching mode: only log who'd be stopped. I write to those before switching it on. Later, raising is easy, lowering makes people angry."
+    k: ["!Looks at real use", "Watching mode first", "Higher is easy later, lower isn't"]
+    h: ["Who'd be stopped with the number you have in mind?"]
+    fu: ["What do you do with one important customer above it?"]
+    m: "100, that's what everybody takes."
+
+  tq_rate_limiting_should_good_client_gets:
+    c: [rate_limiting]
+    d: core
+    t: scenario
+    f: "token bucket and sliding window"
+    q: "What should a good client do when it gets 429?"
+    a: "Read Retry-After and wait that long. If it's missing, wait with growing pauses and a bit of randomness, so that not all come back in the same second. Don't put the refused one at the front of an endless loop. Better still, know the limit from the headers and send evenly below it. If it happens all the time, collect several into one request or ask for a higher limit."
+    k: ["!Follows Retry-After", "Growing pauses with randomness", "Avoids it by sending evenly"]
+    h: ["What happens if 1,000 clients all wait exactly 60 seconds?"]
+    fu: ["How does the client spread 1,000 requests over a minute?"]
+    m: "Send again at once until it works."
+
+  tq_graphql_client_graphql_rest:
+    c: [graphql]
+    d: easy
+    t: scenario
+    f: "schemas and resolvers"
+    q: "What does a client do in GraphQL that it can't do in REST?"
+    a: "It writes down exactly which fields it wants, also nested: user, name, the last three orders with their sums, in one request to one address. The server answers in just this shape. With REST it would be several calls or an answer with too many fields. The price is on the server: it must cope with any combination, and caching and limits are harder. For simple APIs REST stays easier."
+    k: ["!Chooses fields and nesting itself", "One request", "More work on the server"]
+    h: ["What do you get too much of with REST?"]
+    fu: ["Who decides about the shape of the answer?"]
+    m: "It's faster since it's written in graphs."
+
+  tq_graphql_resolver:
+    c: [graphql]
+    d: core
+    t: conceptual
+    f: "schemas and resolvers"
+    q: "What's a resolver?"
+    a: "A function that provides the value of one field. For \"user(id)\" it loads the user; for \"user.orders\" another one is called with this user as the parent. Fields without one simply take the value of the same name. So the tree of the question runs through a tree of functions. Because each works alone, the N+1 problem arises. The rules belong in services behind, and resolvers stay thin."
+    k: ["!Function for each field", "Gets the parent", "Independent of others, so N+1"]
+    h: ["What does the resolver for orders get?"]
+    fu: ["Where do you check the rights?"]
+    m: "A program that solves conflicts."
+
+  tq_graphql_graphql_schema_should_email:
+    c: [graphql]
+    d: core
+    t: scenario
+    f: "schemas and resolvers"
+    q: "In a GraphQL schema, should \"email\" be String! or String? What does the exclamation mark do on an error?"
+    a: "\"!\" promises: never null. If the resolver fails, the null travels up to the next field that may be null; in the worst case the whole answer is empty because of one email. So only where I'm sure, such as id. Fields from other services or with rights I leave open. From \"may be null\" to \"never\" is easy for readers, the other direction breaks clients. For inputs it's the other way round."
+    k: ["!Never null as a promise", "Error travels upwards", "Careful with fields that can fail"]
+    h: ["What does the client see if a \"!\" field fails?"]
+    fu: ["Which direction of change breaks clients?"]
+    m: "Everything with \"!\", then the data are clean."
+
+  tq_graphql_dataloader_gone_but_now:
+    c: [graphql]
+    d: core
+    t: debugging
+    f: "the N+1 problem"
+    q: "With DataLoader your N+1 is gone, but now users sometimes see old data after a change. Why?"
+    a: "DataLoader also remembers what it's loaded. If it was made once for the whole server, it holds values for ever and even shares them between users with different rights. It has to be made anew for each request. Within a mutation, clear the changed key with clear(id). It isn't a cache for speed but a means of bundling the questions of one request."
+    k: ["!DataLoader remembers results", "New one for each request", "clear() after changes"]
+    h: ["When is the loader created in your code?"]
+    fu: ["What's worse here than old data?"]
+    m: "DataLoader has a fault with writing."
+
+  tq_graphql_someone_sends_graphql_query:
+    c: [graphql]
+    d: core
+    t: scenario
+    f: "GraphQL versus REST"
+    q: "Someone sends a GraphQL query nested 20 levels deep: friends of friends of friends. What do you do against it?"
+    a: "Limit the depth, for example to 8, and work out the cost beforehand: list fields count by their size, and over 1,000 points it's refused. Lists always need a maximum number. A time limit for the whole. If only my own apps use it, I allow only stored queries: the client sends a hash, and unknown ones are refused; that's the best protection. Requests per minute alone say nothing here."
+    k: ["!Depth and cost limits", "Maximum for lists, time limit", "Only known queries for own apps"]
+    h: ["How many rows are 100 friends to the power 4?"]
+    fu: ["Why isn't counting requests enough?"]
+    m: "Forbid lists."
+
+  tq_graphql_deal_errors_graphql_status:
+    c: [graphql]
+    d: core
+    t: scenario
+    f: "GraphQL versus REST"
+    q: "How do you deal with errors in GraphQL, where the status is always 200?"
+    a: "Technical ones land in \"errors\" with the path, and the rest of the data still comes; monitoring must read that and not just the status. Expected ones, such as \"voucher expired\", are better modelled in the schema: the result of a mutation is either Order or VoucherExpired, as a union. Then the client is reminded by its types to handle it. No inner texts to the outside."
+    k: ["!Technical ones in \"errors\"", "Expected ones as types in the schema", "Monitoring reads the body"]
+    h: ["What does your monitoring see if it only looks at the status?"]
+    fu: ["What does the client do with half an answer?"]
+    m: "Set the status to 500 each time."
+
+  tq_graphql_cache_mobile_app_graphql:
+    c: [graphql]
+    d: core
+    t: scenario
+    f: "caching GraphQL"
+    q: "How do you cache in a mobile app with GraphQL, and what does the \"id\" have to do with it?"
+    a: "A client such as Apollo takes the answer apart and stores each object under its type and id, \"User:7\". If another query brings the same user with a new name, all screens change. Without id in the query it can't do that and stores copies. After adding something to a list, you must tell it, by updating or asking again. On the server, stored queries by GET can be cached in the network."
+    k: ["!Objects stored by type and id", "All screens update together", "Lists need extra care"]
+    h: ["What happens if a query leaves out the id?"]
+    fu: ["How does a new entry get into a list?"]
+    m: "Caching isn't possible with GraphQL."
+
+  tq_graphql_team_working_rest_api:
+    c: [graphql]
+    d: core
+    t: tradeoff
+    f: "GraphQL versus REST"
+    q: "Your team has a working REST API and wants to add GraphQL for the app. How would you do that?"
+    a: "As a layer in front: the resolvers call the existing services, so no rule is written twice. Begin with the one screen that needs seven calls today, and measure the time and data on a real phone. REST stays for partners. If the first screen brings little, an extra REST address for this screen would have been enough. Think of login, limits and monitoring from the start, since the old ones don't fit."
+    k: ["!Layer over existing services", "One screen first, measured", "Compare with a special REST address"]
+    h: ["Which screen makes the most calls?"]
+    fu: ["Who'll look after the new layer?"]
+    m: "Rewrite everything in GraphQL and switch REST off."
+
+  tq_graphql_change_graphql_schema_without:
+    c: [graphql]
+    d: core
+    t: practical
+    f: "schemas and resolvers"
+    q: "How do you change a GraphQL schema without versions?"
+    a: "Add new fields beside the old ones; nobody is disturbed, since each client gets only what it asks for. Mark old ones with @deprecated and a reason. The server can count who still asks for which field, which is a great advantage over REST. When it's zero for some weeks, remove it. A check in the build compares the schema with the queries that are really used. App versions from two years ago are the brake."
+    k: ["!Add, mark as outdated, remove at zero use", "Use of each field can be counted", "Check in the build"]
+    h: ["How do you know that nobody uses a field?"]
+    fu: ["What do you do about very old app versions?"]
+    m: "/graphql/v2."

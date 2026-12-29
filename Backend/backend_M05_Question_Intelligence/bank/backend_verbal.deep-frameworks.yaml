@@ -1,0 +1,729 @@
+# =============================================================================
+#  DEEP BANK: Backend engineering, frameworks (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: backend_verbal
+provenance: generated
+items:
+  tq_django_django_model_happens_change:
+    c: [django]
+    d: easy
+    t: conceptual
+    f: "models and the ORM"
+    q: "What's a Django model, and what happens when you change one?"
+    a: "A class that describes a table: each field is a column, each object a row. Django writes the SQL for you. If you change it, the table doesn't change by itself: makemigrations writes a file with the step, and migrate carries it out in the database. Both belong in the repository, so that every machine gets the same tables in the same order. Forgetting the second gives \"no such column\"."
+    k: ["!Class describes a table", "makemigrations writes, migrate carries out", "Files go into the repository"]
+    h: ["What does the database know about your changed class?"]
+    fu: ["What do you do if two people made a migration at the same time?"]
+    m: "The table changes when you save the file."
+
+  tq_django_django_queryset_really_ask:
+    c: [django]
+    d: core
+    t: conceptual
+    f: "models and the ORM"
+    q: "When does a Django QuerySet really ask the database?"
+    a: "Only when you need the data: looping, list(), len(), or taking a single one. Building it with filter() and order_by() costs nothing, so you can put it together step by step. After the first loop, the result is kept in this object; a new filter means a new query. count() asks only for the number, exists() only whether there's one, both cheaper than fetching everything."
+    k: ["!Only on use", "Keeps the result after the first loop", "count() and exists() are cheaper"]
+    h: ["How many queries does filter().filter() cause?"]
+    fu: ["What happens if you loop twice over the same QuerySet?"]
+    m: "At each filter()."
+
+  tq_django_django_add_counter_views:
+    c: [django]
+    d: core
+    t: debugging
+    f: "models and the ORM"
+    q: "In Django you add 1 to a counter with \"p.views += 1; p.save()\", and visits get lost. Why, and what do you write?"
+    a: "Two requests read 10 at the same time and both save 11. In addition, save() writes all fields, so it can overwrite someone else's change of the title. Write Post.objects.filter(id=p.id).update(views=F(\"views\") + 1): then the database adds, in one step. F means \"the value in the column\". For several steps with a decision between, use select_for_update in a transaction."
+    k: ["!Read, add, write isn't one step", "F() lets the database add", "save() writes all fields"]
+    h: ["What do both requests read?"]
+    fu: ["What does update_fields in save() do?"]
+    m: "Django loses requests under load."
+
+  tq_django_put_model_user_exactly:
+    c: [django]
+    d: core
+    t: scenario
+    f: "models and the ORM"
+    q: "How do you put a model for \"a user has exactly one company, a company has many users, and users can join several projects\" into Django?"
+    a: "ForeignKey from user to company, with on_delete chosen on purpose, for example PROTECT. For projects a ManyToManyField; if you need more about the membership, such as a role or date, give your own table with through. related_name makes the way back readable: company.users. An own user model must be set at the very start of a project, as changing it later is painful."
+    k: ["!ForeignKey and ManyToMany", "Own link table for extra data", "Own user model from the start"]
+    h: ["Where does the role in a project belong?"]
+    fu: ["What does on_delete=CASCADE do to the users?"]
+    m: "Three ForeignKeys in the user."
+
+  tq_django_difference_between_function_views:
+    c: [django]
+    d: core
+    t: conceptual
+    f: "views and URLs"
+    q: "What's the difference between function views and class-based views in Django? What do you take?"
+    a: "A function gets the request and returns an answer; you read it from top to bottom. A class divides by method, get and post, and ready ones such as ListView do the usual work with a few settings. That saves typing, but you must know what happens inside. For unusual pages I take functions, for plain lists and forms the classes. A team should do it in one way for the same kind of page."
+    k: ["!Function: direct to read", "Class: ready parts, more hidden", "Chooses by how usual the page is"]
+    h: ["How many lines has a list page with each?"]
+    fu: ["How do you find out which method of a class view is called?"]
+    m: "Classes are newer, so functions are outdated."
+
+  tq_django_django_project_addresses_urls:
+    c: [django]
+    d: core
+    t: scenario
+    f: "views and URLs"
+    q: "A Django project has 60 addresses in one urls.py. How do you tidy up?"
+    a: "Each app gets its own urls.py with its addresses and a name space, and the main one only includes them: path(\"orders/\", include(\"orders.urls\")). In templates and code I use names, \"orders:detail\", and never write addresses by hand, so one can change without searching. Old addresses that are out in the world get a permanent redirect. A test asks for each named one and checks that no 500 comes."
+    k: ["!Own file for each app with include", "Names in place of written addresses", "Redirects for old ones"]
+    h: ["What do you have to change if /orders becomes /purchases?"]
+    fu: ["How do you find addresses that nobody uses?"]
+    m: "Sort them alphabetically."
+
+  tq_django_middleware_django_order_matter:
+    c: [django]
+    d: core
+    t: conceptual
+    f: "the request cycle and middleware"
+    q: "What's middleware in Django, and why does the order matter?"
+    a: "Layers through which each request goes in and each answer comes out, like skins of an onion: session, login, protection against forged forms. The list is run through from top to bottom on the way in and backwards on the way out. The login layer needs the session, so it stands below it. An own one is good for a request number or measuring time, not for the logic of single pages."
+    k: ["!Layers round each request", "Down on the way in, up on the way out", "Login needs the session before it"]
+    h: ["What does the login layer read from the session?"]
+    fu: ["What does a middleware do that returns an answer itself?"]
+    m: "Programs between Django and the database."
+
+  tq_django_after_going_live_django:
+    c: [django]
+    d: core
+    t: debugging
+    f: "the request cycle and middleware"
+    q: "After going live, a Django form gives \"CSRF verification failed\" though it worked locally. What do you check?"
+    a: "Is the token in the form? Is the cookie sent: behind a proxy with https, Django has to know that it's https, through SECURE_PROXY_SSL_HEADER, and the domain belongs in CSRF_TRUSTED_ORIGINS. Has a cache stored the page with someone else's token? Calls by JavaScript must send the header. Switching the protection off isn't a solution, as another site could then send forms in the user's name."
+    k: ["!Token, cookie, trusted origins behind a proxy", "Cached page with an old token", "Never switch it off"]
+    h: ["What's different in production from your machine?"]
+    fu: ["What does the protection prevent?"]
+    m: "Remove the middleware, then it works."
+
+  tq_django_django_rest_framework_serializer:
+    c: [django]
+    d: core
+    t: scenario
+    f: "Django REST framework"
+    q: "In Django REST Framework, what does a serializer do, and how do you stop users from setting fields they mustn't?"
+    a: "It turns objects into JSON and checks what comes in. I list the fields by name and never \"__all__\", or a new field such as is_admin is open the next day. Fields the user may only see are read_only; the owner is set in perform_create from the login. Different serializers for reading and writing are often clearer. Checks over several fields go into validate()."
+    k: ["!To JSON and checking of input", "Fields by name, read_only", "Owner from the login"]
+    h: ["What happens with \"__all__\" when you add is_admin?"]
+    fu: ["Where do you check that the end is after the start?"]
+    m: "The browser must not send such fields."
+
+  tq_django_drf_list_orders_slow:
+    c: [django]
+    d: core
+    t: scenario
+    f: "Django REST framework"
+    q: "A DRF list of 20,000 orders is slow and used by a mobile app. What do you set up?"
+    a: "Pages first, with a cursor for long lists. Then select_related and prefetch_related for what the serializer shows, or each row asks again. A slimmer serializer for the list than for the single order. Filters by fields that have an index. Then measure the number of queries in a test, so nobody spoils it unnoticed. After that, look at caching, if the data are the same for many."
+    k: ["!Pages and loading related data at once", "Slim serializer for lists", "Test on the number of queries"]
+    h: ["How many queries does one page need?"]
+    fu: ["What does assertNumQueries do for you?"]
+    m: "A faster server for Python."
+
+  tq_django_bring_migration_production_adds:
+    c: [django]
+    d: core
+    t: practical
+    f: "models and the ORM"
+    q: "How do you bring a migration to production that adds a required column to a table with 10 million rows?"
+    a: "In steps: add the column as nullable, which is quick. Release code that fills it for new rows. Fill the old ones in portions with a command and not in the migration, or it holds a lock for minutes. Then make it required in a second migration. Old and new code run at the same time during the release, so each step must suit both. I try it on a copy and measure."
+    k: ["!Nullable first, fill in portions, then required", "Not everything in one migration", "Suits old and new code"]
+    h: ["What does the old code do with a required column?"]
+    fu: ["How do you go back if something fails?"]
+    m: "default=\"\" and migrate, that's done in a second."
+
+  tq_django_parts_django_app_should:
+    c: [django]
+    d: core
+    t: design
+    f: "views and URLs"
+    q: "Which parts of a Django app should never be in the view?"
+    a: "Rules of the business, such as \"is this order still cancellable?\". They belong in a function or on the model, so that the page, the API and a nightly job use the same. Sending mail goes to a task queue. Complicated queries go into a manager with a name. The view reads the input, calls one thing and chooses the answer. If I need a request to test a rule, it's in the wrong place."
+    k: ["!Business rules, mails, complicated queries", "One place for page, API and job", "Test without a request as a measure"]
+    h: ["Who else needs the rule besides this page?"]
+    fu: ["When is it fine to leave it in the view?"]
+    m: "The view contains everything for its page, that's the idea."
+
+  tq_django_settings_check_before_django:
+    c: [django]
+    d: core
+    t: scenario
+    f: "the request cycle and middleware"
+    q: "Which settings do you check before a Django project goes live?"
+    a: "DEBUG off, or strangers see code and settings on each error. SECRET_KEY from the environment. ALLOWED_HOSTS set. Cookies only over https, HSTS. Static files served by a server or network, not by Django. A real server such as gunicorn and not runserver. \"manage.py check --deploy\" lists much of it. Error reports to a service, backups of the database. Then I look at a page that fails on purpose."
+    k: ["!DEBUG off, secrets outside", "Hosts, secure cookies", "check --deploy, real server"]
+    h: ["What does a stranger see with DEBUG on?"]
+    fu: ["Which data must not go into error reports?"]
+    m: "runserver with port 80."
+
+  tq_nodejs_express_node_runs_javascript_thread:
+    c: [nodejs_express]
+    d: easy
+    t: conceptual
+    f: "the Node event loop"
+    q: "Node runs JavaScript on one thread. How can it serve a thousand users at once?"
+    a: "Most requests wait: for the database, a file, another service. Node starts this, goes on with the next user, and comes back when the answer is there. So one thread keeps a thousand waiting ones in the air, like a waiter who doesn't stand beside the oven. It goes wrong as soon as something calculates for long, since then nobody is served. For that there are worker threads or another service."
+    k: ["!Waiting doesn't block", "One thread turns to whoever is ready", "Long calculations stop everyone"]
+    h: ["What does a request do most of the time?"]
+    fu: ["How do you use all eight cores of the machine?"]
+    m: "It starts a thread for each user."
+
+  tq_nodejs_express_order_these_print_normal:
+    c: [nodejs_express]
+    d: core
+    t: conceptual
+    f: "the Node event loop"
+    q: "In which order do these print: a normal console.log, setTimeout with 0, a resolved Promise's then, and process.nextTick?"
+    a: "First the normal line, as the running code finishes first. Then nextTick, then the promise, both before the loop goes on. Last the timer, though it says 0. So promises come before timers. If you put promise after promise endlessly, timers and network wait for ever. In daily work I don't rely on such fine points; if order matters, I write it with await."
+    k: ["!Normal, nextTick, promise, timer", "Small tasks before the next round", "Endless ones starve the rest"]
+    h: ["When is the running code finished?"]
+    fu: ["What does setImmediate do in between?"]
+    m: "The timer first, since it has 0 milliseconds."
+
+  tq_nodejs_express_find_out_something_blocking:
+    c: [nodejs_express]
+    d: core
+    t: scenario
+    f: "the Node event loop"
+    q: "How do you find out that something is blocking your Node server?"
+    a: "I measure the delay of the event loop, with perf_hooks or a metric in monitoring: if a timer for 10 milliseconds comes after 300, something held on. Then a CPU profile with --prof or clinic, which shows the function. Typical: JSON.parse on 50 megabytes, a bad regular expression, functions with \"Sync\", hashing passwords in a loop. Then move it out, cut it into pieces or make the data smaller."
+    k: ["!Measures event loop delay", "Profile shows the function", "Typical culprits"]
+    h: ["What does a timer tell you that comes late?"]
+    fu: ["How can a regular expression block for minutes?"]
+    m: "Look at the network speed."
+
+  tq_nodejs_express_express_know_function_errors:
+    c: [nodejs_express]
+    d: core
+    t: conceptual
+    f: "middleware"
+    q: "How does Express know that a function is for errors?"
+    a: "By the number of parameters: four, (err, req, res, next). If you leave one out, it's a normal one and is skipped on errors. It stands after all routes. next(err) jumps straight to it. There I log the full error with the request's number, choose the status, and give the user a short text. Without an own one, Express sends the stack in development mode, which helps strangers."
+    k: ["!Four parameters", "Stands last, reached by next(err)", "Logs fully, answers briefly"]
+    h: ["What happens to the routes in between after next(err)?"]
+    fu: ["What if the headers have already been sent?"]
+    m: "By the name \"errorHandler\"."
+
+  tq_nodejs_express_want_only_logged_users:
+    c: [nodejs_express]
+    d: core
+    t: scenario
+    f: "middleware"
+    q: "You want only logged-in users for everything under /admin and a limit on login tries. How do you order this in Express?"
+    a: "app.use(\"/admin\", requireLogin, requireAdmin, adminRouter): the checks stand before the router, so no new route can forget them. The limit goes only on the login route, before the password is checked, since that's expensive. General things such as the request number and body parser come at the top, with a size limit. Each middleware either answers or calls next(), never both."
+    k: ["!Checks before the whole router", "Limit before the expensive work", "Either answer or next()"]
+    h: ["What happens to a new route under /admin?"]
+    fu: ["What occurs if a middleware does neither?"]
+    m: "A check in each single route."
+
+  tq_nodejs_express_node_process_ends_night:
+    c: [nodejs_express]
+    d: core
+    t: debugging
+    f: "async error handling"
+    q: "Your Node process ends at night with \"ERR_HTTP_HEADERS_SENT\". What does this mean, and how do you find it?"
+    a: "An answer was sent, and then the code tried to send another. Usually a \"return\" is missing after res.status(400).json(...), and the rest goes on. Or a time limit answered first, and the real result came later. The stack shows the second place; I look for the first by going backwards. A rule for the linter helps: always \"return res...\". It should be caught and not end the process."
+    k: ["!Two answers to one request", "Missing return", "Time limit and result compete"]
+    h: ["What does the code do after the first res.json?"]
+    fu: ["How could a test find this?"]
+    m: "The browser asked twice."
+
+  tq_nodejs_express_streams_node_backpressure:
+    c: [nodejs_express]
+    d: core
+    t: conceptual
+    f: "streams"
+    q: "What are streams in Node, and what's backpressure?"
+    a: "Data in pieces rather than all at once: reading a file, passing it through compression and sending it needs a few kilobytes of memory, however large it is. Backpressure: if the user's line is slow, the reader must wait, or everything piles up in memory. pipeline() does this for you and also closes all parts on an error, which .pipe() doesn't. Good for exports, uploads and logs."
+    k: ["!Pieces, little memory", "Reader waits for a slow receiver", "pipeline() also handles errors"]
+    h: ["What happens to memory if the user's line is slow?"]
+    fu: ["How do you turn database rows into a stream?"]
+    m: "A video function of Node."
+
+  tq_nodejs_express_users_upload_csv_files:
+    c: [nodejs_express]
+    d: core
+    t: scenario
+    f: "streams"
+    q: "Users upload CSV files with a million rows. How do you process them in Node without trouble?"
+    a: "Don't take them in through the request and process them there. Store the file first, answer 202, and let a worker process read it as a stream, row by row, inserting 1,000 at a time. Wrong rows go into a report with their number. The worker is a separate process, so the site stays quick. The state can be asked for. Limit size and type before anything, and start over from the last row if it breaks."
+    k: ["!Store first, then a separate worker", "Stream with bundles", "Report, state and restarting"]
+    h: ["What would happen to other users if you did it in the request?"]
+    fu: ["How do you prevent rows from being inserted twice after a restart?"]
+    m: "fs.readFileSync and then a loop."
+
+  tq_nodejs_express_keep_settings_secrets_express:
+    c: [nodejs_express]
+    d: core
+    t: scenario
+    f: "structuring an Express service"
+    q: "Where do you keep settings and secrets in an Express app?"
+    a: "In environment variables, read in one place at the start and checked at once: if DATABASE_URL is missing, the program ends with a clear line. Everything else imports this one object and never process.env itself. A .env file is for local use and is in .gitignore; an example without values is in the repository. In production, secrets come from the platform's store. Never print them in the log."
+    k: ["!Environment, checked in one place at the start", ".env not in the repository", "Store in production"]
+    h: ["What happens if a setting is missing only at the third request?"]
+    fu: ["How do you change a secret without a new release?"]
+    m: "In a config.js in the repository."
+
+  tq_nodejs_express_choose_fastify_nestjs_rather:
+    c: [nodejs_express]
+    d: core
+    t: tradeoff
+    f: "structuring an Express service"
+    q: "When would you choose Fastify or NestJS rather than Express?"
+    a: "Express is small, known to all and leaves everything to me; good for small services. Fastify checks input and output by a description, is faster, and handles async errors properly. NestJS gives a fixed structure with modules and tests, good for a large team that would otherwise build its own framework on Express. Moving an old app isn't worth it for speed alone, as the database is usually the slow part."
+    k: ["!Express: small and free", "Fastify: descriptions and speed", "NestJS: structure for teams"]
+    h: ["How large will the service be in a year?"]
+    fu: ["What does Express 5 do with errors in async routes?"]
+    m: "Always the newest one."
+
+  tq_nodejs_express_end_node_server_cleanly:
+    c: [nodejs_express]
+    d: core
+    t: scenario
+    f: "structuring an Express service"
+    q: "How do you end a Node server cleanly when a new version is rolled out?"
+    a: "On SIGTERM: say \"not ready\" in the health check so that no new requests come, call server.close(), which lets running ones finish, then close the database and the queue. After ten seconds, end hard. Connections that are kept open must be closed too, or close() waits for ever. In a container, start node directly and not through npm, or the signal doesn't reach it."
+    k: ["!Not ready, let requests finish, close connections", "Upper time limit", "Signal must reach the process"]
+    h: ["What happens to a payment that's half done otherwise?"]
+    fu: ["How do you test it?"]
+    m: "process.exit() at once."
+
+  tq_nodejs_express_memory_node_service_grows:
+    c: [nodejs_express]
+    d: core
+    t: debugging
+    f: "the Node event loop"
+    q: "Memory in your Node service grows by 50 MB an hour. How do you proceed?"
+    a: "First see if it really never falls: a graph over a day. Then two heap snapshots an hour apart, compared in Chrome's tools: which kind of object grows, and who holds it. Usual finds: a Map as a cache without a limit, listeners added for each request, closures in timers that are never cleared. Then a small test that sends 10,000 requests and measures again. A nightly restart only as a stopgap."
+    k: ["!Two snapshots compared", "Who holds the objects", "Caches, listeners, timers"]
+    h: ["What's stored for each request and never removed?"]
+    fu: ["What does \"MaxListenersExceededWarning\" tell you?"]
+    m: "Raise the memory limit."
+
+  tq_nestjs_modules_controllers_providers_nestjs:
+    c: [nestjs]
+    d: easy
+    t: conceptual
+    f: "modules providers and controllers"
+    q: "What are modules, controllers and providers in NestJS?"
+    a: "A controller takes requests and gives answers: @Get(), @Post(). A provider, usually a service, does the real work and is handed in where it's needed. A module groups what belongs together, for example everything about orders, and says what others may use, with exports. So a request goes to the controller, which calls the service. In the controller there's no database access."
+    k: ["!Controller: requests", "Provider: the work", "Module: groups and exports"]
+    h: ["Where does the price calculation go?"]
+    fu: ["What happens if you use a service that its module doesn't export?"]
+    m: "Three names for a class."
+
+  tq_nestjs_nestjs_says_nest_resolve:
+    c: [nestjs]
+    d: core
+    t: debugging
+    f: "dependency injection"
+    q: "NestJS says \"Nest can't resolve dependencies of the OrdersService (?)\". How do you read this and what do you do?"
+    a: "The question mark shows which parameter it can't find. Either the class isn't in the providers of this module, or its module doesn't export it, or I forgot to import that module. If the place shows \"undefined\", two files import each other. Another cause: an interface as a type, which doesn't exist at run time, so you need a token with @Inject. I go through the module, step by step."
+    k: ["!Question mark marks the missing one", "Provider, export, import", "Interfaces need a token"]
+    h: ["Which module should provide it?"]
+    fu: ["Why does an interface not exist at run time?"]
+    m: "Install the package again."
+
+  tq_nestjs_scopes_provider_mean_nestjs:
+    c: [nestjs]
+    d: core
+    t: conceptual
+    f: "dependency injection"
+    q: "What do the scopes of a provider mean in NestJS, and why is request scope expensive?"
+    a: "By default there's one object for the whole app, a singleton, so it must not hold data of one user. With request scope a new one is made for each request, and everything that uses it becomes request-scoped too, up to the controller. That costs time with many requests. If you only need the current user, pass it as a parameter, or use AsyncLocalStorage."
+    k: ["!Default is one for all", "Request scope spreads upwards", "Alternatives for user data"]
+    h: ["What happens if you store the user in a singleton?"]
+    fu: ["How does the scope spread?"]
+    m: "Scopes are the visibility, public and private."
+
+  tq_nestjs_guard_interceptor_pipe_filter:
+    c: [nestjs]
+    d: core
+    t: scenario
+    f: "guards pipes and interceptors"
+    q: "Guard, interceptor, pipe, filter: which one do you use for \"may this user do it\", \"is the number valid\", \"measure the time\" and \"turn errors into answers\"?"
+    a: "Guard: may they? It decides before anything else happens. Pipe: checks and converts the input, such as text to a number. Interceptor: wraps the call, so it can measure before and after or change the answer. Exception filter: turns errors into answers. The order is guard, interceptor, pipe, then the handler. Each can be set for one route, a controller or everything."
+    k: ["!Guard, pipe, interceptor, filter in this assignment", "Order: guard, interceptor, pipe", "For one route or all"]
+    h: ["Which of them has to come first?"]
+    fu: ["What do you do with a rule that depends on the data in the database?"]
+    m: "All in the controller with if."
+
+  tq_nestjs_check_body_request_nestjs:
+    c: [nestjs]
+    d: core
+    t: scenario
+    f: "guards pipes and interceptors"
+    q: "How do you check the body of a request in NestJS, and what do whitelist and forbidNonWhitelisted do?"
+    a: "A DTO class with decorators, such as @IsEmail() and @Min(1), and a global ValidationPipe. It answers 400 with a list by itself. whitelist removes fields that aren't in the class, so nobody slips in \"isAdmin\". forbidNonWhitelisted refuses the request instead. transform turns \"5\" into 5 and the body into a real object of the class. For lists of objects you also need @ValidateNested and @Type."
+    k: ["!DTO with decorators and ValidationPipe", "whitelist removes unknown fields", "Nested objects need extra marks"]
+    h: ["What happens to \"isAdmin\": true in the body?"]
+    fu: ["Which is better for a public API, removing or refusing?"]
+    m: "TypeScript checks the types of the request."
+
+  tq_nestjs_test_ordersservice_nestjs_uses:
+    c: [nestjs]
+    d: core
+    t: scenario
+    f: "testing a Nest service"
+    q: "How do you test an OrdersService in NestJS that uses a repository and a payment service?"
+    a: "Test.createTestingModule with the service and stand-ins for the other two: { provide: PaymentService, useValue: { pay: jest.fn() } }. Then I check the result and that pay was called with the right amount, and the case where it fails. For the way through HTTP, one or two tests with supertest and a real database in a container, since mocks don't notice a wrong query. Keep the numbers small at the top."
+    k: ["!Testing module with stand-ins", "Good case and failure", "A few tests through HTTP with a real database"]
+    h: ["What do you want to know about the call to pay?"]
+    fu: ["What does a mock of the repository not find?"]
+    m: "Test the controller, the rest is included."
+
+  tq_nestjs_divide_nestjs_app_users:
+    c: [nestjs]
+    d: core
+    t: design
+    f: "modules providers and controllers"
+    q: "How do you divide a NestJS app with users, orders, payments and mails into modules?"
+    a: "One module for each area, with its controller, service and tables. Orders import what users and payments export, and only their services, never their tables. Mail is a module that others call, or better, that listens to events, so orders needn't know about it. Common things such as settings and logs go into a global one, but few. If two need each other, a third is hiding in there, or an event is missing."
+    k: ["!By area, not by technical kind", "Only services are exported", "Events in place of mutual imports"]
+    h: ["Which module should know about mails?"]
+    fu: ["When do you take an area out as its own service?"]
+    m: "A module for controllers and one for services."
+
+  tq_nestjs_want_exchange_storage_nestjs:
+    c: [nestjs]
+    d: core
+    t: scenario
+    f: "dependency injection"
+    q: "You want to exchange the storage in NestJS: files on disk locally, S3 in production. How?"
+    a: "A token, STORAGE, and two classes with the same methods, save and read. In the module a factory: useFactory: (config) => config.isProd ? new S3Storage(config) : new DiskStorage(). Services ask with @Inject(STORAGE) and know only the interface. In tests, a third version in memory. The choice stands in one place. Both real ones run through the same small set of tests."
+    k: ["!Token and interface", "Factory chooses by settings", "Same tests for both"]
+    h: ["Where's the decision made?"]
+    fu: ["What can S3 do that the disk can't, and how does this show in the interface?"]
+    m: "An if in each method."
+
+  tq_nestjs_lifecycle_hooks_such_onmoduleinit:
+    c: [nestjs]
+    d: core
+    t: scenario
+    f: "modules providers and controllers"
+    q: "What do lifecycle hooks such as onModuleInit and onApplicationShutdown do for you?"
+    a: "onModuleInit runs when the module's parts are ready: connect to the database or warm a cache. onApplicationShutdown runs at the end: close connections, stop taking from the queue. For signals you must switch it on with app.enableShutdownHooks(). Constructors shouldn't do such work, as they can't wait. If connecting fails at the start, let the app end with a clear message, so that the platform tries again."
+    k: ["!Set-up at the start, tidy up at the end", "enableShutdownHooks for signals", "Not in the constructor"]
+    h: ["Why can't the constructor connect?"]
+    fu: ["What happens to jobs in progress at the end?"]
+    m: "They're for the browser's page life."
+
+  tq_nestjs_nestjs_plain_express_structure:
+    c: [nestjs]
+    d: core
+    t: tradeoff
+    f: "modules providers and controllers"
+    q: "NestJS or plain Express with a structure of your own: what speaks against Nest?"
+    a: "You learn many terms: decorators, modules, scopes, pipes. Much happens behind the scenes, and error messages are hard at first. For a service with four routes that's too much. For it: every Nest project looks alike, so newcomers find their way, and testing and documentation are built in. I'd go by the number of people and the expected life of the project."
+    k: ["!Learning effort and hidden mechanics", "Uniform structure helps teams", "Decides by size and life"]
+    h: ["How many people will work on it?"]
+    fu: ["What would you have to invent yourself with Express?"]
+    m: "Nothing, Nest is always better."
+
+  tq_nestjs_nestjs_test_green_alone:
+    c: [nestjs]
+    d: core
+    t: debugging
+    f: "testing a Nest service"
+    q: "A NestJS test is green alone but fails when all run together. What do you suspect?"
+    a: "Something is shared: the same database rows, a mock that isn't reset, a module that isn't closed, or a fixed port. I run the failing one together with half of the others and narrow it down. Then: reset mocks after each test, app.close() in afterAll, each test makes its own data or runs in a transaction that's rolled back. Running one after another hides it but is a stopgap."
+    k: ["!Shared state between tests", "Narrows down by halves", "Clean up after each test"]
+    h: ["What's left behind by the test before?"]
+    fu: ["Why do tests sometimes hang at the end?"]
+    m: "The test runner is faulty."
+
+  tq_spring_boot_spring_boot_plain_spring:
+    c: [spring_boot]
+    d: easy
+    t: conceptual
+    f: "dependency injection and beans"
+    q: "What does Spring Boot do for you that plain Spring doesn't?"
+    a: "It sets things up by itself: if it finds a web library, it starts a server; if there's a database driver and an address, it makes the connection pool. Starters bring versions that fit together. You start a jar with a main method and need no server installed. What you set yourself wins over the automatic. With --debug it shows what it has chosen and why."
+    k: ["!Automatic set-up by what's there", "Starters with fitting versions", "Own settings win"]
+    h: ["What do you have to write to get a running web server?"]
+    fu: ["How do you find out where a bean comes from?"]
+    m: "It's a faster version of Java."
+
+  tq_spring_boot_difference_between_component_service:
+    c: [spring_boot]
+    d: core
+    t: conceptual
+    f: "dependency injection and beans"
+    q: "What's the difference between @Component, @Service, @Repository and @Bean?"
+    a: "The first three mark a class that Spring should find and create; technically they're nearly the same, and the name says the task. @Repository also turns database errors into Spring's own. @Bean stands on a method in a configuration class: you make the object yourself, useful for classes from libraries that you can't mark. By default there's one object of each, so no user's data in its fields."
+    k: ["!Marked classes are found", "@Bean for foreign classes", "One object for all, so no state"]
+    h: ["How do you make a bean of a class from a library?"]
+    fu: ["What happens to a field that's changed by two requests?"]
+    m: "The mark @Service starts a separate program."
+
+  tq_spring_boot_classes_implement_paymentgateway_spring:
+    c: [spring_boot]
+    d: core
+    t: debugging
+    f: "dependency injection and beans"
+    q: "Two classes implement PaymentGateway, and Spring refuses to start: \"expected single matching bean but found 2\". What are your options?"
+    a: "Put @Primary on the usual one; use @Qualifier(\"card\") where I need a certain one; or inject them all, as a Map<String, PaymentGateway>, and choose by the kind of payment at run time. If only one is needed for each environment, @Profile or a condition by a setting. The Map is nice when the choice depends on the order, as a new gateway then only needs a new class."
+    k: ["!@Primary or @Qualifier", "Map of all for a choice at run time", "Profile for each environment"]
+    h: ["Does the choice depend on the environment or on the order?"]
+    fu: ["How does the Map get its keys?"]
+    m: "Delete one of the two."
+
+  tq_spring_boot_make_rest_controller_return:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "REST controllers"
+    q: "How do you make a REST controller return clean errors in Spring Boot, in one place?"
+    a: "A class with @RestControllerAdvice and a method for each kind: MethodArgumentNotValidException to 400 with the fields, an own NotFoundException to 404, and everything else to 500 with a number and a full log. The answer has the ProblemDetail form that Spring brings along. Controllers and services just throw. No try and catch in each method, and no stack trace to the outside."
+    k: ["!@RestControllerAdvice for all", "Kind of error to status", "General case logs and says little"]
+    h: ["Who decides about the status: the service or the advice?"]
+    fu: ["What does ProblemDetail contain?"]
+    m: "return null, and the client sees it."
+
+  tq_spring_boot_take_page_results_sort:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "REST controllers"
+    q: "How do you take a page of results and a sort order from the address in Spring, and what do you limit?"
+    a: "A Pageable parameter reads ?page=2&size=20&sort=date,desc by itself, and the repository takes it. Limit the size to 100, or someone asks for a million. Allow sorting only by fields that have an index, not by any property. The default order must be unique, so add the id, or rows jump between pages. Page counts all rows; Slice doesn't and is enough for \"next\"."
+    k: ["!Pageable from the address", "Maximum size and allowed fields", "Slice avoids counting"]
+    h: ["What happens with size=1000000?"]
+    fu: ["Why may a row appear on two pages?"]
+    m: "All rows, the page in the browser cuts them."
+
+  tq_spring_boot_difference_between_lazy_eager:
+    c: [spring_boot]
+    d: core
+    t: conceptual
+    f: "Spring Data and JPA"
+    q: "What's the difference between lazy and eager loading in JPA, and where does LazyInitializationException come from?"
+    a: "Lazy: linked objects are loaded only on use, for example order.getLines(). Eager: always at once, even if nobody needs them. The exception comes when you use it after the transaction has ended, for example while making JSON. Not cured by making all eager, but by loading what this case needs: a fetch join, an entity graph, or a query straight into a DTO. I set everything to lazy."
+    k: ["!Lazy on use, eager always", "Use after the end of the session fails", "Load per case with join or DTO"]
+    h: ["When does the session end?"]
+    fu: ["What does \"open session in view\" do, and why do many switch it off?"]
+    m: "Set everything to eager."
+
+  tq_spring_boot_derived_query_such_findbyemail:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "Spring Data and JPA"
+    q: "When do you use a derived query such as findByEmail, when @Query, and when plain SQL?"
+    a: "Derived for one or two conditions; findByStatusAndCityAndDateBetweenOrderBy... nobody can read. @Query with JPQL for joins and updates. Plain SQL, by JdbcTemplate, jOOQ or a native query, for reports, window functions and large updates, where JPA only gets in the way. For lists, a DTO in place of entities, since then only the needed columns are loaded and nothing's tracked."
+    k: ["!Derived for simple ones", "JPQL for joins", "SQL for reports and mass changes"]
+    h: ["At what length does the name get unreadable?"]
+    fu: ["What does JPA do with 100,000 loaded entities on commit?"]
+    m: "Never SQL, that's why you have JPA."
+
+  tq_spring_boot_propagation_requires_new_give:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "transactions"
+    q: "What does propagation REQUIRES_NEW do, and give a sensible use?"
+    a: "It pauses the running transaction and opens its own, with its own connection. If the outer one rolls back, the inner one stays. Useful for a log entry \"payment tried\" that must remain even if the order fails. The danger: it needs a second connection at the same time; if all in the pool are waiting for a second one, the app stands still. And the inner one doesn't see the outer one's unsaved changes."
+    k: ["!Own independent transaction", "Stays when the outer one fails", "Second connection can lead to a standstill"]
+    h: ["What should survive the rollback?"]
+    fu: ["What does the inner one see of the outer one's changes?"]
+    m: "It repeats the transaction after an error."
+
+  tq_spring_boot_method_transactional_catches_exception:
+    c: [spring_boot]
+    d: core
+    t: debugging
+    f: "transactions"
+    q: "A method with @Transactional catches an exception, logs it and returns normally, but then \"UnexpectedRollbackException\" appears. Why?"
+    a: "An inner method, also transactional, threw. On leaving it, Spring marked the common transaction as \"to be rolled back\". The outer one catches the error and wants to commit, and that's no longer possible. Either let the error go through, or give the inner one its own transaction, or don't throw for an expected case. Also know: by default only unchecked exceptions roll back, checked ones don't."
+    k: ["!Inner failure marks the common transaction", "Commit afterwards is impossible", "Only unchecked ones roll back by default"]
+    h: ["Who set the mark?"]
+    fu: ["What do you do so that a checked exception rolls back too?"]
+    m: "The database had an error."
+
+  tq_spring_boot_spring_security_say_only:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "Spring Security"
+    q: "In Spring Security, how do you say \"only the owner or an admin may see this order\", and where do you check it?"
+    a: "The general part in the filter chain: /admin/** needs the role. The owner depends on the data, so it goes to the method: @PreAuthorize(\"hasRole('ADMIN') or @orders.isOwner(#id, authentication)\"), or directly in the query, \"where id = ? and owner = ?\". I prefer the query, since it can't be forgotten in a second way in. Foreign ones get 404. Tests with a wrong user belong to it."
+    k: ["!Roles in the filter chain", "Owner in the method or query", "Tests with a foreign user"]
+    h: ["What does the filter chain know about the order?"]
+    fu: ["Why 404 and not 403 for a foreign one?"]
+    m: "Hide the button in the page."
+
+  tq_spring_boot_saving_products_saveall_takes:
+    c: [spring_boot]
+    d: core
+    t: scenario
+    f: "Spring Data and JPA"
+    q: "Saving 50,000 products with saveAll takes ten minutes. What do you change?"
+    a: "By default each row is a round trip. Set hibernate.jdbc.batch_size to 50 and order inserts; ids from an identity column prevent batching, so use a sequence with an allocation size. Clear the persistence context after each portion, as otherwise it fills memory and checks all objects each time. If it's a pure import, JdbcTemplate.batchUpdate or the database's own COPY is quicker by far."
+    k: ["!Batches in place of single inserts", "Sequence rather than identity", "Flush and clear, or COPY"]
+    h: ["How many round trips are there now?"]
+    fu: ["Why does identity prevent batching?"]
+    m: "More threads for saveAll."
+
+  tq_spring_boot_kinds_tests_write_spring:
+    c: [spring_boot]
+    d: core
+    t: practical
+    f: "dependency injection and beans"
+    q: "Which kinds of tests do you write in a Spring Boot project, and why not start the whole app each time?"
+    a: "Plain unit tests for rules, without Spring, in milliseconds. @WebMvcTest for controllers with checks and errors. @DataJpaTest for queries, with a real PostgreSQL by Testcontainers and not H2, as it behaves differently. A few @SpringBootTest for the whole way. Starting everything costs ten seconds each time the set-up differs; many @MockBean variants multiply this. So the most tests are at the bottom."
+    k: ["!Unit tests without Spring", "Slices for web and data", "Few full starts, real database"]
+    h: ["What does H2 do differently from PostgreSQL?"]
+    fu: ["Why does each @MockBean cost starting time?"]
+    m: "Only @SpringBootTest, since it's closest to real."
+
+  tq_fastapi_fastapi_def_read_item:
+    c: [fastapi]
+    d: easy
+    t: conceptual
+    f: "path operations and Pydantic models"
+    q: "What does FastAPI do with \"def read(item_id: int, q: str | None = None)\" for the address /items/{item_id}?"
+    a: "It takes item_id from the path and turns it into a number; \"abc\" gives an answer 422 with the reason, without my code. q isn't in the path, so it comes from the query, ?q=..., and may be missing. All of this shows up in the documentation under /docs. So the function's signature is the description of the interface, and I don't parse anything by hand."
+    k: ["!Path and query from the signature", "Conversion and 422 by itself", "Appears in the docs"]
+    h: ["What happens with /items/abc?"]
+    fu: ["How do you say that q must have at least three letters?"]
+    m: "Type hints are only comments in Python."
+
+  tq_fastapi_different_pydantic_models_creating:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "path operations and Pydantic models"
+    q: "Why do you use different Pydantic models for creating, updating and returning a user in FastAPI?"
+    a: "On creating, a password comes in; on returning, it must never go out, so response_model=UserOut without it. On changing, all fields are optional, and model_dump(exclude_unset=True) tells \"not sent\" apart from \"sent as null\". With one model for all, sooner or later the hash leaks or a user sets is_admin. A common base class avoids typing the same fields three times."
+    k: ["!Password in, never out", "Optional fields when changing", "One model leaks or allows too much"]
+    h: ["What does response_model remove?"]
+    fu: ["How do you tell \"delete the phone number\" from \"not changed\"?"]
+    m: "One model is enough, it's the same user."
+
+  tq_fastapi_pydantic_model_fastapi_price:
+    c: [fastapi]
+    d: core
+    t: debugging
+    f: "path operations and Pydantic models"
+    q: "A Pydantic model in FastAPI has \"price: float\", and orders with 19.99 give odd sums. What do you use?"
+    a: "Decimal, or whole paise. JSON's 19.99 becomes a binary fraction as a float. With Decimal, Pydantic reads the number or text exactly; condecimal or Field(max_digits=10, decimal_places=2) also limits it, so 19.999 is refused. In the answer it's sent as text by default, which the page has to know. And the currency belongs in the model. The database column must be NUMERIC as well."
+    k: ["!Decimal or whole units", "Limits on places", "Database and page must fit"]
+    h: ["Where does the exactness get lost?"]
+    fu: ["What does the page do with \"19.99\" as text?"]
+    m: "round() at the end."
+
+  tq_fastapi_write_dependency_fastapi_opens:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "dependency injection"
+    q: "How do you write a dependency in FastAPI that opens a database session and closes it safely?"
+    a: "A generator: def get_db(): db = Session(); try: yield db; finally: db.close(). FastAPI runs up to yield, gives the session to the route, and does the rest afterwards, also after an error. In the route: db: Session = Depends(get_db). Within a request, the same dependency is run only once, so all parts share the session. I commit in the service and not hidden in the dependency."
+    k: ["!yield with try and finally", "Closes after errors too", "Once for each request"]
+    h: ["What happens if the route throws?"]
+    fu: ["Where would you put the rollback?"]
+    m: "A global session at the start of the file."
+
+  tq_fastapi_replace_dependency_fastapi_test:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "dependency injection"
+    q: "How do you replace a dependency in a FastAPI test, for example the current user or the database?"
+    a: "app.dependency_overrides[get_current_user] = lambda: User(id=1, role=\"admin\"), then TestClient, and clear it afterwards. So no real login is needed. For the database, one that gives a session in a transaction that's rolled back at the end. That's the main advantage of Depends: whatever comes from outside can be exchanged at one place. One or two tests should still go through the real login."
+    k: ["!dependency_overrides", "Clears it after the test", "A few tests with the real login"]
+    h: ["What does the route notice about the exchange?"]
+    fu: ["What do you miss if every test uses a fake user?"]
+    m: "Change the code when tests are running."
+
+  tq_fastapi_write_async_def_def:
+    c: [fastapi]
+    d: core
+    t: conceptual
+    f: "async endpoints"
+    q: "When do you write \"async def\" and when \"def\" for a FastAPI route?"
+    a: "async def if everything slow inside is awaited: an async database driver, httpx. Then one thread serves many. def if you use normal libraries that block; FastAPI runs those in a thread pool, 40 at a time by default, so nobody else waits. The worst mixture is async def with a blocking call inside, as it stops everybody. Long calculations belong in neither but in a worker."
+    k: ["!async with awaited calls", "def goes to a thread pool", "Never block inside async def"]
+    h: ["What does the server do while requests.get runs in async def?"]
+    fu: ["What happens with the 41st blocking request?"]
+    m: "Always async, it's faster."
+
+  tq_fastapi_fastapi_route_asks_three:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "async endpoints"
+    q: "A FastAPI route asks three other services, each 300 milliseconds. How do you get it down?"
+    a: "With httpx.AsyncClient and asyncio.gather, or a TaskGroup, all three at once: 300 in place of 900. One client for the whole app, made at the start, so that connections are reused. A time limit for each, and a decision about what happens if one fails: without the weather the page still works, without the price it doesn't. If the second needs the first one's answer, only the rest can run at the same time."
+    k: ["!All at once with gather", "Shared client, time limits", "What may be missing if one fails"]
+    h: ["Do the three depend on each other?"]
+    fu: ["What does gather do if one of them throws?"]
+    m: "Three threads with time.sleep."
+
+  tq_fastapi_fastapi_make_documentation_improve:
+    c: [fastapi]
+    d: core
+    t: conceptual
+    f: "generated API docs"
+    q: "How does FastAPI make its documentation, and how do you improve it for others?"
+    a: "From the paths, types and models it makes an OpenAPI description, shown under /docs. It gets better with a summary and a docstring, examples in the models, tags for groups, and the possible errors under responses. With names for the operations, a client for TypeScript can be made from it. In production, I decide whether /docs should be public. In the build, a comparison with the last version shows changes that break something."
+    k: ["!OpenAPI from types and models", "Examples, errors, tags", "Clients and comparison from it"]
+    h: ["What would a stranger miss in the bare docs?"]
+    fu: ["How do you notice that a field has disappeared?"]
+    m: "You write it by hand in a wiki."
+
+  tq_fastapi_check_pydantic_end_booking:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "path operations and Pydantic models"
+    q: "How do you check in Pydantic that the end of a booking is after its start, and that a room name isn't empty?"
+    a: "Single field: Field(min_length=1), and strip blanks, or \" \" counts as filled. Over several: @model_validator(mode=\"after\"), which sees both and raises ValueError; FastAPI makes a 422 with the text of it. Rules that need the database, such as \"is the room free?\", don't belong in the model but in the service, since a model should work without a connection."
+    k: ["!Field rules, validator for several fields", "Error becomes 422", "Database rules go into the service"]
+    h: ["Which rule needs both fields?"]
+    fu: ["Why not ask the database in the validator?"]
+    m: "if in each route."
+
+  tq_fastapi_users_must_get_mail:
+    c: [fastapi]
+    d: core
+    t: scenario
+    f: "async endpoints"
+    q: "Users must get a mail after signing up with your FastAPI app. BackgroundTasks or a queue such as Celery?"
+    a: "BackgroundTasks runs after the answer in the same process: fine for small things that may be lost. If the server restarts at that moment, the mail's gone, and nobody repeats it. For a sign-up mail I'd take a queue with repeats, or at least a table \"to be sent\" that a job works through. If the task calculates for long, it also takes strength from the web server. Begin with the table; it needs nothing new."
+    k: ["!BackgroundTasks can be lost", "Queue or table repeats", "Heavy work out of the web process"]
+    h: ["What happens to the task on a restart?"]
+    fu: ["How do you make sure that the mail isn't sent twice?"]
+    m: "BackgroundTasks, that's what they're for."
+
+  tq_fastapi_organise_fastapi_project_routes:
+    c: [fastapi]
+    d: core
+    t: design
+    f: "dependency injection"
+    q: "How do you organise a FastAPI project with 40 routes?"
+    a: "A folder for each area, with router, schemas, service and database access; main.py only puts the routers together with prefix and tags. Common dependencies, such as the login, are set on the router, so that new routes have them automatically. Settings come from a pydantic-settings class. Services know nothing about HTTP and throw own errors, which one handler turns into answers. So I can test a rule without a server."
+    k: ["!By area with its own router", "Dependencies on the whole router", "Services without HTTP"]
+    h: ["Where do you see that a route needs a login?"]
+    fu: ["Where does the handler for errors go?"]
+    m: "One file main.py, so that you find everything."
+
+  tq_fastapi_fastapi_app_works_alone:
+    c: [fastapi]
+    d: core
+    t: debugging
+    f: "dependency injection"
+    q: "Your FastAPI app works alone, but under load comes \"QueuePool limit of size 5 overflow 10 reached\". What's happening?"
+    a: "15 connections are in use, and the next request waits 30 seconds in vain. Causes: a session isn't closed, for example without yield and finally; it's held during a call to another service; or there really are more requests at the same time than connections. First look for the leak, then shorten the time, then raise the pool. Count over all processes: 4 workers times 15 are 60 of the database's 100."
+    k: ["!All connections in use", "Leak or held too long", "Pool size times processes"]
+    h: ["How long does a request keep its connection?"]
+    fu: ["Why not set the pool to 500?"]
+    m: "The database is too slow."
