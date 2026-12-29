@@ -1,0 +1,185 @@
+# =============================================================================
+#  DEEP BANK: Operating systems, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: os_verbal
+provenance: generated
+items:
+  tq_page_replacement_simple_words_computer_throw:
+    c: [page_replacement]
+    d: easy
+    t: scenario
+    q: "In simple words: why does a computer throw out what was used longest ago, and not something at random?"
+    a: "Because the past is a fair guide to the future: what a program has just used, it's likely to use again soon. What nobody has touched for an hour probably isn't needed in the next second. Random is surprisingly not terrible, needs no notes at all, and is used in some hardware. But for normal programs, using the past gives clearly fewer misses."
+    k: ["!Recent use predicts use soon", "Untouched for long is probably not needed", "Random is simple but worse"]
+    h: ["Which papers on your desk do you put away first?"]
+    fu: ["For which kind of access is random better than LRU?"]
+    m: "Because old data is no longer valid."
+
+  tq_page_replacement_database_keeps_own_cache:
+    c: [page_replacement]
+    d: core
+    t: scenario
+    q: "A database keeps its own cache of pages. Why doesn't it leave this to the operating system?"
+    a: "It knows more: that this query reads the whole table once, so its pages needn't be kept, and that the top of an index is used by everyone. It must also decide when a changed page may be written, as the log has to reach the disk first. If both cache, everything's in memory twice, so some databases go round the system's cache with direct access."
+    k: ["!Knows its queries and which pages matter", "Controls the order of writing", "Avoids caching everything twice"]
+    h: ["What does the database know about the next access?"]
+    fu: ["How does PostgreSQL handle the double cache?"]
+    m: "The operating system has no cache."
+
+  tq_virtual_memory_game_loads_all_levels:
+    c: [virtual_memory]
+    d: core
+    t: scenario
+    q: "A game loads all levels into memory at the start and takes 40 seconds. How does virtual memory help to start faster?"
+    a: "Map the file with the levels into memory and don't read it. The start then takes almost no time, and pages come when the player gets to a level. To avoid stuttering at that moment, tell the system beforehand which part is needed next, so it loads in the background. If memory is short, unchanged pages are simply dropped and read again later."
+    k: ["!Maps the file and loads on demand", "Announces the next part early", "Unchanged pages can be dropped"]
+    h: ["Which level does the player need first?"]
+    fu: ["What would a stutter come from?"]
+    m: "Buy more memory so that it loads faster."
+
+  tq_virtual_memory_locality_mean_all_virtual:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What does \"locality\" mean, and why does all of virtual memory depend on it?"
+    a: "Programs don't jump about evenly: they use the same few places again (in time) and their neighbours (in space), as in loops and arrays. That's why a small part in fast memory answers nearly all accesses. If a program picked addresses at random from 100 gigabytes, no cache and no paging would help, and each access would be as slow as the lowest level."
+    k: ["!Same places again soon", "Neighbouring places next", "Without it, caches and paging fail"]
+    h: ["What does a loop over an array do?"]
+    fu: ["Which data structure has poor locality?"]
+    m: "Data should be stored in the same country."
+
+  tq_file_systems_atime_file_mean_servers:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does \"atime\" on a file mean, and why do servers often switch it off?"
+    a: "The time of the last read. Keeping it means that each reading causes a write, which is absurd on a busy web server. Linux now updates it only if it's older than a day or than the last change, called relatime. With noatime it's off altogether. A few programs, such as old mail tools, need it to know if something's been read."
+    k: ["!Time of the last access", "Reading would cause writing", "relatime or noatime reduce it"]
+    h: ["What does the disk have to do after each read?"]
+    fu: ["What are mtime and ctime?"]
+    m: "The time the file was created."
+
+  tq_file_systems_find_out_space_server:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "How do you find out what's using the space on a server?"
+    a: "From the top down: df shows which disk is full, then du -xh --max-depth=1 on it, sorted, and into the largest folder, again and again. If du finds much less than df, deleted files are still held open; lsof +L1 lists them. Usual suspects are logs, old container images, and backups that nobody removes. I don't delete anything I can't explain."
+    k: ["!df, then du level by level", "A difference points to deleted open files", "Knows the usual suspects"]
+    h: ["Which folder is the largest at the first level?"]
+    fu: ["What do you do with a huge file that you don't know?"]
+    m: "Delete everything in /tmp and /var."
+
+  tq_file_systems_difference_between_absolute_relative:
+    c: [file_systems]
+    d: easy
+    t: scenario
+    q: "What's the difference between an absolute and a relative path, and which one goes into a script?"
+    a: "An absolute one starts at the root, /home/a/data.csv, and means the same everywhere. A relative one, data.csv, starts from the current folder, so it depends on where the script is started. In a script that a timer starts, the current folder is often a different one. I build paths from the place of the script itself or take them from a setting."
+    k: ["!Absolute starts at the root", "Relative depends on the current folder", "Builds paths from the script's place or a setting"]
+    h: ["Which folder is current when cron starts it?"]
+    fu: ["Why are absolute paths to your home folder bad in shared code?"]
+    m: "Relative paths are quicker."
+
+  tq_process_scheduling_start_program_threads_phone:
+    c: [process_scheduling]
+    d: core
+    t: scenario
+    q: "You start a program with 64 threads on a phone with 2 fast and 6 slow cores. What does the scheduler have to weigh?"
+    a: "Speed against battery. A task that you're waiting for belongs on a fast core for a moment, then off again. Work in the background goes to slow ones, which need a fraction of the energy. When it gets hot, all are throttled. 64 threads give it no more cores, just more switching; eight at most, and with a hint of how important each is."
+    k: ["!Fast cores for what the user waits for", "Slow ones for background work", "More threads than cores don't help"]
+    h: ["Which work is the user waiting for?"]
+    fu: ["How can an app tell the system how important a task is?"]
+    m: "All cores are the same to it."
+
+  tq_process_scheduling_convoy_effect:
+    c: [process_scheduling]
+    d: core
+    t: conceptual
+    q: "What's the convoy effect?"
+    a: "With first come, first served, one long job at the front makes many short ones wait behind it, like cars behind a tractor. If the long one only calculates and the short ones mostly need the disk, the disk stands idle while they queue for the processor, and then everything runs to the disk at once. Time slices solve it: the tractor has to pull over regularly."
+    k: ["!A long job holds up many short ones", "Processor and disk are badly used", "Time slices solve it"]
+    h: ["What do the cars behind the tractor do?"]
+    fu: ["Where do you see the same effect with a database lock?"]
+    m: "Processes run in groups for safety."
+
+  tq_process_vs_thread_program_shows_not_responding:
+    c: [process_vs_thread]
+    d: core
+    t: scenario
+    q: "Your program shows \"not responding\" while it saves a large file. What's happening inside, and what do you change?"
+    a: "The thread that draws the window is busy writing, so it answers neither clicks nor the system's question \"are you alive?\". After about five seconds the system calls it hanging. Move the saving to another thread, show progress and allow cancelling. And stop a second save from starting meanwhile. The work takes as long as before, but the program stays usable."
+    k: ["!The window's thread is blocked by the work", "Moves it to a background thread", "Shows progress and prevents a double start"]
+    h: ["Who answers the clicks while it's saving?"]
+    fu: ["What should happen if the user closes the window during saving?"]
+    m: "The program has crashed."
+
+  tq_memory_management_computer_cache_memory_disk:
+    c: [memory_management]
+    d: easy
+    t: scenario
+    q: "Why does a computer have cache, memory and disk, and not just one large, fast memory?"
+    a: "Because fast is expensive and small. A cache in the processor answers in about a nanosecond but holds megabytes. Memory needs around 100 and holds gigabytes. An SSD needs about 100 microseconds and holds terabytes for little money. As programs use only a small part at any moment, the mixture feels nearly as fast as the best and costs nearly as little as the cheapest."
+    k: ["!Fast memory is small and expensive", "Names rough times for each level", "Works since only a part is in use at a time"]
+    h: ["How many times slower is an SSD than memory?"]
+    fu: ["What would change with a memory that's fast and keeps its data without power?"]
+    m: "It's for historical reasons only."
+
+  tq_concurrency_synchr_customers_may_buy_ticket:
+    c: [concurrency_synchronisation]
+    d: core
+    t: scenario
+    q: "Customers may buy a ticket on a website and at the counter. The last one was sold twice. How do you stop this?"
+    a: "Checking and selling must be one step in the place both use, the database: \"set sold where id is 7 and sold is false\", and look at how many rows changed. If it's zero, someone was faster, and the customer is told so. A lock in the web server doesn't help, since the counter runs another program. A short reservation gives time to pay."
+    k: ["!One atomic step in the shared database", "Looks if the change took place", "A lock in one program isn't enough"]
+    h: ["Where do website and counter meet?"]
+    fu: ["How long would you hold a reservation?"]
+    m: "Check twice before selling."
+
+  tq_concurrency_synchr_futex_taking_free_lock:
+    c: [concurrency_synchronisation]
+    d: hard
+    t: conceptual
+    q: "What's a futex, and why is taking a free lock on Linux so cheap?"
+    a: "It's a lock whose normal case never enters the kernel. The state is a number in the program's memory, and taking a free one is one atomic step, about 20 nanoseconds. Only if it's taken does the thread ask the kernel to sleep until the number changes. Releasing calls the kernel only if somebody's waiting. So you pay for the kernel only when there's a fight."
+    k: ["!State in the program's own memory", "Free lock is one atomic step", "Kernel only for sleeping and waking"]
+    h: ["When does the thread need the kernel at all?"]
+    fu: ["What would it cost if each lock were a system call?"]
+    m: "The kernel keeps a list of all locks."
+
+  tq_inter_process_comm_microservices_run_pod_same:
+    c: [inter_process_communication]
+    d: core
+    t: scenario
+    q: "Two microservices run in one pod on the same machine. How should they talk, and what if you separate them later?"
+    a: "Over localhost with HTTP or gRPC: it's fast enough, and if they move to different machines, only the address changes. Shared memory or a common folder would be quicker, but ties them together for good. I'd still set time limits and expect errors from the start, as they'll be needed later. If they exchange gigabytes a second, maybe they're really one program."
+    k: ["!Network protocol on localhost", "Only the address changes later", "Shared memory ties them together"]
+    h: ["What would you have to rewrite after separating them?"]
+    fu: ["What makes you suspect that two services belong together?"]
+    m: "Shared memory, since they're on one machine."
+
+  tq_context_switching_read_book_phone_rings:
+    c: [context_switching]
+    d: easy
+    t: scenario
+    q: "You read a book, the phone rings, you put in a bookmark and answer. How is that like a context switch, and what doesn't fit?"
+    a: "The bookmark is the saved place: page and line, like registers and the next instruction. After the call you go on as if nothing had happened, but need a moment to get back in, as a process does with cold caches. What doesn't fit: the processor does this hundreds of times a second, and the book notices nothing. And here the caller decides, like an interrupt."
+    k: ["!Bookmark is the saved state", "Getting back in costs time, like cold caches", "Names a limit of the comparison"]
+    h: ["What do you need to know to go on reading?"]
+    fu: ["What would a second reader with their own book be?"]
+    m: "You read and phone at the same time."
+
+  tq_deadlocks_user_see_program_deadlock:
+    c: [deadlocks]
+    d: easy
+    t: scenario
+    q: "What does the user see when a program is in a deadlock, and how does it look different from a program that's very busy?"
+    a: "Both don't react. In a deadlock, the processor use of the program is zero, and it stays like that for ever; waiting doesn't help. A busy one uses a core or the disk and will finish at some point. Often just a part hangs: the window reacts, but saving never ends. Ending it's the only way out for the user, so what isn't saved is lost."
+    k: ["!No reaction and no processor use", "Never ends by itself", "A busy one uses processor or disk"]
+    h: ["What does the task manager show in each case?"]
+    fu: ["How could a program warn of this itself?"]
+    m: "It uses 100 percent."
