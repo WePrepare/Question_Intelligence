@@ -1,0 +1,1317 @@
+# =============================================================================
+#  DEEP BANK: Embedded and hardware, chips (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: embedded_verbal
+provenance: generated
+items:
+  tq_digital_electronic_xor_gate:
+    c: [digital_electronics]
+    d: intro
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "What does an XOR gate do, and where is it used?"
+    a: "Its output is 1 when the two inputs differ. So it's a comparison: XOR with itself always gives 0. Uses: the sum bit in an adder, parity over many bits, switching a bit on and off, since x XOR 1 inverts it and x XOR 0 leaves it. That's why it's also in checksums and encryption: applying the same key twice gives the original back. From NAND gates one needs four."
+    k: ["!1 when the inputs differ", "Sum bit, parity, inverting", "Twice gives the original"]
+    h: ["What is x XOR x?"]
+    fu: ["How would you compare two 8-bit numbers with XOR gates?"]
+    m: "XOR is the same as OR."
+
+  tq_digital_electronic_write_binary_hexadecimal_engineers:
+    c: [digital_electronics]
+    d: intro
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "How do you write 45 in binary and hexadecimal, and why do engineers like hexadecimal?"
+    a: "45 = 32 + 8 + 4 + 1, so 101101, in eight bits 0010 1101. In groups of four: 0010 is 2, 1101 is D, so 0x2D. One hexadecimal digit stands for exactly four bits, so a register value can be read at a glance: in 0x80 only the top bit is set. In decimal, 128 tells you nothing about it. That's why data sheets and debuggers show registers in hexadecimal."
+    k: ["!101101", "0x2D", "One digit is four bits"]
+    h: ["Which bits are set in 0xA0?"]
+    fu: ["What's the largest value of an 8-bit register in hexadecimal?"]
+    m: "Hexadecimal numbers take less memory."
+
+  tq_digital_electronic_stored_bits_way:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "How is -5 stored in 8 bits, and why in this way?"
+    a: "In two's complement: invert all the bits of 5 (0000 0101) to get 1111 1010, and add 1: 1111 1011, so 0xFB. The use: the same adder works for positive and negative numbers, and there's only one zero. The range is -128 to 127. The highest bit shows the sign. Watch out when widening to 16 bits: the sign bit has to be repeated, or -5 becomes 251."
+    k: ["!Invert and add 1: 0xFB", "Same adder, one zero", "Range -128 to 127"]
+    h: ["What do you get if you read 0xFB as unsigned?"]
+    fu: ["What happens with 127 + 1 in 8 bits?"]
+    m: "The first bit is just a minus sign, the rest is 5."
+
+  tq_digital_electronic_simplify_saves_hardware:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "Simplify A·B + A·B' and explain what this saves in hardware."
+    a: "A·(B + B') = A·1 = A. The value of B doesn't matter, so two AND gates, an OR and an inverter become a plain wire. A Karnaugh map finds such pairs by eye: neighbouring ones are put together, and the variable that changes falls out. Today synthesis tools do it for you, but knowing it helps to understand warnings such as \"input B is unused\"."
+    k: ["!Factor out A, B + B' is 1", "Result A", "Karnaugh map groups neighbours"]
+    h: ["What is A + A·B?"]
+    fu: ["Which variable drops out of a pair in a Karnaugh map?"]
+    m: "It can't be simplified any further."
+
+  tq_digital_electronic_morgan_laws_say_need:
+    c: [digital_electronics]
+    d: core
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "What do De Morgan's laws say, and where do you need them?"
+    a: "NOT (A AND B) equals NOT A OR NOT B; NOT (A OR B) equals NOT A AND NOT B. So one may exchange AND and OR if one inverts everything. Used for building circuits from only NAND or NOR, for reading active-low signals, where \"0 means active\", and in programs: !(ready && ok) is !ready || !ok. A typical mistake is inverting the parts but forgetting to change the operator."
+    k: ["!Invert the parts and swap AND with OR", "For NAND-only circuits and active-low signals", "Also in code"]
+    h: ["How do you write !(a || b) without the bracket?"]
+    fu: ["What does an active-low reset mean?"]
+    m: "NOT (A AND B) equals NOT A AND NOT B."
+
+  tq_digital_electronic_full_adder_work_add:
+    c: [digital_electronics]
+    d: easy
+    t: scenario
+    f: "combinational circuits"
+    q: "How does a full adder work, and how do you add two 4-bit numbers with it?"
+    a: "It adds three bits: A, B and the carry from the right. Sum = A XOR B XOR Cin; the carry is 1 when at least two of the three are 1. For four bits, put four in a row, each carry going into the next. The last carry shows that the result doesn't fit into four bits. To subtract, invert B and set the first carry to 1, so the same circuit does both."
+    k: ["!Sum by XOR, carry if at least two", "Four in a chain", "Subtract by inverting and carry-in 1"]
+    h: ["What does the last carry of 9 + 8 tell you in 4 bits?"]
+    fu: ["How do you make a subtractor from it?"]
+    m: "A full adder adds whole numbers in one gate."
+
+  tq_digital_electronic_difference_between_decoder_encoder:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "combinational circuits"
+    q: "What's the difference between a decoder, an encoder and a multiplexer?"
+    a: "A decoder turns a number into one active line: 3 bits select one of 8, for example which memory chip is meant. An encoder does the reverse; a priority encoder gives the number of the highest active line, used for interrupts. A multiplexer passes one of several data inputs to the output, chosen by select lines. So the decoder selects a line, the multiplexer selects data."
+    k: ["!Decoder: number to one line", "Encoder: line to number", "Multiplexer: chooses data"]
+    h: ["How many outputs does a decoder with 4 inputs have?"]
+    fu: ["Where does a priority encoder help?"]
+    m: "They're three names for the same block."
+
+  tq_digital_electronic_combinational_circuit_gives_short:
+    c: [digital_electronics]
+    d: core
+    t: debugging
+    f: "combinational circuits"
+    q: "A combinational circuit gives a short wrong pulse when an input changes, though the logic is right. What's that, and when does it matter?"
+    a: "A glitch: the signal takes ways of different length, so for a few nanoseconds the inputs of the last gate don't match. In a clocked design it doesn't matter, as the flip-flop only looks at the clock edge, when all's settled. It does matter if the output is used as a clock, a reset or a write signal: then it triggers something. So such signals come straight from a flip-flop and not from logic."
+    k: ["!Different path lengths", "Harmless before a clocked flip-flop", "Never use logic as clock or reset"]
+    h: ["Why doesn't it matter before a flip-flop?"]
+    fu: ["Which signals must always come from a flip-flop?"]
+    m: "The gate is broken."
+
+  tq_digital_electronic_difference_between_moore_mealy:
+    c: [digital_electronics]
+    d: easy
+    t: scenario
+    f: "flip-flops and state machines"
+    q: "What's the difference between a Moore and a Mealy machine?"
+    a: "In a Moore machine, the output depends only on the state, so it changes with the clock and is clean. In a Mealy machine it also depends on the present input, so it reacts at once and often needs fewer states, but passes on glitches from the input and makes longer paths. For outputs that control something outside, I prefer Moore, or register the Mealy output. For detecting a pattern, Mealy usually saves one state."
+    k: ["!Moore: only the state", "Mealy: state and input, quicker", "Moore outputs are clean"]
+    h: ["Which of them reacts one clock later?"]
+    fu: ["What happens to a glitch at the input in each case?"]
+    m: "Moore machines have no states."
+
+  tq_digital_electronic_design_state_machine_traffic:
+    c: [digital_electronics]
+    d: core
+    t: scenario
+    f: "flip-flops and state machines"
+    q: "Design the state machine for a traffic light with a button for pedestrians. Which states and inputs do you need?"
+    a: "States: cars green, cars yellow, all red, pedestrians green, all red again, cars red and yellow. Inputs: the button and a timer. The button is remembered in a flip-flop, since a short press during another state would otherwise be lost. Cars green has a minimum time before it may change. All red is a safety state. Invalid states lead to all red, and so does the reset. The outputs hang only on the state."
+    k: ["!States with all-red in between", "Button remembered, minimum time", "Invalid states and reset lead to red"]
+    h: ["What happens to a press while the cars are at yellow?"]
+    fu: ["What does the machine do in a state that shouldn't exist?"]
+    m: "The button switches directly to green for pedestrians."
+
+  tq_digital_electronic_build_counter_divides_clock:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "flip-flops and state machines"
+    q: "How do you build a counter that divides a clock by 10?"
+    a: "Four flip-flops hold the count, as three only reach 7. At each edge it's raised, and at 9 it goes back to 0. The output can be high for 5 counts and low for 5, giving an even signal at a tenth of the frequency. In a clocked design it's better not to use this as a clock but as an enable pulse, one clock wide, so that everything stays on the same clock."
+    k: ["!Four flip-flops, 0 to 9", "Back to 0 after 9", "Use as an enable, not as a clock"]
+    h: ["How many flip-flops do you need for dividing by 1,000?"]
+    fu: ["Why is an enable better than a new clock?"]
+    m: "Ten flip-flops, one for each count."
+
+  tq_digital_electronic_metastability_plain_words:
+    c: [digital_electronics]
+    d: core
+    t: conceptual
+    f: "flip-flops and state machines"
+    q: "What is metastability, in plain words?"
+    a: "A flip-flop has to decide between 0 and 1 at the clock edge. If the input changes just then, it may hang in between for a while, like a ball on top of a hill, before falling to one side; nobody knows which one or when. If the next stage reads it during this time, parts of the circuit see different values. It can't be prevented with signals from outside, only made very rare: give it one more clock to settle, with two flip-flops in a row."
+    k: ["!Undecided when the input changes at the edge", "Takes an unknown time", "Two flip-flops make it rare"]
+    h: ["Which signals in a design are always at risk?"]
+    fu: ["Why does a second flip-flop help?"]
+    m: "A bad solder joint."
+
+  tq_digital_electronic_circuit_works_mhz_fails:
+    c: [digital_electronics]
+    d: core
+    t: debugging
+    f: "timing"
+    q: "A circuit works at 50 MHz and fails at 80 MHz. The longest path takes 14 ns. Explain and suggest what to do."
+    a: "At 80 MHz there are 12.5 ns between edges, and the path needs 14, so the flip-flop takes over something unfinished. The highest frequency is about 71 MHz, a little less with setup time. Remedies: a register in the middle of the path (pipeline), which costs one clock of delay; simplify the logic; a quicker adder; or stay slower. Cooling or more voltage only shift the limit a little."
+    k: ["!12.5 ns available, 14 needed", "Highest about 71 MHz", "Pipeline register in the middle"]
+    h: ["What does the added register cost?"]
+    fu: ["Why does the same circuit fail when it's hot?"]
+    m: "The power supply is too weak for 80 MHz."
+
+  tq_digital_electronic_happens_hold_violated_fix:
+    c: [digital_electronics]
+    d: easy
+    t: scenario
+    f: "timing"
+    q: "What happens if hold time is violated, and why can't you fix it by slowing down the clock?"
+    a: "The new value arrives too early, while the flip-flop is still taking over the old one: it races through, so it's in the second stage one clock too soon. It concerns the same edge, so the time between edges doesn't matter, and a slower clock doesn't help. One adds delay in the data path, or reduces the clock's difference between the two flip-flops. Tools do this automatically by inserting buffers."
+    k: ["!Data changes too soon after the edge", "Same edge, so clock speed doesn't matter", "Add delay"]
+    h: ["Which kind of violation is cured by a slower clock?"]
+    fu: ["Why's a short path between two flip-flops dangerous?"]
+    m: "A slower clock cures every timing problem."
+
+  tq_digital_electronic_connect_output_input_happen:
+    c: [digital_electronics]
+    d: core
+    t: scenario
+    f: "combinational circuits"
+    q: "You have to connect a 5 V output to a 3.3 V input. What could happen, and what do you do?"
+    a: "Unless the input is marked 5 V tolerant, the higher voltage flows through its protection diodes and can damage it, sometimes only after weeks. A voltage divider, such as 1.8k and 3.3k, is enough for slow signals. For fast or both directions, a level shifter. The other way, 3.3 V into 5 V, depends on the input's threshold: with TTL levels (2 V) it works, with CMOS levels (3.5 V) not reliably."
+    k: ["!Damage if not 5 V tolerant", "Divider or level shifter", "Check the thresholds for the other way"]
+    h: ["What voltage does 5 V give with 1.8k and 3.3k?"]
+    fu: ["What does \"5 V tolerant\" in a data sheet mean?"]
+    m: "Digital signals have no voltage, so it doesn't matter."
+
+  tq_digital_electronic_pull_resistor:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "combinational circuits"
+    q: "What is a pull-up resistor for?"
+    a: "An open input picks up noise and reads something random. The resistor to the supply holds it at 1 as long as nobody pulls it down; a button to ground then gives a clear 0. It's also needed for open-drain outputs, which can only pull down, as with I2C. Typical 4.7 to 10 kilo-ohms: smaller switches faster but uses more current; at 10k and 3.3 V, 0.33 mA flow while pressed. Many microcontrollers have one inside."
+    k: ["!Defined level when nobody drives", "Button to ground reads 0", "Value: speed against current"]
+    h: ["What does an open input read?"]
+    fu: ["How much current flows through 10k at 3.3 V?"]
+    m: "It raises the voltage of the signal."
+
+  tq_digital_electronic_shift_register_save_pins:
+    c: [digital_electronics]
+    d: core
+    t: conceptual
+    f: "flip-flops and state machines"
+    q: "What is a shift register, and how do you use one to save pins?"
+    a: "A row of flip-flops in which each clock moves the bits along by one. To save pins: with a 74HC595, three lines (data, clock, latch) control eight outputs, and several in a row even more. One pushes in 8 bits and then takes them over all at once with the latch, so the outputs don't flicker. In the other direction, a 74HC165 reads eight buttons over three lines. SPI hardware does the pushing by itself."
+    k: ["!Bits move along with the clock", "Three lines for many outputs", "Latch takes them over at once"]
+    h: ["Why is there a separate latch?"]
+    fu: ["How many lines do you need for 32 outputs?"]
+    m: "It shifts the voltage from 3.3 to 5 V."
+
+  tq_digital_electronic_synchronous_asynchronous_ripple_counters:
+    c: [digital_electronics]
+    d: core
+    t: tradeoff
+    f: "timing"
+    q: "Synchronous or asynchronous (ripple) counters: why are the first nearly always used?"
+    a: "In a ripple counter each flip-flop is clocked by the one before, so the bits change one after another, and in between wrong numbers appear: from 7 to 8 it passes through 6, 4 and 0. Anyone reading at that moment gets nonsense. In a synchronous one all have the same clock and change together. Ripple counters need fewer gates and less current, so they're found in simple dividers, such as in watches, where nobody reads the number."
+    k: ["!Ripple: bits change one after the other", "Wrong values in between", "Synchronous: all at once"]
+    h: ["Which wrong values appear from 7 to 8?"]
+    fu: ["Where's a ripple counter good enough?"]
+    m: "Synchronous counters are slower."
+
+  tq_digital_electronic_check_three_sensors_agree:
+    c: [digital_electronics]
+    d: core
+    t: scenario
+    f: "gates and boolean algebra"
+    q: "How would you check that three sensors agree, taking the majority, with gates?"
+    a: "Majority of A, B, C: AB + AC + BC. The output is 1 if at least two are 1, so one broken sensor is outvoted. It's the same as the carry of a full adder. In addition one can show a fault if they aren't all equal: NOT(ABC + A'B'C'). That's used in aircraft and safety controls. It doesn't help if all three have the same fault, such as the same wrong supply voltage."
+    k: ["!AB + AC + BC", "One fault is outvoted", "Common cause isn't covered"]
+    h: ["What does the circuit say if one sensor is stuck at 0?"]
+    fu: ["How do you notice that one is broken?"]
+    m: "Connect the three outputs together."
+
+  tq_digital_electronic_connected_outputs_gates_together:
+    c: [digital_electronics]
+    d: core
+    t: debugging
+    f: "gates and boolean algebra"
+    q: "You connected the outputs of two gates together, and the level is somewhere in the middle and a chip gets hot. Why, and how does one share a line properly?"
+    a: "One output drives 1, the other 0: that's a short circuit through both chips. Normal outputs mustn't be connected. To share a line: tri-state outputs, of which only one is switched on at a time and the others are high-impedance; or open-drain outputs with a pull-up, which only pull down, as with I2C; or a multiplexer. When changing over between tri-state drivers, leave a short gap, so two are never on."
+    k: ["!Outputs fight, short circuit", "Tri-state, open-drain or multiplexer", "Gap when changing over"]
+    h: ["What does high-impedance mean?"]
+    fu: ["Why can two open-drain outputs be joined?"]
+    m: "The stronger one wins, it's meant to be like that."
+
+  tq_digital_electronic_propagation_delay_add_path:
+    c: [digital_electronics]
+    d: easy
+    t: scenario
+    f: "timing"
+    q: "What is propagation delay, and how do you add it up for a path?"
+    a: "The time from a change at the input until the output follows, some nanoseconds or less per gate. For a path, one adds the delay of the flip-flop after the clock edge, all the gates and wires on the way, and the setup time of the next flip-flop. Example: 0.5 + 3 x 0.8 + 0.6 for wires + 0.3 = 3.8 ns, so at most about 263 MHz. The slowest path decides for the whole circuit. It grows with heat and falling voltage."
+    k: ["!Clock-to-output, gates, wires, setup", "Slowest path decides", "Depends on heat and voltage"]
+    h: ["Which path would you improve first?"]
+    fu: ["What happens to the delay at 85 degrees?"]
+    m: "Only the average delay of all paths counts."
+
+  tq_digital_electronic_make_button_input_safe:
+    c: [digital_electronics]
+    d: hard
+    t: scenario
+    f: "flip-flops and state machines"
+    q: "How do you make a button input safe for a clocked circuit?"
+    a: "Two problems: it isn't in step with the clock, and it bounces. First two flip-flops in a row, against metastability. Then a counter that only accepts a new level once it's been stable for about 10 milliseconds; at 50 MHz that's 500,000 clocks. Then detect the edge: compare with the previous value, giving a pulse one clock long, so that one press counts once. In this order, or the bouncing gets through."
+    k: ["!Two flip-flops, debounce, edge detection", "About 10 ms stable", "One pulse per press"]
+    h: ["How many clocks are 10 ms at 50 MHz?"]
+    fu: ["What happens without the edge detection?"]
+    m: "A capacitor at the button solves everything."
+
+  tq_digital_electronic_active_low_mean_resets:
+    c: [digital_electronics]
+    d: easy
+    t: conceptual
+    f: "gates and boolean algebra"
+    q: "What does \"active low\" mean, and why are resets and chip selects often like that?"
+    a: "The signal does something when it's 0. It's marked with a bar, an \"n\" or \"_n\": RESET_n. Reasons: earlier, chips could pull down more strongly than up; several open-drain sources can share one line, and each can pull it down; and with a pull-up, the resting state is defined as \"not active\". When reading a diagram, take care: nCS = 0 means that the chip is selected. Names in the code should keep the n."
+    k: ["!Active at 0", "Shared by open-drain, pull-up at rest", "Marked with n or a bar"]
+    h: ["What level does nCS have when the chip is asleep?"]
+    fu: ["How can three chips share one reset line?"]
+    m: "The signal is weaker than others."
+
+  tq_digital_electronic_digital_circuit_more_power:
+    c: [digital_electronics]
+    d: core
+    t: conceptual
+    f: "timing"
+    q: "Why does a digital circuit use more power at a higher clock?"
+    a: "With each change the small capacities of wires and gates are charged and discharged. The power is about C x V squared x f: twice the clock, twice the power. The voltage counts squared: from 1.2 to 1.0 V saves about 31%. In addition there's leakage, which flows even without a clock. So one switches off the clock of unused parts (clock gating), runs slower, and lowers the voltage where possible."
+    k: ["!C x V² x f", "Voltage counts squared", "Clock gating, leakage remains"]
+    h: ["How much do you save by halving both clock and voltage?"]
+    fu: ["What still flows with the clock stopped?"]
+    m: "Faster clocks need no more, only a higher voltage does."
+
+  tq_digital_electronic_need_detect_rising_edge:
+    c: [digital_electronics]
+    d: core
+    t: scenario
+    f: "flip-flops and state machines"
+    q: "You need to detect a rising edge of a slow signal in a clocked design. How do you do it, and what's the common mistake?"
+    a: "Store the signal's previous value in a flip-flop. Rising edge: now 1 and before 0, so signal AND NOT previous, one clock long. If the signal comes from outside, first two flip-flops for synchronising, then this. The common mistake is using the signal itself as a clock, \"at the rising edge of button\": this creates a second clock domain and reacts to every glitch. A second mistake is doing the comparison on the unsynchronised signal."
+    k: ["!Compare with the previous value", "Synchronise first", "Not use it as a clock"]
+    h: ["How do you detect a falling edge?"]
+    fu: ["How long is the resulting pulse?"]
+    m: "Connect it to the clock input."
+
+  tq_digital_electronic_lookup_table_better_calculating:
+    c: [digital_electronics]
+    d: hard
+    t: tradeoff
+    f: "combinational circuits"
+    q: "When is a lookup table better than calculating with gates?"
+    a: "If the function is irregular or dear, such as a sine or a character set: the input is the address, the content the result. FPGAs are built of small tables with 4 or 6 inputs for just this reason. The size doubles with every input bit: 8 bits in and 8 out are 256 bytes; 16 bits in and 16 out are already 128 KB. So for large inputs combine: a coarse table and interpolation in between. For a sine a quarter is enough because of its symmetry."
+    k: ["!Input as address", "Doubles per input bit", "Combine with interpolation, use symmetry"]
+    h: ["How large is a table with 12 input bits and 16-bit values?"]
+    fu: ["Why is a quarter of a sine enough?"]
+    m: "A table is always the smallest solution."
+
+  tq_digital_electronic_flip_flop_store_register:
+    c: [digital_electronics]
+    d: intro
+    t: scenario
+    f: "flip-flops and state machines"
+    q: "What does a flip-flop store, and how does a register come out of it?"
+    a: "Exactly one bit: at the clock edge it takes over the input and keeps it until the next one. Eight side by side with a common clock are an 8-bit register. With an enable signal the register only takes over when it's told to. Without power the contents are gone. After switching on, the value is random unless there's a reset. So a small computer consists of such registers with logic in between."
+    k: ["!One bit at the clock edge", "Several with one clock: register", "Undefined after switching on without a reset"]
+    h: ["What's in a register right after switching on?"]
+    fu: ["What does the enable signal do?"]
+    m: "A flip-flop stores one byte."
+
+  tq_digital_electronic_state_machine_sometimes_ends:
+    c: [digital_electronics]
+    d: hard
+    t: debugging
+    f: "flip-flops and state machines"
+    q: "A state machine sometimes ends up in a state that isn't defined and hangs. Which causes do you look for?"
+    a: "An input from outside that isn't synchronised: different flip-flops of the state see different values at the same edge. A reset that's released at different moments for different flip-flops. Setup violations. Interference or radiation flipping a bit. Remedies: two flip-flops for each input, releasing the reset in step with the clock, and a default branch that leads every unknown state back to the start. With one-hot coding, check that exactly one bit is set."
+    k: ["!Unsynchronised input or reset", "Timing or interference", "Default branch leads back to the start"]
+    h: ["How many unused states does a machine with 5 states in 3 bits have?"]
+    fu: ["Why is the release of the reset critical, and not its beginning?"]
+    m: "The compiler has made a mistake."
+
+  tq_digital_electronic_check_small_logic_circuit:
+    c: [digital_electronics]
+    d: core
+    t: practical
+    f: "combinational circuits"
+    q: "How would you check a small logic circuit on a breadboard that doesn't work?"
+    a: "First supply: is there 3.3 V or 5 V directly at the chip's pins, and ground? A capacitor of 100 nF at each chip? Are unused inputs tied to something? Then follow the signal from the input to the output with a logic probe, multimeter or logic analyser, and compare it with the truth table at each gate: the first place that differs is the culprit. Halving the way finds it quicker. A loose wire is more frequent than a broken chip."
+    k: ["!Supply and capacitors first", "Unused inputs", "Follow the signal, first deviation"]
+    h: ["What does an open CMOS input do?"]
+    fu: ["Where would you measure first with eight gates in a row?"]
+    m: "Replace all the chips."
+
+  tq_digital_electronic_seven_segment_display_get:
+    c: [digital_electronics]
+    d: easy
+    t: scenario
+    f: "combinational circuits"
+    q: "How does a seven-segment display get driven from a 4-bit number?"
+    a: "A decoder turns the four bits into seven lines, one for each segment: for 1 only b and c, for 8 all of them. Each segment needs a resistor, for example 330 ohms at 5 V and 2 V for the LED, giving about 9 mA. With four digits, one switches quickly from digit to digit (multiplexing): at 60 Hz per digit and more, the eye sees all of them steadily. Then only 7 + 4 lines are needed rather than 28."
+    k: ["!Decoder from 4 to 7 lines", "Resistor per segment", "Multiplexing saves lines"]
+    h: ["How much current flows with 5 V, 2 V and 330 ohms?"]
+    fu: ["What do you see if the switching is too slow?"]
+    m: "Each segment is connected directly to a bit."
+
+  tq_microcontrollers_difference_between_microcontroller_processor:
+    c: [microcontrollers]
+    d: intro
+    t: conceptual
+    f: "memory map and registers"
+    q: "What's the difference between a microcontroller and the processor in a laptop?"
+    a: "A microcontroller has everything on one chip: processor, flash for the program, some RAM, and peripherals such as timers, ADC and serial ports. It runs one program from switching on, mostly without an operating system, at perhaps 16 to 200 MHz and with a few hundred KB. It costs a euro and needs milliamps. A laptop processor needs external memory and storage and is a thousand times faster. For reading a sensor and switching a motor, the first is right."
+    k: ["!All on one chip", "Small memory, little power, one program", "Laptop needs external parts"]
+    h: ["How much RAM does the controller you know have?"]
+    fu: ["Why does it start in milliseconds?"]
+    m: "A microcontroller is a very small laptop with an SSD."
+
+  tq_microcontrollers_set_bit_register_clear:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "memory map and registers"
+    q: "How do you set bit 3 of a register, clear it, and check it, without changing the other bits?"
+    a: "Set: REG |= (1 << 3). Clear: REG &= ~(1 << 3). Check: if (REG & (1 << 3)). Toggle: REG ^= (1 << 3). REG = 8 would set the bit but clear all the others, which might switch off a different peripheral. Each of these reads, changes and writes, so an interrupt in between can cause a lost change. That's why many chips have separate set and clear registers that need just one write."
+    k: ["!|= with the mask, &= ~mask, & to check", "Plain assignment changes others", "Read-modify-write can be interrupted"]
+    h: ["What does REG = 1 << 3 do to the other bits?"]
+    fu: ["Why are there separate set and clear registers?"]
+    m: "REG = 3 sets bit 3."
+
+  tq_microcontrollers_volatile_mean_need_firmware:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "memory map and registers"
+    q: "What does volatile mean in C, and when do you need it in firmware?"
+    a: "It tells the compiler: this value can change outside this code, so read it each time and don't keep it in a register. Needed for hardware registers and for variables that an interrupt changes. Without it, a loop waiting for a flag may be turned into an endless loop. What volatile doesn't do: make an operation indivisible. counter++ remains three steps, and a 32-bit value on an 8-bit chip is read in parts. For that one needs a short lock."
+    k: ["!Read each time, don't optimise away", "Registers and interrupt variables", "Doesn't make it atomic"]
+    h: ["What can go wrong with counter++ in spite of volatile?"]
+    fu: ["What does the compiler do without it?"]
+    m: "volatile keeps the value when the power's off."
+
+  tq_microcontrollers_interrupt_better_asking_again:
+    c: [microcontrollers]
+    d: intro
+    t: scenario
+    f: "interrupts"
+    q: "What is an interrupt, and why is it better than asking again and again?"
+    a: "A signal that makes the processor leave its program for a moment, run a small function, and then go on. Asking in a loop (polling) wastes time and energy and may miss a short event. With an interrupt the processor can do other things or sleep until something happens. Polling is all right if the event is expected within microseconds, or if it's checked at a fixed beat anyway, such as buttons every 10 milliseconds."
+    k: ["!Hardware event calls a function", "No waiting, can sleep", "Polling for very quick or regular checks"]
+    h: ["What does the processor do while waiting in each case?"]
+    fu: ["When is polling the better choice?"]
+    m: "An interrupt restarts the processor."
+
+  tq_microcontrollers_happens_processor_interrupt_event:
+    c: [microcontrollers]
+    d: core
+    t: conceptual
+    f: "interrupts"
+    q: "What happens in the processor from an interrupt event until your handler runs?"
+    a: "The peripheral sets its flag. If the interrupt is enabled and has a high enough priority, the processor finishes the current instruction, saves registers on the stack, looks up the handler's address in the vector table and jumps there. On a Cortex-M that takes about 12 clocks. At the end, the registers are restored. If I don't clear the flag in the handler, it's called again straight away, for ever, and the main program stands still."
+    k: ["!Save registers, vector table, jump", "About a dozen clocks", "Clear the flag"]
+    h: ["What happens if you forget to clear the flag?"]
+    fu: ["Where does the processor find the handler's address?"]
+    m: "The compiler calls the handler in the main loop."
+
+  tq_microcontrollers_after_switching_new_interrupt:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "interrupts"
+    q: "After switching on a new interrupt, the firmware hangs: the main loop no longer runs. What do you check first?"
+    a: "Is the flag cleared in the handler? If not, it's called endlessly. Is the handler's name spelled exactly as in the vector table? Otherwise the default handler, an endless loop, runs. Set a breakpoint there: the debugger shows where it's standing. Is something waiting inside the handler, such as delay() or printf? Does the interrupt come more often than it takes to handle? Read back the peripheral's status, as sometimes clearing takes a clock to take effect."
+    k: ["!Flag not cleared", "Wrong name leads to the default handler", "Waiting inside the handler"]
+    h: ["How do you see which handler it's standing in?"]
+    fu: ["What does the default handler do?"]
+    m: "The chip is broken, replace it."
+
+  tq_microcontrollers_interrupt_handler_gets_bytes:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "interrupts"
+    q: "Your interrupt handler gets 64 bytes from a sensor and has to calculate an average. How do you divide the work?"
+    a: "In the handler only what can't wait: read the byte from the register, put it in a buffer, and when it's full set a flag. The main loop, or a task, sees the flag and calculates. So other interrupts aren't held up. Use two buffers in turn, so new data doesn't overwrite the old while it's being calculated. Flag and index are volatile. Rule of thumb: microseconds in the handler, not milliseconds."
+    k: ["!Handler only stores and sets a flag", "Main loop calculates", "Two buffers"]
+    h: ["What happens to other interrupts during a long handler?"]
+    fu: ["What if the main loop is too slow?"]
+    m: "Calculate everything in the handler, then it's finished at once."
+
+  tq_microcontrollers_timer_runs_mhz_prescaler:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "timers and PWM"
+    q: "A timer runs at 16 MHz with a prescaler of 64 and is 8 bits wide. How often does it overflow?"
+    a: "16 MHz / 64 = 250,000 counts per second, so one count is 4 microseconds. After 256 counts it overflows: 1.024 milliseconds, about 977 times a second. For exactly 1 millisecond, let it count to 249 with the compare mode: 250 x 4 microseconds. Arduino's millis() uses just this 1.024 and corrects from time to time. With a 16-bit timer much longer times are possible."
+    k: ["!250 kHz, 4 µs per count", "1.024 ms", "Compare at 249 for exactly 1 ms"]
+    h: ["How long does a 16-bit timer take with the same prescaler?"]
+    fu: ["Why 249 and not 250?"]
+    m: "16 million times a second."
+
+  tq_microcontrollers_control_servo_microcontroller:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "timers and PWM"
+    q: "How do you control a servo with a microcontroller?"
+    a: "A pulse every 20 milliseconds whose length gives the angle: about 1 ms for one end, 1.5 ms for the middle, 2 ms for the other. A timer makes this by itself in PWM mode with a period of 20 ms; one only changes the compare value. With 1 microsecond per count, that's 1,000 to 2,000. The servo needs its own supply, since it draws up to an ampere at starting, but a common ground with the controller."
+    k: ["!Pulse of 1 to 2 ms every 20 ms", "Timer in PWM mode", "Own supply, common ground"]
+    h: ["Which compare value gives the middle position?"]
+    fu: ["What happens if the servo's supplied from the controller's pin?"]
+    m: "By changing the voltage at the servo."
+
+  tq_microcontrollers_motor_pwm_control_whistles:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "timers and PWM"
+    q: "A motor under PWM control whistles. What's the reason, and what do you change?"
+    a: "The PWM frequency is within hearing, for instance 1 to 10 kHz, and the windings vibrate with it. Raise it to over 20 kHz. The price: more switching means more heat in the transistors, and the resolution falls: with a 16 MHz timer, 20 kHz leaves 800 steps, at 1 kHz it was 16,000. Check that the driver can manage the frequency. If the frequency's too low, the motor runs jerkily."
+    k: ["!Frequency within hearing", "Above 20 kHz", "More switching loss and fewer steps"]
+    h: ["How many steps remain at 20 kHz with a 16 MHz timer?"]
+    fu: ["Why does the transistor get hotter?"]
+    m: "The motor's bearings need oil."
+
+  tq_microcontrollers_resolution_adc_mean_doesn:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "analogue to digital conversion"
+    q: "What does the resolution of an ADC mean, and why doesn't a 12-bit ADC measure to 12 bits exactly?"
+    a: "12 bits are 4,096 steps; at 3.3 V one step is about 0.8 mV. But the reference voltage may be off by 1%, there's noise, offset and non-linearity, so the last one to three bits often flicker. \"Effective number of bits\" in the data sheet says what's really usable, maybe 10. So better hardware, such as a clean reference and a capacitor, helps more than an ADC with more bits. Averaging lowers noise but not a wrong reference."
+    k: ["!4,096 steps of 0.8 mV", "Noise and reference error", "Effective bits"]
+    h: ["What does a reference that's 1% off do to a reading of 2 V?"]
+    fu: ["What does averaging not repair?"]
+    m: "12 bits means accurate to 12 decimal places."
+
+  tq_microcontrollers_want_measure_battery_adc:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "analogue to digital conversion"
+    q: "You want to measure a 12 V battery with an ADC that takes at most 3.3 V. How?"
+    a: "With a voltage divider: for example 30k and 10k make a quarter, so 12 V become 3 V, and 13.2 V just reach 3.3. Leave some reserve and think of voltage peaks in a car, so protection by a Zener diode or choose 47k and 10k. Large resistors save the battery, but the ADC's input needs a certain current, so put a capacitor of 100 nF at the pin. In software multiply back and calibrate with a multimeter."
+    k: ["!Divider to below 3.3 V with reserve", "Capacitor at the pin", "Calibrate"]
+    h: ["How much current flows through 40k at 12 V?"]
+    fu: ["What happens with a peak of 20 V?"]
+    m: "Connect it directly, the ADC limits it."
+
+  tq_microcontrollers_difference_between_adc_reference:
+    c: [microcontrollers]
+    d: core
+    t: conceptual
+    f: "analogue to digital conversion"
+    q: "What's the difference between the ADC's reference voltage and its supply, and why does it matter?"
+    a: "The ADC compares the input with its reference: result = input / reference x 4,095. If the supply serves as the reference and drops from 3.3 to 3.0 V as the battery empties, the same 1.5 V reads as 2,048 rather than 1,861, though nothing has changed. So for absolute voltages use a fixed reference, such as the internal 1.2 V. For a sensor supplied by the same voltage, such as a potentiometer, the supply is actually right, as the error cancels out."
+    k: ["!Result is relative to the reference", "Falling supply distorts", "Same supply for ratio sensors"]
+    h: ["How can you measure your own supply with the internal reference?"]
+    fu: ["Why does a potentiometer not need a fixed reference?"]
+    m: "They're always the same."
+
+  tq_microcontrollers_sensor_node_wakes_every:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "low-power design"
+    q: "A sensor node wakes every 10 minutes, works for 2 seconds at 20 mA, and sleeps at 10 µA. How long does a 2,000 mAh battery last?"
+    a: "Average: 20 mA x 2 / 600 = 0.0667 mA, plus 0.01 mA for sleeping, so about 0.077 mA. 2,000 / 0.077 = about 26,000 hours, so roughly 3 years, in reality less because of self-discharge, cold and peaks when sending. One sees: the working time costs the most, so halving the 2 seconds helps more than sleeping even deeper. If the sleeping current were 1 mA, it would be only 78 days."
+    k: ["!Average of working and sleeping", "About 3 years in theory", "Working time dominates here"]
+    h: ["What would you improve first?"]
+    fu: ["What does a forgotten LED at 1 mA do to the result?"]
+    m: "2,000 / 20 = 100 hours."
+
+  tq_microcontrollers_node_should_sleeping_but:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "low-power design"
+    q: "Your node should use 5 µA when sleeping, but you measure 1.2 mA. How do you search for the cause?"
+    a: "Halve the problem: only the bare chip asleep, everything else disconnected. If it's all right, connect piece by piece. Usual culprits: a voltage regulator with a high own current, an LED, a sensor not put to sleep, a pull-up against a pin at 0, floating inputs, a debugger still attached, a peripheral still with its clock on. Set all unused pins to a defined state. Measure with a suitable instrument, as a multimeter's shunt can disturb the wake-up."
+    k: ["!Bare chip first, then piece by piece", "Regulator, LED, pull-ups, floating pins", "Remove the debugger"]
+    h: ["How much does a 10k pull-up against 0 cost at 3.3 V?"]
+    fu: ["Why do floating inputs use current?"]
+    m: "Use a larger battery."
+
+  tq_microcontrollers_kinds_sleep_microcontroller_give:
+    c: [microcontrollers]
+    d: easy
+    t: conceptual
+    f: "low-power design"
+    q: "Which kinds of sleep does a microcontroller have, and what do you give up with the deeper ones?"
+    a: "Light sleep: the processor stands still, clocks and peripherals run on, awake within microseconds. Deeper (stop): the main clocks are off, RAM is kept, waking by a pin or the clock; the clocks have to be started again. Deepest (standby): RAM is lost too, waking is like a restart. So microamps instead of milliamps against waking time and memory. For frequent short pauses the light one can be better, since waking up costs energy too."
+    k: ["!Light: quick, more current", "Deep: clocks off, RAM kept", "Deepest: like a restart"]
+    h: ["What must be saved before the deepest sleep?"]
+    fu: ["When isn't the deepest sleep worth it?"]
+    m: "In sleep the program runs on more slowly."
+
+  tq_microcontrollers_flash_ram_lie_microcontroller:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "memory map and registers"
+    q: "Where do flash and RAM lie in a microcontroller, and what goes into which?"
+    a: "Flash keeps its content without power: the program, constants, start values. RAM is lost: variables, stack, heap. In C, const data stays in flash, while initialised variables need both: the start value in flash and the place in RAM, copied before main. If RAM is short, make tables const and strings too. The map file shows what's where. On an ARM the same address space covers both, along with the registers of the peripherals."
+    k: ["!Flash: program and constants", "RAM: variables, stack", "Initialised ones need both"]
+    h: ["Who copies the start values before main?"]
+    fu: ["What do you do with a table of 4 KB if there's 8 KB of RAM?"]
+    m: "Everything's in RAM, as with a PC."
+
+  tq_microcontrollers_global_array_grows_suddenly:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "memory map and registers"
+    q: "A global array grows, and suddenly the firmware crashes at random. What do you suspect, and how do you check?"
+    a: "RAM is getting short: global data from below and the stack from above meet, and function calls overwrite variables. The linker only counts the global data, not how deep the stack goes. Check: fill the stack area with a pattern such as 0xAA at the start and look later how much was touched. The map file gives the rest. Remedies: const into flash, smaller buffers, no large local arrays, no recursion. Some chips can protect the border with the MPU."
+    k: ["!Stack and data collide", "Fill with a pattern and check", "const, smaller buffers"]
+    h: ["Why doesn't the compiler warn about this?"]
+    fu: ["How much reserve would you leave?"]
+    m: "The flash is worn out."
+
+  tq_microcontrollers_interrupts_come_same_moment:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "interrupts"
+    q: "Two interrupts can come at the same moment. How do you decide on the priorities?"
+    a: "By how long each can wait and not by how important it feels: a byte at 1 Mbit/s must be read within about 10 microseconds, or it's overwritten, so high. A button can wait for milliseconds, so low. Keep the high ones very short. On a Cortex-M the smaller number means the higher priority, a common trap. If two share data, mind that one can interrupt the other. DMA takes the hurry out of serial data altogether."
+    k: ["!By permitted waiting time", "Short handlers at the top", "On Cortex-M a small number is high"]
+    h: ["How long does a byte take at 1 Mbit/s with 10 bits?"]
+    fu: ["What takes the pressure off the serial port?"]
+    m: "The most expensive component gets the highest one."
+
+  tq_microcontrollers_software_delay_hardware_timer:
+    c: [microcontrollers]
+    d: core
+    t: tradeoff
+    f: "timers and PWM"
+    q: "Software delay or a hardware timer for a blinking LED: does it matter?"
+    a: "For a single LED, no. But delay(500) stops everything: during that time no button is read and nothing's received. With a timer or a comparison such as if (millis() - last >= 500), the program goes on, and ten things can run side by side. A hardware timer even toggles the pin without any program, and the processor can sleep. In addition a delay loop changes its length with the clock and with optimisation."
+    k: ["!delay blocks everything", "Time comparison or timer", "Hardware can toggle without the CPU"]
+    h: ["What happens to a button press during delay(500)?"]
+    fu: ["How would you blink three LEDs at different speeds?"]
+    m: "delay is more accurate."
+
+  tq_microcontrollers_measure_length_pulse_example:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "timers and PWM"
+    q: "How do you measure the length of a pulse, for example from an ultrasonic sensor?"
+    a: "Input capture: the timer stores its count in hardware at the rising and falling edge, and the difference is the length. It's exact, no matter what the program's doing. With interrupts on edges and reading the timer, some microseconds of jitter come in. Asking in a loop blocks. For distance: sound takes about 58 microseconds per centimetre there and back; 1,160 microseconds are 20 cm. Think of overflow and of a time limit if no echo comes."
+    k: ["!Input capture stores the time in hardware", "Difference of two edges", "Overflow and time limit"]
+    h: ["How far away is something at 2,900 microseconds?"]
+    fu: ["What if no echo comes back?"]
+    m: "Count in a loop with delay(1)."
+
+  tq_microcontrollers_memory_mapped:
+    c: [microcontrollers]
+    d: core
+    t: conceptual
+    f: "memory map and registers"
+    q: "What is memory-mapped I/O?"
+    a: "The registers of peripherals lie at fixed addresses, just like memory. Writing 1 to a certain address switches a pin on. In C it's a pointer to this address, and it must be volatile: *(volatile uint32_t*)0x40020014 = 1. Manufacturers supply structures for it, so one writes GPIOA->ODR. No special instructions are needed. Before using a peripheral on many chips its clock must be switched on, or writes disappear without a message."
+    k: ["!Registers at addresses", "Pointer with volatile", "Switch the peripheral's clock on first"]
+    h: ["What happens when writing to a peripheral without a clock?"]
+    fu: ["Why does the pointer have to be volatile?"]
+    m: "The peripheral reads the RAM by itself."
+
+  tq_microcontrollers_set_pin_code_but:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "memory map and registers"
+    q: "You set a pin to 1 in the code but measure 0 V. What do you check, in order?"
+    a: "Is the port's clock switched on? Is the pin set as an output? Is it the right pin, by the data sheet and not the board's label? Does another function (alternate function, debug) use it? Is it open-drain without a pull-up? Is something outside pulling it down, so measure with nothing connected. Does the program reach this line at all: breakpoint. Then read the register back in the debugger: if it's right there and the voltage's wrong, it's the hardware."
+    k: ["!Clock, direction, right pin", "Alternate function, open-drain, load", "Read the register back"]
+    h: ["How do you separate a software from a hardware mistake here?"]
+    fu: ["What does open-drain give at 1 without a pull-up?"]
+    m: "Add a stronger power supply."
+
+  tq_microcontrollers_plan_device_run_coin:
+    c: [microcontrollers]
+    d: hard
+    t: scenario
+    f: "low-power design"
+    q: "How would you plan a device that has to run on a coin cell for five years?"
+    a: "Budget first: a CR2032 has about 220 mAh; over 43,800 hours that's 5 microamps on average, everything included. So a sleep current of around 1 microamp, rare and very short waking, a radio such as BLE with long intervals. The cell can only give some milliamps at once, so a capacitor for the sending peak. No voltage regulator if the chip runs from 3 down to 2 V. Self-discharge and cold take some of it. Measure the real current over a day."
+    k: ["!5 µA average over five years", "Capacitor for peaks", "Sleep current, no regulator"]
+    h: ["What does the coin cell do at a peak of 100 mA?"]
+    fu: ["How often may the device send?"]
+    m: "Take a cell with more volts."
+
+  tq_microcontrollers_handler_incoming_serial_data:
+    c: [microcontrollers]
+    d: hard
+    t: optimisation
+    f: "interrupts"
+    q: "A handler for incoming serial data takes 20 µs, and a byte comes every 87 µs. What load is this, and how do you lower it?"
+    a: "20 / 87 = about 23% of the processor's time only for receiving, plus saving registers each time. Lower it: use the hardware FIFO, so one interrupt per 8 or 16 bytes; or DMA, which writes into a ring buffer by itself, with an interrupt at half and full, and one on an idle line for messages of variable length. Then it falls below 1%. At first look at what the handler does for 20 microseconds: a function call too many, division, or debug output."
+    k: ["!About 23%", "FIFO or DMA", "Look at what takes 20 µs"]
+    h: ["What baud rate does 87 µs per byte point to?"]
+    fu: ["How does the program notice that a message has ended with DMA?"]
+    m: "Lower the baud rate."
+
+  tq_microcontrollers_microcontroller_mhz_sometimes_less:
+    c: [microcontrollers]
+    d: easy
+    t: scenario
+    f: "low-power design"
+    q: "Why does a microcontroller at 80 MHz sometimes use less energy for a task than at 8 MHz?"
+    a: "Energy is power times time. At 80 MHz the current is higher, but the task's done in a tenth of the time, and then everything can sleep. As part of the current (flash, regulator, peripherals) flows regardless of the clock, finishing quickly saves this share: \"race to sleep\". It isn't true if it's waiting for something slow, such as a sensor: then a slow clock or sleeping is better. Measure with a current probe over a whole cycle."
+    k: ["!Energy is power times time", "Finish and sleep", "Not when waiting for something slow"]
+    h: ["What does the chip do while the sensor measures?"]
+    fu: ["What would you measure to decide?"]
+    m: "Less clock always means less energy."
+
+  tq_microcontrollers_find_out_firmware_crashes:
+    c: [microcontrollers]
+    d: core
+    t: practical
+    f: "memory map and registers"
+    q: "How do you find out where a firmware crashes when it only says \"HardFault\"?"
+    a: "The processor puts the program counter on the stack at the fault. In the HardFault handler read this value, and addr2line or the debugger turns it into a line in the source. The fault status registers (CFSR, BFAR) say what it was: access to a forbidden address, division by zero, misaligned access. Store it in RAM that survives a reset, and report it at the next start, for faults in the field. Usual causes: null pointer, stack overflow, array limits."
+    k: ["!Program counter from the stack", "Fault registers tell the kind", "Store for the next start"]
+    h: ["How do you turn the address into a line of code?"]
+    fu: ["How do you get it from a device at the customer's?"]
+    m: "Switch it off and on, then it's gone."
+
+  tq_microcontrollers_debounce_software_write_without:
+    c: [microcontrollers]
+    d: easy
+    t: scenario
+    f: "interrupts"
+    q: "What is a debounce in software, and how do you write it without blocking?"
+    a: "A button's contacts bounce for some milliseconds. Read it every 5 milliseconds from a timer, and accept a new level only if it's been the same four times in a row, so 20 milliseconds. Then compare with the last accepted state: a change to pressed counts as one press. No delay(20) needed. With an interrupt on the edge, one press gives dozens of calls, so for buttons reading at a fixed beat is the simpler way."
+    k: ["!Read regularly, accept when stable", "Compare with the accepted state", "No blocking"]
+    h: ["How long is the delay a person notices?"]
+    fu: ["Why is an edge interrupt a bad fit for buttons?"]
+    m: "Read the button as quickly as possible."
+
+  tq_rtos_rtos_don_need:
+    c: [rtos]
+    d: intro
+    t: conceptual
+    f: "tasks and scheduling"
+    q: "What does an RTOS do, and when don't you need one?"
+    a: "It divides the processor between several tasks by priority, and guarantees that an urgent one runs within a known time. It also gives queues, semaphores and timers. \"Real time\" doesn't mean fast but predictable. For a device with one loop and a few interrupts, it isn't needed: a simple loop is smaller and easier to understand. It's worth it as soon as there are several things with different deadlines, such as radio, display and control, that would otherwise hold each other up."
+    k: ["!Tasks by priority, predictable", "Not \"fast\"", "A simple loop is enough for simple devices"]
+    h: ["What does \"real time\" promise?"]
+    fu: ["From when would you switch to one?"]
+    m: "An RTOS makes the processor faster."
+
+  tq_rtos_states_rtos_task_moves:
+    c: [rtos]
+    d: easy
+    t: conceptual
+    f: "tasks and scheduling"
+    q: "In which states can an RTOS task be, and what moves it from one to the other?"
+    a: "Running: only one per processor core. Ready: wants to run but someone more important is running. Blocked: waits for time, a queue or a semaphore, and uses no processor time. Suspended: put aside until someone wakes it. A delay or an empty queue blocks it; the arriving message makes it ready; the scheduler lets the highest ready one run. A well-designed system has most tasks blocked nearly all the time."
+    k: ["!Running, ready, blocked", "Waiting uses no time", "Highest ready one runs"]
+    h: ["What does a task do while waiting for a queue?"]
+    fu: ["What happens if a high-priority task never blocks?"]
+    m: "All tasks run at the same time on one core."
+
+  tq_rtos_after_adding_task_all:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "tasks and scheduling"
+    q: "After adding a task, all those of lower priority stop running. What's happened?"
+    a: "The new one never blocks: probably a while(1) loop that asks for something again and again. As it's always ready and has a higher priority, the scheduler never gives the others a turn: starvation. It should wait for an event or use vTaskDelay. A busy loop with a \"short\" for-delay has the same effect. The idle task doesn't run either then, so deleted tasks aren't cleaned up and the chip never sleeps."
+    k: ["!Task never blocks", "Lower ones starve", "Wait for an event or a delay"]
+    h: ["What does the idle task do that's now missing?"]
+    fu: ["How would you see this in a trace?"]
+    m: "Too many tasks are forbidden."
+
+  tq_rtos_priority_inversion_three_tasks:
+    c: [rtos]
+    d: easy
+    t: conceptual
+    f: "priority inversion"
+    q: "Explain priority inversion with three tasks, and what priority inheritance does about it."
+    a: "Low holds a mutex; High wants it and waits. Now Medium becomes ready, pushes Low aside, and runs for a long time. So High waits for Medium although it's more important. With priority inheritance, Low temporarily gets High's priority as long as it holds the mutex, so Medium can't push in. That's what happened with the Mars Pathfinder in 1997. In FreeRTOS, mutexes do this and binary semaphores don't, a frequent trap."
+    k: ["!Medium delays High through Low", "Low inherits the priority for a time", "Mutex yes, binary semaphore no"]
+    h: ["Which of the three runs too long?"]
+    fu: ["Why does a binary semaphore not help here?"]
+    m: "High takes the mutex from Low by force."
+
+  tq_rtos_want_print_debug_message:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "what an interrupt handler may do"
+    q: "You want to print a debug message from an interrupt handler. Why's that a bad idea, and what do you do instead?"
+    a: "printf over a serial port at 115,200 baud takes about 87 microseconds per character; 40 characters are 3.5 milliseconds in which others wait. It may also use a lock that somebody else is holding, so everything stands still. Instead: put a number into a queue or ring buffer with the FromISR function, and a low-priority task prints it. Or toggle a pin and look at it with the oscilloscope: takes nanoseconds."
+    k: ["!Takes milliseconds, may lock", "Into a buffer, a task prints", "Or toggle a pin"]
+    h: ["How long do 40 characters take at 115,200 baud?"]
+    fu: ["What does toggling a pin show you?"]
+    m: "printf is quick, as it's in hardware."
+
+  tq_rtos_functions_ending_fromisr_freertos:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "what an interrupt handler may do"
+    q: "What do the functions ending in FromISR in FreeRTOS do differently, and what's the last parameter for?"
+    a: "They never wait, as a handler can't be blocked: if the queue's full, they say so at once. The last parameter reports whether a more important task than the interrupted one has become ready. If so, call portYIELD_FROM_ISR at the end, and this task runs directly after the handler, not only at the next tick, which might be up to 1 millisecond later. Using the normal version in a handler often works in testing and crashes later."
+    k: ["!Never block", "Report a more important task", "Yield at the end"]
+    h: ["What happens if you forget the yield?"]
+    fu: ["Why does the normal version often seem to work?"]
+    m: "They're faster copies without any difference."
+
+  tq_rtos_queue_stream_buffer_task:
+    c: [rtos]
+    d: easy
+    t: conceptual
+    f: "queues and semaphores"
+    q: "When do you use a queue, when a stream buffer, and when a task notification in FreeRTOS?"
+    a: "A queue for messages of the same size, several senders and receivers, copied in: the standard. A stream buffer for a flow of bytes from exactly one sender to one receiver, such as from the serial interrupt to a task. A task notification for simply waking one known task, perhaps with a number: the quickest and without extra memory, but only one receiver. To protect data: a mutex, not any of these."
+    k: ["!Queue: messages", "Stream buffer: bytes, one to one", "Notification: wake one task"]
+    h: ["Which would you use for \"data ready\" from an interrupt?"]
+    fu: ["Why does the queue copy the contents?"]
+    m: "A queue is only for numbers."
+
+  tq_rtos_queue_places_now_full:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "queues and semaphores"
+    q: "A queue has 10 places and is now and then full, so messages are lost. How do you go about it?"
+    a: "First why: is the receiver too slow on average, or only for a short time? In the second case a larger queue helps: 50 messages within 20 ms while the receiver manages 1 per ms needs about 30 places. In the first case no size helps; the receiver must become quicker or get a higher priority, or the sender must send less. Count losses, never ignore the return value. Decide what may be dropped: with sensor values, the oldest."
+    k: ["!Peak or constant overload", "Larger queue only helps for peaks", "Count losses, decide what may go"]
+    h: ["What does a larger queue do under constant overload?"]
+    fu: ["Which value would you drop, the oldest or the newest?"]
+    m: "Always double the queue until it fits."
+
+  tq_rtos_difference_between_hard_soft:
+    c: [rtos]
+    d: easy
+    t: conceptual
+    f: "meeting a deadline"
+    q: "What's the difference between hard and soft real time? Give an example of each."
+    a: "Hard: a missed deadline is a failure, such as an airbag, a motor controller, a pacemaker. Soft: late is worse but bearable, such as a video that stutters. In between, \"firm\": a late result is worthless but harmless, for instance a dropped audio packet. For hard ones the worst case counts, not the average, and one has to prove it. That decides about the design: no dynamic memory, no unlimited loops, measured upper limits."
+    k: ["!Hard: failure", "Soft: worse", "Worst case and not the average"]
+    h: ["Which one is a washing machine's motor controller?"]
+    fu: ["What do you have to know about a task for hard real time?"]
+    m: "Hard means it has to be very fast."
+
+  tq_rtos_three_tasks_work_every:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "meeting a deadline"
+    q: "Three tasks: 2 ms of work every 10 ms, 5 ms every 40 ms, 10 ms every 100 ms. Can one processor manage it, and how do you give the priorities?"
+    a: "Load: 20% + 12.5% + 10% = 42.5%. With rate-monotonic priorities, the shortest period gets the highest. For three tasks the safe limit is about 78%, so all deadlines are met for certain, with reserve. Above it, one has to calculate exactly. The worst-case times count, not the average ones, and time for interrupts and task switches is added. Shared mutexes make the waiting longer."
+    k: ["!Sum 42.5%", "Shortest period highest priority", "Below about 78% it's safe for three"]
+    h: ["What do you do at a load of 85%?"]
+    fu: ["Which time do you enter, average or worst?"]
+    m: "The longest task gets the highest priority."
+
+  tq_rtos_task_run_every_but:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "meeting a deadline"
+    q: "A task is to run every 10 ms but is sometimes 3 ms late. How do you find out what's holding it up?"
+    a: "Record: Tracealyzer or SystemView show which task or interrupt ran when. Or a pin that's 1 during the task, and one for each suspect, on a logic analyser. Suspects: a higher task that runs for long, an interrupt handler that does too much, interrupts switched off for long, a mutex. If the delay's exactly one tick, it's the resolution of the tick. Then shorten or move the culprit, not simply raise the priority."
+    k: ["!Make a trace or toggle pins", "Higher tasks, long handlers, locks", "Repair the culprit"]
+    h: ["How do you recognise switched-off interrupts in the picture?"]
+    fu: ["What does raising the priority do to the others?"]
+    m: "Set it to 7 ms, then it fits."
+
+  tq_rtos_large_make_stack_task:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "tasks and scheduling"
+    q: "How large do you make the stack of a task, and how do you check?"
+    a: "Begin generously, let the device do everything it can, including error cases, then read uxTaskGetStackHighWaterMark: the smallest amount that was ever free. Leave about 25 to 50% reserve. printf with floating-point can need 1 KB and more alone; large local arrays are the usual sin. Switch on overflow checking (configCHECK_FOR_STACK_OVERFLOW) in tests. In FreeRTOS the size is given in words on many ports, so 256 are 1 KB on a 32-bit chip."
+    k: ["!Measure the lowest free amount", "Reserve", "Words, not bytes"]
+    h: ["How many bytes are 256 words on a 32-bit chip?"]
+    fu: ["Which functions are known for a large stack use?"]
+    m: "As large as possible, for safety."
+
+  tq_rtos_mutex_switching_off_interrupts:
+    c: [rtos]
+    d: core
+    t: tradeoff
+    f: "queues and semaphores"
+    q: "Mutex or switching off interrupts to protect a shared variable: which, and when?"
+    a: "Switching off interrupts for very short things, a few instructions, or if an interrupt handler uses the variable too, since a handler can't wait for a mutex. It delays everything else, so only microseconds. A mutex for longer things between tasks, such as using a display over SPI. Best of all: don't share, but let one task own the data and send it messages. For a single 32-bit value on a 32-bit chip, a simple write is already indivisible."
+    k: ["!Interrupts off: very short, or shared with a handler", "Mutex: longer, between tasks", "Better not to share"]
+    h: ["Why can't a handler take a mutex?"]
+    fu: ["How long may interrupts be off?"]
+    m: "Switch interrupts off for everything, it's the simplest."
+
+  tq_rtos_design_exchange_five_tasks:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "queues and semaphores"
+    q: "How do you design the exchange if five tasks want to write to one display?"
+    a: "One display task owns the display and waits for a queue. The others send \"show temperature 21.5\" and go on without waiting. So there's no mutex, no picture mixed from two tasks, and only one place that knows the display. The queue holds small messages, not pictures. If the same value comes ten times, the display task may skip old ones. The price: a delay of some milliseconds and one more stack."
+    k: ["!One owner with a queue", "Senders don't wait", "Knowledge of the display in one place"]
+    h: ["What does a sender do if the queue is full?"]
+    fu: ["What would happen with a mutex if one task holds it for 50 ms?"]
+    m: "Each task writes when it's just got time."
+
+  tq_rtos_deadlock_between_tasks_prevent:
+    c: [rtos]
+    d: core
+    t: conceptual
+    f: "priority inversion"
+    q: "What is a deadlock between two tasks, and how do you prevent it?"
+    a: "Task A holds the SPI mutex and waits for the display's; B holds the display's and waits for the SPI. Both wait for ever, and the others run on, so it looks like \"the display is frozen\". Prevent it: all take the locks in the same order; or only one lock; or wait with a time limit and give back what you hold. Don't call foreign functions while holding a lock, since one doesn't know what they take. A watchdog that checks each task notices it."
+    k: ["!Each holds what the other wants", "Same order everywhere", "Time limits, watchdog"]
+    h: ["How does the user notice such a deadlock?"]
+    fu: ["What do you do after a time limit has run out?"]
+    m: "Give both tasks the same priority."
+
+  tq_rtos_bare_metal_super_loop:
+    c: [rtos]
+    d: hard
+    t: tradeoff
+    f: "tasks and scheduling"
+    q: "Bare metal with a super-loop or an RTOS for a battery sensor that measures and sends by radio: how do you choose?"
+    a: "What does the radio stack need? Many bring an RTOS or their own scheduler, and then it's decided. Without it: measuring once a minute and sending is a simple state machine, which sleeps in between; it needs less RAM and is easy to follow. With an RTOS, sleeping needs a tickless mode. If display, buttons and updates over the air are added, the RTOS pays off. Both work, so I look at the number of things with different deadlines."
+    k: ["!Radio stack may decide", "Few things: loop", "Many deadlines: RTOS with tickless sleep"]
+    h: ["How much RAM does the RTOS cost with four tasks?"]
+    fu: ["What wakes the chip every millisecond without tickless mode?"]
+    m: "An RTOS is always needed for radio."
+
+  tq_rtos_tick_rtos_rate_mean:
+    c: [rtos]
+    d: easy
+    t: scenario
+    f: "tasks and scheduling"
+    q: "What does the tick in an RTOS do, and what does its rate mean?"
+    a: "A timer interrupt, often 1,000 times a second, with which the system counts time, wakes tasks whose waiting is over, and switches between equal ones. So delays are only as fine as the tick: at 1 ms, a delay of \"1\" is between 0 and 1 ms long. A higher rate is finer but costs time for each interrupt. For microseconds one uses a hardware timer. For saving energy, tickless mode leaves out ticks while nothing's to be done."
+    k: ["!Counts time and wakes tasks", "Resolution of delays", "Tickless for sleeping"]
+    h: ["How long does vTaskDelay(1) really wait?"]
+    fu: ["What do you use for a delay of 50 microseconds?"]
+    m: "At every tick each task runs once."
+
+  tq_rtos_shared_variable_bits_written:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "what an interrupt handler may do"
+    q: "A shared variable of 64 bits is written in an interrupt and read in a task on a 32-bit chip. Now and then the value is absurd. Why?"
+    a: "Reading takes two steps. If the interrupt comes in between, one half's old and the other new: from 0x00000000FFFFFFFF to 0x0000000100000000 one may read 0x00000001FFFFFFFF or 0. volatile doesn't help with that. Remedies: switch the interrupt off briefly while reading; or read twice until both are equal; or read the upper half, lower, upper again. Or use 32 bits, if that's enough."
+    k: ["!Two halves read at different times", "volatile doesn't help", "Short lock or read again"]
+    h: ["Which wrong value can appear here?"]
+    fu: ["How does reading twice help?"]
+    m: "The memory chip is faulty."
+
+  tq_rtos_semaphore_let_task_react:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "priority inversion"
+    q: "How would you use a semaphore to let a task react to a button in an interrupt?"
+    a: "The task waits at a binary semaphore and uses no time. The handler gives it with xSemaphoreGiveFromISR and ends. The task wakes, waits perhaps 20 milliseconds for the bouncing to end, reads the button again, and acts. If the button's pressed twice before the task runs, a binary semaphore remembers only one; a counting one remembers each. In newer FreeRTOS a task notification does the same with less memory."
+    k: ["!Task waits, handler gives", "Debounce in the task", "Binary: only one is remembered"]
+    h: ["What happens to three presses while the task's busy?"]
+    fu: ["Why's the waiting for the bounce in the task and not in the handler?"]
+    m: "The handler does the work, the task sleeps."
+
+  tq_rtos_system_priority_inheritance_still:
+    c: [rtos]
+    d: hard
+    t: debugging
+    f: "priority inversion"
+    q: "A system with priority inheritance still misses deadlines when several mutexes are used. What can be the reason?"
+    a: "Chains: High waits for a mutex held by Medium, which waits for one held by Low. High waits for the sum of both. It may also be blocked anew at each mutex it takes. Inheritance limits the waiting but doesn't make it zero. Remedies: short sections, few locks, the priority ceiling protocol, under which High waits at most once; or no shared data but one owner task. Calculate the longest blocking into the deadline analysis."
+    k: ["!Chains of waiting add up", "Inheritance limits but doesn't remove", "Priority ceiling or no sharing"]
+    h: ["How long does High wait in the worst case with two sections of 2 ms?"]
+    fu: ["What does the priority ceiling protocol guarantee?"]
+    m: "Then inheritance must be switched off."
+
+  tq_rtos_make_sure_watchdog_really:
+    c: [rtos]
+    d: core
+    t: practical
+    f: "tasks and scheduling"
+    q: "How do you make sure a watchdog really notices a hanging task in an RTOS?"
+    a: "Not by feeding it in a timer interrupt, since that also runs when all the tasks are dead. A supervising task feeds it only if every important task has reported within its time: each sets its own bit after a complete round, and the supervisor checks and clears all of them. If one's missing, it isn't fed, and the chip restarts. Before that, note which one was missing in RAM that survives the reset."
+    k: ["!Each task reports, the supervisor feeds", "Not in a timer interrupt", "Note who was missing"]
+    h: ["What does it say if the timer feeds the watchdog?"]
+    fu: ["How long should the time be?"]
+    m: "Feed it as often as possible, everywhere."
+
+  tq_rtos_tasks_share_sensor_interrupt:
+    c: [rtos]
+    d: easy
+    t: scenario
+    f: "queues and semaphores"
+    q: "Two tasks share a sensor, and an interrupt wakes one of them. Where do you use a mutex, and where a binary semaphore?"
+    a: "A mutex has an owner: whoever takes it must give it back, and with it comes priority inheritance. It protects something shared. A binary semaphore has no owner: one gives, another takes; it signals an event, for example from an interrupt to a task. If I use a semaphore for protection, inheritance is missing. If I use a mutex for signalling, the wrong one gives it back, which isn't permitted. A handler may never take a mutex."
+    k: ["!Mutex: owner, protection, inheritance", "Semaphore: signal between two", "Don't swap them"]
+    h: ["Who may give back a mutex?"]
+    fu: ["Which one do you use from an interrupt?"]
+    m: "They're the same, only the name's different."
+
+  tq_rtos_control_task_needs_every:
+    c: [rtos]
+    d: core
+    t: optimisation
+    f: "meeting a deadline"
+    q: "A control task needs 0.8 ms every 1 ms, so there's hardly time for anything else. What can you do?"
+    a: "First measure what takes the time: often floating-point without hardware support, division, a sine by library, or waiting for an SPI transfer. Then: DMA for transfers, fixed-point or the FPU, tables, the compiler's -O2, code into fast RAM. Does the controller need 1 kHz at all, or would 500 Hz do? Move slow parts, such as filtering a temperature, into a slower task. Only then a faster chip."
+    k: ["!Measure first", "DMA, FPU, tables, compiler", "Lower rate, split off slow parts"]
+    h: ["Which part of the 0.8 ms is only waiting?"]
+    fu: ["How do you decide whether 500 Hz is enough?"]
+    m: "Raise the task's priority."
+
+  tq_rtos_message_must_answered_within:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "meeting a deadline"
+    q: "A message must be answered within 5 ms. How do you show that your device always manages it?"
+    a: "Add up the worst case: interrupt latency, longest time with interrupts off, all higher tasks once, own time, waiting for locks. That must be under 5 ms with reserve. Then try to refute it: maximum load, all interfaces at once, error cases, and measure with a pin over hours; note the longest and not the average. A thousand good measurements prove nothing about the worst case, hence both, calculation and measuring."
+    k: ["!Sum of all worst cases", "Measure under maximum load", "Longest and not average"]
+    h: ["Which part of the sum do you know least well?"]
+    fu: ["What load would you create for the test?"]
+    m: "Measure ten times and take the average."
+
+  tq_rtos_queue_rtos_nicer_global:
+    c: [rtos]
+    d: intro
+    t: scenario
+    f: "queues and semaphores"
+    q: "What's a queue in an RTOS, and why is it nicer than a global variable?"
+    a: "A row of messages: one task puts in, another takes out in the same order. If it's empty, the receiver sleeps until something comes. With a global variable, values are lost if two come quickly, the receiver has to keep looking, and one must protect it. The queue copies the contents, so the sender can go on using its own variable. It separates the two: the sender needn't know who's reading."
+    k: ["!Order kept, receiver sleeps", "No values lost up to the length", "Copied, separates sender and receiver"]
+    h: ["What does the receiver do when the queue's empty?"]
+    fu: ["What happens when it's full?"]
+    m: "A queue makes the tasks run one after the other."
+
+  tq_rtos_chip_cores_changes_rtos:
+    c: [rtos]
+    d: hard
+    t: scenario
+    f: "tasks and scheduling"
+    q: "Your chip has two cores. What changes for an RTOS application compared with one core?"
+    a: "Two tasks really run at the same time, so tricks such as \"I have the highest priority, nobody interrupts me\" no longer work, and switching off interrupts only affects one's own core. Shared data needs spinlocks or mutexes. One can pin tasks to a core: radio on one, application on the other, as with the ESP32. Look out for caches with DMA. Some mistakes that slept for years on one core now show up."
+    k: ["!Truly at the same time", "Interrupts off isn't enough", "Pin tasks, spinlocks"]
+    h: ["Which assumption in your code would break?"]
+    fu: ["What does pinning a task cost?"]
+    m: "Nothing, only everything's twice as fast."
+
+  tq_embedded_protocols_difference_between_serial_parallel:
+    c: [embedded_protocols]
+    d: intro
+    t: conceptual
+    f: "choosing between them"
+    q: "What's the difference between serial and parallel transfer, and why is nearly everything serial today?"
+    a: "Parallel sends 8 or more bits side by side on as many wires, serial one after another on one. At high speeds the bits on parallel wires no longer arrive at the same time, and it needs many pins and thick cables. Serial can be clocked much higher and needs few wires. So USB, SPI, I2C, CAN, even SATA and PCI Express are serial. Parallel is still used for short ways on a board, such as memory and some displays."
+    k: ["!Side by side against one after another", "Skew and many wires", "Serial at higher speeds"]
+    h: ["Why do parallel bits arrive at different times?"]
+    fu: ["Where's parallel still used?"]
+    m: "Parallel is always eight times as fast."
+
+  tq_embedded_protocols_uart_receiver_know_byte:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "UART"
+    q: "How does a UART receiver know when a byte begins, without a clock line?"
+    a: "The line rests at 1. The start bit, a 0, shows the beginning. From then on the receiver counts with its own clock and reads in the middle of each bit. After 8 data bits comes the stop bit, a 1. As both clocks run separately, they may differ by a few percent at most: over 10 bits, an error of 5% already adds up to half a bit. With each start bit it's set anew, so the error doesn't grow over many bytes."
+    k: ["!Start bit as the beginning", "Own clock, read in the middle", "Clocks may differ by a few percent"]
+    h: ["How far off is the sampling after 10 bits at 5% error?"]
+    fu: ["What's the resting level of the line?"]
+    m: "The sender transmits its clock too."
+
+  tq_embedded_protocols_long_take_send_bytes:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "UART"
+    q: "How long does it take to send 1,000 bytes over UART at 9,600 baud and at 115,200?"
+    a: "Each byte needs 10 bits with start and stop. 10,000 bits / 9,600 = 1.04 seconds; at 115,200 it's 87 milliseconds. So the useful rate is 80% of the baud rate: 11,520 bytes a second. If the device has to send 20 KB a second, 115,200 isn't enough. A higher rate needs an exact clock and short cables. This little calculation at the beginning saves finding out later that the logs block everything."
+    k: ["!10 bits per byte", "1.04 s and 87 ms", "80% useful rate"]
+    h: ["What baud rate do you need for 20 KB/s?"]
+    fu: ["What do you do if the rate isn't enough?"]
+    m: "1,000 bytes at 9,600 baud take 0.1 seconds."
+
+  tq_embedded_protocols_uart_loses_bytes_baud:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "UART"
+    q: "Your UART loses bytes at 921,600 baud, but not at 115,200. What do you look at?"
+    a: "At this rate a byte comes every 10.9 microseconds. If the interrupt is held up longer than that, the next one overwrites it: the overrun flag in the status register shows it. Remedies: FIFO, DMA with a ring buffer, higher priority for the interrupt, no long locks. Flow control with RTS and CTS stops the sender in time. Also check the clock's deviation at this rate: the divider may only hit it roughly. The logic analyser shows whether the bytes arrive right on the wire."
+    k: ["!Overrun: too slow at reading", "DMA, FIFO, flow control", "Check the clock deviation"]
+    h: ["How long do you have per byte?"]
+    fu: ["How do you tell losing bytes from receiving them wrongly?"]
+    m: "Send everything twice."
+
+  tq_embedded_protocols_four_lines_spi_chip:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "SPI"
+    q: "What are the four lines of SPI, and what does the chip select do?"
+    a: "SCLK is the clock from the master, MOSI data to the device, MISO data back, and CS selects the device, mostly active at 0. In each clock one bit goes in each direction, so to read, one has to send something too. Several devices share the first three lines, and each has its own CS. It also marks the beginning and the end of a command: if it's released too early, the device discards it. A device not selected must release MISO."
+    k: ["!Clock, two data lines, select", "Both directions at once", "CS marks begin and end"]
+    h: ["Why do you have to send something to read?"]
+    fu: ["How many lines do you need for four devices?"]
+    m: "Each device has an address on SPI."
+
+  tq_embedded_protocols_spi_modes_find_right:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "SPI"
+    q: "What are the SPI modes, and how do you find the right one for a sensor?"
+    a: "Two settings: does the clock rest at 0 or at 1 (CPOL), and is data taken over at the first or second edge (CPHA). Four combinations, mode 0 to 3. The data sheet shows it in the timing diagram: look at the clock at rest, and at which edge data is stable. Mode 0 and 3 both take over at the rising edge and are often both allowed. With the wrong one, bits are shifted by one. Read the chip's ID register first, as its value is known."
+    k: ["!CPOL: resting level, CPHA: edge", "Read off the timing diagram", "Test with the ID register"]
+    h: ["What does the clock look like at rest in mode 3?"]
+    fu: ["Why begin with the ID register?"]
+    m: "Try numbers until the temperature seems plausible."
+
+  tq_embedded_protocols_addressing_i2c_work_ack:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "I2C"
+    q: "How does addressing in I2C work, and what does ACK mean?"
+    a: "After the start, the master sends 7 bits of address and one bit for reading or writing. The device with this address pulls the data line down in the ninth clock: ACK. If nobody answers, it stays at 1: NACK, so wrong address, no power or not connected. After each byte there's another ACK. A trap: some data sheets give the address with the read/write bit, so 0x90 rather than 0x48. A scan over all the addresses shows who's there."
+    k: ["!7 bits plus read/write", "Ninth clock: ACK", "8-bit notation is a trap"]
+    h: ["What's 0x90 as a 7-bit address?"]
+    fu: ["What are three reasons for a NACK?"]
+    m: "I2C needs one wire per device to choose it."
+
+  tq_embedded_protocols_sensors_i2c_bus_same:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "I2C"
+    q: "Two sensors on your I2C bus have the same fixed address. What can you do?"
+    a: "Look whether a pin changes the address (often ADDR to ground or supply). If not: a second I2C bus, which many chips have; an I2C multiplexer such as the TCA9548A, which connects one branch at a time; or switch one on after the other and change its address by a command, if it can. Switching the supply of one off by a pin often fails, as it's fed through its data lines. When choosing parts, look at the addresses beforehand."
+    k: ["!Address pin, second bus, multiplexer", "Some can be changed by command", "Check while choosing"]
+    h: ["What happens if you use both without doing anything?"]
+    fu: ["How many of the same sensor does the multiplexer allow?"]
+    m: "Connect both, they take turns."
+
+  tq_embedded_protocols_i2c_bus_works_sensor:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "I2C"
+    q: "An I2C bus works with one sensor but fails with a 2 m cable. Why?"
+    a: "The cable adds capacity, perhaps 100 pF per metre, and the pull-up has to charge it. The edges become slow and rounded, and at 400 kHz the 1 isn't reached in time; the standard allows 400 pF in all. The oscilloscope shows it as shark fins. Smaller pull-ups, for example 2.2k rather than 10k, a slower clock of 100 or 10 kHz, or a bus extender. For metres, RS-485 or CAN are really the right choice."
+    k: ["!Cable capacity slows the edges", "Smaller pull-ups, slower clock", "Another bus for long ways"]
+    h: ["How large is the time constant with 10k and 400 pF?"]
+    fu: ["What do the edges look like on the oscilloscope?"]
+    m: "The current gets lost in the cable."
+
+  tq_embedded_protocols_clock_stretching_i2c_trouble:
+    c: [embedded_protocols]
+    d: core
+    t: conceptual
+    f: "I2C"
+    q: "What is clock stretching in I2C, and what trouble can it cause?"
+    a: "A slow device holds the clock line down to say \"wait, I'm not ready\". The master must notice this and wait. Trouble: some masters, for example simple software versions or older Raspberry Pi chips, don't support it properly, so bits get lost. If the device hangs, it holds the line for ever and the bus is dead, so the master needs a time limit. The same device then blocks all others on the bus."
+    k: ["!Device holds the clock down", "Master must support it", "Time limit against hanging"]
+    h: ["What does it mean for the other devices on the bus?"]
+    fu: ["How do you notice that your master doesn't support it?"]
+    m: "The cable gets longer when it's warm."
+
+  tq_embedded_protocols_decide_who_may_send:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "CAN"
+    q: "How does CAN decide who may send, and why is nothing lost?"
+    a: "All listen while sending. 0 is dominant: it overwrites a 1. Each begins with its identifier; whoever sends a 1 and reads a 0 has lost and stops, and the other doesn't even notice. So the lowest identifier wins, without lost time. The loser tries again later. That's why braking gets a low number and the window lift a high one. It limits speed and length: each bit must reach the far end within its time."
+    k: ["!0 is dominant", "Lowest identifier wins, nothing destroyed", "Speed limits the length"]
+    h: ["Who wins between 0x100 and 0x0F0?"]
+    fu: ["Why can't CAN be long and fast at the same time?"]
+    m: "The one that shouts loudest wins."
+
+  tq_embedded_protocols_bus_shows_many_errors:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "CAN"
+    q: "A CAN bus shows many errors; with a multimeter you measure 40 ohms between CAN_H and CAN_L with the power off. What's wrong?"
+    a: "There should be 60: two resistors of 120 at the ends, in parallel. 40 means there are three, so a device in the middle has its resistor switched on as well. 120 would mean that one's missing. Wrong termination causes reflections. Then check: the same baud rate and sample point everywhere, short branch lines, common ground, twisted pair. The error counters in each controller show who has trouble."
+    k: ["!60 is right, 40 means three resistors", "Reflections", "Then baud rate and branches"]
+    h: ["What does 120 ohms tell you?"]
+    fu: ["Where do the two resistors belong?"]
+    m: "40 ohms is better than 60, less loss."
+
+  tq_embedded_protocols_device_bus_suddenly_silent:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "CAN"
+    q: "A device on the CAN bus is suddenly silent, and its error counter was at 255. What happened, and why's this intended?"
+    a: "It's in the \"bus off\" state: after too many own sending errors it withdraws, so a broken device doesn't disturb all the others. It comes back only after a restart of the controller, and a waiting time of 128 times 11 idle bits. The firmware must notice and handle it: try again with a pause, and report it. If it happens repeatedly, look for the cause: nobody acknowledges since it's alone on the bus, wrong baud rate, broken transceiver."
+    k: ["!Bus off after too many errors", "Protects the others", "Restart deliberately, find the cause"]
+    h: ["Why does a single device on a bus get errors all the time?"]
+    fu: ["How long would you wait before trying again?"]
+    m: "The bus has run out of electricity."
+
+  tq_embedded_protocols_need_connect_sensors_spread:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "choosing between them"
+    q: "You need to connect 20 sensors spread over a 300 m hall. Which bus do you choose?"
+    a: "RS-485 with Modbus, or CAN. Both send the difference of two wires, so interference affects both alike and cancels out, and manage 300 m at moderate speed: CAN at about 125 kbit/s up to 500 m. RS-485 with Modbus is simple and widespread in industry: the master asks one after the other. CAN if sensors should report by themselves. SPI and I2C are for centimetres. By radio it's possible too, but it needs batteries or power and care for interference."
+    k: ["!Differential buses: RS-485 or CAN", "Length against speed", "I2C and SPI only on the board"]
+    h: ["How long does one round over 20 sensors take at 9,600 baud?"]
+    fu: ["Why does twisted pair help?"]
+    m: "I2C with a very thick cable."
+
+  tq_embedded_protocols_choose_temperature_sensor_same:
+    c: [embedded_protocols]
+    d: easy
+    t: scenario
+    f: "choosing between them"
+    q: "Which would you choose for a temperature sensor on the same board as the controller: UART, SPI or I2C?"
+    a: "I2C: two lines, several devices, and temperature changes slowly, so the speed doesn't matter. SPI needs four lines and brings speed nobody needs here. UART connects just two partners and takes up a port. If pins are extremely short, there's also 1-Wire. For a display or an SD card it's the other way round: SPI because of the amount of data. So the decision is by data rate, number of devices, distance and free pins."
+    k: ["!I2C: few lines, slow data", "SPI for speed", "By rate, number, distance, pins"]
+    h: ["What would make you choose SPI for a sensor?"]
+    fu: ["How much data does the sensor deliver per second?"]
+    m: "SPI, as faster is always better."
+
+  tq_embedded_protocols_design_simple_message_format:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "UART"
+    q: "How do you design a simple message format for a serial link so the receiver finds the beginning and notices errors?"
+    a: "Start byte, length, kind, contents, checksum (CRC-16). The receiver waits for the start byte, reads the length, checks that it's sensible, then the rest, then the CRC. If it's wrong: throw away and look for the next start byte. The start byte can occur in the contents, so either replace it (byte stuffing, or COBS) or rely on length and CRC. A time limit if a message is broken off. A version number helps later."
+    k: ["!Start, length, type, data, CRC", "Finding back after errors", "Escape the start byte, time limit"]
+    h: ["What happens if the length byte itself is damaged?"]
+    fu: ["Why isn't a simple sum as good as a CRC?"]
+    m: "Send text and hope it arrives."
+
+  tq_embedded_protocols_difference_between_uart_microcontroller:
+    c: [embedded_protocols]
+    d: core
+    t: conceptual
+    f: "choosing between them"
+    q: "What's the difference between RS-232, RS-485 and the UART of a microcontroller?"
+    a: "UART is the way of sending bits, at 3.3 or 5 V directly from the chip, for centimetres. RS-232 uses the same bits but with plus and minus several volts and inverted, for some metres between two devices; it needs a level converter, or it destroys the pin. RS-485 sends the difference over two wires, up to about 1,200 m, with 32 devices and more, but only one may talk at a time, so the sender must be switched on and off."
+    k: ["!UART: bits at chip level", "RS-232: other voltages, two devices", "RS-485: differential, long, many"]
+    h: ["What happens if you connect RS-232 directly to a 3.3 V pin?"]
+    fu: ["Why does RS-485 need a direction signal?"]
+    m: "They're three speeds of the same thing."
+
+  tq_embedded_protocols_spi_flash_chip_answers:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "SPI"
+    q: "An SPI flash chip answers 0xFF to everything. What does this tell you, and what do you check?"
+    a: "0xFF means the MISO line is always 1: nobody's driving it. So the chip isn't answering: no supply, CS doesn't go down or goes to the wrong pin, MISO and MOSI swapped, or it's in deep sleep. 0x00 all the time suggests a short circuit to ground. Check with a logic analyser: does CS go down before the clock, is the read-ID command 0x9F sent, does something come back? Lower the clock to 1 MHz to rule out signal problems."
+    k: ["!Nobody drives MISO", "Supply, CS, swapped lines, sleep", "Look at the read-ID command"]
+    h: ["What would 0x00 all the time suggest?"]
+    fu: ["Why lower the clock for the test?"]
+    m: "The chip contains only 0xFF."
+
+  tq_embedded_protocols_connect_several_spi_devices:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "SPI"
+    q: "How do you connect several SPI devices to one bus when they need different modes and speeds?"
+    a: "Before each transfer the driver sets mode and speed for this device, then pulls its CS. All others must have CS at 1. In an RTOS a mutex around the whole transfer, including the setting. Put the pull-ups at each CS so that nobody's selected while the controller starts up. The slowest device doesn't slow the others, as the clock is only fast when they are meant. Some devices don't release MISO properly, then a buffer is needed."
+    k: ["!Set mode and clock per transfer", "Lock around it", "Pull-ups at CS"]
+    h: ["What happens at switching on, before the pins are set?"]
+    fu: ["What does a device do that doesn't release MISO?"]
+    m: "All devices must use the same mode."
+
+  tq_embedded_protocols_advantages_usb_uart_connecting:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "choosing between them"
+    q: "What are the advantages of USB over UART for connecting a device to a PC, and what does it cost?"
+    a: "USB brings power, up to 480 Mbit/s and more, error checking and automatic recognition; no baud rate to set. It costs: a complex protocol, a stack of some 10 KB, descriptors, a vendor ID, and sometimes a driver. For debug output, UART with a USB converter chip is the quick way. If the chip has USB, the class CDC appears as a serial port, without its own driver. For keyboards and mice, HID."
+    k: ["!Power, speed, recognition", "Complex stack", "CDC as a serial port"]
+    h: ["What does a device tell the PC when it's plugged in?"]
+    fu: ["When would you stay with a converter chip?"]
+    m: "USB is a UART with a different plug."
+
+  tq_embedded_protocols_devices_separate_power_supplies:
+    c: [embedded_protocols]
+    d: hard
+    t: debugging
+    f: "UART"
+    q: "Two devices with separate power supplies talk over UART. It works on the bench and fails in the machine. What do you suspect?"
+    a: "Ground: different potentials in the machine, so currents flow through the signal ground, and levels are no longer recognised. Motors and relays add interference. Cables are longer. Measure the voltage between the two grounds while the machine is running. Remedies: RS-485, which tolerates several volts of difference; optical or magnetic isolation; one star-shaped ground; shielded cable. A CRC notices errors but doesn't prevent them. UART was made for centimetres."
+    k: ["!Different ground potentials", "Interference from motors", "RS-485 or isolation"]
+    h: ["What do you measure while the motor's starting?"]
+    fu: ["What does isolation do?"]
+    m: "The software must be different in the machine."
+
+  tq_embedded_protocols_bus_kbit_carries_messages:
+    c: [embedded_protocols]
+    d: core
+    t: optimisation
+    f: "CAN"
+    q: "A CAN bus at 500 kbit/s carries 1,500 messages a second with 8 bytes each. How full is it, and what follows?"
+    a: "A message with 8 bytes has about 111 bits, with stuff bits up to 135. 1,500 x 125 = about 190,000 bits, so around 37%. That's fine; above 50 to 60%, low-priority messages wait a long time. If more is to come: pack signals into fewer messages, send slowly changing values less often or only on change, a second bus, or CAN FD with up to 64 bytes and a faster data part. Measure with the analyser under full operation."
+    k: ["!About 37%", "Low priorities suffer above half", "Pack, send less, CAN FD"]
+    h: ["How long does the lowest message wait in the worst case?"]
+    fu: ["Which signals could be sent less often?"]
+    m: "1,500 x 64 bits, so 19%, and there's nothing else."
+
+  tq_embedded_protocols_sensor_offers_both_i2c:
+    c: [embedded_protocols]
+    d: hard
+    t: tradeoff
+    f: "I2C"
+    q: "A sensor offers both I2C and SPI. What decides for you in a battery device?"
+    a: "Data amount and time awake: SPI at 8 MHz reads 100 bytes in about 0.1 ms, I2C at 400 kHz needs about 2.3 ms, during which the controller's awake. Also I2C's pull-ups use current whenever a line's at 0. So for much data SPI; for two bytes a minute it doesn't matter, and I2C saves pins and wiring. If other I2C devices are already there, the wiring's done. So estimate the energy per reading before deciding."
+    k: ["!Awake time by speed", "Pull-ups cost current", "For little data, pins and wiring decide"]
+    h: ["How long does each take for 100 bytes?"]
+    fu: ["What does the controller do during a transfer with DMA?"]
+    m: "I2C, as it has fewer wires, so less current."
+
+  tq_embedded_protocols_logic_analyser_find_out:
+    c: [embedded_protocols]
+    d: core
+    t: practical
+    f: "I2C"
+    q: "How do you use a logic analyser to find out why a sensor isn't answering?"
+    a: "Clip on ground, clock, data and, if there's one, CS. Sampling at least four times as fast as the clock, better ten. Trigger on the first edge. Then switch on the decoder for I2C or SPI: it shows address, bytes, ACK. Compare with the data sheet's example: address right? acknowledged? pause between start-up and first command long enough? It shows only 0 and 1; for bad edges one needs an oscilloscope."
+    k: ["!Ground, enough sampling, trigger, decoder", "Compare with the data sheet", "Oscilloscope for the shape"]
+    h: ["What can the logic analyser not show?"]
+    fu: ["How fast must it sample for 400 kHz?"]
+    m: "Measure the current with a multimeter."
+
+  tq_embedded_protocols_update_firmware_devices_bus:
+    c: [embedded_protocols]
+    d: hard
+    t: scenario
+    f: "CAN"
+    q: "How would you update the firmware of 30 devices over a CAN bus without breaking any of them?"
+    a: "A bootloader that stays untouched and can always answer. The new version goes into a second area, in blocks with numbers and a CRC; missing ones are asked for again. Only when the whole is checked by signature does the bootloader switch over, and after a failed start it goes back. Devices one after another, with a break in between and a check. Update messages get a high identifier, so that normal operation goes on. An interruption at any point must be harmless."
+    k: ["!Untouched bootloader, second area", "Check, switch, go back", "One after the other, low priority"]
+    h: ["What happens if the power fails in the middle?"]
+    fu: ["Why low priority on the bus?"]
+    m: "Overwrite all 30 at the same time."

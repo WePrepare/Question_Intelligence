@@ -1,0 +1,261 @@
+# =============================================================================
+#  DEEP BANK: Embedded and hardware, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: embedded_verbal
+provenance: generated
+items:
+  tq_embedded_protocols_device_talks_gps_module:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "UART"
+    q: "Your device talks to a GPS module that sends lines of text such as $GPGGA. How do you read them reliably?"
+    a: "Collect characters in the interrupt or by DMA into a ring buffer. The program looks for \"$\", gathers up to the line end, and limits the length, so that a broken line doesn't overflow the buffer. Then check the checksum after the \"*\": XOR of all characters in between. Only then split at the commas, and expect empty fields, as without satellites most of them are empty. Never wait in a blocking way for a complete line."
+    k: ["!Ring buffer, start and end sign, limited length", "Check the XOR checksum", "Expect empty fields"]
+    h: ["What do the fields look like without reception?"]
+    fu: ["What happens if the line end never comes?"]
+    m: "Read 80 characters at a time."
+
+  tq_embedded_protocols_i2c_sensor_works_days:
+    c: [embedded_protocols]
+    d: core
+    t: debugging
+    f: "I2C"
+    q: "An I2C sensor works for days, then the bus hangs until the power is switched off. How do you make the device robust against it?"
+    a: "The sensor was interrupted in the middle of a byte and holds the data line at 0, waiting for clocks. Give each transfer a time limit. On a hang: switch the pins to ordinary outputs, give up to nine clock pulses until the data line is free, then a stop, and start the I2C unit anew. If that fails, switch the sensor's supply off with a transistor. Count such events, since they point to interference or a bad cable."
+    k: ["!Sensor stuck in a byte", "Time limit, nine clocks, stop, restart", "Count the events"]
+    h: ["Why does switching the microcontroller off alone not always help?"]
+    fu: ["Why just nine clock pulses?"]
+    m: "Use a longer time between readings."
+
+  tq_embedded_protocols_difference_between_identifiers_device:
+    c: [embedded_protocols]
+    d: easy
+    t: conceptual
+    f: "CAN"
+    q: "What's the difference between CAN identifiers and device addresses?"
+    a: "A CAN identifier names the content and not the device: 0x120 is \"wheel speed\", whoever sends it. Everyone hears everything and takes what's of interest, by filters in hardware. So new listeners can be added without changing the sender. It's also the priority. Each identifier may come from only one device, or two send at the same moment and collide in the data part. If addressing is needed, higher layers such as CANopen or ISO-TP do this."
+    k: ["!Names the content", "Everyone listens, filters", "One sender per identifier"]
+    h: ["What happens if two devices use the same identifier?"]
+    fu: ["How does a device avoid being interrupted by every message?"]
+    m: "Each device has a fixed CAN address, as in a network card."
+
+  tq_embedded_protocols_want_send_pictures_display:
+    c: [embedded_protocols]
+    d: core
+    t: scenario
+    f: "SPI"
+    q: "You want to send pictures to a 320 x 240 display over SPI. How fast can you refresh it, and how do you speed it up?"
+    a: "320 x 240 x 16 bits = 1.23 million bits. At 40 MHz that's 31 ms, so at most about 32 pictures a second, and the processor would be busy all the time. DMA sends in the background while the next part is calculated. Send only the changed area: a clock's digits are 5% of the picture. A picture in memory needs 150 KB, which small chips don't have, so draw in strips. Faster still: a parallel or MIPI interface."
+    k: ["!31 ms per picture at 40 MHz", "DMA, only changed areas", "Strips if memory is short"]
+    h: ["How much memory does a complete picture need?"]
+    fu: ["What do you gain with updating only the digits?"]
+    m: "SPI is as fast as the program calculates."
+
+  tq_embedded_protocols_wired_bus_radio_ble:
+    c: [embedded_protocols]
+    d: core
+    t: tradeoff
+    f: "choosing between them"
+    q: "Wired bus or radio (BLE, LoRa, Wi-Fi) for sensors in a greenhouse?"
+    a: "Wire: reliable, brings power along, no batteries to change, but has to be laid. BLE: some 10 m, low consumption. LoRa: kilometres, but a few bytes now and then, with a legal limit on sending time. Wi-Fi: fast, but hungry, so only with mains power. Temperature every 10 minutes from 30 places without power: LoRa or BLE with batteries for years. If valves are switched, I prefer a wire, as an unheard command is worse than a missing reading."
+    k: ["!Wire: reliable with power", "BLE near, LoRa far with few bytes, Wi-Fi hungry", "Commands rather by wire"]
+    h: ["How many bytes does one reading need?"]
+    fu: ["What happens to the plants if a command's lost?"]
+    m: "Wi-Fi, since everybody has it."
+
+  tq_embedded_protocols_parity_serial_connection_isn:
+    c: [embedded_protocols]
+    d: easy
+    t: scenario
+    f: "UART"
+    q: "What does parity do in a serial connection, and why isn't it much used today?"
+    a: "One more bit makes the number of ones even (or odd). If one bit is flipped, the receiver notices it. Two flipped bits cancel out and go unnoticed, and interference often hits several. It also can't correct, and costs a tenth of the speed. So today one uses a CRC over the whole message, which finds nearly all errors: with 16 bits, only about 1 in 65,000 random damages slips through. In old devices and Modbus, parity is still found."
+    k: ["!Finds one flipped bit", "Two go unnoticed", "CRC over the message is much better"]
+    h: ["What's the even parity bit for 0110 1000?"]
+    fu: ["What do you do when the check fails?"]
+    m: "Parity repairs the wrong bit."
+
+  tq_rtos_jitter_latency_mean_periodic:
+    c: [rtos]
+    d: easy
+    t: scenario
+    f: "meeting a deadline"
+    q: "What do \"jitter\" and \"latency\" mean for a periodic task?"
+    a: "Latency is the delay from the event to the reaction, for example 50 microseconds. Jitter is how much this varies: sometimes 40, sometimes 200. A constant delay can often be calculated in, but a varying one disturbs: a motor controller calculates with a time step that isn't right, and a sound crackles. Jitter comes from other interrupts, locks, caches. For sampling, let a timer start the converter by hardware, so the software's jitter doesn't matter."
+    k: ["!Latency: delay", "Jitter: variation", "Hardware triggers for exact sampling"]
+    h: ["Which of the two disturbs a control loop more?"]
+    fu: ["How do you measure jitter?"]
+    m: "Both mean the average reaction time."
+
+  tq_rtos_blink_led_read_sensor:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "tasks and scheduling"
+    q: "You have to blink an LED, read a sensor each second and handle commands. Which tasks do you make in an RTOS?"
+    a: "Not one for each little thing. The LED can be a software timer. The commands get a task that waits at the serial queue. The sensor another that wakes each second. If the sensor blocks for 100 ms while measuring, that's no problem, as the others go on. Priorities: commands above the sensor, as somebody's waiting. Each task costs a stack of maybe 1 KB, so ask before each one: does it have its own rhythm or its own waiting?"
+    k: ["!Task for own waiting or rhythm", "Software timer for small things", "Stack costs memory"]
+    h: ["What would you put together if RAM is short?"]
+    fu: ["Which gets the higher priority, and why?"]
+    m: "A task for each function in the program."
+
+  tq_rtos_tasks_exchange_data_pointer:
+    c: [rtos]
+    d: core
+    t: debugging
+    f: "queues and semaphores"
+    q: "Two tasks exchange data by a pointer in a queue; now and then the receiver reads rubbish. What's the reason?"
+    a: "The queue copies the pointer, not the data behind it. If the sender passes the address of a local variable, it's long been overwritten when the receiver looks; or the sender reuses its buffer. Either put the data itself into the queue, if small, or use buffers from a pool: the sender takes one, fills it, hands it over, and the receiver returns it. Clear rule: after handing over, the sender no longer touches it."
+    k: ["!Only the pointer is copied", "Data itself, or buffers from a pool", "Clear change of owner"]
+    h: ["How large may data be to copy it directly?"]
+    fu: ["Who returns the buffer to the pool?"]
+    m: "The queue is too short."
+
+  tq_rtos_many_real_projects_forbid:
+    c: [rtos]
+    d: hard
+    t: scenario
+    f: "what an interrupt handler may do"
+    q: "Why do many real-time projects forbid malloc after the start, and what do you use instead?"
+    a: "The time malloc needs isn't predictable, and after days of reserving and freeing, memory is in pieces (fragmentation): 10 KB are free, but no 1 KB in one piece, and it fails at the customer's. So reserve everything at the start: static tasks and queues, and pools of blocks of the same size, where taking and returning always takes equally long and nothing breaks into pieces. The size needed is then known at build time."
+    k: ["!Unpredictable time, fragmentation", "Reserve at the start", "Pools with blocks of equal size"]
+    h: ["What does the device do when malloc fails after three weeks?"]
+    fu: ["Why can't a pool become fragmented?"]
+    m: "malloc doesn't exist on microcontrollers."
+
+  tq_rtos_task_must_react_either:
+    c: [rtos]
+    d: core
+    t: scenario
+    f: "what an interrupt handler may do"
+    q: "A task must react to either a message or a time limit, whichever comes first. How do you do this?"
+    a: "Wait at the queue with a time limit: xQueueReceive(q, &msg, pdMS_TO_TICKS(100)). If a message comes, it returns at once with success; after 100 ms without one, it returns false, and I handle \"nothing came\", such as switching off the motor. For several sources, one queue into which all write with a type, or an event group. Not two tasks for it, and no loop that keeps looking. If the limit is measured from the start, calculate the rest anew after each message."
+    k: ["!Receive with a time limit", "Several sources into one queue", "No polling"]
+    h: ["What should a motor do if no command comes for 100 ms?"]
+    fu: ["How do you wait for two different queues?"]
+    m: "A delay of 100 ms, then look."
+
+  tq_microcontrollers_read_rotary_encoder_channels:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "timers and PWM"
+    q: "How would you read a rotary encoder with two channels in a microcontroller?"
+    a: "The channels A and B are shifted by a quarter period; which one leads tells the direction. The best way: a timer in encoder mode counts up and down by itself, all four edges, without any program. If there's none: read both pins at a fixed beat and use a table of old and new state; impossible changes are ignored, and so bouncing is filtered too. An interrupt on each edge works for a knob but floods the processor with a fast motor."
+    k: ["!A and B give the direction", "Timer in encoder mode", "Table of states filters bouncing"]
+    h: ["How do you recognise an impossible change?"]
+    fu: ["How many counts does an encoder with 500 lines give at four edges?"]
+    m: "Count only channel A."
+
+  tq_microcontrollers_device_must_keep_settings:
+    c: [microcontrollers]
+    d: core
+    t: scenario
+    f: "memory map and registers"
+    q: "Your device must keep settings when the power's off, but the chip has no EEPROM. What do you do?"
+    a: "Use a sector of the flash. Flash can only be erased in whole sectors and stands perhaps 10,000 erasures. So don't erase at each change: append new entries one after another, and erase only when full; two sectors in turn, so that there's always a valid state if the power fails. Each entry with a CRC and a number. Save a few seconds after the last change and not at every click. While erasing, the program may stand still."
+    k: ["!Append in a flash sector", "Two sectors, CRC", "Few erasures, delayed saving"]
+    h: ["How long does the flash last if you erase it once a minute?"]
+    fu: ["What happens if the power fails while erasing?"]
+    m: "Write the same address again and again."
+
+  tq_microcontrollers_adc_chip_four_channels:
+    c: [microcontrollers]
+    d: core
+    t: debugging
+    f: "analogue to digital conversion"
+    q: "An ADC on a chip with four channels gives values that seem to depend on the previous channel. Why?"
+    a: "All channels share one small capacitor inside. When switching over, it must charge from the old voltage to the new; if the source has a high resistance, for example 100k, the sampling time isn't enough and something of the previous channel remains. So lengthen the sampling time, put a capacitor of 100 nF at the pin or an amplifier in front, or throw away the first reading after switching. The data sheet states the highest source resistance for each sampling time."
+    k: ["!Shared sampling capacitor", "Source with high resistance", "Longer sampling, capacitor or buffer"]
+    h: ["How would you test this suspicion?"]
+    fu: ["Why does a capacitor at the pin help?"]
+    m: "The channels are connected in the software."
+
+  tq_microcontrollers_update_firmware_field_without:
+    c: [microcontrollers]
+    d: hard
+    t: scenario
+    f: "interrupts"
+    q: "How do you update firmware in the field without turning a device into a brick?"
+    a: "Two areas for the program: the running one stays while the new one is loaded into the other. Check length, hash and signature before anything's switched. The bootloader starts the new one on trial; only if it confirms after a minute that everything's working does it become permanent; otherwise, for example after a watchdog reset, the old one is started. The bootloader itself isn't touched. Prevent going back to old versions with known holes. Try it with the power cut at any moment."
+    k: ["!Two areas, check the signature", "Trial start with confirmation", "Bootloader stays untouched"]
+    h: ["Who decides that the new version is good?"]
+    fu: ["What do you do if there's room for only one?"]
+    m: "Overwrite the running program and hope."
+
+  tq_microcontrollers_brown_out_mean_microcontroller:
+    c: [microcontrollers]
+    d: easy
+    t: scenario
+    f: "low-power design"
+    q: "What does \"brown-out\" mean, and why does a microcontroller have a detector for it?"
+    a: "The supply drops for a short time, without going away fully, for example when a motor starts. The processor may then calculate wrongly or write rubbish into the flash while the voltage is too low. The detector holds the chip in reset as long as it's below a threshold, such as 2.7 V. After that, it starts cleanly. If the device restarts whenever the motor starts, the reset cause register says \"brown-out\": then more capacitance or separate supplies."
+    k: ["!Supply sags", "Wrong calculation and damaged flash", "Held in reset, cause can be read"]
+    h: ["How do you find out that it was a brown-out?"]
+    fu: ["What do you change in the circuit?"]
+    m: "The chip has burnt out."
+
+  tq_control_systems_need_driver_between_microcontroller:
+    c: [control_systems]
+    d: easy
+    t: conceptual
+    f: "sensors and actuators"
+    q: "Why do you need a driver between a microcontroller's pin and a motor, and what is the diode for?"
+    a: "A pin gives perhaps 20 mA, a motor needs hundreds of milliamps up to several amps. A transistor or H-bridge switches the large current. When switching off, the motor's coil keeps the current flowing and creates a high voltage that destroys the transistor; the freewheeling diode gives it a way. An H-bridge can also reverse the direction; its two switches on one side must never be on at the same time, hence a short dead time."
+    k: ["!Pin too weak, transistor or H-bridge", "Diode against the coil's voltage", "Dead time against a short circuit"]
+    h: ["What happens without the diode?"]
+    fu: ["What does an H-bridge do for you?"]
+    m: "The diode shows that the motor's running."
+
+  tq_control_systems_greenhouse_heating_window_opener:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "PID tuning"
+    q: "A greenhouse has heating and a window opener. How do you prevent the two controllers from working against each other?"
+    a: "One heats while the other opens the window, and money flies out. So one controller with a common output: 0 to 100% means heating, 0 to -100% means opening the window (split range), with a neutral zone of perhaps 2 degrees in between where nothing happens. Then both can never be active. Consider humidity as well: sometimes one needs air in spite of cold, so make this a deliberate exception with a time limit."
+    k: ["!One controller for both, split range", "Neutral zone", "Exceptions deliberately"]
+    h: ["What does the neutral zone cost in accuracy?"]
+    fu: ["What about humidity?"]
+    m: "Two PID controllers with different set points at the same place."
+
+  tq_control_systems_controller_works_simulation_but:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "stability"
+    q: "Your controller works in the simulation but swings on the real machine. What does the simulation leave out?"
+    a: "Mostly delay: sampling, calculating, filter, transfer over the bus, the motor's reaction. Also play in the gears, friction, limits of the actuator, noise, and flexible parts that swing by themselves. Measure the real step response and put the delay and limits into the model until it swings too. Then tune there with reserve. On the machine begin with a third of the gain and go up slowly."
+    k: ["!Delay above all", "Limits, play, friction, flexing", "Adjust the model by measuring"]
+    h: ["How large is the total delay from sensor to motor?"]
+    fu: ["With which gain do you begin on the machine?"]
+    m: "The real machine is built wrongly."
+
+  tq_signal_processing_microphone_signal_lies_between:
+    c: [signal_processing]
+    d: core
+    t: scenario
+    f: "sampling and aliasing"
+    q: "A microphone's signal lies between 0 and 3.3 V, around 1.65 V. What do you do before calculating its loudness?"
+    a: "Remove the constant part: subtract the average, or a slow high-pass, as otherwise the 1.65 V look like a loud, constant signal. Then the root of the mean of the squares (RMS) over about 50 to 125 ms, and if wanted as decibels: 20 times the logarithm of the ratio to a reference. Peaks alone would be misleading: a click is high but short. For the impression of the ear, there's in addition an A-weighting."
+    k: ["!Remove the constant part", "RMS over a short time", "Decibels relative to a reference"]
+    h: ["What does RMS show without removing the 1.65 V?"]
+    fu: ["How many decibels is a doubling of the voltage?"]
+    m: "Take the largest value."
+
+  tq_signal_processing_better_filter_analogue_circuit:
+    c: [signal_processing]
+    d: core
+    t: tradeoff
+    f: "sampling and aliasing"
+    q: "Is it better to filter in the analogue circuit or in software?"
+    a: "Before the converter there has to be an analogue one, at least a simple one, as folded frequencies can't be removed later. Everything else rather in software: it can be changed, doesn't age, needs no parts, and can be steep. Analogue also when large disturbances would drive the converter to its limit: what's cut off can't be repaired. Modern way: a simple RC, sampling fast, filtering digitally and then lowering the rate."
+    k: ["!Analogue against aliasing and overload", "The rest digital: changeable, steep", "RC plus oversampling"]
+    h: ["What happens if a disturbance drives the converter to its limit?"]
+    fu: ["What would you change more easily after delivery?"]
+    m: "Only software, it can do everything."

@@ -1,0 +1,1425 @@
+# =============================================================================
+#  DEEP BANK: Embedded and hardware, motion (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: embedded_verbal
+provenance: generated
+items:
+  tq_robotics_fundament_coordinate_frame_robot_need:
+    c: [robotics_fundamentals]
+    d: intro
+    t: conceptual
+    f: "frames and transforms"
+    q: "What is a coordinate frame, and why does a robot need several of them?"
+    a: "A frame is an origin with axes from which positions are measured. The camera sees a cup half a metre in front of it, the gripper needs to know where it is from its own point of view, and the map counts from a corner of the room. Each part measures in its own frame. A transform, so a rotation and a shift, converts from one to another. Most mistakes at the start are numbers used in the wrong frame."
+    k: ["!Origin and axes", "Each sensor and part has its own", "Transforms convert between them"]
+    h: ["In which frame does the camera give its values?"]
+    fu: ["What does a transform consist of?"]
+    m: "There's only one frame, the room."
+
+  tq_robotics_fundament_robot_stands_looks_along:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "frames and transforms"
+    q: "A robot stands at (2, 1) and looks along the y axis. It sees something 3 m straight ahead. Where is it in the room?"
+    a: "Its own forward direction is the room's y direction, so add 3 to y: (2, 4). In general: rotate the point by the robot's angle, then add its position. With 90 degrees, the point (3, 0) becomes (0, 3), and plus (2, 1) gives (2, 4). The order matters: first shifting and then turning gives something different. In ROS, tf2 does this if the tree of frames is right."
+    k: ["!(2, 4)", "First rotate, then shift", "Order matters"]
+    h: ["Where is something 1 m to the robot's left?"]
+    fu: ["What do you get if you shift first?"]
+    m: "(5, 1), as you add 3 to x."
+
+  tq_robotics_fundament_roll_pitch_yaw_robots:
+    c: [robotics_fundamentals]
+    d: core
+    t: conceptual
+    f: "frames and transforms"
+    q: "What are roll, pitch and yaw, and why do robots often store rotations as quaternions?"
+    a: "Turning about the forward, sideways and upward axis. Easy to imagine, but at a pitch of 90 degrees, roll and yaw become the same movement (gimbal lock), and the order of the turns must be agreed. A quaternion has four numbers, no such place, can be smoothly interpolated and joined cheaply. For people one shows the angles, for calculating one uses quaternions. They have to keep length 1, so normalise now and then."
+    k: ["!Three turns, easily understood", "Gimbal lock at 90 degrees", "Quaternion: four numbers, no singular place"]
+    h: ["What happens to a drone's angles when it points straight up?"]
+    fu: ["Why must a quaternion be normalised?"]
+    m: "A quaternion is a rotation in four-dimensional space that nobody needs."
+
+  tq_robotics_fundament_link_arm_links_points:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "forward and inverse kinematics"
+    q: "A two-link arm has links of 30 cm and 20 cm. Which points can it reach?"
+    a: "Everything between 10 cm (folded: 30 - 20) and 50 cm (stretched: 30 + 20) from its base, so a ring. For a point in between there are usually two solutions, elbow up and elbow down. At the edge there's only one, and there the arm can't move further outwards in any way: a singularity. Joint limits and obstacles make the real area smaller. So check reach before asking for the inverse calculation."
+    k: ["!Between 10 and 50 cm", "Two solutions inside", "One at the edge, singular"]
+    h: ["How does the arm choose between elbow up and down?"]
+    fu: ["What happens to the joint speeds near the edge?"]
+    m: "Any point within 50 cm."
+
+  tq_robotics_fundament_singularity_robot_arm_dangerous:
+    c: [robotics_fundamentals]
+    d: core
+    t: conceptual
+    f: "forward and inverse kinematics"
+    q: "What is a singularity of a robot arm, and why is it dangerous?"
+    a: "A position in which the arm loses a direction of movement, for example fully stretched, or with two wrist axes in one line. Near it, a small movement of the hand demands huge joint speeds, so the arm jerks or stops with an error. One plans paths with a distance to it, limits joint speeds, or uses a damped calculation that prefers a small error in position to wild movement. In a manual jog, joint by joint gets you out."
+    k: ["!Loses a direction of movement", "Huge joint speeds nearby", "Keep away, limit, damp"]
+    h: ["Which position of your own arm is a singularity?"]
+    fu: ["How do you get the arm out of it?"]
+    m: "The place where the robot was installed."
+
+  tq_robotics_fundament_differential_drive_robot_steer:
+    c: [robotics_fundamentals]
+    d: easy
+    t: scenario
+    f: "forward and inverse kinematics"
+    q: "How does a differential-drive robot steer, and what does it do if one wheel turns faster?"
+    a: "Two driven wheels, each with its own speed. Equal: straight on. Opposite: turning on the spot. One faster: a curve around a point on the side of the slower one. Forward speed is the mean of the two, the turning rate is the difference divided by the wheel distance. For 0.5 and 0.7 m/s with 0.4 m between: 0.6 m/s and 0.5 rad/s, so a circle with 1.2 m radius. It can't move sideways."
+    k: ["!Speeds decide on curve or line", "Mean and difference by wheel distance", "Not sideways"]
+    h: ["What radius do you get with equal speeds?"]
+    fu: ["How do you make it turn on the spot?"]
+    m: "It steers with a front wheel, like a car."
+
+  tq_robotics_fundament_occupancy_grid_look_like:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "planning a path"
+    q: "What does an occupancy grid look like, and how do you use it for planning a path?"
+    a: "The floor is divided into cells, for example 5 cm each, and each holds how probably it's occupied, or \"unknown\". Sensor readings raise or lower the value. For planning, obstacles are enlarged by the robot's radius, so that it can be treated as a point; then a search such as A* runs over the free cells. A room of 10 x 10 m has 40,000 cells. Finer cells are more precise and quadratically more work."
+    k: ["!Cells with a probability", "Enlarge obstacles by the radius", "Finer is quadratically dearer"]
+    h: ["How many cells do you get with 2.5 cm?"]
+    fu: ["What do you do with unknown cells?"]
+    m: "A picture of the room by the camera."
+
+  tq_robotics_fundament_robot_plans_perfect_path:
+    c: [robotics_fundamentals]
+    d: core
+    t: scenario
+    f: "planning a path"
+    q: "Your robot plans a perfect path, and then a person steps into it. How do you handle it?"
+    a: "Two levels. The global plan over the known map, renewed every second or so. Below it a local planner that looks 10 to 20 times a second at the sensors and chooses speed and direction for the next seconds, so that it avoids and still follows the plan. If the way's blocked: stop, wait briefly, then plan anew. Independent of both, a safety stop that acts directly on the motors when something's too close."
+    k: ["!Global plan and local avoidance", "Replan if blocked", "Independent safety stop"]
+    h: ["What does the robot do if the person stays there?"]
+    fu: ["Why must the safety stop not hang on the planner?"]
+    m: "Calculate the whole plan anew at each step and trust it."
+
+  tq_robotics_fundament_better_dijkstra_algorithm_give:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "planning a path"
+    q: "What does A* do better than Dijkstra's algorithm, and when does it give a wrong answer?"
+    a: "Dijkstra spreads evenly in all directions. A* adds an estimate of the remaining way, such as the straight line, and so searches towards the goal first, often with a fraction of the cells. The path is the shortest as long as the estimate never exceeds the real cost. If it's too high, it gets quicker but the path may be longer. For grids with eight directions, the diagonal distance is a better estimate than the straight line."
+    k: ["!Adds an estimate of the rest", "Shortest if it never overestimates", "Overestimating: quicker, not optimal"]
+    h: ["What does A* become with an estimate of 0?"]
+    fu: ["When would you accept a path that's not the shortest?"]
+    m: "A* always finds the fastest path for a moving robot."
+
+  tq_robotics_fundament_slam_mean_chicken_egg:
+    c: [robotics_fundamentals]
+    d: core
+    t: conceptual
+    f: "localisation and mapping"
+    q: "What does SLAM mean, and why is it a chicken-and-egg problem?"
+    a: "Simultaneous localisation and mapping: to draw the map I need to know where I am, and to know where I am I need the map. The robot estimates both together: moves a bit, sees known things again and corrects position and map. The great moment is closing a loop: it comes back to a known place, notices the difference, and spreads the correction over the whole way. In long empty corridors it fails easily, as everything looks alike."
+    k: ["!Map and position at the same time", "Seeing known things again corrects", "Loop closing"]
+    h: ["Why are long corridors difficult?"]
+    fu: ["What happens to the map on closing a loop wrongly?"]
+    m: "The robot is given a finished map."
+
+  tq_robotics_fundament_kalman_filter_explained_robot:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "localisation and mapping"
+    q: "What does a Kalman filter do, explained with a robot that has wheel encoders and GPS?"
+    a: "Two steps that repeat. Predict: from the wheels, I've moved 1 m, and my uncertainty grows. Correct: GPS says something different, and I take a weighted middle, with more weight on the one that's less uncertain. If the wheels are certain to 0.5 m and GPS to 5 m, the result stays close to the wheels. Afterwards the uncertainty is smaller than either alone. The honest estimate of the noise is the hard part."
+    k: ["!Predict, then correct", "Weighted by certainty", "Result more certain than each alone"]
+    h: ["What happens if you state GPS noise as too small?"]
+    fu: ["What does the filter do in a tunnel without GPS?"]
+    m: "It takes the average of all values."
+
+  tq_robotics_fundament_robot_warehouse_suddenly_believes:
+    c: [robotics_fundamentals]
+    d: core
+    t: scenario
+    f: "localisation and mapping"
+    q: "A robot in a warehouse suddenly believes it's in another aisle. How can this happen, and how do you make it safer?"
+    a: "Aisles look alike to a laser, so several places fit the reading. If it was lifted or slipped, the filter may settle on the wrong one with great confidence. Remedies: a particle filter that keeps several guesses until something distinguishes them; markers such as QR codes or reflectors at the aisles; compare with the last position, as nobody jumps 20 m. If confidence is low, drive slowly or stop and ask, rather than drive on."
+    k: ["!Places look alike", "Several guesses, distinct markers", "Act carefully when unsure"]
+    h: ["How does the robot notice that it might be wrong?"]
+    fu: ["What do markers cost compared with a mistake?"]
+    m: "The map's wrong and must be deleted."
+
+  tq_robotics_fundament_nodes_topics_services_actions:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "ROS nodes and topics"
+    q: "What are nodes, topics, services and actions in ROS 2?"
+    a: "A node is a program with one task, such as reading the camera. A topic is a channel into which anyone can publish and from which anyone can read, for steady data such as laser scans. A service is question and answer, for something short, such as \"reset map\". An action is for longer things with progress and cancelling, such as \"drive to the kitchen\". So parts can be exchanged: a simulated camera publishes on the same topic."
+    k: ["!Node: program", "Topic: stream", "Service: short, action: long and cancellable"]
+    h: ["What would you use for \"pick up the cup\"?"]
+    fu: ["What's the advantage of exchanging the camera by a simulated one?"]
+    m: "They're four names for a message."
+
+  tq_robotics_fundament_ros_node_subscribes_laser:
+    c: [robotics_fundamentals]
+    d: core
+    t: debugging
+    f: "ROS nodes and topics"
+    q: "In ROS 2 your node subscribes to a laser topic, but the callback never runs. ros2 topic echo shows data. What do you check?"
+    a: "Quality of service: the laser publishes \"best effort\", and my subscriber demands \"reliable\", so they don't come together, without an error. ros2 topic info -v shows both settings. Then: right message type, the name with its namespace, is the node being spun at all, is something else blocking in the only thread? echo adapts by itself, which is why it works there. For sensors use the SensorDataQoS profile."
+    k: ["!QoS doesn't match", "topic info -v", "Name, type, spinning"]
+    h: ["Why does echo work anyway?"]
+    fu: ["Why do sensors publish best effort?"]
+    m: "The laser is broken."
+
+  tq_robotics_fundament_test_robot_navigation_without:
+    c: [robotics_fundamentals]
+    d: core
+    t: scenario
+    f: "ROS nodes and topics"
+    q: "How would you test a robot's navigation without driving into walls?"
+    a: "First with recorded data (rosbag): the same input again and again, checking the localisation. Then in simulation, such as Gazebo, with noise and moving people, hundreds of drives by night. Then the real robot, slowly, in an empty room, with a person at the emergency stop. Then real operation with limits. The simulation is always too kind: slipping, reflections and cables on the floor are missing. Each real failure becomes a new case in the simulation."
+    k: ["!Recordings, simulation, slow real drives", "Emergency stop", "Real failures become test cases"]
+    h: ["What does your simulation not show?"]
+    fu: ["What does a recording bring that simulation doesn't?"]
+    m: "Try it at full speed, then you see the mistakes."
+
+  tq_robotics_fundament_sensors_robot_walls_bad:
+    c: [robotics_fundamentals]
+    d: easy
+    t: conceptual
+    f: "localisation and mapping"
+    q: "Which sensors tell a robot where walls are, and what's each one bad at?"
+    a: "Lidar: exact distances all round, but only in one plane if it's cheap, and it doesn't see glass. Ultrasound: cheap, sees glass, but blurred, and soft things swallow the sound. Depth camera: a whole picture, but fails in sunlight. Ordinary camera: cheap and rich, needs light and calculation. Bumper: safe, but only at contact. So one combines them, so that the weakness of one is covered by another."
+    k: ["!Lidar: exact, no glass", "Ultrasound, depth camera, camera with limits", "Combine"]
+    h: ["Which pair would you choose for an office with glass doors?"]
+    fu: ["What does the bumper do for you as the last resort?"]
+    m: "A lidar is enough for everything."
+
+  tq_robotics_fundament_robot_arm_repeats_positions:
+    c: [robotics_fundamentals]
+    d: core
+    t: debugging
+    f: "forward and inverse kinematics"
+    q: "A robot arm repeats positions to 0.1 mm but always misses the target by 3 mm. What does this mean, and what do you do?"
+    a: "Repeatable but not accurate: the error is systematic. Causes: link lengths in the model that don't quite fit, a zero position of a joint slightly off, a tool measured wrongly, a camera that's moved. Calibrate: approach known points, measure the deviation, and adjust the parameters; for a camera on the arm, hand-eye calibration. Averaging doesn't help, as it's the same error each time. If it were random, it would be play in the gears."
+    k: ["!Precise but not accurate", "Calibrate model, tool, camera", "Random would be play"]
+    h: ["What would a scatter of 3 mm in all directions tell you?"]
+    fu: ["Which parameter would you check first?"]
+    m: "The motors are too weak."
+
+  tq_robotics_fundament_trajectory_differ_path:
+    c: [robotics_fundamentals]
+    d: easy
+    t: scenario
+    f: "planning a path"
+    q: "What is a trajectory, and how does it differ from a path?"
+    a: "A path is only the line through space. A trajectory also says when to be where, so with speed and acceleration. A robot that starts and stops abruptly shakes and wears out. So one uses, for example, a trapezoid: accelerate, constant, brake; or S-curves that also limit the jerk. For 1 m at a maximum of 0.5 m/s and 0.5 m/s² it takes 3 seconds and not 2. An arm carrying a full glass needs gentler limits."
+    k: ["!Path: where, trajectory: where and when", "Limits for speed and acceleration", "Trapezoid or S-curve"]
+    h: ["How long does it take to accelerate to 0.5 m/s?"]
+    fu: ["What does limiting the jerk bring?"]
+    m: "They mean the same."
+
+  tq_robotics_fundament_wheel_slip_makes_robot:
+    c: [robotics_fundamentals]
+    d: hard
+    t: scenario
+    f: "localisation and mapping"
+    q: "Wheel slip makes your robot's odometry bad on carpet. How do you get a usable position?"
+    a: "Combine: the encoders say how far, a gyroscope how much it turned, which slip doesn't affect. An extended Kalman filter joins the two and gives the encoders a larger uncertainty when turning on the spot, since they slip most there. Then a correction from outside: lidar against the map, or markers. Compare the turning by wheels with that by the gyroscope: a large difference means slipping, so trust the wheels less at that moment."
+    k: ["!Turning from the gyroscope", "Filter with fitting uncertainty", "Correction by lidar or markers"]
+    h: ["How do you notice slipping while driving?"]
+    fu: ["What does the gyroscope get wrong over an hour?"]
+    m: "Use larger wheels."
+
+  tq_robotics_fundament_stepper_motor_motor_encoder:
+    c: [robotics_fundamentals]
+    d: core
+    t: tradeoff
+    f: "forward and inverse kinematics"
+    q: "Stepper motor or DC motor with encoder for the axes of a small robot arm?"
+    a: "A stepper moves in fixed steps, for example 200 per turn, so it needs no feedback, holds its position, and is simple. But it can lose steps unnoticed when overloaded, gets warm while standing, and is weak at high speed. A DC motor with an encoder knows where it is, is stronger and quieter, but needs a controller. For a light plotter, steppers. For an arm that carries weight and touches things, motors with feedback."
+    k: ["!Stepper: steps without feedback, may lose some", "DC with encoder: knows its position, needs control", "By load"]
+    h: ["What happens if a stepper hits something?"]
+    fu: ["What does the stepper do at standstill with the current?"]
+    m: "A stepper is always more accurate, as it has steps."
+
+  tq_robotics_fundament_gripper_pick_both_egg:
+    c: [robotics_fundamentals]
+    d: core
+    t: scenario
+    f: "forward and inverse kinematics"
+    q: "A gripper has to pick up both an egg and a metal block. How do you go about it?"
+    a: "Control force and not position: close until contact is felt, by motor current or a sensor, then only as much force as needed. For the egg about 1 newton with soft pads, for the block according to weight and friction: with 0.5 kg and a friction of 0.5, about 10 newtons in all on two fingers, plus reserve. Notice slipping and grip more firmly. Knowing beforehand what it is helps, for example from the camera. A soft gripper made of silicone solves much of it mechanically."
+    k: ["!Control force, feel the contact", "Force by weight and friction", "Soft materials help"]
+    h: ["How do you notice that something's slipping?"]
+    fu: ["What does a motor's current tell you?"]
+    m: "Always close completely."
+
+  tq_robotics_fundament_configuration_space_curse_dimensionality:
+    c: [robotics_fundamentals]
+    d: core
+    t: conceptual
+    f: "planning a path"
+    q: "What do configuration space and the \"curse of dimensionality\" mean in motion planning?"
+    a: "Each joint is one axis: a position of an arm with six joints is a point in six dimensions, and obstacles become forbidden areas in it. Planning then means finding a way for a point. But a grid with 100 steps per joint has 100^6, so a trillion cells: impossible. That's why one draws random samples, such as RRT or PRM, instead of looking at everything. The result is jerky, so it's smoothed afterwards."
+    k: ["!Each joint an axis", "Grid explodes with the joints", "Random sampling instead"]
+    h: ["How many cells does a planar robot with x, y and angle have at 100 steps each?"]
+    fu: ["Why must the result be smoothed?"]
+    m: "It means the arm has too many parts."
+
+  tq_robotics_fundament_make_sure_mobile_robot:
+    c: [robotics_fundamentals]
+    d: hard
+    t: scenario
+    f: "ROS nodes and topics"
+    q: "How do you make sure that a mobile robot stops safely even if the main computer crashes?"
+    a: "The motor controller demands a sign of life: if no new command comes within 200 milliseconds, it brakes by itself. The emergency stop cuts the motor's power by hardware, not by a message. The safety scanner acts directly on a safety relay. So three independent levels, none of which needs the computer. Try it: pull the network cable, end the process, and measure how far it still rolls. After an error it doesn't start by itself."
+    k: ["!Time limit in the motor controller", "Emergency stop in hardware", "Test by breaking it on purpose"]
+    h: ["How far does it roll at 1 m/s with 200 ms and then braking?"]
+    fu: ["Who's allowed to start it again?"]
+    m: "The operating system restarts the program quickly."
+
+  tq_robotics_fundament_gyroscope_robot_says_turning:
+    c: [robotics_fundamentals]
+    d: core
+    t: debugging
+    f: "localisation and mapping"
+    q: "The gyroscope of your robot says it's turning slowly, although it's standing still. What's this, and how do you deal with it?"
+    a: "A bias: a small constant error, for example 0.5 degrees per second. Summed up it's 30 degrees in a minute. Measure it at the start while standing still and subtract it. It changes with temperature, so measure again at each stop or estimate it in the filter. For tilt, gravity from the accelerometer corrects it. For the direction it can't, there one needs a magnetometer, lidar or markers. A better sensor only drifts more slowly."
+    k: ["!Constant error adds up", "Measure at standstill", "Correct by other sensors"]
+    h: ["How large is the error after ten minutes?"]
+    fu: ["Why can't gravity correct the direction?"]
+    m: "The floor is slightly tilted."
+
+  tq_robotics_fundament_launch_file_ros_parameters:
+    c: [robotics_fundamentals]
+    d: easy
+    t: scenario
+    f: "ROS nodes and topics"
+    q: "What is a launch file in ROS, and what are parameters good for?"
+    a: "A launch file starts several nodes together with the right settings and names, instead of ten terminals. Parameters are values that aren't fixed in the program: the camera's port, the maximum speed, the wheel distance. So the same program runs in simulation and on two robots with different files. Keep the files in Git, or nobody knows later why robot 2 turns too far. Don't put logic into launch files if it can be avoided."
+    k: ["!Starts many nodes with settings", "Parameters outside the code", "Files under version control"]
+    h: ["Which value differs between your two robots?"]
+    fu: ["What belongs in the code and not in a parameter?"]
+    m: "A launch file is the robot's operating system."
+
+  tq_robotics_fundament_difference_between_odometry_position:
+    c: [robotics_fundamentals]
+    d: intro
+    t: scenario
+    f: "localisation and mapping"
+    q: "What's the difference between odometry and a position from a map?"
+    a: "Odometry adds up one's own movement, from wheels or cameras. It's smooth and always there, but the error grows without limit. The position from a map compares sensor readings with something known. Its error stays limited, but it can jump and sometimes fails. So one uses both: odometry for the quick control from one moment to the next, the map to correct the drift. In ROS these are two frames: odom and map."
+    k: ["!Odometry: smooth, drifts", "Map: limited error, jumps", "Use both"]
+    h: ["Why does the controller prefer the smooth one?"]
+    fu: ["What happens in the dark with a camera-based map?"]
+    m: "Odometry is the more exact of the two."
+
+  tq_robotics_fundament_robot_arm_plans_movement:
+    c: [robotics_fundamentals]
+    d: hard
+    t: debugging
+    f: "planning a path"
+    q: "Your robot arm plans a movement, but its elbow hits the table. The planner knew the goal and the start. What was missing?"
+    a: "The planner checked only the hand, or only the end points. The whole arm has to be checked for collision, all links and the tool, at many points along the way, as something thin can lie between two samples. The table must be in the model of the surroundings, and so must what the arm's holding: a long pipe changes everything. In MoveIt this is the planning scene. Add a safety distance of some centimetres, as the model's never exact."
+    k: ["!Check the whole arm", "Along the way, not only at the ends", "Surroundings and held object in the model"]
+    h: ["How closely must the way be sampled?"]
+    fu: ["What changes when the arm picks up a long pipe?"]
+    m: "The table is in the wrong place."
+
+  tq_robotics_fundament_calibrate_camera_need_result:
+    c: [robotics_fundamentals]
+    d: core
+    t: practical
+    f: "localisation and mapping"
+    q: "How do you calibrate a camera, and what do you need the result for?"
+    a: "Show a chessboard of known size at about 20 different angles and distances, also at the picture's edges. A function such as OpenCV's calibrateCamera calculates focal length, centre and lens distortion. With it one straightens the picture and turns a point in the picture into a direction in space. Without it, measured lengths at the edge are off by several percent. The error of re-projection should be below about half a pixel. Repeat after refocusing or changing the resolution."
+    k: ["!Chessboard from many angles", "Focal length, centre, distortion", "Needed for directions and measuring"]
+    h: ["What happens to straight lines at the edge of a wide-angle lens?"]
+    fu: ["When do you have to calibrate again?"]
+    m: "Adjust the brightness."
+
+  tq_robotics_fundament_lidar_cameras_delivery_robot:
+    c: [robotics_fundamentals]
+    d: hard
+    t: tradeoff
+    f: "localisation and mapping"
+    q: "Lidar or cameras for a delivery robot on pavements: how do you weigh it up?"
+    a: "Lidar: exact distances day and night, simple processing, but dearer, worse in heavy rain, and it doesn't know what something is. Cameras: cheap, recognise traffic lights, people and kerbs, but need light and much calculation, and distances are estimated. For a robot among people, I'd take a simple lidar or depth sensor for not hitting anything, and cameras for understanding. Two different principles also fail in different situations. The price per robot and its speed decide the rest."
+    k: ["!Lidar for distance", "Camera for meaning", "Different principles fail differently"]
+    h: ["Which of the two sees the traffic light?"]
+    fu: ["What does fog do to each?"]
+    m: "Only cameras, as people have only eyes too."
+
+  tq_robotics_fundament_gears_change_motor_speed:
+    c: [robotics_fundamentals]
+    d: easy
+    t: scenario
+    f: "forward and inverse kinematics"
+    q: "How do gears change a motor's speed and force, and why do robots use such high ratios?"
+    a: "With 1:50, the output turns 50 times more slowly and has about 50 times the torque, minus losses. Small motors are quick and weak, a joint needs slow and strong. In addition the encoder on the motor side resolves 50 times finer. The price: play, friction and noise, and one can hardly push the arm by hand. Harmonic drives have nearly no play and are dear. Cooperative robots often use lower ratios, so that contacts can be felt."
+    k: ["!Slower and stronger by the ratio", "Finer resolution", "Play, friction, not back-drivable"]
+    h: ["How large is the torque of 0.1 Nm at 1:50 with 80% efficiency?"]
+    fu: ["What does play in the gears do to accuracy?"]
+    m: "Gears increase the motor's power."
+
+  tq_robotics_fundament_find_transform_between_camera:
+    c: [robotics_fundamentals]
+    d: hard
+    t: scenario
+    f: "frames and transforms"
+    q: "How do you find the transform between a camera on a robot arm and the gripper?"
+    a: "Hand-eye calibration: fix a marker in the room, move the arm to 15 to 20 different positions with clearly different turns, and note at each the arm's pose and the marker's pose in the picture. From these pairs a method such as Tsai's calculates the constant transform (AX = XB). Small turns give poor results. Check: at new positions the marker should always come out at the same place in the room, to within a few millimetres."
+    k: ["!Fixed marker, many poses", "Solve for the constant transform", "Check with new positions"]
+    h: ["Why must the turns be clearly different?"]
+    fu: ["How do you notice that the camera has been knocked?"]
+    m: "Measure it with a ruler."
+
+  tq_fpga_and_hdl_fpga_inside:
+    c: [fpga_and_hdl]
+    d: intro
+    t: conceptual
+    f: "describing hardware in an HDL"
+    q: "What's an FPGA, and what's inside it?"
+    a: "A chip whose circuit I can determine myself after buying it. Inside are thousands of small tables (LUTs) that can represent any logic function with 4 or 6 inputs, flip-flops, configurable wires between them, plus blocks of memory and multipliers. The configuration is loaded at each start, mostly from a flash chip. So it isn't a processor that works through a program: everything exists side by side and works at the same time."
+    k: ["!LUTs, flip-flops, wires, memory, multipliers", "Configured at the start", "Everything works in parallel"]
+    h: ["What's lost when the power goes off?"]
+    fu: ["What can a LUT with 4 inputs represent?"]
+    m: "A very fast processor."
+
+  tq_fpga_and_hdl_choose_fpga_rather_microcontroller:
+    c: [fpga_and_hdl]
+    d: easy
+    t: conceptual
+    f: "describing hardware in an HDL"
+    q: "When do you choose an FPGA rather than a microcontroller or a GPU?"
+    a: "When reactions within nanoseconds or many things at the same moment are needed: reading 32 sensors in step, an own bus, video without a buffer, fixed delay. A microcontroller is much cheaper and developed in days; it's enough for most devices. A GPU is good for large amounts of calculation but has more delay and consumption. FPGA development takes longer and few can do it. If it goes into millions, one makes a chip of one's own (ASIC)."
+    k: ["!Exact timing and parallel work", "Microcontroller is cheaper and enough mostly", "Longer development"]
+    h: ["What delay does your task permit?"]
+    fu: ["From which number is an ASIC worth it?"]
+    m: "An FPGA is always the best, as it's the fastest."
+
+  tq_fpga_and_hdl_difference_between_always_always:
+    c: [fpga_and_hdl]
+    d: easy
+    t: conceptual
+    f: "describing hardware in an HDL"
+    q: "What's the difference between always @(*) and always @(posedge clk) in Verilog?"
+    a: "The first describes logic without memory: the output follows the inputs at once, with = as the assignment. The second describes flip-flops: the values change only at the clock's edge, with <=. In the first, every output must get a value on every way, or a latch arises. In SystemVerilog one writes always_comb and always_ff, and the tool complains if something doesn't fit. I keep both apart: calculation in one, storing in the other."
+    k: ["!Combinational against clocked", "= in the first, <= in the second", "always_comb and always_ff"]
+    h: ["What happens if an else is missing in the first?"]
+    fu: ["Why is always_ff safer?"]
+    m: "The first runs all the time, the second once."
+
+  tq_fpga_and_hdl_clocked_block_write_swap:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "describing hardware in an HDL"
+    q: "In a clocked block you write a = b; b = a; to swap, and both end up equal. Why, and how do you write it?"
+    a: "With =, the first line takes effect at once, so the second reads the new a. With <=, all right sides are read first and then assigned together at the edge: a <= b; b <= a; swaps. That's how flip-flops really behave: both take over the old value of the other at the same moment. So in clocked blocks always <=. The simulation with = may also differ from the hardware, which makes for long nights."
+    k: ["!= takes effect at once", "<= reads first, assigns together", "Clocked blocks always <="]
+    h: ["What does the hardware look like for the swap?"]
+    fu: ["Why can simulation and hardware differ with =?"]
+    m: "Two flip-flops can't exchange their values."
+
+  tq_fpga_and_hdl_write_parameterised_counter_verilog:
+    c: [fpga_and_hdl]
+    d: core
+    t: scenario
+    f: "describing hardware in an HDL"
+    q: "How do you write a parameterised counter in Verilog, and why use parameters?"
+    a: "module counter #(parameter WIDTH = 8) (input clk, input rst, input en, output reg [WIDTH-1:0] q); and in the clocked block: if reset then 0, else if en then q + 1. When used: counter #(.WIDTH(16)) c1 (...). So one tested module serves many sizes. Use $clog2 to work out the width from a maximum. Fixed numbers scattered in the code are what goes wrong when someone changes the clock from 50 to 100 MHz."
+    k: ["!Parameter for the width", "Set when using it", "One tested module, no scattered numbers"]
+    h: ["What width do you need to count to 1,000?"]
+    fu: ["What changes when the clock frequency changes?"]
+    m: "Copy the module for each width."
+
+  tq_fpga_and_hdl_happens_between_verilog_code:
+    c: [fpga_and_hdl]
+    d: easy
+    t: conceptual
+    f: "synthesis and timing"
+    q: "What happens between Verilog code and a running FPGA?"
+    a: "Synthesis turns the text into logic and flip-flops of this chip. Placing decides where each lies, routing connects them. Timing analysis checks whether all paths are quick enough for the clock. Then a bitstream is made and loaded into the chip. For small designs that takes minutes, for large ones hours. So one simulates first, where a mistake is found in seconds. Warnings from synthesis are worth reading: many bugs are announced there."
+    k: ["!Synthesis, place, route, timing, bitstream", "Minutes to hours", "Simulate first, read warnings"]
+    h: ["At which step do you learn about the maximum clock?"]
+    fu: ["Which warnings do you always take seriously?"]
+    m: "The code is translated into machine instructions."
+
+  tq_fpga_and_hdl_slack_mean_timing_report:
+    c: [fpga_and_hdl]
+    d: core
+    t: conceptual
+    f: "synthesis and timing"
+    q: "What does \"slack\" mean in a timing report?"
+    a: "The reserve on a path: time available minus time needed. With a 10 ns period and a path of 8.5 ns including setup, the slack is +1.5 ns. Negative means that it's too slow, and the design isn't reliable, even if it seems to run on the table: at heat or low voltage it fails. One looks at the worst path (worst negative slack) and how many are negative. If the total's zero everywhere, but only just, any small change can tip it."
+    k: ["!Available minus needed", "Negative: unreliable", "Look at the worst path and the number"]
+    h: ["What does a slack of -0.3 ns at 100 MHz mean for the possible clock?"]
+    fu: ["Why does it run on the table anyway?"]
+    m: "The time in which the chip does nothing."
+
+  tq_fpga_and_hdl_pipeline_raise_clock_frequency:
+    c: [fpga_and_hdl]
+    d: core
+    t: scenario
+    f: "synthesis and timing"
+    q: "How does a pipeline raise the clock frequency, and what do you pay?"
+    a: "A long calculation of 20 ns allows 50 MHz. With registers in three places, four pieces of about 5 ns arise, so nearly 200 MHz, and each clock a new result comes out. The price: the first result takes four clocks, so 20 ns as before or a little more, and more flip-flops. If something depends on the previous result, as in a feedback, it doesn't help simply. All signals that belong together must be delayed equally."
+    k: ["!Shorter pieces, higher clock", "Result per clock, but delay in clocks", "Delay companions equally"]
+    h: ["What happens if you forget to delay a valid signal along?"]
+    fu: ["Where does a pipeline not help?"]
+    m: "The delay until the first result becomes a quarter."
+
+  tq_fpga_and_hdl_design_worked_after_small:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "synthesis and timing"
+    q: "Your design worked, and after a small, unrelated change it no longer does. What do you suspect first?"
+    a: "A timing or clock crossing mistake that was hidden by luck: the new placing has made a path longer or changed the moment. So: is the timing constraint complete, does the tool know all the clocks, are there paths without a constraint? Are inputs from outside synchronised? Resets? Simulation shows none of this, as it knows no delay. A clean design doesn't depend on placing. Go through the report of clock crossings."
+    k: ["!Hidden timing mistake", "Constraints complete, inputs synchronised", "Simulation doesn't show it"]
+    h: ["Which paths have no constraint in your design?"]
+    fu: ["Why does the placing change through something unrelated?"]
+    m: "The new part has overwritten the old one."
+
+  tq_fpga_and_hdl_constraints_fpga_project_happens:
+    c: [fpga_and_hdl]
+    d: easy
+    t: conceptual
+    f: "synthesis and timing"
+    q: "What are constraints in an FPGA project, and what happens without them?"
+    a: "They tell the tool what it can't know: which signal is at which pin, with which voltage, how fast the clock is, when data arrives from outside. Without the clock's speed it doesn't try and reports nothing wrong, although the design may be too slow. Without pins it chooses some at random, which can damage things on the board. False paths and paths over several clocks are given too, but with care: a wrong exception hides a real mistake."
+    k: ["!Pins, voltages, clocks, external times", "Without a clock no check", "Exceptions with care"]
+    h: ["What does the tool report if the clock isn't stated?"]
+    fu: ["What can a wrongly set exception hide?"]
+    m: "They limit how many LUTs may be used."
+
+  tq_fpga_and_hdl_pass_multi_bit_value:
+    c: [fpga_and_hdl]
+    d: core
+    t: conceptual
+    f: "clock domains"
+    q: "How do you pass a multi-bit value from one clock domain to another?"
+    a: "Not with two flip-flops for each bit: the bits can arrive in different clocks, so from 0111 to 1000 one may read 1111. Ways: hold the value steady and send only one synchronised signal \"valid\", and take over on it; a handshake with a reply; an asynchronous FIFO for streams, whose pointers are passed in Gray code, as only one bit changes at each step there. For counters likewise Gray code."
+    k: ["!Bits don't arrive together", "Hold and pass one signal", "Async FIFO with Gray code"]
+    h: ["Which wrong values can appear from 7 to 8?"]
+    fu: ["Why is Gray code safe here?"]
+    m: "Two flip-flops for each bit are enough."
+
+  tq_fpga_and_hdl_pulse_clock_wide_mhz:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "clock domains"
+    q: "A pulse one clock wide in a 200 MHz domain is often missed in a 50 MHz domain. Why, and how do you pass it on safely?"
+    a: "The pulse lasts 5 ns, and the slow domain only looks every 20 ns, so three out of four are missed. Turn it into a level: at each pulse, a flip-flop toggles. This level goes through two flip-flops into the slow domain, and there a change is detected with a comparison to the previous value: one change, one pulse. It works if pulses are at least a few slow clocks apart; otherwise a FIFO or counter."
+    k: ["!Pulse shorter than the slow period", "Toggle, synchronise, detect the change", "Distance between pulses"]
+    h: ["How far apart must pulses be?"]
+    fu: ["What about the opposite direction, from slow to fast?"]
+    m: "Raise the voltage of the pulse."
+
+  tq_fpga_and_hdl_put_flip_flops_row:
+    c: [fpga_and_hdl]
+    d: easy
+    t: scenario
+    f: "clock domains"
+    q: "Why do you put two flip-flops in a row at every input from outside?"
+    a: "The input changes at any time, so also right at the clock edge, and then the first flip-flop can hang between 0 and 1. Until the next edge it has nearly always decided, and the second one passes on something clean. It costs one to two clocks of delay. Nothing may lie between the two, and only one synchroniser per signal, or two places see it at different clocks. For high clocks one takes three."
+    k: ["!First may hang, second is clean", "One or two clocks of delay", "Only one synchroniser per signal"]
+    h: ["What goes wrong if two parts synchronise the same signal separately?"]
+    fu: ["Why must there be no logic between them?"]
+    m: "Against bouncing of the button."
+
+  tq_fpga_and_hdl_testbench_consist_makes_good:
+    c: [fpga_and_hdl]
+    d: core
+    t: scenario
+    f: "simulation and verification"
+    q: "What does a testbench consist of, and what makes one good?"
+    a: "A module without connections that makes a clock and reset, feeds in values, and checks the outputs. Good: it checks by itself and reports pass or fail, rather than showing waves for someone to look at. It tests limits, reset in the middle of operation, random inputs, and compares with a simple model, for example in Python by cocotb. It measures which cases have occurred. For each bug found there's a new case. One that only shows the normal case gives false confidence."
+    k: ["!Clock, stimuli, automatic check", "Limits, reset, random, reference model", "A case per bug"]
+    h: ["How does your testbench notice a mistake?"]
+    fu: ["Which case occurs only by random inputs?"]
+    m: "Look at the waves until it seems right."
+
+  tq_fpga_and_hdl_simulation_right_but_hardware:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "simulation and verification"
+    q: "The simulation is right, but the hardware does nothing. How do you proceed?"
+    a: "From the outside in. Is the bitstream loaded, is the clock running: let an LED blink with it. Is the reset in the right direction, active high or low? Pins right? Then an internal logic analyser (ILA, SignalTap) on the main signals. Compare with the simulation at the first place that differs. Usual reasons: start values that exist only in the simulation, missing constraints, inputs not synchronised, warnings ignored."
+    k: ["!LED with the clock, reset, pins", "Internal logic analyser", "First difference from the simulation"]
+    h: ["What does the blinking LED prove?"]
+    fu: ["Which things does simulation do more kindly than reality?"]
+    m: "The FPGA is broken."
+
+  tq_fpga_and_hdl_think_loop_verilog_looks:
+    c: [fpga_and_hdl]
+    d: easy
+    t: conceptual
+    f: "describing hardware in an HDL"
+    q: "What do you have to think of when a for loop in Verilog looks like one in C?"
+    a: "It doesn't run in time but copies hardware: a loop over 8 bits makes eight pieces side by side, all in the same clock. A loop to 1,000 with a multiplication would want 1,000 multipliers. If it's to run one after another, I need a counter and a state machine, one step per clock. So the question is always: do I want it in space or in time? The limits must be known when synthesising."
+    k: ["!Loop copies hardware", "For steps in time: counter and state machine", "Limits fixed at synthesis"]
+    h: ["How many adders arise from a loop over 8 values?"]
+    fu: ["What would you do with 1,000 multiplications and 10 multipliers?"]
+    m: "The loop needs eight clocks."
+
+  tq_fpga_and_hdl_build_module_receives_data:
+    c: [fpga_and_hdl]
+    d: core
+    t: scenario
+    f: "describing hardware in an HDL"
+    q: "How do you build a module that receives data only when the receiver is ready?"
+    a: "A handshake with valid and ready: the sender puts data out and sets valid; the receiver sets ready when it can take it. It's transferred at the clock in which both are 1. The sender must hold the data and valid until then, and mustn't wait for ready before setting valid, or both wait for each other. That's the principle of AXI. To break long paths of ready, a small buffer in between (skid buffer)."
+    k: ["!Transfer when both are 1", "Hold data until then", "Sender doesn't wait for ready"]
+    h: ["What happens if the sender waits for ready first?"]
+    fu: ["What does the sender do if ready stays 0?"]
+    m: "Send, and hope the receiver is quick enough."
+
+  tq_fpga_and_hdl_design_needs_luts_before:
+    c: [fpga_and_hdl]
+    d: hard
+    t: optimisation
+    f: "synthesis and timing"
+    q: "Your design needs 120% of the LUTs. What do you do before buying a larger chip?"
+    a: "See which module uses how much. Often it's memory built out of flip-flops by accident, since the way of writing doesn't fit block RAM: a reset for memory or reading without a clock prevents it. Multiplications into DSP blocks. Share: one multiplier used by four in turn if there's time. Smaller widths: is 32 bits needed, or are 18 enough? Remove debug logic. The report by hierarchy shows the largest first."
+    k: ["!Report by module", "Block RAM and DSP instead of LUTs", "Share over time, smaller widths"]
+    h: ["Why does a reset prevent block RAM?"]
+    fu: ["Which module is the largest in your design?"]
+    m: "Raise the clock, then it takes less space."
+
+  tq_fpga_and_hdl_functional_coverage_isn_all:
+    c: [fpga_and_hdl]
+    d: core
+    t: conceptual
+    f: "simulation and verification"
+    q: "What is functional coverage, and why isn't \"all tests pass\" enough?"
+    a: "Passing says that what I tried was right. Coverage says what I tried: was the FIFO ever full and written to at the same time, did a reset come in the middle of a transfer, did each state follow each permitted one? One writes down these cases and counts them in random tests. If one's at 0, the tests don't say anything about it. Code coverage only shows which lines ran, not which combinations."
+    k: ["!What was tried, not only what passed", "Important cases counted", "More than line coverage"]
+    h: ["Which combination would you count for a FIFO?"]
+    fu: ["What do you do with a case that never occurs?"]
+    m: "100% line coverage means it's free of mistakes."
+
+  tq_fpga_and_hdl_block_ram_fpga_differ:
+    c: [fpga_and_hdl]
+    d: easy
+    t: scenario
+    f: "synthesis and timing"
+    q: "What's block RAM in an FPGA, and how does it differ from registers?"
+    a: "Ready-made memory blocks of, for example, 18 or 36 kilobits. Large amounts fit in there cheaply, but one can read only one or two addresses per clock, and the value comes one clock later. Registers can all be read at once but use up a flip-flop per bit. So a buffer of 2,048 x 16 bits goes into block RAM (32 kilobits), and a coefficient set of 8 values that are all needed in one clock into registers."
+    k: ["!Dense, one or two accesses per clock, delay", "Registers: all at once, dear", "By size and access"]
+    h: ["How many blocks of 36 kilobits does a picture of 640 x 480 x 8 bits need?"]
+    fu: ["What happens if you read without a clock?"]
+    m: "Block RAM keeps its content without power."
+
+  tq_fpga_and_hdl_verilog_vhdl_high_level:
+    c: [fpga_and_hdl]
+    d: hard
+    t: tradeoff
+    f: "describing hardware in an HDL"
+    q: "Verilog, VHDL or high-level synthesis from C++: when would you use which?"
+    a: "Verilog or SystemVerilog and VHDL do the same; what the team and the customer use decides. VHDL is stricter and wordier, common in Europe and aerospace; SystemVerilog has the best verification. HLS from C++ is quick for calculating algorithms such as filters or image processing: an idea can be tried in days. But one has to understand the hardware to steer it, and for interfaces and exact timing it's a poor fit. Often mixed: HLS for the core, HDL around it."
+    k: ["!Verilog and VHDL: by team", "HLS for algorithms", "Interfaces and timing in HDL"]
+    h: ["Which part of your design would suit HLS?"]
+    fu: ["What do you check in the report of an HLS tool?"]
+    m: "HLS makes every C program fast."
+
+  tq_fpga_and_hdl_design_asynchronous_fifo_loses:
+    c: [fpga_and_hdl]
+    d: hard
+    t: debugging
+    f: "clock domains"
+    q: "A design with an asynchronous FIFO loses data every few hours. Where do you look?"
+    a: "Are the pointers passed in Gray code and through two flip-flops? Is the Gray value registered before crossing, or does it come from logic and glitch? Is there a constraint, so that the bits don't arrive more than one clock apart? \"Full\" is calculated in the write domain, \"empty\" in the read domain. Is it written when full? Is the reset released properly in both domains? Best use the maker's tested FIFO. Hours between mistakes are typical of a crossing problem."
+    k: ["!Gray code, registered, synchronised", "Constraint on the bits' skew", "Full, empty, reset per domain"]
+    h: ["Why does it happen only every few hours?"]
+    fu: ["What does a register before crossing prevent?"]
+    m: "Make the FIFO larger."
+
+  tq_fpga_and_hdl_check_uart_transmitter_written:
+    c: [fpga_and_hdl]
+    d: core
+    t: practical
+    f: "simulation and verification"
+    q: "How do you check a UART transmitter written in Verilog?"
+    a: "A testbench with a receiver written as a model: it waits for the start bit, reads in the middle of each bit, and puts the byte together. Then send all 256 values and compare. In addition: two bytes directly one after the other, a new request during sending, a reset in the middle. Measure the length of a bit: at 50 MHz and 115,200 baud, 434 clocks. Then on hardware to a PC with a terminal, sending a counter and looking for gaps."
+    k: ["!Model receiver compares by itself", "All values, back to back, reset", "Check bit length"]
+    h: ["How many clocks is a bit at 100 MHz and 9,600 baud?"]
+    fu: ["What does \"all 256 values\" find that three don't?"]
+    m: "Send an \"A\" and look at the wave."
+
+  tq_fpga_and_hdl_generate_slower_rhythm_such:
+    c: [fpga_and_hdl]
+    d: core
+    t: scenario
+    f: "clock domains"
+    q: "How do you generate a slower rhythm, such as 1 Hz from 100 MHz, properly in an FPGA?"
+    a: "Not a new clock from a counter's output, since this runs over ordinary wires, arrives at different moments, and creates another clock domain. Instead a counter to 100,000,000 that gives a one-clock enable pulse, and all flip-flops stay on 100 MHz with if (enable). That needs 27 bits. For really different clocks, for example 25 MHz for video, use the chip's PLL and its clock network, and treat crossings properly."
+    k: ["!Enable pulse rather than a derived clock", "One clock for all", "PLL for real clocks"]
+    h: ["How wide must the counter be?"]
+    fu: ["What's wrong with a counter's output as a clock?"]
+    m: "Set the oscillator to 1 Hz."
+
+  tq_fpga_and_hdl_assertions_hardware_verification_give:
+    c: [fpga_and_hdl]
+    d: easy
+    t: scenario
+    f: "simulation and verification"
+    q: "What are assertions in hardware verification? Give an example."
+    a: "Statements that always have to hold, checked in each clock of the simulation: \"if valid is 1 and ready is 0, the data mustn't change in the next clock\". In SystemVerilog: assert property (@(posedge clk) valid && !ready |=> $stable(data)). They report at the moment of the breach and not a thousand clocks later when the result's wrong. Formal tools can even prove them for all possible inputs, for small modules."
+    k: ["!Conditions checked in each clock", "Report at the place of the breach", "Formal tools prove them"]
+    h: ["Which statement would you check for a FIFO?"]
+    fu: ["Why is it better than looking at the final result?"]
+    m: "Comments that explain the code."
+
+  tq_fpga_and_hdl_must_process_video_pictures:
+    c: [fpga_and_hdl]
+    d: hard
+    t: scenario
+    f: "synthesis and timing"
+    q: "You must process video at 1920 x 1080 with 60 pictures a second in an FPGA. Which clock and structure do you need?"
+    a: "About 124 million visible pixels a second; with the gaps between lines 148.5 MHz at one pixel per clock. Or two pixels per clock at half of that. Filters such as 3 x 3 need two lines in block RAM, and not the entire picture. Everything in a pipeline: each clock a pixel in and one out. A whole picture (about 6 MB in RGB) only fits in external memory, so avoid it if possible. Think through the delay: some lines instead of pictures."
+    k: ["!About 124 million pixels per second, 148.5 MHz", "Line buffers instead of picture buffers", "Pipeline"]
+    h: ["How much memory do two lines need in RGB?"]
+    fu: ["When do you need the whole picture?"]
+    m: "60 Hz, as there are 60 pictures."
+
+  tq_fpga_and_hdl_difference_between_wire_reg:
+    c: [fpga_and_hdl]
+    d: intro
+    t: scenario
+    f: "describing hardware in an HDL"
+    q: "What's the difference between wire and reg in Verilog, and does reg always mean a register?"
+    a: "wire is a connection that's constantly driven, by assign or a module's output. reg is a variable that's assigned in an always block. It's a register only if the block is clocked; in always @(*) it becomes ordinary logic. The name misleads. SystemVerilog has logic for both, and the tool finds out what it is. What counts is how it's described and not what it's called."
+    k: ["!wire: connection", "reg: assigned in always, not always a register", "logic in SystemVerilog"]
+    h: ["What becomes of a reg in always @(*)?"]
+    fu: ["What decides whether there's a flip-flop?"]
+    m: "reg is always a flip-flop."
+
+  tq_fpga_and_hdl_warning_says_signal_multiple:
+    c: [fpga_and_hdl]
+    d: core
+    t: debugging
+    f: "describing hardware in an HDL"
+    q: "A warning says \"signal has multiple drivers\". What does it mean?"
+    a: "Two places assign the same signal, such as two always blocks. In hardware these would be two outputs on one wire, a short circuit. In a program, the later one would win; here there's no later. So exactly one block per signal; both conditions belong in one if chain, which also settles who has priority. Many tools stop with an error, others only warn and drop one, and then something works \"sometimes\"."
+    k: ["!Two sources on one signal", "Exactly one block per signal", "Priority by an if chain"]
+    h: ["How do you combine two conditions that set the same flag?"]
+    fu: ["Why's there no \"later\" in hardware?"]
+    m: "The signal is amplified by two drivers."
+
+  tq_fpga_and_hdl_path_between_clock_domains:
+    c: [fpga_and_hdl]
+    d: core
+    t: optimisation
+    f: "clock domains"
+    q: "The path between two clock domains shows huge timing violations in the report. Is that a real mistake?"
+    a: "Not necessarily. The tool compares edges of clocks that have no relation, so sometimes only picoseconds are left. If the crossing's done properly, with two flip-flops, tell the tool: asynchronous clock groups, or a maximum delay. But first check each crossing; setting an exception to make the red disappear is how real mistakes get hidden. The CDC report lists crossings without a synchroniser."
+    k: ["!Unrelated clocks: meaningless check", "Exceptions only after checking", "CDC report"]
+    h: ["How do you prove that a crossing is properly done?"]
+    fu: ["What does a blanket exception hide?"]
+    m: "Lower both clocks until it's green."
+
+  tq_fpga_and_hdl_pll_fpga:
+    c: [fpga_and_hdl]
+    d: easy
+    t: scenario
+    f: "clock domains"
+    q: "What's a PLL in an FPGA for?"
+    a: "It makes from an incoming clock other ones with a fixed ratio: from 50 MHz, for example, 100, 25 and 148.5 MHz, with a set phase. After switching on it needs some time until it's steady; the \"locked\" signal shows this, and so long the reset stays active. Clocks from the same PLL are related, so the tool can calculate paths between them; from two different oscillators, they aren't. It also evens out delays in the clock network."
+    k: ["!Other clocks from one", "Keep the reset until locked", "Same PLL: related clocks"]
+    h: ["What happens if you start before it's locked?"]
+    fu: ["Are 100 and 50 MHz from one PLL asynchronous?"]
+    m: "It stores the program."
+
+  tq_signal_processing_sampling_khz_mean_just:
+    c: [signal_processing]
+    d: intro
+    t: conceptual
+    f: "sampling and aliasing"
+    q: "What does \"sampling at 44.1 kHz\" mean, and why just this number for music?"
+    a: "The signal's value is measured 44,100 times a second. According to the sampling theorem, this captures frequencies up to half of it, 22.05 kHz. People hear up to about 20 kHz at most, and the rest is room for the filter that has to remove everything above. For telephone speech, 8 kHz are enough, as intelligibility lies below 4 kHz. A higher rate means more data without anyone hearing a difference."
+    k: ["!Measured 44,100 times per second", "Up to half, 22.05 kHz", "Hearing plus room for the filter"]
+    h: ["How much data does a minute in stereo with 16 bits need?"]
+    fu: ["Why is telephone speech happy with 8 kHz?"]
+    m: "Because it stores tones up to 44.1 kHz."
+
+  tq_signal_processing_signal_sampled_frequency_see:
+    c: [signal_processing]
+    d: easy
+    t: conceptual
+    f: "sampling and aliasing"
+    q: "A signal of 900 Hz is sampled at 1,000 Hz. Which frequency do you see, and why?"
+    a: "100 Hz: the sampling points of a 900 Hz wave fall exactly on those of a 100 Hz wave. Everything above 500 Hz is folded back: 1,000 - 900. Afterwards, nobody can tell whether it was 100 or 900, so filtering in software comes too late. An analogue low-pass before the converter must remove what's above 500. It's like the wheels in a film that seem to turn backwards."
+    k: ["!100 Hz", "Folded at half the rate", "Filter before the converter"]
+    h: ["Where does 1,100 Hz appear?"]
+    fu: ["Why can't you correct it afterwards?"]
+    m: "900 Hz, only a little quieter."
+
+  tq_signal_processing_quantisation_noise_much_extra:
+    c: [signal_processing]
+    d: core
+    t: conceptual
+    f: "sampling and aliasing"
+    q: "What is quantisation noise, and how much does each extra bit bring?"
+    a: "Each value is rounded to the nearest step, and the rounding error is like a faint noise. Each additional bit halves the steps, so about 6 dB more distance: 8 bits about 50 dB, 16 bits about 98 dB. That only holds if the signal uses the whole range. A quiet signal that uses only a tenth throws away more than 3 bits, so amplify it before the converter. For recording, 24 bits give reserve."
+    k: ["!Rounding to steps", "About 6 dB per bit", "Use the whole range"]
+    h: ["How many bits do you lose at a quarter of the range?"]
+    fu: ["Why record with 24 bits if 16 are enough for listening?"]
+    m: "More bits mean higher frequencies."
+
+  tq_signal_processing_fourier_transform_simple_words:
+    c: [signal_processing]
+    d: easy
+    t: conceptual
+    f: "the Fourier transform"
+    q: "What does the Fourier transform do, in simple words?"
+    a: "It shows which frequencies a signal is made of, and how strong. Like a prism for light: from the sum come the colours. A humming motor gives a line at 50 Hz and at multiples of it; a fault in a bearing gives an additional one. Nothing's lost: from the strengths and phases one can calculate the signal back. The FFT is the quick way of doing it: for 1,024 values some 10,000 steps rather than a million."
+    k: ["!Which frequencies and how strong", "Reversible", "FFT is the quick way"]
+    h: ["What does a pure tone look like in it?"]
+    fu: ["What's the phase needed for?"]
+    m: "It makes the signal louder."
+
+  tq_signal_processing_record_second_calculate_fft:
+    c: [signal_processing]
+    d: core
+    t: scenario
+    f: "the Fourier transform"
+    q: "You record at 1,000 Hz for one second and calculate an FFT. How finely can you tell frequencies apart, and how do you improve it?"
+    a: "The resolution is one over the recording time: 1 Hz. So 50 and 50.4 Hz fall into one line. To tell 0.1 Hz apart, I must record for 10 seconds; a higher sampling rate doesn't help here, it only extends the range upwards. Adding zeros makes the curve look smoother but brings no new information. If the frequency changes during the ten seconds, it smears, so it's a trade-off."
+    k: ["!1", "recording time", "Longer, not faster", "Zeros don't add information"]
+    h: ["How long must you record for 0.5 Hz?"]
+    fu: ["What does a higher sampling rate change?"]
+    m: "Sample at 10,000 Hz."
+
+  tq_signal_processing_multiply_signal_window_such:
+    c: [signal_processing]
+    d: core
+    t: conceptual
+    f: "the Fourier transform"
+    q: "Why do you multiply a signal by a window, such as Hann, before an FFT?"
+    a: "The FFT behaves as if the piece repeated endlessly. If the end doesn't fit the beginning, there's a jump, and its energy spreads over all lines (leakage), so a weak tone beside a strong one vanishes. The window fades in and out, so there's no jump. The price: the lines get wider, and the height has to be corrected. If a whole number of periods fits exactly, no window is needed."
+    k: ["!Jump at the edges spreads energy", "Window fades in and out", "Wider lines"]
+    h: ["When does it work without a window?"]
+    fu: ["What does the window do to the height of a line?"]
+    m: "It removes noise from the signal."
+
+  tq_signal_processing_low_pass_high_pass:
+    c: [signal_processing]
+    d: easy
+    t: conceptual
+    f: "FIR and IIR filters"
+    q: "What do low-pass, high-pass, band-pass and notch filters do? Give a use for each."
+    a: "Low-pass lets slow things through: smoothing a temperature. High-pass lets quick changes through: removing slow drift from an ECG. Band-pass lets one range through: a radio station, or 300 to 3,400 Hz for speech. Notch removes one frequency: 50 Hz hum from the mains. No filter cuts sharply; there's always a transition, and the steeper it's to be, the more calculation or delay it needs."
+    k: ["!Slow, fast, range, single frequency", "Fitting uses", "Always a transition"]
+    h: ["Which one do you need against mains hum?"]
+    fu: ["What does a steeper filter cost?"]
+    m: "A low-pass makes everything quieter."
+
+  tq_signal_processing_simple_filter_decide:
+    c: [signal_processing]
+    d: easy
+    t: scenario
+    f: "FIR and IIR filters"
+    q: "What does the simple filter y = y + 0.1 * (x - y) do, and what does the 0.1 decide?"
+    a: "It's a first-order low-pass (exponential smoothing): each new value counts for 10%, the old state for 90%. Small numbers smooth more and follow more slowly. After a jump, it takes about 10 steps to reach 63% and about 22 for 90%. It needs only one variable, so it's ideal for a small controller. In whole numbers, watch out for rounding, as small differences otherwise get lost: calculate with some extra bits."
+    k: ["!Exponential smoothing", "Small factor: smoother, slower", "One variable, mind rounding"]
+    h: ["How long does it take to reach 90% at 0.1?"]
+    fu: ["What happens with whole numbers and a difference of 5?"]
+    m: "It calculates the average of ten values exactly."
+
+  tq_signal_processing_median_filter_removes_spikes:
+    c: [signal_processing]
+    d: core
+    t: debugging
+    f: "FIR and IIR filters"
+    q: "A median filter removes spikes better than an average. Why, and what's its weakness?"
+    a: "Values 20, 21, 95, 20, 22: the average is 35.6, so the spike pulls it along; the median is 21, and the spike has no effect. For single outliers from a sensor it's therefore ideal, and edges stay sharp. Weakness: it's not linear, so it can't be described by frequencies, needs sorting, and does little against even noise. Often both: median over 5, then a light low-pass."
+    k: ["!Median ignores outliers", "Edges stay sharp", "Not linear, sorting, weak on even noise"]
+    h: ["What happens if three out of five values are spikes?"]
+    fu: ["Which one would you use for even noise?"]
+    m: "Median and average always give nearly the same."
+
+  tq_signal_processing_convolution_mean_filter_example:
+    c: [signal_processing]
+    d: easy
+    t: conceptual
+    f: "convolution"
+    q: "What does convolution mean, using a filter as the example?"
+    a: "Slide a short row of weights over the signal, multiply at each place and add up. With [1/3, 1/3, 1/3] that's the average of three neighbours. With [-1, 1] it's the difference, so an edge detector. For pictures the same with a small square. For 1,000 values and 50 weights that's 50,000 multiplications. A convolution in time corresponds to a multiplication of the frequencies, so for long filters the way over the FFT is quicker."
+    k: ["!Slide weights, multiply, add", "Examples: average, difference", "Multiplication in the frequency domain"]
+    h: ["What does [-1, 1] do to a constant signal?"]
+    fu: ["From which length is the FFT way worth it?"]
+    m: "Multiply the signal by a number."
+
+  tq_signal_processing_impulse_response_linear_system:
+    c: [signal_processing]
+    d: core
+    t: conceptual
+    f: "convolution"
+    q: "What is the impulse response, and why does it describe a linear system completely?"
+    a: "It's what comes out if a single short push goes in, like a hand clap in a church. Any signal can be seen as a row of such pushes of different heights. As the system is linear and doesn't change, the answers simply add up: that's the convolution. So whoever knows the clap's echo can calculate how a violin would sound in that church. It doesn't work for systems that distort or change over time."
+    k: ["!Answer to a single push", "Any signal is a sum of pushes", "Only for linear, unchanging systems"]
+    h: ["How do you measure the impulse response of a room?"]
+    fu: ["For which system doesn't this work?"]
+    m: "The time the system needs to switch on."
+
+  tq_signal_processing_fir_iir_small_microcontroller:
+    c: [signal_processing]
+    d: core
+    t: tradeoff
+    f: "FIR and IIR filters"
+    q: "FIR or IIR on a small microcontroller, to remove everything above 50 Hz at 1,000 Hz sampling: which do you choose?"
+    a: "An IIR of second or fourth order does it with 5 to 10 multiplications per value, an FIR of the same steepness needs perhaps 60 to 100. So IIR if calculation is short and the shape of the wave doesn't matter. Its feedback can become unstable through rounding, so in second-order sections. FIR if all frequencies must be delayed equally, as with an ECG, since otherwise the shape is distorted. At 1,000 Hz even 100 multiplications are no problem for a Cortex-M4."
+    k: ["!IIR: few operations, phase distortion", "FIR: equal delay, more operations", "Second-order sections"]
+    h: ["How much delay does an FIR with 101 weights bring at 1,000 Hz?"]
+    fu: ["Why is the shape important in an ECG?"]
+    m: "FIR, as IIR filters always become unstable."
+
+  tq_signal_processing_choose_sampling_rate_new:
+    c: [signal_processing]
+    d: core
+    t: scenario
+    f: "sampling and aliasing"
+    q: "How do you choose the sampling rate for a new sensor?"
+    a: "What's the fastest change that matters? Vibration up to 500 Hz: at least 1,000, in practice 2,500 to 5,000, since the filter before the converter needs room. A room's temperature changes in minutes, so once in ten seconds is plenty. Too high costs storage, battery and radio, and brings more noise. First record quickly for a while, look at the spectrum, see where nothing more comes, and then choose. The analogue filter belongs to it."
+    k: ["!Highest frequency of interest times 2.5 to 10", "Room for the filter", "Measure first"]
+    h: ["What does ten times too fast cost in a battery device?"]
+    fu: ["How do you find out the highest frequency?"]
+    m: "As fast as the converter can."
+
+  tq_signal_processing_measurements_contain_strong_hum:
+    c: [signal_processing]
+    d: core
+    t: debugging
+    f: "sampling and aliasing"
+    q: "Your measurements contain a strong 50 Hz hum. Where does it come from, and what do you do, in which order?"
+    a: "From the mains, picked up by long cables, loops through ground or a power supply. First at the source: twisted or shielded cable, short, ground at one place, differential measuring, away from mains cables. Then average over whole periods of 20 ms, which cancels 50 Hz exactly. Then a notch filter, if the useful signal isn't near it. In software alone, it's treating the symptom. In America it's 60 Hz, so make it adjustable."
+    k: ["!Mains pick-up", "First cable, shield, ground", "Average over 20 ms, notch"]
+    h: ["Why does averaging over 20 ms remove it?"]
+    fu: ["What does the notch do to a useful signal at 48 Hz?"]
+    m: "Lower the volume."
+
+  tq_signal_processing_recognise_key_pressed_telephone:
+    c: [signal_processing]
+    d: easy
+    t: scenario
+    f: "the Fourier transform"
+    q: "How would you recognise which key was pressed on a telephone by its tone?"
+    a: "Each key sends two tones at once (DTMF): one of four for the row, one of four for the column; for 5 it's 770 and 1,336 Hz. One needn't calculate a whole FFT: the Goertzel algorithm measures the strength at just eight frequencies, cheap enough for a small controller. Take pieces of about 25 to 40 ms. It counts if exactly one from each group is clearly the strongest, and long enough, so that speech doesn't trigger it."
+    k: ["!Two tones per key", "Goertzel for eight frequencies", "Clear winner and duration"]
+    h: ["Why two tones instead of one?"]
+    fu: ["What resolution does a piece of 25 ms give?"]
+    m: "By the volume of the tone."
+
+  tq_signal_processing_need_compensate_delay_filter:
+    c: [signal_processing]
+    d: hard
+    t: scenario
+    f: "FIR and IIR filters"
+    q: "You need to compensate the delay of a filter in a control loop. Why is delay a problem, and what are the options?"
+    a: "The controller reacts to old values, corrects too late and overshoots, and may begin to swing. A moving average over 20 values at 1 kHz delays by about 10 ms. Options: weaker filtering, a filter with little delay (IIR of low order), sampling faster, or a model that predicts, such as a Kalman filter. Or cure the noise at the source. Filtering both ways (filtfilt) has no delay but needs the future, so only for recordings."
+    k: ["!Reacts late and swings", "Weaker or shorter filter, prediction", "filtfilt only offline"]
+    h: ["How large is the delay of a moving average over 20?"]
+    fu: ["Why can't you use filtfilt live?"]
+    m: "Delay doesn't matter if the signal is clean."
+
+  tq_signal_processing_difference_between_accuracy_resolution:
+    c: [signal_processing]
+    d: easy
+    t: conceptual
+    f: "sampling and aliasing"
+    q: "What's the difference between accuracy, resolution and noise in a measurement?"
+    a: "Resolution: the smallest step it can show, for example 0.01 degrees. Accuracy: how far it is from the truth, for instance plus or minus 0.5 degrees. Noise: how much it flickers without anything changing. A display with two decimals can be wrong by half a degree. Averaging lowers noise, by the square root of the number: 100 values make it ten times smaller. It doesn't make it more accurate; calibrating does that."
+    k: ["!Smallest step, distance from the truth, flicker", "Averaging against noise", "Calibrating for accuracy"]
+    h: ["How much does averaging 16 values help?"]
+    fu: ["What does averaging not improve?"]
+    m: "A display with more decimals is more accurate."
+
+  tq_signal_processing_find_known_pattern_such:
+    c: [signal_processing]
+    d: core
+    t: scenario
+    f: "convolution"
+    q: "How do you find a known pattern, such as a certain clap, in a long recording?"
+    a: "Cross-correlation: slide the pattern over the recording, multiply and add; where they fit best, there's a peak. Normalise it, or loud places win over similar ones. It also gives the time difference between two microphones, and from this the direction. For long recordings by FFT. It fails if the pattern is stretched or sounds different; then features such as a spectrogram and a small classifier are better."
+    k: ["!Slide, multiply, find the peak", "Normalise", "Fails when stretched or changed"]
+    h: ["How do you get a direction from two microphones?"]
+    fu: ["Why normalise?"]
+    m: "Compare the volumes."
+
+  tq_signal_processing_spectrogram_speech:
+    c: [signal_processing]
+    d: core
+    t: conceptual
+    f: "the Fourier transform"
+    q: "What is a spectrogram, and why is it used for speech?"
+    a: "Many short FFTs one after another: time to the right, frequency upwards, strength as colour. An FFT over a whole sentence says which frequencies occurred but not when. For speech one takes pieces of about 25 ms every 10 ms, as the mouth moves little in this time. Short pieces: exact in time, rough in frequency; long pieces the other way round. Speech recognition uses such pictures, with frequencies spaced as the ear hears them (mel)."
+    k: ["!Many short FFTs", "Time against frequency resolution", "25 ms pieces every 10 ms"]
+    h: ["What do you see in it with a whistle that rises?"]
+    fu: ["What do you lose with pieces of 200 ms?"]
+    m: "A picture of the sound wave."
+
+  tq_signal_processing_fir_filter_weights_too:
+    c: [signal_processing]
+    d: core
+    t: optimisation
+    f: "convolution"
+    q: "An FIR filter with 200 weights is too slow on your microcontroller. How do you make it faster?"
+    a: "Symmetrical weights: add pairs first, and you need only 100 multiplications. DSP instructions and CMSIS-DSP do two at once with 16-bit numbers. If the useful signal is slow, first reduce the rate in steps with short filters, then the sharp one at the low rate; this often saves 90%. For very long ones by FFT in blocks. Or accept an IIR. And ask: does it need to be so steep?"
+    k: ["!Use symmetry", "Reduce the rate first", "DSP instructions, or IIR"]
+    h: ["How many multiplications a second are 200 weights at 48 kHz?"]
+    fu: ["Why does a lower rate help twice?"]
+    m: "Leave out every second weight."
+
+  tq_signal_processing_fft_machine_shows_line:
+    c: [signal_processing]
+    d: hard
+    t: debugging
+    f: "the Fourier transform"
+    q: "An FFT of a machine shows a line at 50 Hz and also at 100, 150, 200. Are these four faults?"
+    a: "Mostly one cause: a signal that repeats 50 times a second but isn't a pure sine has harmonics at whole multiples. A rattling or a saturated transformer gives many. In machines, a bent shaft shows itself at one and two times the speed, a gear at teeth times speed. So first determine the speed, then see which lines are multiples of it. Lines that aren't multiples of anything are more interesting, such as those of bearings."
+    k: ["!Harmonics of one repeating signal", "Relate to the rotational speed", "Odd lines are interesting"]
+    h: ["What does a pure 50 Hz sine look like?"]
+    fu: ["At which line would a gear with 20 teeth at 25 turns a second appear?"]
+    m: "Four independent faults."
+
+  tq_signal_processing_anti_aliasing_filter_sit:
+    c: [signal_processing]
+    d: easy
+    t: scenario
+    f: "sampling and aliasing"
+    q: "What's an anti-aliasing filter, and where does it sit?"
+    a: "A low-pass before the converter, so an analogue one of a resistor and capacitor or better. It removes what's above half the sampling rate, as this would otherwise show up as false low frequencies. In software afterwards it's too late. A simple RC falls gently, so choose the limit well below, or sample faster and filter digitally later (oversampling), which allows a simple one. Many sensors with a digital output already have one inside."
+    k: ["!Analogue, before the converter", "Removes above half the rate", "Oversampling makes it simpler"]
+    h: ["What limit does an RC with 1.6k and 100 nF have?"]
+    fu: ["Why can't it be done in software?"]
+    m: "A filter that makes pictures smoother."
+
+  tq_signal_processing_need_speed_noisy_position:
+    c: [signal_processing]
+    d: core
+    t: scenario
+    f: "FIR and IIR filters"
+    q: "You need the speed from a noisy position signal. Why is the simple difference bad, and what do you do?"
+    a: "Position noise of 0.1 mm at 1,000 Hz gives jumps of 0.1 mm / 1 ms = 100 mm/s in the speed: the difference amplifies quick changes, so the noise. Options: difference over a longer time, for instance 20 ms, which gives 5 mm/s; a low-pass; a fitted line through the last points (Savitzky-Golay); an observer or Kalman filter that knows how the thing can move. All bring delay. With encoders at low speed, measure the time between pulses."
+    k: ["!Difference amplifies noise", "Longer interval, filter, fitted line", "Observer; mind the delay"]
+    h: ["How large is the noise with a 20 ms interval?"]
+    fu: ["What does an encoder show at very low speed?"]
+    m: "Measure the position more often."
+
+  tq_signal_processing_fft_wavelets_fft_not:
+    c: [signal_processing]
+    d: hard
+    t: tradeoff
+    f: "the Fourier transform"
+    q: "FFT or wavelets: when is the FFT not the right tool?"
+    a: "The FFT assumes that the signal stays the same over the piece. For short events, such as a crack, a heartbeat, or a knock in a gear, it spreads them over all frequencies. Wavelets use short windows for high frequencies and long ones for low ones, so they show when a quick thing happened and also slow trends. They're harder to interpret, and one has to choose a shape. For steady vibrations, the FFT remains simpler; a spectrogram is a good middle way."
+    k: ["!FFT for steady signals", "Wavelets for short events", "Spectrogram in between"]
+    h: ["What does a single click look like in an FFT?"]
+    fu: ["Which would you use for an ECG?"]
+    m: "Wavelets are always more exact."
+
+  tq_signal_processing_sample_khz_bits_but:
+    c: [signal_processing]
+    d: hard
+    t: scenario
+    f: "sampling and aliasing"
+    q: "You sample at 10 kHz with 12 bits but need 14 bits of resolution at 100 Hz. How do you get there without new hardware?"
+    a: "Oversampling: averaging 4 values brings one more bit, provided there's noise of at least about one step. For two bits, 16 values; I have 100 per output value, so it's enough, for even three bits. Don't divide the sum fully, but keep the extra bits. It lowers random noise; it doesn't repair the converter's non-linearity or the reference. If the signal's too clean, add a little noise on purpose (dither)."
+    k: ["!4 values per extra bit", "Needs some noise", "Doesn't repair systematic errors"]
+    h: ["How many values do you need for three more bits?"]
+    fu: ["What happens without any noise?"]
+    m: "Multiply the values by 4."
+
+  tq_signal_processing_moving_average_sudden_jump:
+    c: [signal_processing]
+    d: intro
+    t: scenario
+    f: "FIR and IIR filters"
+    q: "What does a moving average do to a sudden jump in the signal?"
+    a: "It turns the jump into a ramp: with 10 values, it takes ten steps until the new level is fully reached, and at the middle, five steps later, half. So it smooths but delays. A short disturbance is lowered to a tenth of its height but lasts ten times as long. If I need to react to jumps quickly, for example in an alarm, I use fewer values or a second, quick way beside it."
+    k: ["!Jump becomes a ramp", "Delay of about half the length", "Spike lowered but longer"]
+    h: ["How high is a spike of 50 after averaging ten values?"]
+    fu: ["What would you do for an alarm?"]
+    m: "The jump stays as it is."
+
+  tq_signal_processing_check_own_fft_code:
+    c: [signal_processing]
+    d: core
+    t: practical
+    f: "the Fourier transform"
+    q: "How would you check that your own FFT code works properly?"
+    a: "Known signals: a constant gives only the line at zero; a sine with a whole number of periods gives exactly one line, with the expected height; a single impulse gives all lines equally high. Then back: the inverse must give the original, apart from tiny rounding. The energy in time and frequency must be equal (Parseval). Compare with NumPy on random values. With whole numbers on a controller, look out for overflow at full level."
+    k: ["!Known signals with known results", "There and back", "Compare with NumPy, Parseval"]
+    h: ["What does an impulse look like in the spectrum?"]
+    fu: ["What's typically forgotten about the height?"]
+    m: "If the curve looks good, it's right."
+
+  tq_signal_processing_frequencies_square_wave_contain:
+    c: [signal_processing]
+    d: easy
+    t: scenario
+    f: "the Fourier transform"
+    q: "Which frequencies does a square wave contain, and what does this mean for a digital line?"
+    a: "The basic frequency and all odd multiples, 3, 5, 7 times, getting weaker: a third, a fifth, a seventh. So a clock of 10 MHz has parts at 30, 50 and 70 MHz. If a cable or amplifier cuts them off, the edges become round. For the oscilloscope one needs about five times the clock's frequency as bandwidth. And quick edges disturb radio far above the clock, hence gentler edges where speed isn't needed."
+    k: ["!Odd multiples, falling strength", "Cutting them rounds the edges", "Bandwidth about five times"]
+    h: ["Which bandwidth do you need to see a 20 MHz clock?"]
+    fu: ["Why does a 10 MHz clock disturb a 90 MHz radio?"]
+    m: "Only one frequency, as it's a regular signal."
+
+  tq_signal_processing_want_know_guitar_string:
+    c: [signal_processing]
+    d: hard
+    t: scenario
+    f: "the Fourier transform"
+    q: "You want to know a guitar string's pitch to within 1 Hz, in real time. Which way do you choose?"
+    a: "An FFT with 1 Hz resolution would need a second of sound, too slow. Better by the period: autocorrelation finds the shift at which the signal is most like itself. At 44.1 kHz the low E string (82.4 Hz) has a period of 535 values; interpolating between values gives fractions of a hertz from about 50 to 100 ms of sound. The YIN method avoids jumping to the octave. An FFT with interpolation of the peak is a second way."
+    k: ["!FFT too slow for the resolution", "Autocorrelation finds the period", "Interpolate, avoid octave errors"]
+    h: ["How many periods of 82 Hz are in 50 ms?"]
+    fu: ["Why does autocorrelation sometimes find the octave?"]
+    m: "Count how often the string is plucked."
+
+  tq_control_systems_set_point_process_value:
+    c: [control_systems]
+    d: intro
+    t: conceptual
+    f: "open and closed loop"
+    q: "What are the set point, the process value and the manipulated variable? Use a shower as the example."
+    a: "Set point: the temperature I want. Process value: the one I feel. The error is the difference. Manipulated variable: the position of the tap, the only thing I can change. A disturbance: someone else turns on the water in the kitchen. The controller is me: I compare and correct. The delay in the pipe makes me turn too far, and then it's too cold: just the overshoot that real controllers know as well."
+    k: ["!Wanted, measured, adjustable", "Error and disturbance", "Delay leads to overshoot"]
+    h: ["Who's the controller in cruise control?"]
+    fu: ["What does the delay in the pipe do?"]
+    m: "The set point is the present temperature."
+
+  tq_control_systems_feedback_make_better_new:
+    c: [control_systems]
+    d: easy
+    t: conceptual
+    f: "open and closed loop"
+    q: "What does feedback make better, and which new danger does it bring?"
+    a: "Better: it corrects disturbances nobody foresaw, and changes in the system, such as a heavier load or an ageing motor. Without it, one would need to know everything exactly. The danger is instability: if it reacts too strongly or too late, it amplifies its own errors and swings more and more. An open loop can't do that. A bad sensor misleads it as well: the controller faithfully keeps the wrong value."
+    k: ["!Corrects the unforeseen", "May become unstable", "Trusts the sensor"]
+    h: ["What does the controller do if the sensor is 5 degrees off?"]
+    fu: ["When is an open loop enough?"]
+    m: "Feedback always makes a system more stable."
+
+  tq_control_systems_add_feedforward_controller:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "open and closed loop"
+    q: "When would you add feedforward to a controller?"
+    a: "When I know beforehand what's needed. For a motor at a wanted speed, I give the estimated voltage straight away, and the controller only corrects the rest. For an oven I know that opening the door cools it, so I heat before the temperature falls. So it reacts at once instead of waiting for an error. It needs a rough model; if that's wrong by 20%, the feedback does the rest. Both together are much better than a very sharp controller."
+    k: ["!Known part given directly", "Feedback corrects the rest", "Rough model is enough"]
+    h: ["What does feedforward do for a lift with a known load?"]
+    fu: ["What if the model is wrong?"]
+    m: "Feedforward replaces the sensor."
+
+  tq_control_systems_controller_only_part_temperature:
+    c: [control_systems]
+    d: easy
+    t: conceptual
+    f: "PID tuning"
+    q: "A controller has only a P part, and the temperature stays 3 degrees below the target. Why, and what helps?"
+    a: "With P, the output is proportional to the error. To keep up heating, there must be an error; at zero error it would be off. So a lasting difference remains. A larger gain makes it smaller but brings swinging. The I part adds up the error over time and grows until it's gone, so it supplies the constant part. Alternatively a fixed base value (feedforward) if it's known."
+    k: ["!P needs an error to act", "I removes the lasting difference", "Higher gain swings"]
+    h: ["What does doubling the gain do to the 3 degrees?"]
+    fu: ["What does the I part supply once the target's been reached?"]
+    m: "The heater is too weak."
+
+  tq_control_systems_pid_controller_output_jumps:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "PID tuning"
+    q: "Your PID controller's output jumps wildly when the set point is changed. Which part causes this, and what do you change?"
+    a: "The D part: the error jumps, and its rate of change is huge for a moment. Calculate the derivative from the measured value, not the error; then a changed target doesn't matter, and disturbances are still damped. In addition filter the D part, as it amplifies noise. The P part also jumps; if that disturbs, move the target gradually on a ramp. Many ready-made libraries offer both as an option."
+    k: ["!D of the error jumps", "Take D from the measured value", "Filter D, ramp the target"]
+    h: ["What does D do with a noisy sensor?"]
+    fu: ["When would you leave out D entirely?"]
+    m: "The I part, so remove it."
+
+  tq_control_systems_tune_pid_controller_hand:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "PID tuning"
+    q: "How do you tune a PID controller by hand on a real machine?"
+    a: "Safety first: limits and an emergency stop. I and D to zero, raise P until it reacts briskly and just begins to swing, then go back to about half. Then add I until the lasting error disappears in a reasonable time without it swinging. D only if overshoot disturbs, in small steps. After each change, the same jump, and record the curve. Try with different loads. Note down the values. A calculated start from a step response saves time."
+    k: ["!P until it begins to swing, then half", "I against lasting error", "D sparingly, record each step"]
+    h: ["What do you do with a machine that must never swing?"]
+    fu: ["Which test do you repeat after each change?"]
+    m: "Turn all three up at the same time."
+
+  tq_control_systems_happens_pid_controller_parameters:
+    c: [control_systems]
+    d: core
+    t: conceptual
+    f: "PID tuning"
+    q: "What happens to a PID controller's parameters when you change the sampling time?"
+    a: "The usual simple code adds up the error at each step and takes the difference to the last. If it runs twice as often, I acts twice as strongly and D half as strongly, unless the time step is calculated in: integral += error * dt; derivative = (error - last) / dt. So always write it with dt, and call it at a fixed beat, best from a timer. If the loop runs irregularly, the behaviour changes with the processor's load."
+    k: ["!Without dt, I and D change", "Multiply and divide by dt", "Fixed beat"]
+    h: ["What happens with a loop that sometimes takes 5 and sometimes 20 ms?"]
+    fu: ["How do you make sure of the beat?"]
+    m: "Nothing, the numbers are independent of it."
+
+  tq_control_systems_recognise_step_response_whether:
+    c: [control_systems]
+    d: easy
+    t: conceptual
+    f: "stability"
+    q: "How do you recognise in a step response whether a system is stable, and what else do you read from it?"
+    a: "Stable: after the jump, it comes to rest at a value. Unstable: the swings grow. At the limit it swings evenly. Besides this: rise time, how far it overshoots, how long until it stays within 2 or 5%, and the lasting error. 25% overshoot can be all right for a fan, and not for a lift. So one first writes down which values are permitted, then tunes."
+    k: ["!Comes to rest, grows, or swings evenly", "Rise, overshoot, settling, lasting error", "Limits by use"]
+    h: ["Which of these matter for a lift?"]
+    fu: ["What does an evenly continuing swing tell you?"]
+    m: "Stable means it doesn't move."
+
+  tq_control_systems_delay_dead_make_control:
+    c: [control_systems]
+    d: core
+    t: conceptual
+    f: "stability"
+    q: "Why does delay (dead time) make control so difficult?"
+    a: "The controller sees the effect of its action only later, so it goes on correcting though enough has been done, and then has to turn back. With a dead time of 10 seconds, one mustn't expect a reaction faster than about 20 to 30 seconds. High gain leads to swinging. Remedies: move the sensor closer, a gentler controller, feedforward, or a Smith predictor, which calculates with a model what will come. The best remedy is always less delay."
+    k: ["!Reacts to old information", "Gentle gain", "Shorten the delay, predict"]
+    h: ["What does moving the sensor closer do?"]
+    fu: ["How fast can the control be at best?"]
+    m: "Raise the gain, then it reacts sooner."
+
+  tq_control_systems_temperature_control_swings_slowly:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "stability"
+    q: "A temperature control swings slowly and evenly between 78 and 82 degrees. The gain has already been lowered. What else can it be?"
+    a: "Something with a threshold: an on/off output with hysteresis always swings; a valve that sticks and then jumps (stiction) does so too, together with the I part. Look at output and temperature together: if the output moves slowly and the value stays and then jumps, it's the valve. Or the I part is too strong. Or another controller works against it. Test: set to manual, output fixed. If the swinging stops, it's the loop; if not, it comes from outside."
+    k: ["!On/off, sticking valve, too much I", "Look at both curves", "Set to manual as a test"]
+    h: ["What does the test in manual mode tell you?"]
+    fu: ["How does a sticking valve show in the curves?"]
+    m: "The sensor is too accurate."
+
+  tq_control_systems_should_look_sensor_control:
+    c: [control_systems]
+    d: easy
+    t: conceptual
+    f: "sensors and actuators"
+    q: "What should you look for in a sensor for a control loop?"
+    a: "Speed: it should react clearly faster than the system, or it adds delay. Noise, as D and high gain amplify it. Repeatability matters more than absolute accuracy, as a constant error can be calibrated away. The right place: directly where it counts, and not a metre further on. What happens on failure: does a broken wire read as \"cold\", so that the heater runs on for ever? Then plausibility checks and an independent limit."
+    k: ["!Fast, low noise, repeatable", "Right place", "Behaviour on failure"]
+    h: ["What does your controller do if the sensor's wire breaks?"]
+    fu: ["Why does repeatability count for more than accuracy?"]
+    m: "The one with the most decimals."
+
+  tq_control_systems_valve_only_open_closed:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "sensors and actuators"
+    q: "A valve can only be open or closed, but you need half the flow. What do you do?"
+    a: "Open and close in a rhythm: over 10 seconds, 5 open and 5 closed (slow PWM). It works if the system is sluggish enough to smooth it, such as a tank or heating. The rhythm is a compromise: short means wear, a valve lasts perhaps a million operations, at 10 seconds that's 116 days; long means visible swinging. For more wear resistance, an electronic switch (SSR) for heaters, or a proportional valve."
+    k: ["!Time-proportional switching", "Sluggish system smooths it", "Wear against ripple"]
+    h: ["How long does a valve with a million operations last at 60 seconds?"]
+    fu: ["For which system would this not work?"]
+    m: "Open the valve half by half voltage."
+
+  tq_control_systems_saturation_actuator_must_controller:
+    c: [control_systems]
+    d: easy
+    t: scenario
+    f: "sensors and actuators"
+    q: "What's saturation of an actuator, and why must the controller know about it?"
+    a: "A motor can't get more than 12 V, a heater not more than 100%. If the controller calculates 300%, only 100% comes, and it doesn't notice. It goes on summing up the error (windup), and later has to undo all of it, so it overshoots a lot. So limit the output and stop summing while at the limit, or correct the sum by the difference. Large jumps of the target should be spread, so it doesn't come to that."
+    k: ["!Limit of what's possible", "I part goes on growing", "Stop summing at the limit"]
+    h: ["What does the curve look like without this protection?"]
+    fu: ["How do you notice that the actuator's too small?"]
+    m: "The actuator gets wet."
+
+  tq_control_systems_cascade_control_motor_position:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "stability"
+    q: "A cascade control: what is it, and when do you use one? Use a motor's position as the example."
+    a: "Loops inside each other: the outer one compares the position and demands a speed; the middle one controls the speed and demands a current; the inner one controls the current. Each inner loop is clearly faster, about 5 to 10 times. Advantages: disturbances such as friction are corrected inside before the position notices, and each can be limited: maximum speed, maximum current. Tune from the inside out. It needs a sensor for each level."
+    k: ["!Outer demands from inner", "Inner is 5 to 10 times faster", "Tune from inside out, limits"]
+    h: ["What happens if the inner loop isn't faster?"]
+    fu: ["Where do you limit the motor's current?"]
+    m: "Three controllers side by side whose outputs are averaged."
+
+  tq_control_systems_quadcopter_flies_well_indoors:
+    c: [control_systems]
+    d: hard
+    t: debugging
+    f: "stability"
+    q: "A quadcopter flies well indoors but begins to shake with a new, heavier battery. What's changed for the controller, and what do you do?"
+    a: "More weight and more inertia: the same motor force turns it more slowly, and more thrust is needed, so the motors are closer to their limits. The old gains no longer fit; usually the ratio of P and D is wrong. The place of the battery changes the centre of gravity. Check: motors not at the limit while hovering (about 50% is good), battery centred, then tune anew, D first. For changing loads, gains by load (gain scheduling). Vibration from loose parts can look alike."
+    k: ["!Inertia changed, gains no longer fit", "Reserve of the motors", "Retune or schedule gains"]
+    h: ["How much thrust reserve would you want?"]
+    fu: ["How do you tell vibration from bad tuning?"]
+    m: "The battery has too much voltage."
+
+  tq_control_systems_poles_system_simple_words:
+    c: [control_systems]
+    d: core
+    t: conceptual
+    f: "stability"
+    q: "What do poles tell you about a system, in simple words?"
+    a: "They describe how it behaves by itself after a push. Real part negative: it dies away, the further left the quicker. Positive: it grows, unstable. Imaginary part: it swings, the larger the faster. A pole at -2 means that after half a second, 37% is left. The slowest one, nearest the axis, dominates. With a controller one moves the poles to better places. In digital systems they must lie inside a circle of radius 1."
+    k: ["!Left: dies away, right: grows", "Imaginary part: swinging", "Slowest one dominates"]
+    h: ["How much is left after 1 second with a pole at -2?"]
+    fu: ["What's the rule for digital systems?"]
+    m: "Poles are the ends of the motor's magnet."
+
+  tq_control_systems_gain_margin_phase_margin:
+    c: [control_systems]
+    d: easy
+    t: scenario
+    f: "stability"
+    q: "What are gain margin and phase margin good for?"
+    a: "They say how far a loop is from swinging. Gain margin: by how much the gain could rise before it's unstable; a factor of 2 (6 dB) at least. Phase margin: how much more delay it could take, 45 to 60 degrees are usual. Without reserve, a loop that works in the lab fails when the load, temperature or ageing changes. At 30 degrees it overshoots a lot. One reads them from the Bode diagram."
+    k: ["!Distance from instability", "Factor 2 and 45 to 60 degrees", "Reserve for changes"]
+    h: ["What eats up phase margin in a digital controller?"]
+    fu: ["What do you see in the step response at a small phase margin?"]
+    m: "They limit the current in the motor."
+
+  tq_control_systems_off_control_hysteresis_pid:
+    c: [control_systems]
+    d: hard
+    t: tradeoff
+    f: "PID tuning"
+    q: "On/off control with hysteresis or PID for a fridge: which one, and why?"
+    a: "On/off: at 6 degrees on, at 4 off. The compressor only knows on and off, wears at each start, and needs pauses of some minutes; the food doesn't notice 2 degrees. Simple, cheap, robust. PID would be right with a variable-speed compressor, saves energy and is quieter, but costs more. For an incubator that has to keep 0.1 degrees, PID with a controllable heater. So the actuator and permitted deviation decide."
+    k: ["!Compressor on/off, 2 degrees are fine", "PID with a variable actuator", "By actuator and requirement"]
+    h: ["How do you choose the width of the hysteresis?"]
+    fu: ["What must be avoided with a compressor?"]
+    m: "PID is always the better controller."
+
+  tq_control_systems_motor_speed_control_works:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "sensors and actuators"
+    q: "A motor's speed control works at high speed but jerks at low speed. The encoder has 20 pulses per turn. Why?"
+    a: "At 30 turns a minute, that's 10 pulses a second. If the controller counts every 50 ms, it sees sometimes 0, sometimes 1 pulse: the speed jumps between 0 and 60. So measure the time between pulses instead of counting them; or an encoder with more pulses, evaluating all four edges (x4) gives 80; or let the loop run more slowly. In addition, static friction at low speed: a small extra push on starting."
+    k: ["!Too few pulses per interval", "Measure the time between pulses, use all edges", "Static friction"]
+    h: ["How many pulses are there in 50 ms at 3,000 turns a minute?"]
+    fu: ["What does \"x4\" evaluation do?"]
+    m: "The motor needs oil."
+
+  tq_control_systems_heating_control_reaches_target:
+    c: [control_systems]
+    d: hard
+    t: optimisation
+    f: "PID tuning"
+    q: "A heating control reaches its target only after 40 minutes; the customer wants 20. Where do you begin?"
+    a: "Is it the controller or the physics? Look at the output: if it's at 100% nearly all the way, the heater's too weak, and no tuning helps; more power or insulation. If it's only at 40%, there's room: more P, more I, feedforward by the known demand, start at 100% until shortly before the target. See how far overshoot is permitted. Calculate: mass times heat capacity times difference, divided by the power, gives the shortest possible time."
+    k: ["!Output at the limit: physics", "Otherwise tune, feedforward", "Calculate the shortest time"]
+    h: ["How long do 100 litres of water take from 20 to 60 degrees with 9 kW?"]
+    fu: ["What does an output of 100% over 38 minutes tell you?"]
+    m: "Change the target to a higher value."
+
+  tq_control_systems_write_simple_pid_controller:
+    c: [control_systems]
+    d: easy
+    t: scenario
+    f: "PID tuning"
+    q: "How would you write a simple PID controller in C? Name the steps and the traps."
+    a: "At a fixed beat: read the value, error = target - value; sum += error * dt, only if the output isn't at its limit; derivative = (value - last) / dt, filtered; output = Kp*error + Ki*sum - Kd*derivative; limit the output; store last. Traps: integer division, dt forgotten, wrong sign so that it runs away, no limit for the sum, on switching from manual to automatic a jump, so preset the sum. First try it with a simulated system on the PC."
+    k: ["!Error, sum with limit, filtered derivative of the value", "Limit the output", "Sign, dt, switching over"]
+    h: ["What happens with a wrong sign?"]
+    fu: ["How do you test it without the machine?"]
+    m: "Call it as often as the loop happens to run."
+
+  tq_control_systems_linear_mean_system_matter:
+    c: [control_systems]
+    d: core
+    t: conceptual
+    f: "open and closed loop"
+    q: "What does \"linear\" mean for a system, and why does it matter to control if a real one isn't?"
+    a: "Double the input, double the output, and effects add up. Most methods assume this. Real ones aren't: a valve that lets nearly everything through at 30% open, friction, limits, a pendulum at large angles. Near one working point it can be treated as linear, and the controller tuned there. At a distance it may be too slow or swing. Remedies: different gains by range, a curve that straightens the valve, or a gentle controller for the most sensitive range."
+    k: ["!Proportional and additive", "Linear near a working point", "Gains by range or a correcting curve"]
+    h: ["At which working point should you tune if only one set is allowed?"]
+    fu: ["How do you notice a non-linear valve?"]
+    m: "Linear means that it moves in a straight line."
+
+  tq_control_systems_find_simple_model_system:
+    c: [control_systems]
+    d: core
+    t: scenario
+    f: "open and closed loop"
+    q: "How do you find a simple model of a system you know nothing about, such as an oven?"
+    a: "Bring it to rest, then jump the heater from, say, 20 to 40% and record. From the curve: dead time, how far it finally rises (gain), and how long to 63% of it (time constant). Three numbers describe most slow systems well enough. Example: 20% more gives 60 degrees, so 3 degrees per percent. With them one can calculate starting values for the controller, by lambda tuning or Ziegler-Nichols, and simulate. Repeat at another level, as it isn't quite linear."
+    k: ["!Step and record", "Dead time, gain, time constant", "Starting values and simulation"]
+    h: ["What does the time constant say?"]
+    fu: ["Why repeat at another level?"]
+    m: "Ask the maker for the model, otherwise it can't be done."
+
+  tq_control_systems_chemical_tank_must_never:
+    c: [control_systems]
+    d: hard
+    t: scenario
+    f: "sensors and actuators"
+    q: "A chemical tank must never overflow, even if the level controller fails. How do you build this?"
+    a: "Separate control and protection. The controller keeps the level at 60%. Independent of it, a second sensor of another kind, such as a float switch at 90%, that closes the inlet directly through a relay, without the computer. Valves that close by a spring when the power fails. An overflow pipe as the last mechanical means. Alarm at 75%, so people can act. Test the protection regularly, as a switch never used sticks. A common sensor for both would be a common fault."
+    k: ["!Independent second sensor and shut-off", "Safe position without power", "Test regularly"]
+    h: ["What's wrong with using the same sensor twice?"]
+    fu: ["In which position should the valve go when the power fails?"]
+    m: "A second program on the same controller."
+
+  tq_control_systems_choose_motor_wheel_robot:
+    c: [control_systems]
+    d: easy
+    t: scenario
+    f: "sensors and actuators"
+    q: "How do you choose a motor for a wheel robot of 10 kg that should climb a ramp of 10 degrees?"
+    a: "Force: 10 x 9.81 x sin 10 = 17 N, plus rolling friction about 2 N, plus acceleration at 0.5 m/s² 5 N: 24 N. With wheels of 5 cm radius, 1.2 Nm in all, 0.6 per motor with two. Reserve times 1.5 to 2, so about 1 Nm at the wheel. Speed 0.5 m/s means 95 turns a minute. Then look at the motor's curve for this torque continuously and not at its stall torque. Check battery and driver for the starting current."
+    k: ["!Slope, friction, acceleration", "Torque by radius, per motor, with reserve", "Continuous and not stall torque"]
+    h: ["What power does it need on the ramp at 0.5 m/s?"]
+    fu: ["What does the driver have to stand when starting?"]
+    m: "Take the motor with the most turns."
+
+  tq_control_systems_machine_learning_controller_place:
+    c: [control_systems]
+    d: hard
+    t: scenario
+    f: "PID tuning"
+    q: "Would you use a machine-learning controller in place of a PID for a heating system in a building?"
+    a: "PID stays at the bottom, as it's understood, tested and safe. Above it a layer that chooses good targets: weather forecast, times of use, price of electricity. Model predictive control does this openly with a model and limits; learning can help to estimate the model. A learned controller alone is hard to check in rare situations, and one can't try out all winters. In any case limits and a return to the simple controller. Measure saving against last year, corrected for weather."
+    k: ["!PID below, optimisation above", "Hard to verify in rare cases", "Limits and fallback"]
+    h: ["What would you compare the saving with?"]
+    fu: ["What does the system do when the forecast is missing?"]
+    m: "Yes, AI always controls better than PID."
+
+  tq_control_systems_actuator_name_few_look:
+    c: [control_systems]
+    d: intro
+    t: scenario
+    f: "sensors and actuators"
+    q: "What's an actuator? Name a few, and what to look for in them."
+    a: "It turns a signal into an effect: motor, valve, heater, pump, relay. Look at: enough force or power with reserve, how fast it reacts, how finely it can be set, how long it lasts at the expected number of operations, and what it does without power. A controller can only be as good as its actuator: if a valve has 5% play, the best tuning can't hold 1%. It also needs a driver stage, as a controller's pin gives only some milliamps."
+    k: ["!Signal to effect", "Power, speed, fineness, life, behaviour without power", "Limits the control's quality"]
+    h: ["What does the valve do when the power fails?"]
+    fu: ["Why can't a pin drive a motor directly?"]
+    m: "The part that measures."
+
+  tq_control_systems_open_loop_conveyor_belt:
+    c: [control_systems]
+    d: core
+    t: debugging
+    f: "open and closed loop"
+    q: "An open-loop conveyor belt runs at the right speed when empty and too slowly when loaded. What do you change?"
+    a: "The voltage is fixed, and under load the motor slows down; nobody notices, as nothing's measured. Close the loop: an encoder or the motor's own voltage as a measure of speed, and a PI controller that adds voltage. If that's too much, feedforward: weigh the load and add voltage by a table. Check that the motor still has reserve under full load, or the controller only runs into the limit. A synchronous or stepper motor would keep its speed by itself."
+    k: ["!Nobody measures the speed", "Encoder and PI controller", "Check the reserve"]
+    h: ["What's the simplest measure of speed without an encoder?"]
+    fu: ["What does the controller do at the motor's limit?"]
+    m: "Give it more voltage permanently."
