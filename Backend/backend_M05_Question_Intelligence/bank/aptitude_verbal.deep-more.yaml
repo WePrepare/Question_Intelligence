@@ -1,0 +1,1029 @@
+# =============================================================================
+#  DEEP BANK: Aptitude and reasoning, more (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: aptitude_verbal
+provenance: generated
+items:
+  tq_quantitative_aptit_number_increased_becomes_percent:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "A number is increased by 15 and becomes 130 percent of what it was. What was the number?"
+    a: "50. The 15 is the extra 30 percent. If 30 percent is 15, then 10 percent is 5 and the whole is 50. Check: 50 plus 15 is 65, which is 1.3 times 50. Matching the change in number with the change in percent saves setting up an equation."
+    k: ["!Sees that 15 is 30 percent", "Scales to 10 percent, then to the whole", "Checks that 65 is 1.3 times 50"]
+    h: ["What percentage does the 15 stand for?"]
+    fu: ["What if adding 15 had made it 150 percent?"]
+    m: "15 percent was added, so the number was 100."
+
+  tq_quantitative_aptit_percent_class_boys_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "40 percent of a class are boys. 25 percent of the boys and 50 percent of the girls play chess. What share of the class plays?"
+    a: "40 percent. In a class of 100, there are 40 boys and 60 girls. 10 boys and 30 girls play, 40 in all. Taking the average of 25 and 50 gives 37.5, which would be right only if there were as many boys as girls."
+    k: ["!Takes a class of 100", "Gets 10 boys and 30 girls", "Adds them to 40 percent"]
+    h: ["How many girls are there in a class of 100?"]
+    fu: ["What share of the chess players are boys?"]
+    m: "37.5 percent, the average of the two."
+
+  tq_quantitative_aptit_lend_rupees_percent_simple:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "You lend 10,000 rupees at 12 percent simple interest a year. How much do you get back after 9 months?"
+    a: "10,900 rupees. A year's interest is 1,200, and nine months are three quarters of a year, so 900. Simple interest is always taken on the original amount. With compound interest every month it would come to a little more, about 937."
+    k: ["!Works out 1,200 for a year", "Takes three quarters of it", "Adds 900 to the original amount"]
+    h: ["What part of a year is nine months?"]
+    fu: ["Why does monthly compounding give more?"]
+    m: "12 percent for each month makes 10,800."
+
+  tq_quantitative_aptit_real_yearly_rate_card:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "What is the real yearly rate if a card charges 2 percent interest a month?"
+    a: "About 26.8 percent, not 24. Each month the debt is multiplied by 1.02, and 1.02 to the power of 12 is 1.268. The interest itself is charged interest. At 3 percent a month it's already 42.6 percent, so card debt grows much faster than the small monthly figure suggests."
+    k: ["!Multiplies by 1.02 twelve times", "Gets about 26.8 percent", "Explains that interest is charged on interest"]
+    h: ["What does 100 rupees of debt become after two months?"]
+    fu: ["How long until the debt doubles at 2 percent a month?"]
+    m: "12 times 2, so 24 percent."
+
+  tq_quantitative_aptit_election_winner_got_percent:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "In an election, the winner got 55 percent of the votes and won by 1,200 votes. How many votes were cast?"
+    a: "12,000, if there were two candidates. The loser got 45 percent, so the difference is 10 percent, and that is 1,200 votes. Ten times that is 12,000. If spoilt votes or a third candidate are mentioned, the 45 is no longer right, so I'd ask."
+    k: ["!Finds a gap of 10 percent", "Sets 10 percent equal to 1,200", "Mentions that it assumes two candidates"]
+    h: ["What share did the other candidate get?"]
+    fu: ["What if 5 percent of the votes were invalid?"]
+    m: "55 percent of the votes is 1,200."
+
+  tq_quantitative_aptit_printer_pages_minute_faster:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A printer does 30 pages a minute, a faster one 45. How long do they take together for 600 pages, and how many does each print?"
+    a: "8 minutes; 240 and 360 pages. Together they print 75 a minute, and 600 over 75 is 8. If both are to finish together, the pages must be split 2 to 3, as the speeds are. Splitting them in half would leave the slow one printing for 10 minutes."
+    k: ["!Adds the speeds to 75", "Gets 8 minutes", "Splits the pages 240 to 360"]
+    h: ["How many pages come out of both in one minute?"]
+    fu: ["How long would it take if each printed 300?"]
+    m: "Half each, so 10 minutes."
+
+  tq_quantitative_aptit_walks_kilometres_hour_starts:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A walks at 4 kilometres an hour and B starts an hour later at 6. When does B catch up, and where?"
+    a: "2 hours after B starts, 12 kilometres from the start. A has a lead of 4 kilometres, and B closes it at 6 minus 4, so 2 kilometres an hour. That takes 2 hours, in which B walks 12. A has walked 3 hours by then, also 12."
+    k: ["!Finds a lead of 4 kilometres", "Uses the difference of the speeds", "Checks that both are at 12 kilometres"]
+    h: ["How far ahead is A when B sets off?"]
+    fu: ["What if B started only half an hour later?"]
+    m: "After one hour, since 6 is more than 4."
+
+  tq_quantitative_aptit_round_track_metres_runners:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "On a round track of 400 metres, two runners start together at 5 and 3 metres a second. When does the faster one lap the other?"
+    a: "After 200 seconds. The faster one gains 2 metres a second and must gain a full 400. By then he has run 1,000 metres and the other 600, which differ by one lap. If they ran in opposite directions, they'd meet every 50 seconds."
+    k: ["!Uses a gain of 2 metres a second", "Needs a full lap of 400 metres", "Gets 200 seconds and checks the distances"]
+    h: ["How many metres must the faster one gain?"]
+    fu: ["How often do they meet if they run in opposite directions?"]
+    m: "400 divided by 5, so 80 seconds."
+
+  tq_quantitative_aptit_people_need_days_job:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "rates and work"
+    q: "If 8 people need 15 days for a job, how long do 10 people need, and when does that stop being true?"
+    a: "12 days. The job is 8 times 15, 120 person-days, and 120 over 10 is 12. It stops being true when people wait for each other or there's no room to work: a hundred people wouldn't do it in a bit over a day. New people also need time to learn."
+    k: ["!Gets 120 person-days", "Divides by 10 to get 12", "Says when more people stop helping"]
+    h: ["How much work is it for one person?"]
+    fu: ["Where have you seen more people make a job slower?"]
+    m: "2 more people, so 2 days less, 13."
+
+  tq_quantitative_aptit_tap_drips_once_second:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A tap drips once a second, and each drop is a quarter of a millilitre. How much water is lost in a day?"
+    a: "About 21.6 litres. A day has 86,400 seconds, so 86,400 drops, and a quarter of that in millilitres is 21,600. Over a year it's almost 8,000 litres. Small rates times a long time get large, and people nearly always guess too low."
+    k: ["!Uses 86,400 seconds in a day", "Takes a quarter of a millilitre each", "Gets 21.6 litres"]
+    h: ["How many seconds does a day have?"]
+    fu: ["How many bathtubs of 160 litres is that in a year?"]
+    m: "About a glass, because it's only drops."
+
+  tq_quantitative_aptit_three_coins_tossed_chance:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "probability puzzles"
+    q: "Three coins are tossed. What is the chance of exactly two heads?"
+    a: "Three in eight. There are eight equally likely results. Exactly two heads happens when the single tail is the first, the second or the third coin, so in three ways. Listing all eight takes ten seconds and is safer than a formula you half remember."
+    k: ["!Counts eight results", "Finds three with exactly two heads", "Gives three eighths"]
+    h: ["In how many places can the single tail be?"]
+    fu: ["What is the chance of at least two heads?"]
+    m: "Two of three, so two thirds."
+
+  tq_quantitative_aptit_chance_drawing_aces_row:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "What is the chance of drawing two aces in a row from a full pack, without putting the first back?"
+    a: "One in 221. The first is an ace with 4 in 52, one thirteenth. Then 3 aces are left in 51 cards, one seventeenth. 13 times 17 is 221. With the first card back in the pack, it would be one in 169."
+    k: ["!Uses 4 over 52, then 3 over 51", "Multiplies the two", "Gets 1 in 221"]
+    h: ["How many aces are left after the first?"]
+    fu: ["What is the chance that both cards have the same colour?"]
+    m: "4 over 52 twice, one in 169."
+
+  tq_quantitative_aptit_machine_works_percent_days:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "A machine works on 90 percent of days, a second one, independent of it, on 80. What is the chance that at least one works, and that exactly one does?"
+    a: "98 percent and 26 percent. Both fail with 0.1 times 0.2, 2 percent, so at least one works on 98. Both work on 72 percent. Take 72 from 98 and 26 percent are left for exactly one. The whole answer rests on their failures being independent; a power cut stops both."
+    k: ["!Gets 2 percent for both failing", "Gets 98 for at least one", "Subtracts 72 for both to get 26"]
+    h: ["What is the chance that both fail on the same day?"]
+    fu: ["What could make both machines fail together?"]
+    m: "90 plus 80 is more than 100, so it's certain."
+
+  tq_quantitative_aptit_many_three_digit_numbers:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "How many three-digit numbers have no repeated digit?"
+    a: "648. The first digit can be 1 to 9, so nine choices. The second can be anything but the first, and now zero is allowed, so nine again. The third has eight. 9 times 9 times 8 is 648. Since zero can't come first, begin with the first place."
+    k: ["!Starts with nine choices for the first digit", "Uses nine for the second because zero is allowed", "Multiplies to 648"]
+    h: ["Which digit isn't allowed in the first place?"]
+    fu: ["How many of these are even?"]
+    m: "10 times 9 times 8 is 720."
+
+  tq_quantitative_aptit_lock_four_digits_many:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A lock has four digits from 0 to 9. How many codes are there, and how long to try them all at 3 seconds each?"
+    a: "10,000 codes, a little over 8 hours for all, about 4 hours on average. Each place has ten choices, so ten to the power of four. 30,000 seconds are 8.3 hours. On average you find it halfway. A lock that waits a minute after three wrong tries makes it days."
+    k: ["!Gets 10,000 codes", "Works out about 8.3 hours", "Says that half is the average"]
+    h: ["How many choices does each place have?"]
+    fu: ["How much safer is a fifth digit?"]
+    m: "4 times 10 is 40 codes."
+
+  tq_quantitative_aptit_room_people_likely_birthday:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "In a room of 30 people, is it likely that two have a birthday on the same day? And that someone shares yours?"
+    a: "Two sharing any day: about 71 percent. Someone sharing mine: only about 8 percent. The first counts all pairs among 30 people, 435 of them. The second counts only the 29 pairs with me in them. Coincidences seem surprising because we think of the second question and see the first."
+    k: ["!Gives about 71 percent for any pair", "Gives about 8 percent for one's own birthday", "Explains it with 435 against 29 pairs"]
+    h: ["How many pairs of people are there in the room?"]
+    fu: ["How many people do you need for an even chance that one shares your birthday?"]
+    m: "Both are 30 over 365, about 8 percent."
+
+  tq_quantitative_aptit_estimate_percent_five_seconds:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "estimation under time pressure"
+    q: "How would you estimate 19.8 percent of 5,130 in five seconds?"
+    a: "20 percent of 5,130 is a fifth, 1,026. Take off 0.2 percent, which is about 10, and you have 1,016. For five seconds, \"a bit over a thousand\" is good enough. First give the size, then refine if there's time."
+    k: ["!Uses a fifth", "Corrects by about 10", "Gives the rough size first"]
+    h: ["What is a fifth of 5,000?"]
+    fu: ["How would you do 24.5 percent of 8,020?"]
+    m: "Multiply 5,130 by 0.198 step by step."
+
+  tq_quantitative_aptit_divided_say_avoid_losing:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "What is 1 divided by 0.0025? Say how you avoid losing a zero."
+    a: "400. 0.0025 is 25 ten-thousandths, so 10,000 over 25, which is 400. As a check, 400 times 0.0025 is 1. Multiplying both numbers until they're whole keeps the zeros under control."
+    k: ["!Multiplies both by 10,000", "Gets 10,000 over 25", "Checks by multiplying back"]
+    h: ["How many ten-thousandths is 0.0025?"]
+    fu: ["What is 6 divided by 0.015?"]
+    m: "40, because 100 over 2.5 is 40."
+
+  tq_quantitative_aptit_add_head_trick:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "estimation under time pressure"
+    q: "Add 98, 97, 99 and 103 in your head. What is the trick?"
+    a: "397. All four are close to 100, so start at 400 and add the differences: minus 2, minus 3, minus 1, plus 3, which is minus 3. The same trick finds an average quickly: 100 minus three quarters is 99.25."
+    k: ["!Starts from 400", "Adds the small differences", "Gets 397"]
+    h: ["How far is each from 100?"]
+    fu: ["What is the average of 48, 53, 51 and 46 done this way?"]
+    m: "Add the units first and carry."
+
+  tq_quantitative_aptit_larger_power_billion:
+    c: [quantitative_aptitude]
+    d: core
+    t: optimisation
+    f: "estimation under time pressure"
+    q: "Which is larger, 2 to the power of 30 or a billion?"
+    a: "2 to the power of 30, by about 7 percent. 2 to the 10 is 1,024, a bit over a thousand. Cube it and you get a bit over a thousand million: 1,073,741,824. That's why a gigabyte can mean two slightly different things. Remembering 1,024 lets you estimate every power of two."
+    k: ["!Uses 2 to the 10 as about 1,000", "Cubes it", "Says that it's about 7 percent larger"]
+    h: ["What is 2 to the power of 10?"]
+    fu: ["Roughly how large is 2 to the power of 40?"]
+    m: "A billion, because 2 times 30 is only 60."
+
+  tq_quantitative_aptit_square_field_side_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A square field's side is 10 percent longer than planned. How much larger is its area?"
+    a: "21 percent. The side is 1.1 times as long, and the area grows by 1.1 squared, 1.21. The extra 1 percent is the small corner where both strips meet. For small changes, doubling the percentage is a good estimate."
+    k: ["!Squares 1.1", "Gets 21 percent", "Explains the extra 1 percent or the doubling rule"]
+    h: ["What do you multiply the side by?"]
+    fu: ["What if one side is 10 percent longer and the other 10 percent shorter?"]
+    m: "10 percent, as the side is 10 percent longer."
+
+  tq_quantitative_aptit_three_people_share_taxi:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "Three people share a taxi for 600 rupees, and leave after 10, 20 and 30 kilometres on the same route. What's a fair split?"
+    a: "One fair way splits each stretch among those in the car. The first 10 kilometres cost 200, shared by three; the next 200 by two; the last 200 is paid by one. That gives 67, 167 and 367. Splitting by distance, 100, 200 and 300, is also fair. I'd say which idea of fairness I use."
+    k: ["!Splits each stretch among those riding", "Gets about 67, 167 and 367", "Names another fair rule and compares"]
+    h: ["Who is in the car during the last 10 kilometres?"]
+    fu: ["Which split would you suggest to your friends, and why?"]
+    m: "200 each, because they shared one taxi."
+
+  tq_quantitative_aptit_litre_bucket_hole_loses:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A 10-litre bucket has a hole and loses 1 litre a minute. You pour in 3 litres a minute. When is it full, and how much water did you use?"
+    a: "After 5 minutes, using 15 litres. The bucket gains 2 litres a minute, and 10 over 2 is 5. In that time 15 litres went in and 5 ran out. Asking for the water used, not only the time, shows what the hole costs."
+    k: ["!Uses a gain of 2 litres a minute", "Gets 5 minutes", "Works out 15 litres in and 5 lost"]
+    h: ["How much more is in the bucket after one minute?"]
+    fu: ["What if the hole loses more, the fuller the bucket is?"]
+    m: "10 over 3, so about 3 minutes and 10 litres."
+
+  tq_quantitative_aptit_prices_rise_percent_year:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "Prices rise 6 percent a year and your salary 4. How much buying power have you lost after five years?"
+    a: "About 9 percent. Each year you can buy 1.04 over 1.06, 98.1 percent of the year before. To the power of five that's 0.909. As a quick estimate, a gap of 2 points for five years makes 10. What counts is the difference between the two rates, not the raise alone."
+    k: ["!Divides 1.04 by 1.06", "Raises it to the fifth power", "Gets a loss of about 9 percent"]
+    h: ["What can you buy after one year compared with now?"]
+    fu: ["What raise would you need each year just to stay level?"]
+    m: "None, because the salary went up every year."
+
+  tq_quantitative_aptit_cups_hold_same_amount:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "Two cups hold the same amount, one tea and one milk. You put a spoon of milk in the tea, stir, and put a spoon of the mix back. Is there more milk in the tea or more tea in the milk?"
+    a: "Exactly the same. Both cups end with as much as they started with. So whatever milk is missing from the milk cup has been replaced by the same amount of tea. It doesn't even matter how well you stir. Looking at the end state avoids all the calculation."
+    k: ["!Says that the amounts are equal", "Uses that both cups are as full as before", "Notes that stirring doesn't matter"]
+    h: ["How full is each cup at the end?"]
+    fu: ["What if you repeat it ten times?"]
+    m: "More milk in the tea, as the first spoon was pure milk."
+
+  tq_quantitative_aptit_without_calculator_many_seconds:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "Without a calculator: how many seconds are there in a year, roughly, and why is it worth knowing?"
+    a: "About 31.5 million; \"30 million\" is close enough. 86,400 times 365 is 31,536,000. It turns yearly figures into rates: a service with 3 billion requests a year gets about 100 a second. I also remember 100,000 seconds a day as a quick value, 16 percent too high."
+    k: ["!Gives about 31.5 million", "Uses 86,400 a day", "Shows a use, such as requests a second"]
+    h: ["How many seconds are there in a day?"]
+    fu: ["How many requests a second are 10 million a day?"]
+    m: "365 times 24, so about 9,000."
+
+  tq_quantitative_aptit_basketball_player_hits_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A basketball player hits 80 percent of free throws. What's the chance of hitting all of five, and is a miss in five surprising?"
+    a: "About 33 percent for all five, so at least one miss happens two times in three. 0.8 to the power of five is 0.328. So a miss isn't surprising at all. People expect good players never to miss, but even a small chance adds up over several tries."
+    k: ["!Raises 0.8 to the fifth power", "Gets about 33 percent", "Concludes that a miss is likely"]
+    h: ["What is the chance of hitting the first two?"]
+    fu: ["How good must a player be to hit all five half of the time?"]
+    m: "80 percent, as that's the player's rate."
+
+  tq_quantitative_aptit_need_heads_tails_equal:
+    c: [quantitative_aptitude]
+    d: hard
+    t: optimisation
+    f: "probability puzzles"
+    q: "You need heads and tails with equal chance, but your coin is bent. How do you do it?"
+    a: "Toss twice. If the results are heads then tails, call it heads; tails then heads, call it tails; if both are the same, start again. The two mixed orders have the same probability, p times 1 minus p, whatever p is. The price is more tosses, and the more bent the coin, the more of them."
+    k: ["!Tosses in pairs", "Uses only the two mixed orders", "Explains that both have the probability p times 1 minus p"]
+    h: ["Which two results of a double toss are equally likely?"]
+    fu: ["How many tosses do you need on average with a fair coin?"]
+    m: "Bend it back or guess the other side more often."
+
+  tq_logical_reasoning_every_wash_car_rains:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "deduction"
+    q: "\"Every time I wash my car, it rains.\" What would you ask someone who believes this?"
+    a: "How often does it rain when you don't wash it? And how often did you wash it without rain? We remember the hits and forget the rest. A small list of all days, with washing and rain, would show if there's any link. Perhaps he washes it when it's cloudy and warm."
+    k: ["!Asks about the days without washing", "Says that we remember the hits", "Suggests writing down all cases"]
+    h: ["How many times did it stay dry after a wash?"]
+    fu: ["Could the link run the other way in some cases?"]
+    m: "That it's true, as it has happened many times."
+
+  tq_logical_reasoning_all_know:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "deduction"
+    q: "If all of A are B and no B is C, what do you know about A and C?"
+    a: "No A is C. Every A is a B, and nothing that is a B is a C, so there can't be a thing that is both A and C. With circles: A lies inside B, and B and C don't touch. With an example: all dogs are animals, no animal is a stone, so no dog is a stone."
+    k: ["!Concludes that no A is C", "Uses circles or follows one element", "Gives an example with real things"]
+    h: ["Where does the circle for A lie?"]
+    fu: ["What if only some B were not C?"]
+    m: "Nothing, because A and C aren't mentioned together."
+
+  tq_logical_reasoning_anna_says_ben_lying:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "deduction"
+    q: "Anna says \"Ben is lying.\" Ben says \"Carl is lying.\" Carl says \"Anna and Ben are both lying.\" Who tells the truth?"
+    a: "Ben alone. If Carl told the truth, Anna and Ben would both be lying. But then Anna's \"Ben is lying\" would be true, a contradiction. So Carl lies. Then Ben's statement is true, and Anna's, that Ben lies, is false. Check Carl: \"both are lying\" is false, as Ben isn't."
+    k: ["!Assumes Carl is truthful and finds a contradiction", "Concludes that Ben is truthful", "Checks all three statements"]
+    h: ["What follows if Carl is telling the truth?"]
+    fu: ["Why can't Anna be the truthful one?"]
+    m: "Carl, because he speaks about both others."
+
+  tq_logical_reasoning_sign_says_dogs_without:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "deduction"
+    q: "A sign says \"No dogs without a lead.\" You have a cat without a lead. May you go in?"
+    a: "As far as this sign goes, yes; it says nothing about cats. A rule only covers what it names. In real life, I'd think about what the rule is for: free animals might bother others, so I'd ask. It's good to separate what a rule says from what it's meant to do."
+    k: ["!Says that the rule doesn't cover cats", "Separates the wording from the purpose", "Would ask in case of doubt"]
+    h: ["Which animals does the sign mention?"]
+    fu: ["How would you write the sign so that it's clear?"]
+    m: "No, because the rule is about animals."
+
+  tq_logical_reasoning_next_letter:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "sequences and patterns"
+    q: "What is the next letter in J, F, M, A, M, J?"
+    a: "J, for July. They are the first letters of the months. When letters have no pattern in the alphabet, I think of lists that everyone knows: months, days, numbers written as words, planets. O, T, T, F, F, S, S is one, two, three and so on."
+    k: ["!Recognises the months", "Answers J", "Has other known lists in mind"]
+    h: ["Which well-known list has twelve entries?"]
+    fu: ["What comes next in M, T, W, T?"]
+    m: "P, because the letters go back and forth."
+
+  tq_logical_reasoning_sequence_goes_comes_next:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "sequences and patterns"
+    q: "A sequence goes 5, 10, 8, 16, 14, 28. What comes next, and what is special about its rule?"
+    a: "26, then 52. Two steps take turns: double, then subtract 2. When a sequence goes up and down, I look at every second step separately. Here the pairs are 5 and 10, 8 and 16, 14 and 28, which shows the doubling at once."
+    k: ["!Sees two steps in turn", "Gets 26", "Looks at every second step separately"]
+    h: ["What do you do to get from 5 to 10, and from 10 to 8?"]
+    fu: ["Is there a start value that would never grow?"]
+    m: "30, because 28 comes after 14 by adding a bit."
+
+  tq_logical_reasoning_see_sure_comes_next:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "sequences and patterns"
+    q: "You see 1, 2, 4, 8, 16. Can you be sure that 32 comes next?"
+    a: "No. If you put points on a circle and connect them all, the number of areas is 1, 2, 4, 8, 16 and then 31. So 32 is likely but not certain. A rule from a few terms is a guess; it becomes safe only if I know where the numbers come from."
+    k: ["!Says that 32 isn't certain", "Gives another rule or an example such as 31", "Asks where the numbers come from"]
+    h: ["Do you know what these numbers count?"]
+    fu: ["How would you test a rule that you've guessed?"]
+    m: "Yes, it always doubles."
+
+  tq_logical_reasoning_four_friends_finish_race:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "constraint puzzles"
+    q: "Four friends finish a race. Ravi isn't first. Meena is just behind Ravi. Tom is ahead of Ravi. Sara isn't last. What's the order?"
+    a: "There are two: Tom, Sara, Ravi, Meena, or Sara, Tom, Ravi, Meena. Ravi and Meena are neighbours with Tom ahead of them. If Ravi were second, Tom would be first, Meena third and Sara last, which isn't allowed. So Ravi is third. The first two places stay open."
+    k: ["!Rules out Ravi in second place", "Puts Ravi third and Meena fourth", "Says that the first two places are open"]
+    h: ["What would happen if Ravi were second?"]
+    fu: ["Which clue would settle the first place?"]
+    m: "Tom, Ravi, Meena, Sara."
+
+  tq_logical_reasoning_eight_people_sit_round:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "constraint puzzles"
+    q: "Eight people sit round a table. In how many ways can they, if only who sits next to whom counts, and turning the table changes nothing?"
+    a: "5,040, counting left and right as different. Fix one person, because turning doesn't matter, and arrange the other seven: 7 factorial. If the mirror image also counts as the same, since the neighbours are the same, halve it: 2,520. The wording \"who sits next to whom\" points to 2,520, and I'd say so."
+    k: ["!Fixes one person because of turning", "Gets 7 factorial, 5,040", "Discusses halving it for mirror images"]
+    h: ["What stays the same when everyone moves one chair on?"]
+    fu: ["How many ways are there if two people must be opposite each other?"]
+    m: "8 factorial, 40,320."
+
+  tq_logical_reasoning_must_place_trains_four:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "constraint puzzles"
+    q: "You must place trains A, B, C and D in four time slots at one station. A before B, C not next to D, D not first. How do you go about it?"
+    a: "I list the arrangements that keep the tightest rule and strike out the rest. C and D not next to each other leaves places 1 and 3, 1 and 4, or 2 and 4 for them. D isn't first. That leaves a few cases, and in each A and B fill the free slots in one order. So the valid plans are C A D B, C A B D, A C B D and A D B C."
+    k: ["!Starts with the rule that leaves the fewest cases", "Lists places for C and D that aren't neighbours", "Fills in A before B and gets four plans"]
+    h: ["Which two places can C and D take without touching?"]
+    fu: ["Which plan would you choose if D is often late?"]
+    m: "Try all 24 orders one after another."
+
+  tq_logical_reasoning_coins_fake_lighter_many:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "constraint puzzles"
+    q: "You have 12 coins, one of them fake and lighter. How many weighings do you need on a balance?"
+    a: "Three. Split them 4, 4 and 4; one weighing tells which group has it. Split those 4 into 1, 1 and 2, or 2 against 2, and two more weighings at most find it. Two weighings can only tell 9 cases apart, so they can't be enough for 12."
+    k: ["!Splits into three groups of four", "Finds it within three weighings", "Shows that two can only tell nine cases apart"]
+    h: ["Into how many groups should you split the coins?"]
+    fu: ["Why is it harder if you don't know whether the fake one is lighter?"]
+    m: "Four, halving each time: 6, 3, 2, 1."
+
+  tq_logical_reasoning_closed_lockers_first_pupil:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "constraint puzzles"
+    q: "There are 100 closed lockers. The first pupil changes every one, the second every second, the third every third, and so on up to 100. Which are open at the end?"
+    a: "The square numbers: 1, 4, 9, up to 100, so ten lockers. A locker is changed once for every number that divides it. Divisors come in pairs, so the count is even, unless one is paired with itself, as 6 is in 36. Only squares are changed an odd number of times."
+    k: ["!A locker is changed once for each divisor", "Divisors come in pairs except for squares", "Gives the ten squares up to 100"]
+    h: ["Which pupils touch locker 12?"]
+    fu: ["How many are open with 1,000 lockers?"]
+    m: "The prime numbers, because few pupils touch them."
+
+  tq_logical_reasoning_show_interviewer_thinking_orderly:
+    c: [logical_reasoning]
+    d: core
+    t: practical
+    f: "explaining your reasoning aloud"
+    q: "How do you show an interviewer that you're thinking in an orderly way when a puzzle has many cases?"
+    a: "I name the cases before I go into any: \"There are three: both true, both false, one of each.\" Then I take them in order and close each with a sentence. If two are alike, I say why one is enough. The listener always knows where we are and that none was forgotten."
+    k: ["!Names all cases first", "Closes each with a clear result", "Uses symmetry to skip equal ones"]
+    h: ["How many cases are there in total?"]
+    fu: ["What do you do if there are fifty cases?"]
+    m: "Start with the most interesting case and see."
+
+  tq_logical_reasoning_answer_puzzle_right_but:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "explaining your reasoning aloud"
+    q: "Your answer to a puzzle is right, but the interviewer looks doubtful. How do you react?"
+    a: "I check it aloud against the clues instead of changing it at once. If it holds, I stay with it politely: \"I've tested all three conditions; which step seems off to you?\" Sometimes it's a test of whether I give in. If they show me a mistake, I take it and thank them."
+    k: ["!Checks it aloud against the clues", "Asks which step seems wrong", "Stays open to a real mistake"]
+    h: ["Does your answer meet every condition?"]
+    fu: ["How do you tell a hint from a test?"]
+    m: "Change the answer, because the interviewer knows better."
+
+  tq_logical_reasoning_study_pass_someone_passed:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "deduction"
+    q: "\"If you study, you'll pass.\" Someone passed. Did they study? And if someone failed?"
+    a: "From passing you can't tell; some pass without studying. From failing you can: they didn't study, because if they had, they'd have passed. A rule \"if A then B\" lets you go from A to B and from not B to not A, and in no other direction."
+    k: ["!Passing doesn't prove studying", "Failing means no studying, by this rule", "States the two directions that are allowed"]
+    h: ["Does the rule say that only those who study pass?"]
+    fu: ["Is the rule itself believable in real life?"]
+    m: "Both studied, because studying and passing belong together."
+
+  tq_logical_reasoning_row_shapes_square_follows:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "sequences and patterns"
+    q: "In a row of shapes, a square follows every two circles: circle, circle, square, and again. What is the 100th shape?"
+    a: "A circle. The pattern has a length of 3, and 100 divided by 3 is 33 with 1 left, so it's the first shape of the group, a circle. For any repeating pattern, the remainder tells you the place, and a remainder of 0 means the last one."
+    k: ["!Finds the length of 3", "Uses the remainder of 1", "Answers circle"]
+    h: ["What is the 99th shape?"]
+    fu: ["How many squares are there among the first 100?"]
+    m: "A square, because 100 is even."
+
+  tq_logical_reasoning_bags_coins_coin_weighs:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "constraint puzzles"
+    q: "There are 10 bags of coins; in one of them each coin weighs 9 grams, not 10. You have a scale that shows grams. How many weighings do you need?"
+    a: "One. Take 1 coin from the first bag, 2 from the second, up to 10 from the tenth. That's 55 coins, which should weigh 550 grams. The number of grams missing is the number of the bag. Each bag leaves its own mark on the total."
+    k: ["!Takes a different number from each bag", "Compares with 550 grams", "Reads the bag from the missing grams"]
+    h: ["How could a single weighing tell ten bags apart?"]
+    fu: ["Could you do it with fewer coins?"]
+    m: "Ten, or nine if you're lucky."
+
+  tq_logical_reasoning_tournament_players_loser_match:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "constraint puzzles"
+    q: "In a tournament with 64 players, the loser of each match is out. How many matches are there until there's a winner?"
+    a: "63. Each match puts out exactly one player, and 63 must go before one is left. You could also add 32, 16, 8 and so on. Counting the losers is quicker and works for any number, even 37 players with free rounds."
+    k: ["!Each match removes one player", "63 must be removed", "Says that it works for any number of players"]
+    h: ["How many players must lose?"]
+    fu: ["How many matches are there if you must lose twice to be out?"]
+    m: "64 divided by 2 is 32."
+
+  tq_logical_reasoning_colleague_says_changed_colour:
+    c: [logical_reasoning]
+    d: core
+    t: debugging
+    f: "deduction"
+    q: "A colleague says: \"We changed the colour of the button and sales rose, so the colour did it.\" Which questions would you ask?"
+    a: "What else changed at that time, such as a sale, a holiday or an advert? How much do sales go up and down in a normal week? And did a group with the old colour rise as well? \"After it\" doesn't mean \"because of it\". The clean way is to show both colours to random halves of the visitors."
+    k: ["!Asks what else changed", "Asks about normal ups and downs", "Suggests showing both versions at the same time"]
+    h: ["What did sales do in the weeks before?"]
+    fu: ["How long would you run a test with both colours?"]
+    m: "None, because the timing fits."
+
+  tq_logical_reasoning_turn_wordy_puzzle_five:
+    c: [logical_reasoning]
+    d: core
+    t: practical
+    f: "constraint puzzles"
+    q: "How do you turn a wordy puzzle with five people and five houses into something you can solve?"
+    a: "I draw a grid: people down the side, houses, colours and pets across. Each clue gives a tick or a cross. A tick fills the rest of its row and column with crosses. When nothing more follows, I look for the row with the fewest empty boxes and try one. The grid remembers, so that I don't have to."
+    k: ["!Draws a grid", "Turns each clue into ticks and crosses", "Goes to the row with the fewest options left"]
+    h: ["What does one clue rule out?"]
+    fu: ["How do you note a clue such as \"the red house is left of the green one\"?"]
+    m: "Keep reading until the solution comes to you."
+
+  tq_logical_reasoning_everyone_village_who_doesn:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "deduction"
+    q: "Everyone in a village who doesn't shave himself is shaved by the barber, and the barber shaves only those. Who shaves the barber?"
+    a: "Such a barber can't exist. If he shaves himself, he's someone who shaves himself, whom he doesn't shave. If he doesn't, he has to be shaved by the barber, himself. Both lead to a contradiction, so the description is impossible, unless the barber isn't a man from the village who needs a shave."
+    k: ["!Shows a contradiction in both cases", "Concludes that there's no such barber", "Mentions a way out, such as someone from outside"]
+    h: ["What if the barber shaves himself?"]
+    fu: ["Where do similar self-references cause trouble in computing?"]
+    m: "Another barber shaves him."
+
+  tq_logical_reasoning_interviewers_ask_puzzles_all:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "explaining your reasoning aloud"
+    q: "Why do interviewers ask puzzles at all, and what does that mean for how you answer?"
+    a: "They want to see how you handle something new: whether you ask, sort, try and check. The solution itself matters less. So a clear path with a small mistake can score better than a right answer from nowhere. It also means that you should say what you're trying, even when it doesn't work out."
+    k: ["!They look at the way of thinking", "A clear path counts more than the bare answer", "So think aloud"]
+    h: ["What can they learn if you only give the answer?"]
+    fu: ["Do you think puzzles are a fair way to choose people?"]
+    m: "They want to know if you've seen the puzzle before."
+
+  tq_data_interpretatio_bar_chart_shows_exports:
+    c: [data_interpretation]
+    d: easy
+    t: scenario
+    f: "reading a chart correctly"
+    q: "A bar chart shows exports of 45 for this year and 36 for last year, \"in thousand tonnes\". What's the growth?"
+    a: "25 percent, or 9,000 tonnes. The difference of 9 is compared with last year's 36, and 9 over 36 is a quarter. Two traps: dividing by 45, which gives 20 percent, and forgetting \"thousand\" when you state the difference."
+    k: ["!Divides 9 by the older value, 36", "Gets 25 percent", "States the difference as 9,000 tonnes"]
+    h: ["Which year is the base?"]
+    fu: ["What would next year be at the same growth?"]
+    m: "20 percent, since 9 is a fifth of 45."
+
+  tq_data_interpretatio_map_colours_states_number:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "reading a chart correctly"
+    q: "A map colours states by the number of COVID cases. The largest states are the darkest. Why is it a poor map?"
+    a: "It mostly shows where many people live. Large areas also catch the eye, even if few people live there. Cases for every 100,000 people would show where it's worse. On most maps of totals you see population, whatever the title says."
+    k: ["!The totals follow the population", "Suggests cases for every 100,000 people", "Notes that large areas dominate the picture"]
+    h: ["Which states have the most people?"]
+    fu: ["When would you want to show the totals?"]
+    m: "Dark states are in the greatest danger."
+
+  tq_data_interpretatio_chart_axis_years_equal:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "reading a chart correctly"
+    q: "On a chart, the time axis has the years 2000, 2010, 2020, 2021 and 2022 at equal distances. What does that do?"
+    a: "It distorts the slope. The first two steps cover ten years each and the last two only one, so growth looks slow at the end or fast at the start, depending on the data. The distance on the axis should follow the time. I'd redraw it or work out the change for each year."
+    k: ["!Steps of ten years and one year look equal", "The slopes can't be compared", "Redraws it or works out yearly change"]
+    h: ["How many years lie between the first two points?"]
+    fu: ["How would you show ten-year data together with yearly data?"]
+    m: "Nothing, since all years are labelled."
+
+  tq_data_interpretatio_team_closed_tickets_team:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "comparing rates not totals"
+    q: "Team A closed 90 tickets and team B 60. A has 9 people and B 5. Who did better?"
+    a: "B for each person, 12 against 10. But tickets differ: one can take ten minutes and another two days. I'd look at the kind of tickets, how many were reopened, and how long customers waited. Tickets for each person is a start, not a verdict."
+    k: ["!Works out 10 against 12 for each person", "Says that tickets differ in size", "Names other measures, such as reopened ones"]
+    h: ["How many tickets did one person close?"]
+    fu: ["What would people do if you paid them by tickets closed?"]
+    m: "A, because 90 is more than 60."
+
+  tq_data_interpretatio_divisible_learn_divisible_divisible:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "sufficiency"
+    q: "Is n divisible by 12? You learn that n is divisible by 4, and then that it's divisible by 6. Is that enough?"
+    a: "Together, yes. A number that 4 and 6 both divide is a multiple of their least common multiple, which is 12. Each alone isn't enough: 8 is divisible by 4 and 18 by 6, but neither by 12. A common mistake is to multiply 4 by 6 and ask for 24; they share the factor 2, so 12 is all you get."
+    k: ["!Uses the least common multiple of 4 and 6, which is 12", "Concludes that both together are enough", "Shows that each alone fails, with 8 and 18"]
+    h: ["What is the smallest number that 4 and 6 both divide?"]
+    fu: ["Would \"divisible by 2 and by 6\" be enough?"]
+    m: "You need to multiply them, so only 24 is certain."
+
+  tq_data_interpretatio_want_know_shop_makes:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "sufficiency"
+    q: "You want to know if a shop makes a profit. You know that it sells 100 shirts a day at 500 rupees. Is that enough?"
+    a: "No, it's only the revenue, 50,000 a day. I need what a shirt costs to buy, and the rent, wages and power. If a shirt costs 350, 15,000 a day are left for the rest. It may also have returns and discounts. Revenue says how busy a shop is, not how healthy."
+    k: ["!Sees that it's only revenue", "Asks for the cost of the goods and fixed costs", "Works through an example"]
+    h: ["What does the shop pay for one shirt?"]
+    fu: ["How many shirts must it sell to cover fixed costs of 12,000 a day?"]
+    m: "Yes, 50,000 a day is a good profit."
+
+  tq_data_interpretatio_numbers_add_else_need:
+    c: [data_interpretation]
+    d: hard
+    t: scenario
+    f: "sufficiency"
+    q: "Two numbers add up to 20. What else would you need to know to find them, and which facts wouldn't help?"
+    a: "One more independent fact: their difference, product or ratio. \"Their average is 10\" doesn't help, as it says the same thing again. \"The product is 96\" does: 8 and 12. Whether a fact brings something new matters more than how many facts you have."
+    k: ["!Asks for one more independent fact", "Gives an example that settles it", "Shows a fact that only repeats the first"]
+    h: ["Which two numbers have the sum 20 and the product 96?"]
+    fu: ["Does \"both are even\" settle it?"]
+    m: "Any second fact settles it."
+
+  tq_data_interpretatio_gym_advert_says_members:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "spotting a misleading figure"
+    q: "A gym advert says \"Members lost 5 kilos on average.\" What might be hidden?"
+    a: "Who was counted. Those who gave up after two weeks aren't in the average, and they're the ones without success. Perhaps it covers only people who had a trainer. I'd ask: 5 kilos in what time, out of how many who started, and how it looked a year later."
+    k: ["!Asks about those who dropped out", "Asks about the time and the number of people", "Asks if it lasted"]
+    h: ["Who is still a member after six months?"]
+    fu: ["How would an honest advert put it?"]
+    m: "That it works for everybody."
+
+  tq_data_interpretatio_picture_chart_sales_doubled:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "spotting a misleading figure"
+    q: "In a picture chart, sales doubled, so the money bag is drawn twice as high and twice as wide. What's wrong with it?"
+    a: "The area is four times as large, and people see area. So doubling looks like a fourfold rise; a drawn 3D bag even suggests eight times. Better to show two equal bags instead of one, or a plain bar. In charts, only one dimension should grow with the number."
+    k: ["!The area grows fourfold", "It exaggerates the change", "Suggests repeating the picture or using bars"]
+    h: ["How many small bags fit into the large one?"]
+    fu: ["How much larger should the bag's height be to be fair?"]
+    m: "Nothing, because the height is right."
+
+  tq_data_interpretatio_headline_says_sales_crash:
+    c: [data_interpretation]
+    d: easy
+    t: scenario
+    f: "spotting a misleading figure"
+    q: "A headline says \"Sales crash!\" and the figures are 1,020, 1,010, 1,015 and 1,004. How would you put it?"
+    a: "Sales are flat, about 1.6 percent below the start. The movements are small, and one step went up. I'd write \"sales stable\" or \"slightly lower\". Before I call something a crash, I compare the change with the usual ups and downs."
+    k: ["!Works out a drop of about 1.6 percent", "Compares it with the usual movement", "Suggests a sober wording"]
+    h: ["How large is the change from the first to the last figure?"]
+    fu: ["At what point would you use a stronger word?"]
+    m: "It's right, as the last figure is the lowest."
+
+  tq_data_interpretatio_scatter_plot_study_hours:
+    c: [data_interpretation]
+    d: core
+    t: practical
+    f: "reading a chart correctly"
+    q: "You have a scatter plot of study hours and marks. How do you describe it to someone on the phone?"
+    a: "I name the axes, then the direction, how close the points lie, and what stands out: \"Hours across, marks up. More hours go with better marks, about 5 marks an hour, but with a wide spread. Two students studied a lot and still have low marks.\" That's shape, strength and exceptions."
+    k: ["!Names both axes", "Gives direction and how strong it is", "Mentions the exceptions"]
+    h: ["Which way does the cloud of points lean?"]
+    fu: ["What would you want to know about the two exceptions?"]
+    m: "Read out the points one by one."
+
+  tq_data_interpretatio_product_stars_reviews_another:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "comparing rates not totals"
+    q: "A product has 4.8 stars from 12 reviews and another 4.5 from 3,000. Which would you buy?"
+    a: "Probably the second. Twelve reviews are few; two bad ones would pull 4.8 down to about 4.2. With 3,000 the 4.5 is solid. The first could also be reviews by friends. I'd read some of the worst reviews of both, as they tell me what may go wrong."
+    k: ["!Says that 12 reviews are few", "Shows how two bad ones change it", "Looks at the text of bad reviews"]
+    h: ["How much do two reviews with one star change the first figure?"]
+    fu: ["How could a shop sort products so that this is fair?"]
+    m: "The first, because 4.8 is higher than 4.5."
+
+  tq_data_interpretatio_table_shows_monthly_sales:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "reading a chart correctly"
+    q: "A table shows monthly sales of 80, 82, 79, 120, 81 and 83. How do you report on it?"
+    a: "Normal sales are about 81, and April stands out at 120. I'd find out why: a big order, a sale, a double entry? The average of 87.5 describes neither the usual month nor the peak. So I'd give the usual level and explain the exception, not one figure that mixes them."
+    k: ["!Gives the usual level of about 81", "Points to 120 and looks for the reason", "Doesn't report only the average"]
+    h: ["What is a normal month here?"]
+    fu: ["What would you plan for next April?"]
+    m: "The average is 87.5, so sales are good."
+
+  tq_data_interpretatio_chart_shows_growth_percent:
+    c: [data_interpretation]
+    d: hard
+    t: scenario
+    f: "reading a chart correctly"
+    q: "The chart shows growth in percent for each year: 10, 8, 5, 3. Someone says, \"The company is shrinking.\" Is it?"
+    a: "No, it's still growing, only more slowly. Each bar is a rate, not the size. After the four years it's about 28 percent larger than before. It would shrink only with a negative rate. Falling growth can still be a worry, but it's another message."
+    k: ["!The rates are positive, so it grows", "Works out about 28 percent in total", "Says that growth is slowing"]
+    h: ["What would a negative bar mean?"]
+    fu: ["How would the chart of the company's size look?"]
+    m: "Yes, because the bars get smaller each year."
+
+  tq_data_interpretatio_told_class_average_height:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "sufficiency"
+    q: "You're told that a class's average height is 160 centimetres, and asked if a student of 180 is in it. Can you tell?"
+    a: "No. An average says nothing about one person. There could be a tall student and several smaller ones. Even the largest and smallest values wouldn't prove that someone of exactly 180 is there. I'd need the list, or at least the maximum: if it's 175, the answer is no."
+    k: ["!An average doesn't tell about single people", "Asks for the maximum or the list", "Shows when the maximum would settle it"]
+    h: ["What heights could have an average of 160?"]
+    fu: ["What would the range tell you?"]
+    m: "No, 180 is too far from the average."
+
+  tq_data_interpretatio_three_hostels_charge_food:
+    c: [data_interpretation]
+    d: easy
+    t: practical
+    f: "comparing rates not totals"
+    q: "Three hostels charge 6,000 with food, 4,500 without food and 5,000 with breakfast. How do you compare them?"
+    a: "I bring them to the same content. If all food costs 2,500 a month outside and breakfast is 700 of it, they come to 6,000, 7,000 and 6,800. So the first is the cheapest. The prices alone say the opposite. I'd add the travel costs too, if one is farther away."
+    k: ["!Adds the missing meals to each price", "Gets 6,000, 7,000 and 6,800", "Sees that the order turns round"]
+    h: ["What would you spend on food in each hostel?"]
+    fu: ["At what food cost would the second be the cheapest?"]
+    m: "The second, because 4,500 is the lowest."
+
+  tq_data_interpretatio_study_finds_people_who:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "spotting a misleading figure"
+    q: "A study finds that people who eat breakfast are slimmer. A cereal company paid for it. What do you do with it?"
+    a: "I don't throw it away, but I look closer. Did they watch people or run an experiment? People who eat breakfast may also exercise more. Who else found it, without the company's money? The money doesn't prove that it's wrong; it's a reason to check the method and look for independent results."
+    k: ["!Asks how the study was done", "Names another cause, such as lifestyle", "Looks for independent studies"]
+    h: ["What else do people who eat breakfast do?"]
+    fu: ["Would you trust it more if the company had lost by the result?"]
+    m: "It's false, because a company paid for it."
+
+  tq_data_interpretatio_compare_exam_results_schools:
+    c: [data_interpretation]
+    d: hard
+    t: optimisation
+    f: "comparing rates not totals"
+    q: "You compare the exam results of two schools. One lets only its best students sit the exam. How do you make the comparison fair?"
+    a: "I'd count all students of that year, not only those who sat it: 45 passes from 50 exams looks like 90 percent, but with 100 students in the year it's 45. The other school with 70 out of 100 is better then. The base of a rate has to be the same group on both sides."
+    k: ["!Uses all students as the base", "Turns 90 percent into 45", "Compares both on the same base"]
+    h: ["Who isn't in the figures of the first school?"]
+    fu: ["What would schools do if they were ranked by the simple pass rate?"]
+    m: "Take the average of both schools' rates."
+
+  tq_guesstimates_many_piano_tuners_large:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many piano tuners are there in a large city? Show the steps of this famous question."
+    a: "Say 10 million people, 2.5 million households, and one in 200 has a piano, so 12,500, plus schools and halls, 15,000 in all. Each is tuned once a year. A tuner does 4 a day on 250 days, 1,000 a year. So about 15. In a country with fewer pianos, only the 1 in 200 changes."
+    k: ["!Goes from people to households to pianos", "Works out what one tuner does in a year", "Divides to get about 15"]
+    h: ["How many pianos can one tuner do in a day?"]
+    fu: ["Which of your numbers is the least certain?"]
+    m: "One for every school, so several hundred."
+
+  tq_guesstimates_many_bananas_college_canteen:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many bananas does your college canteen need for a week?"
+    a: "For 2,000 students, about 800. Say 40 percent eat there on a day, and a fifth of them take a banana: 160 a day. That's 800 over five days. If bananas come with every breakfast, it's quickly three times that. So first I'd ask how they're offered."
+    k: ["!Splits students into those who eat there", "Takes a share for bananas", "Asks how they're offered, as it changes the result"]
+    h: ["How many students eat there on a normal day?"]
+    fu: ["How would you order so that few go bad?"]
+    m: "One for each student a day, so 10,000."
+
+  tq_guesstimates_estimate_many_messages_sent:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "Estimate how many messages are sent on WhatsApp in India on one day."
+    a: "About 15 to 25 billion. Roughly 500 million people use it, and an active user sends perhaps 30 to 50 messages a day, counting short replies. 500 million times 40 is 20 billion. A message to a group counts once when it's sent; counted as received, it would be many times more."
+    k: ["!Multiplies users by messages for each", "Gives a range around 20 billion", "Says whether sent or received is counted"]
+    h: ["How many messages did you send yesterday?"]
+    fu: ["How many is that a second?"]
+    m: "One for each user, 500 million."
+
+  tq_guesstimates_much_rubbish_city_million:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "How much rubbish does a city of 3 million people produce in a day?"
+    a: "About 1,500 tonnes. A person makes about half a kilo a day, a bag of kitchen waste and packaging. 3 million times 0.5 is 1.5 million kilos. Shops and markets add perhaps a third. Then I'd turn it into trucks: with 8 tonnes each, 190 trips a day, which shows what it means."
+    k: ["!Uses half a kilo for a person", "Gets 1,500 tonnes", "Turns it into something you can picture, such as trucks"]
+    h: ["How heavy is your household's rubbish each day?"]
+    fu: ["How many trucks does the city need?"]
+    m: "10 kilos a person makes 30,000 tonnes."
+
+  tq_guesstimates_many_ambulances_city_million:
+    c: [guesstimates]
+    d: hard
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many ambulances does a city of 2 million need?"
+    a: "Around 40 to 50. Suppose there are 5 calls a day for every 100,000 people, so 100 calls a day. The load isn't the limit; the time is. To reach everyone in 10 minutes at 30 kilometres an hour, an ambulance covers a radius of 5 kilometres, less by road. For 600 square kilometres that's perhaps 20 places, two vehicles each."
+    k: ["!Estimates the number of calls", "Sees that the time to arrive is the limit", "Works out places by area and doubles them"]
+    h: ["What matters more here, the number of calls or how fast they come?"]
+    fu: ["How would you decide where to put them?"]
+    m: "100 calls a day, so 100 ambulances."
+
+  tq_guesstimates_much_cinema_earn_saturday:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "structuring the estimate"
+    q: "How much does a cinema earn on a Saturday?"
+    a: "About 5 lakh rupees for one with four screens. Four screens with 200 seats and five shows make 4,000 seats. On a Saturday, 60 percent are sold, 2,400 tickets at 150 rupees, 3.6 lakh. Half the visitors spend 120 on snacks, another 1.4 lakh. Snacks bring less revenue but more profit."
+    k: ["!Works out seats for the day", "Uses a share of seats sold", "Adds the snacks"]
+    h: ["How many seats are there in a day?"]
+    fu: ["What would a Tuesday look like?"]
+    m: "Every seat is sold, so 6 lakh from tickets."
+
+  tq_guesstimates_estimate_many_people_new:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "stating assumptions"
+    q: "You estimate how many people a new bus line would carry. Which assumption would you check first?"
+    a: "What share of the people near the stops would really use it, because it can be 2 percent or 15, and everything is multiplied by it. How many live there can be looked up. For the share, I'd look at a similar line in the same city, or count people at the shared autos on that road."
+    k: ["!Names the share who'd use it", "Says that the population can be looked up", "Checks it with a similar line or a count"]
+    h: ["Which of your numbers has the widest range?"]
+    fu: ["How would the fare change this share?"]
+    m: "The number of stops, as it's easy to count."
+
+  tq_guesstimates_someone_estimates_person_walks:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "sanity checks"
+    q: "Someone estimates that a person walks 40 kilometres on a normal day. How do you test that in your head?"
+    a: "At 5 kilometres an hour, that's 8 hours of walking without a pause. Nobody with an office job does it. A step is about 70 centimetres, so it would be 57,000 steps, and phones show 5,000 to 8,000 for most people. Two checks, one through time and one through steps, both say it's ten times too high."
+    k: ["!Turns it into hours of walking", "Turns it into steps", "Concludes that it's about ten times too high"]
+    h: ["How long would you need to walk 40 kilometres?"]
+    fu: ["For which jobs could it be true?"]
+    m: "Possible, if the person is fit."
+
+  tq_guesstimates_many_wheelers_sold_india:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "top-down versus bottom-up"
+    q: "How many two-wheelers are sold in India in a year? Do it from the demand side and check it from the supply side."
+    a: "Demand: 300 million households, half with a two-wheeler, kept for 10 years, so 15 million a year, plus new owners. Supply: four large makers with 4 to 6 million each make about 18 million. The two are close, so 15 to 20 million looks right. If they were far apart, I'd check how long people keep them."
+    k: ["!Uses households and years of use", "Adds up the large makers", "Compares both and gives a range"]
+    h: ["How long does a family keep a scooter?"]
+    fu: ["What would electric scooters change in this estimate?"]
+    m: "Demand and supply always give the same number."
+
+  tq_guesstimates_many_trees_need_paper:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many trees do you need for the paper of all newspapers in a city in a year?"
+    a: "About 60,000, for 300,000 papers a day. A paper weighs about 100 grams, so 30 tonnes a day and 11,000 a year. A tonne of newsprint takes about 12 trees, 130,000 in all, and with half of it recycled fibre, 65,000. The weight of a paper and the trees a tonne are the numbers I'd look up."
+    k: ["!Goes from papers to tonnes", "Uses trees for each tonne", "Allows for recycled paper"]
+    h: ["How heavy is a newspaper?"]
+    fu: ["How does it change if half the readers go online?"]
+    m: "One tree for each paper."
+
+  tq_guesstimates_many_solar_panels_college:
+    c: [guesstimates]
+    d: hard
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many solar panels would your college need to cover its own electricity?"
+    a: "Around 2,000. Suppose it uses 3,000 kilowatt-hours a day. A panel of 400 watts gets about 4.5 hours of full sun, 1.8 kilowatt-hours, less losses 1.5. 3,000 over 1.5 is 2,000; quiet weekends lower the need a little. At 2 square metres each, that's 4,000 square metres, so I'd check the roof."
+    k: ["!Estimates the daily use", "Works out what one panel gives in a day", "Checks if the roof is large enough"]
+    h: ["How many hours of full sun does a panel get in a day?"]
+    fu: ["What do you do at night?"]
+    m: "One panel for each room."
+
+  tq_guesstimates_estimated_million_customers_new:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "sanity checks"
+    q: "You estimated 2 million customers for a new app in the first year. How do you check that it isn't a dream?"
+    a: "I look at what it needs. 2 million a year are 5,500 new ones every day. If 2 in 100 who see an advert install it, 275,000 have to see it each day. Then I compare it with known apps: how long did they need for 2 million? If only the most famous did it in a year, my figure is too high."
+    k: ["!Turns it into new customers a day", "Works out how many must see it", "Compares it with known apps"]
+    h: ["How many people have to join every day?"]
+    fu: ["What would be a careful first-year goal?"]
+    m: "2 million is little for a country of 1.4 billion."
+
+  tq_guesstimates_many_times_heart_beat:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many times does your heart beat in a lifetime?"
+    a: "About 3 billion. 70 beats a minute are 4,200 an hour, about 100,000 a day and 37 million a year. Times 80 years that's roughly 3 billion. Going step by step from a minute to a day to a year keeps the zeros in order. Exercise and sleep more or less cancel out."
+    k: ["!Starts at 70 a minute", "Goes up through day and year", "Gets about 3 billion"]
+    h: ["How many beats are there in a day?"]
+    fu: ["How many breaths is it, at 15 a minute?"]
+    m: "70 beats times 80 years times 365."
+
+  tq_guesstimates_many_bricks_room_house:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many bricks does a two-room house need?"
+    a: "About 8,000 to 10,000. The walls: a house of 8 by 5 metres with one inner wall has 31 metres of wall, 3 metres high, 93 square metres; without doors and windows about 80. A wall one brick thick takes about 100 to 120 bricks a square metre, which makes 8,000 to nearly 10,000. A second floor or a boundary wall can double it."
+    k: ["!Works out the length and area of the walls", "Takes off doors and windows", "Multiplies by bricks for each square metre"]
+    h: ["How many bricks are there in one square metre of wall?"]
+    fu: ["How would hollow blocks change it?"]
+    m: "One brick for each 10 centimetres of the outline."
+
+  tq_guesstimates_estimate_many_engineers_food:
+    c: [guesstimates]
+    d: hard
+    t: scenario
+    f: "top-down versus bottom-up"
+    q: "Estimate how many engineers a food delivery app employs. Which way do you go?"
+    a: "From the bottom: list the teams, such as customer app, restaurant app, riders, payments, search, maps, data and platform, perhaps 25 teams of 8, so 200, and double it for testing and operations. From the top: revenue of 7,000 crore, 5 percent for engineers, 350 crore, at 30 lakh each about 1,200. A factor of three between them tells me to check the share of revenue."
+    k: ["!Counts teams from the bottom", "Uses cost against revenue from the top", "Explains the gap and checks an assumption"]
+    h: ["Which teams does such an app need?"]
+    fu: ["Which of the two would you defend, and why?"]
+    m: "Orders a day divided by orders for each engineer."
+
+  tq_guesstimates_estimate_number_gyms_city:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "stating assumptions"
+    q: "In an estimate for the number of gyms in a city, you say that 5 percent of people go to one. Where could this number come from?"
+    a: "From people I know: in my class of 60, three or four go. Students go more than older people, so I'd go lower for the whole city, 3 to 4 percent. Then I'd check with the other side: a gym lives on about 300 members, and I see one for every 8,000 people around me, which is 3.75 percent."
+    k: ["!Starts from a group that's known", "Corrects for the difference to the whole city", "Checks it from the other side"]
+    h: ["How many people in your class go to a gym?"]
+    fu: ["How does the figure change in a small town?"]
+    m: "It's a typical number that everyone uses."
+
+  tq_guesstimates_many_times_all_doors:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many times do all the doors in your building open in a day?"
+    a: "For 40 flats, about 1,500. A flat has three people who each go out and come back once or twice, so its front door opens 8 to 10 times, 400 in all. The main door opens for the same trips, another 350. Inside, each flat has four doors used 5 times, 800. The inner doors make up half, and they're easily forgotten."
+    k: ["!Splits doors by type", "Estimates trips for each person", "Notes that inner doors matter"]
+    h: ["Which doors are used the most?"]
+    fu: ["When is the main door busiest?"]
+    m: "One door for each flat, so 40."

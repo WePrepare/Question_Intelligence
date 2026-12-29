@@ -1,0 +1,321 @@
+# =============================================================================
+#  DEEP BANK: Aptitude and reasoning, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: aptitude_verbal
+provenance: generated
+items:
+  tq_quantitative_aptit_workers_earn_rupees_together:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "rates and work"
+    q: "Two workers earn 9,000 rupees together. One worked 5 days and the other 4, at the same daily pay. How do they share it?"
+    a: "5,000 and 4,000. With the same pay for a day, the money follows the days, 5 to 4. Nine working days for 9,000 rupees is 1,000 a day. If one of them worked faster, you'd share by work done and not by days, so I'd check that first."
+    k: ["!Shares by days worked, 5 to 4", "Finds 1,000 a day", "Mentions work done as another basis"]
+    h: ["How many working days were there in all?"]
+    fu: ["What if the first one is twice as fast?"]
+    m: "4,500 each, since they did it together."
+
+  tq_quantitative_aptit_mix_nuts_costs_kilo:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A mix of nuts costs 600 a kilo for cashews and 200 for peanuts. In what ratio do you mix them for 300 a kilo?"
+    a: "1 part cashews to 3 parts peanuts. 300 is 300 below the cashews and 100 above the peanuts, so the parts are in the opposite ratio, 100 to 300. Check: 600 plus three times 200 is 1,200 for 4 kilos, which is 300."
+    k: ["!Compares the distances of 300 and 100", "Turns them round to 1 to 3", "Checks with 1,200 for 4 kilos"]
+    h: ["Is 300 closer to the price of cashews or of peanuts?"]
+    fu: ["What would an equal mix cost?"]
+    m: "2 to 1, because 600 is twice 300."
+
+  tq_quantitative_aptit_password_three_letters_followed:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A password has three letters followed by two digits. How many are there, and what changes if nothing may repeat?"
+    a: "1,757,600 with repeats: 26 cubed is 17,576, times 100. Without repeats, 26 times 25 times 24 is 15,600, times 90, which is 1,404,000. A rule against repeats makes the number smaller, so it doesn't make a random password safer."
+    k: ["!Multiplies 26 cubed by 100", "Uses 26, 25, 24 and 10, 9 without repeats", "Sees that the rule leaves fewer passwords"]
+    h: ["How many choices does each place have?"]
+    fu: ["How much does one more letter add?"]
+    m: "26 times 3 plus 10 times 2 is 98."
+
+  tq_quantitative_aptit_best_deal_price_percent:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "estimation under time pressure"
+    q: "Which is the best deal: 3 for the price of 2, 30 percent off, or a third free in the pack?"
+    a: "3 for 2 costs two thirds, so 33 percent off. 30 percent off is 30. \"A third more free\" gives 4 thirds for the price of 3, which is only 25 percent off. So 3 for 2 is best, if you need three. I turn every offer into the price of one unit."
+    k: ["!Turns each into a price for one unit", "Gets 33, 30 and 25 percent", "Asks if you need that many"]
+    h: ["What do you pay for one piece in each offer?"]
+    fu: ["When is 30 percent off still the better choice?"]
+    m: "A third free is the same as 3 for 2."
+
+  tq_quantitative_aptit_river_ferry_percent_full:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A river ferry is 80 percent full. After 30 people leave, it's 60 percent full. How many people fit on it?"
+    a: "150. The 30 people are the 20 percent between 80 and 60. If 20 percent is 30, the whole is five times that. Before, there were 120 on board, and after, 90, which checks. Always ask what share the known number stands for."
+    k: ["!Sees that 30 people are 20 percent", "Multiplies by five", "Checks with 120 and 90"]
+    h: ["What share of the ferry do the 30 people fill?"]
+    fu: ["How many must leave to get to a third?"]
+    m: "30 is 60 percent, so 50."
+
+  tq_quantitative_aptit_bus_leaves_every_minutes:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "A bus leaves every 12 minutes. You come at a random time. How long do you wait on average, and why does it often feel longer?"
+    a: "6 minutes, half the gap, if they're regular. In real traffic some gaps are 20 minutes and others 4, and you're more likely to arrive in a long gap. So the average wait goes above half the average gap. That's why regular buses matter as much as many of them."
+    k: ["!Half the gap is 6 minutes", "Long gaps catch more people", "Concludes that uneven buses mean a longer wait"]
+    h: ["Into which gap are you more likely to arrive, a short or a long one?"]
+    fu: ["What's the average wait if gaps are 4 and 20 minutes in turn?"]
+    m: "12 minutes, because that's the gap."
+
+  tq_logical_reasoning_four_people_own_red:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "constraint puzzles"
+    q: "Four people own a red, a blue, a green and a white car. Asha's isn't red or blue. Bala's is green. What's Asha's?"
+    a: "White. Asha's is green or white, and Bala already has the green one. Red and blue are left for the other two, and we can't say who has which. I'd state both: what is certain and what isn't."
+    k: ["!Leaves green and white for Asha", "Uses that green is Bala's", "Says that red and blue stay open"]
+    h: ["Which colours are left for Asha after the first clue?"]
+    fu: ["What clue would settle the other two?"]
+    m: "Red, because it's named first."
+
+  tq_logical_reasoning_teacher_says_surprise_test:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "deduction"
+    q: "A teacher says: \"There will be a surprise test next week.\" A student argues that it can't be on Friday, so not on Thursday either, and so on. What's wrong?"
+    a: "The argument seems to rule out each day, and then the test comes on Wednesday and everyone is surprised. The weak point is that the student uses \"it will certainly happen\" and \"I can't know when\" together, and at the end trusts neither. Philosophers still discuss it. Saying where it feels wrong is worth more than a neat answer."
+    k: ["!Follows the argument back from Friday", "Shows that a surprise still happens", "Points to the assumption that doesn't hold up"]
+    h: ["Why could it not be a surprise on Friday?"]
+    fu: ["What if the week had only one day?"]
+    m: "Nothing's wrong, so there can be no test."
+
+  tq_logical_reasoning_people_shake_hands_handshakes:
+    c: [logical_reasoning]
+    d: easy
+    t: scenario
+    f: "sequences and patterns"
+    q: "If 3 people shake hands, there are 3 handshakes, and with 4 there are 6. What do you expect for 5, and how do you know?"
+    a: "10. The fifth person shakes hands with the four who are there, so 6 plus 4. Looking at what one more person adds explains the pattern 1, 3, 6, 10 better than guessing it from the numbers."
+    k: ["!Adds four new handshakes", "Gets 10", "Explains the step by the new person"]
+    h: ["What does the new person add?"]
+    fu: ["How many are there for 10 people?"]
+    m: "9, since it grows by 3 each time."
+
+  tq_logical_reasoning_cut_square_cake_equal:
+    c: [logical_reasoning]
+    d: core
+    t: scenario
+    f: "constraint puzzles"
+    q: "You have to cut a square cake into 8 equal pieces with only three cuts. How?"
+    a: "Two cuts from above in a cross, giving four pieces, then one flat cut through the middle of the height. Each cut doubles the number. The hidden assumption is that all cuts go down from the top; nobody said so. If the icing matters, the pieces aren't equal, which is worth mentioning."
+    k: ["!Makes two cuts in a cross", "Makes the third cut flat, through the height", "Names the assumption that was hiding the solution"]
+    h: ["Who says that you must cut from above?"]
+    fu: ["What is the most pieces that three cuts from above can give?"]
+    m: "It's impossible, because three cuts make at most six pieces."
+
+  tq_logical_reasoning_check_logic_answer_within:
+    c: [logical_reasoning]
+    d: easy
+    t: practical
+    f: "explaining your reasoning aloud"
+    q: "How do you check a logic answer within thirty seconds?"
+    a: "I read the clues once more, one by one, and test each against my final answer, not against my steps. A mistake in a step shows up when a clue fails. Then I ask if another answer would fit as well. If there's no time for both, I test the clue I used least."
+    k: ["!Tests every clue against the answer", "Asks whether a second answer fits", "Doesn't just go over the same steps"]
+    h: ["Which clue did you hardly use?"]
+    fu: ["What does it mean if a clue was never needed?"]
+    m: "Go through the same steps once more."
+
+  tq_logical_reasoning_most_accidents_happen_near:
+    c: [logical_reasoning]
+    d: core
+    t: debugging
+    f: "deduction"
+    q: "\"Most accidents happen near home, so driving far away is safer.\" What's the flaw?"
+    a: "Most driving happens near home, so of course most accidents do too. What matters is the risk for each kilometre, and it may be lower on a motorway or not. The share of accidents alone says nothing. It's the same mistake as calling beds dangerous because most people die in one."
+    k: ["!Most driving is near home", "Asks for the risk for each kilometre", "Gives a similar example"]
+    h: ["Where do you drive most of the time?"]
+    fu: ["Which data would you collect to compare them fairly?"]
+    m: "Nothing, since the statistics are correct."
+
+  tq_logical_reasoning_three_couples_cross_river:
+    c: [logical_reasoning]
+    d: hard
+    t: scenario
+    f: "constraint puzzles"
+    q: "Three couples have to cross a river in a boat for two. No woman may be with other men unless her partner is there. How do you start on a puzzle like this?"
+    a: "I write a state as who is on which side and where the boat is, and list the allowed states. Then I search for a path from the start to the goal, never visiting a state twice. The known solution needs 11 crossings. In computing this is a breadth-first search over states."
+    k: ["!Describes the situation as a state", "Lists allowed moves and avoids repeats", "Sees it as a search from start to goal"]
+    h: ["What do you have to know to describe the situation completely?"]
+    fu: ["How would you check that there's no shorter way?"]
+    m: "Try crossings until everybody is over."
+
+  tq_data_interpretatio_line_chart_gap_march:
+    c: [data_interpretation]
+    d: easy
+    t: scenario
+    f: "reading a chart correctly"
+    q: "A line chart has a gap for March. How do you treat it?"
+    a: "I don't draw a line through it as if nothing had happened. I ask why it's missing: no sales, no data, or a broken system. A zero and a missing value are very different. In the chart I'd leave the gap and write a note, and totals for the year get a note as well."
+    k: ["!Asks why the value is missing", "Tells zero from missing", "Shows the gap openly"]
+    h: ["What if March really was zero?"]
+    fu: ["When may you estimate the missing month?"]
+    m: "Join February and April, since the trend is clear."
+
+  tq_data_interpretatio_country_spends_percent_income:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "comparing rates not totals"
+    q: "Country A spends 4 percent of its income on schools and country B 6. Which one spends more on a pupil?"
+    a: "You can't tell. If A's income for each person is five times B's, 4 percent of it is more than 6 percent of B's. The number of children matters too: B may have twice as many. I'd work out spending for each pupil, corrected for prices."
+    k: ["!Says that the base, the income, differs", "Mentions the number of pupils", "Asks for spending for each pupil"]
+    h: ["What is 4 percent of 50,000 and 6 percent of 10,000?"]
+    fu: ["What would tell you if the money is well spent?"]
+    m: "B, as 6 is more than 4."
+
+  tq_data_interpretatio_find_average_speed_trip:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "sufficiency"
+    q: "To find the average speed of a trip, someone gives you the speed on the way there and the way back. Is that enough?"
+    a: "Yes, if both ways are equally long, and you don't even need the distance. For 60 and 40 it's 48: twice the product over the sum. If the ways differ, you also need the lengths or the times. So I'd ask whether it's the same road."
+    k: ["!Says that it's enough for equal distances", "Gets 48 for 60 and 40", "Asks about the lengths if they differ"]
+    h: ["Does the distance change the result if you try 120 and then 240 kilometres?"]
+    fu: ["Is it enough if you know the times and not the distances?"]
+    m: "No, without the distance you can't say anything."
+
+  tq_data_interpretatio_crime_highest_since_records:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "spotting a misleading figure"
+    q: "\"Crime is at its highest since records began.\" The records began four years ago. How do you read that?"
+    a: "With only four values, one of them has to be the highest, and it says little. The phrase sounds like a hundred years. I'd ask for the four figures and how far apart they are, and whether older data exists from another source or another way of counting."
+    k: ["!Four years are a short record", "Asks for the figures themselves", "Looks for older data"]
+    h: ["How likely is it that the latest of four values is the highest just by chance?"]
+    fu: ["How would you write that headline fairly?"]
+    m: "It's worrying, because it's a record."
+
+  tq_data_interpretatio_dashboard_shows_same_column:
+    c: [data_interpretation]
+    d: core
+    t: scenario
+    f: "reading a chart correctly"
+    q: "Your dashboard shows 1.2k, 980 and 1.1M in the same column. What do you do before you compare them?"
+    a: "Bring them to one unit: 1,200, 980 and 1,100,000. The third is about a thousand times larger, which either is the story or a mistake, such as another currency or a total instead of a daily value. I'd check the source for that row before I show it to anyone."
+    k: ["!Writes them all in one unit", "Sees that one is a thousand times larger", "Checks whether it's a mistake"]
+    h: ["How much is 1.1M written out?"]
+    fu: ["How would you set up the column so that this can't happen?"]
+    m: "Compare the numbers as they stand, as 980 is the largest."
+
+  tq_guesstimates_many_litres_milk_tea:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many litres of milk does a tea stall use in a day?"
+    a: "About 25 litres. A busy stall sells 400 cups. Each cup of 100 millilitres is a bit more than half milk, say 60. 400 times 60 millilitres is 24 litres. A check: that's 48 half-litre packets, which fits the crate you see in the morning."
+    k: ["!Estimates cups a day", "Uses the milk in one cup", "Checks with the packets delivered"]
+    h: ["How much milk is in one small cup?"]
+    fu: ["How would you guess the cups from the rubbish bin?"]
+    m: "One litre for each cup."
+
+  tq_guesstimates_estimate_much_wedding_guests:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "Estimate how much a wedding for 400 guests costs in food."
+    a: "About 3 to 4 lakh rupees. A caterer takes 700 to 900 a plate, and perhaps 90 percent come, 360. 360 times 800 is 2.9 lakh. Add drinks, sweets for guests to take home and about 10 percent for waste. The price of a plate moves the result most, so I'd ask three caterers."
+    k: ["!Uses the price of a plate and the guests who come", "Adds extras and waste", "Names the price of a plate as the key number"]
+    h: ["How many of those invited really come?"]
+    fu: ["How would you cut the bill by a fifth without anyone noticing?"]
+    m: "400 guests at 100 rupees, so 40,000."
+
+  tq_guesstimates_friend_says_his_phone:
+    c: [guesstimates]
+    d: easy
+    t: scenario
+    f: "sanity checks"
+    q: "A friend says that his phone's battery lasts 5 days with normal use. How do you check if that can be right?"
+    a: "A battery holds about 5,000 milliamp-hours. Over 120 hours that's 40 on average. Standby takes 10 to 20, and the screen 300 or more. So 40 leaves about 8 hours of screen in 5 days, a bit over an hour and a half a day. Possible for someone who hardly uses it, but not normal use."
+    k: ["!Divides the battery by the hours", "Compares with standby and screen use", "Concludes that it's only light use"]
+    h: ["How much does the screen need in an hour?"]
+    fu: ["What would you measure to be sure?"]
+    m: "It's possible, because batteries have become better."
+
+  tq_guesstimates_many_traffic_lights_city:
+    c: [guesstimates]
+    d: hard
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many traffic lights does a city of 5 million have?"
+    a: "About 1,000 crossings with lights. The city has perhaps 700 square kilometres. In the centre, 150 of them, there's a light about every 500 metres, 4 for each square kilometre, 600. Outside it's fewer, less than one, about 400. Counting single lamps, it's 8 to 12 at each crossing. So I'd ask what's meant."
+    k: ["!Splits the city into centre and outskirts", "Uses crossings for each square kilometre", "Asks if crossings or lamps are meant"]
+    h: ["How far apart are the lights near your home?"]
+    fu: ["How would you check it with a map?"]
+    m: "One for every 1,000 people, so 5,000."
+
+  tq_guesstimates_many_pencils_school_year:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "structuring the estimate"
+    q: "How many pencils are used in your school in a year?"
+    a: "About 5,000 for 1,000 pupils. The younger half writes in pencil and uses one a month over ten months, 5,000. The older half mostly has pens and uses one or two a year, another 750. Pencils that get lost may double it, and in primary school they often do, so I'd say 5,000 to 10,000."
+    k: ["!Splits pupils by age", "Uses pencils a month for each group", "Allows for lost ones"]
+    h: ["Who still writes with a pencil every day?"]
+    fu: ["How would you check it at the school shop?"]
+    m: "One for each pupil, 1,000."
+
+  tq_guesstimates_make_assumption_sound_sensible:
+    c: [guesstimates]
+    d: easy
+    t: practical
+    f: "stating assumptions"
+    q: "How do you make an assumption sound sensible and not made up?"
+    a: "Tie it to something you've seen: \"Our bus stop has about 20 people every ten minutes in the morning.\" Then say how far it may be off. An assumption with a reason invites a better number, while a bare one invites doubt. Two short sentences are enough."
+    k: ["!Ties it to something observed", "Says how far it may be off", "Keeps it short"]
+    h: ["Where have you seen something like it?"]
+    fu: ["What would you say if you've never seen anything similar?"]
+    m: "Say it firmly, and nobody will ask."
+
+  tq_guesstimates_estimate_new_library_visitors:
+    c: [guesstimates]
+    d: core
+    t: scenario
+    f: "sanity checks"
+    q: "Your estimate for a new library is 200 visitors a day. The city says 2,000. How do you find out who's closer?"
+    a: "I compare with what 2,000 means: open for ten hours, that's 200 an hour, one every 18 seconds through the door. Then I look at an existing library of the same size. If it has 300 a day, my figure is nearer. I'd also ask what they count, as events and school classes may be included."
+    k: ["!Turns 2,000 into people an hour", "Compares with a similar library", "Asks what is being counted"]
+    h: ["How many people come through the door in a minute?"]
+    fu: ["Why might a city want a high figure?"]
+    m: "The city, as it has official numbers."
+
+  tq_guesstimates_estimate_long_takes_empty:
+    c: [guesstimates]
+    d: core
+    t: optimisation
+    f: "structuring the estimate"
+    q: "How would you estimate how long it takes to empty a swimming pool with a garden hose?"
+    a: "A pool of 25 by 10 metres and 1.5 deep holds 375 cubic metres, 375,000 litres. A hose carries about 20 litres a minute, so 18,750 minutes, 13 days. If someone needs it in a day, 13 hoses or a pump with 260 litres a minute do it. Volume over flow works for any tank."
+    k: ["!Works out the volume in litres", "Divides by the flow of a hose", "Gets about 13 days"]
+    h: ["How many litres are in a cubic metre?"]
+    fu: ["What slows it down as the pool gets emptier?"]
+    m: "An afternoon, if the pressure is good."

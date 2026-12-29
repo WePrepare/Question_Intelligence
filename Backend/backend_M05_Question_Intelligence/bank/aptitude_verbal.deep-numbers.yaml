@@ -1,0 +1,885 @@
+# =============================================================================
+#  DEEP BANK: Aptitude and reasoning, numbers (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: aptitude_verbal
+provenance: generated
+items:
+  tq_quantitative_aptit_percent_say_got_without:
+    c: [quantitative_aptitude]
+    d: intro
+    t: conceptual
+    f: "percentages and ratios"
+    q: "What is 35 percent of 240? Say how you got there without writing anything down."
+    a: "It is 84. Ten percent of 240 is 24, so thirty percent is 72. Five percent is half of ten percent, which is 12. Adding 72 and 12 gives 84. Breaking a percentage into tens and fives is quicker than multiplying by 0.35 in your head."
+    k: ["!Finds ten percent first, which is 24", "Builds thirty percent and five percent from it", "Adds 72 and 12 to get 84"]
+    h: ["What is ten percent of 240?"]
+    fu: ["How would you find 17.5 percent of 240 the same way?"]
+    m: "You have to multiply by 0.35 to get it exactly."
+
+  tq_quantitative_aptit_shirt_costs_rupees_after:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "percentages and ratios"
+    q: "A shirt costs 800 rupees after a 20 percent discount. What was the original price?"
+    a: "1,000 rupees. After a 20 percent discount you pay 80 percent of the original, so 800 is 80 percent. Divide 800 by 0.8 to get 1,000. Adding 20 percent back to 800 gives 960, which is wrong because the discount was taken on the larger original price."
+    k: ["!Says 800 is 80 percent of the original", "Divides by 0.8 to get 1,000", "Explains why adding 20 percent to 800 is wrong"]
+    h: ["What percentage of the original price is being paid?"]
+    fu: ["What was the original price if 800 is what is left after a 36 percent discount?"]
+    m: "Add 20 percent to 800 and you get the original price."
+
+  tq_quantitative_aptit_shop_raises_price_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A shop raises a price by 25 percent. By what percentage must it now cut the price to get back to the start?"
+    a: "20 percent. Take 100: it becomes 125. To come back you must remove 25 out of 125, and that is one fifth, or 20 percent. The cut is smaller than the rise because it is taken from a larger number."
+    k: ["!Uses 100 becoming 125", "Takes 25 as a share of 125", "Gets 20 percent and says why it is smaller than 25"]
+    h: ["What fraction of 125 is 25?"]
+    fu: ["What cut undoes a rise of 50 percent?"]
+    m: "A cut of 25 percent undoes a rise of 25 percent."
+
+  tq_quantitative_aptit_shop_offers_percent_off:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A shop offers 30 percent off and then a further 20 percent off at the till. Is that the same as half price?"
+    a: "No, it is 44 percent off. After the first discount you pay 70 percent, and the second leaves 80 percent of that, which is 56 percent of the original. So you save 44 percent. Discounts taken one after another multiply; they don't add up, because the second one applies to an already smaller price."
+    k: ["!Multiplies 0.7 by 0.8 to get 0.56", "States a total discount of 44 percent", "Says successive discounts multiply and don't add"]
+    h: ["What percentage of the price do you still pay after each step?"]
+    fu: ["Does it matter which of the two discounts is taken first?"]
+    m: "30 percent and 20 percent make 50 percent off."
+
+  tq_quantitative_aptit_three_friends_split_rupees:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "percentages and ratios"
+    q: "Three friends split 7,200 rupees in the ratio 2 to 3 to 4. How much does each one get?"
+    a: "1,600, 2,400 and 3,200 rupees. The ratio has 2 plus 3 plus 4, so 9 parts in total. One part is 7,200 divided by 9, which is 800. Multiply 800 by 2, 3 and 4. As a check, the three amounts add up to 7,200."
+    k: ["!Adds the ratio to get 9 parts", "Finds that one part is 800", "Multiplies out and checks the total"]
+    h: ["How many equal parts are there altogether?"]
+    fu: ["If the largest share is 5,000 rupees with the same ratio, what was the total?"]
+    m: "Divide 7,200 by 3 first, then adjust by the ratio."
+
+  tq_quantitative_aptit_ratio_boys_girls_class:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "The ratio of boys to girls in a class is 3 to 2. Six girls join and it becomes 1 to 1. How many boys are there?"
+    a: "18 boys. Call the numbers 3x and 2x. After six girls join, the girls are 2x plus 6, and that equals 3x, so x is 6. That gives 18 boys and 12 girls, and with six more girls it is 18 each, which checks."
+    k: ["!Writes the numbers as 3x and 2x", "Sets 2x plus 6 equal to 3x", "Gets 18 boys and checks the result"]
+    h: ["What does \"3 to 2\" let you write for the two numbers?"]
+    fu: ["How many girls would have to join to make it 3 to 4?"]
+    m: "The class must have five students, because 3 plus 2 is 5."
+
+  tq_quantitative_aptit_litre_mixture_percent_milk:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A 40-litre mixture is 25 percent milk and the rest water. How much milk must you add to make it half milk?"
+    a: "20 litres. There are 10 litres of milk and 30 of water. Adding milk leaves the water at 30, and for a half-and-half mixture the milk must be 30 too, so you add 20. The total becomes 60 litres with 30 of each. Following the part that doesn't change is the shortcut."
+    k: ["!Works out 10 litres of milk and 30 of water", "Notes that the water stays at 30", "Adds 20 litres to match it"]
+    h: ["Which of the two amounts doesn't change?"]
+    fu: ["How much water would you add instead to bring it down to 20 percent milk?"]
+    m: "Add 25 percent of 40, which is 10 litres."
+
+  tq_quantitative_aptit_mix_percent_sugar_solution:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "You mix a 20 percent sugar solution with a 50 percent one to get 30 litres at 30 percent. How much of each do you need?"
+    a: "20 litres of the weaker and 10 of the stronger. The target, 30, is 10 away from 20 and 20 away from 50, so the amounts are in the opposite ratio, 20 to 10, or 2 to 1. Splitting 30 litres gives 20 and 10. Check: 4 plus 5 is 9 litres of sugar, and 9 out of 30 is 30 percent."
+    k: ["!Compares the distances of 10 and 20 from the target", "Uses them in the opposite ratio, 2 to 1", "Checks that 9 litres of sugar in 30 is 30 percent"]
+    h: ["Which of the two solutions is closer to the target strength?"]
+    fu: ["Could you ever reach 55 percent by mixing these two?"]
+    m: "Use equal amounts, because 30 lies between 20 and 50."
+
+  tq_quantitative_aptit_difference_between_rise_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: conceptual
+    f: "percentages and ratios"
+    q: "What is the difference between a rise of 5 percent and a rise of 5 percentage points? Use an interest rate as the example."
+    a: "If a rate of 10 percent rises by 5 percentage points, it becomes 15 percent. If it rises by 5 percent, it grows by 5 percent of itself and becomes 10.5 percent. Points are the plain difference between two percentages, while percent is relative to where you started. News reports mix them up often."
+    k: ["!Percentage points are the plain difference", "Percent is relative to the starting value", "Gives 15 against 10.5 for a start of 10"]
+    h: ["What is 5 percent of 10 percent?"]
+    fu: ["How would you describe a party's support going from 40 to 44 percent, both ways?"]
+    m: "They mean the same, because both are percentages."
+
+  tq_quantitative_aptit_town_population_grows_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A town's population grows by 10 percent a year. By how much has it grown after three years?"
+    a: "By 33.1 percent. Each year multiplies the population by 1.1, so three years give 1.1 cubed, which is 1.331. The extra 3.1 beyond 30 percent is growth on the growth of earlier years. The same idea explains compound interest."
+    k: ["!Multiplies by 1.1 for each year", "Gets 1.331 for three years", "Explains the extra as growth on growth"]
+    h: ["What do you multiply by for one year of growth?"]
+    fu: ["About how many years does it take to double at this rate?"]
+    m: "Three years at 10 percent is 30 percent."
+
+  tq_quantitative_aptit_long_money_take_double:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "How long does money take to double at 8 percent compound interest? Give the shortcut and say why it works."
+    a: "About nine years. The rule of 72 says to divide 72 by the rate, and 72 over 8 is 9. It works because doubling needs growth of about 0.69 in logarithms, each year adds roughly the rate, and 72 is used in place of 69 as it corrects for normal rates and divides easily. The exact answer is just over nine years."
+    k: ["!Uses the rule of 72 to get about nine years", "Knows that it is an approximation", "Links it to the logarithm of two or to repeated growth"]
+    h: ["What do you get if you divide 72 by the rate?"]
+    fu: ["How long would it take with simple interest at 8 percent?"]
+    m: "100 divided by 8, so twelve and a half years."
+
+  tq_quantitative_aptit_salary_rupees_rises_percent:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "percentages and ratios"
+    q: "A salary of 50,000 rupees rises by 10 percent and tax takes 20 percent of the new salary. What is the take-home pay?"
+    a: "44,000 rupees. The rise makes it 55,000. Tax takes a fifth of that, which is 11,000, and leaves 44,000. In one step, 50,000 times 1.1 times 0.8 is 50,000 times 0.88. So the person takes home 88 percent of the old gross salary."
+    k: ["!Raises 50,000 to 55,000", "Takes 20 percent of the new figure", "Gets 44,000, or a factor of 0.88"]
+    h: ["What is a fifth of the new salary?"]
+    fu: ["What rise would keep the take-home pay at exactly 50,000 rupees?"]
+    m: "Up 10 and down 20 is minus 10 percent, so 45,000."
+
+  tq_quantitative_aptit_trader_marks_goods_percent:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A trader marks goods 40 percent above cost and then gives a 25 percent discount. Does the trader make a profit?"
+    a: "Yes, 5 percent. With a cost of 100, the marked price is 140. A quarter off removes 35, so it sells at 105. The profit is 5 on a cost of 100. The discount is taken on the marked price, not on the cost, and that is why it isn't simply 40 minus 25."
+    k: ["!Starts with a cost of 100 and marks it at 140", "Takes a quarter of 140, which is 35", "Gets a profit of 5 percent on cost"]
+    h: ["What is a quarter of 140?"]
+    fu: ["What is the largest discount that still avoids a loss?"]
+    m: "40 minus 25 is a profit of 15 percent."
+
+  tq_quantitative_aptit_dealer_sells_phones_rupees:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "A dealer sells two phones at 9,900 rupees each, one at a 10 percent gain and the other at a 10 percent loss. Overall, is it a gain or a loss?"
+    a: "A loss of 200 rupees, or 1 percent. The first cost 9,900 over 1.1, which is 9,000. The second cost 9,900 over 0.9, which is 11,000. Together they cost 20,000 and sold for 19,800. The loss is taken on the more expensive phone, so it always outweighs the gain when the selling prices are equal."
+    k: ["!Works back to costs of 9,000 and 11,000", "Compares 20,000 with 19,800", "States a loss of 1 percent and the reason"]
+    h: ["What did the phone sold at a gain cost?"]
+    fu: ["What would the loss be with 20 percent each way?"]
+    m: "A 10 percent gain and a 10 percent loss cancel out."
+
+  tq_quantitative_aptit_exam_need_percent_pass:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "In an exam you need 40 percent to pass. A student scores 178 and fails by 22 marks. What is the maximum mark?"
+    a: "500. The pass mark is 178 plus 22, which is 200, and that is 40 percent of the total. Divide 200 by 0.4 and you get 500. The first step is to find what the percentage is a percentage of."
+    k: ["!Adds 178 and 22 to get the pass mark", "Says that 200 is 40 percent", "Divides to get 500"]
+    h: ["What was the pass mark?"]
+    fu: ["What percentage did the student score?"]
+    m: "40 percent of the total is 178."
+
+  tq_quantitative_aptit_water_makes_percent_kilos:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "Water makes up 90 percent of 100 kilos of grapes. They dry until water is 80 percent. How much do they weigh now?"
+    a: "50 kilos. The dry part weighs 10 kilos and doesn't change. After drying, it is 20 percent of the weight, so the total is 10 divided by 0.2, which is 50. It feels surprising because ten points less water halves the weight, but half of everything was water that had to go."
+    k: ["!Finds the 10 kilos that aren't water", "Says these are now 20 percent", "Gets a new weight of 50 kilos"]
+    h: ["What part of the grapes doesn't change as they dry?"]
+    fu: ["What do they weigh when water falls to 50 percent?"]
+    m: "Ten percent of the water has gone, so 90 kilos."
+
+  tq_quantitative_aptit_fuel_becomes_percent_dearer:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "percentages and ratios"
+    q: "Fuel becomes 25 percent dearer. By how much must a driver cut consumption to spend the same as before?"
+    a: "By 20 percent. Spending is price times quantity. If the price is multiplied by 1.25, the quantity must be multiplied by 1 over 1.25, which is 0.8. So the driver uses 20 percent less. For a price that rises by a quarter, consumption falls by a fifth."
+    k: ["!Says that spending is price times quantity", "Inverts 1.25 to get 0.8", "States a cut of 20 percent"]
+    h: ["If price times quantity stays the same, what happens to quantity?"]
+    fu: ["What cut is needed if the price rises by a third?"]
+    m: "Cut it by 25 percent to match the rise."
+
+  tq_quantitative_aptit_percent_taller_percent_shorter:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "A is 20 percent taller than B. Is B 20 percent shorter than A?"
+    a: "No, about 16.7 percent. If B is 100, A is 120. The difference is 20, but compared with A it's 20 out of 120, a sixth. Every \"percent more\" or \"percent less\" has its own base, and here the base changed from B to A."
+    k: ["!Uses 100 and 120", "Takes 20 out of 120", "Says that the base changed"]
+    h: ["What do you compare the 20 with when you talk about B?"]
+    fu: ["If A is 50 percent taller than B, how much shorter is B?"]
+    m: "Yes, because the gap between them is the same."
+
+  tq_quantitative_aptit_numbers_ratio_add_both:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "Two numbers are in the ratio 5 to 8. If you add 9 to both, the ratio becomes 8 to 11. What are they?"
+    a: "15 and 24. Write them as 5x and 8x. Then 5x plus 9 over 8x plus 9 is 8 over 11. Cross-multiplying gives 55x plus 99 equal to 64x plus 72, so 9x is 27 and x is 3. Check: 24 over 33 is 8 over 11."
+    k: ["!Writes them as 5x and 8x", "Cross-multiplies to find that x is 3", "Checks that 24 over 33 is 8 over 11"]
+    h: ["How can you write two numbers in the ratio 5 to 8 with one unknown?"]
+    fu: ["Does adding the same number always bring a ratio closer to 1?"]
+    m: "Add 9 to each side of the ratio to get 14 to 17."
+
+  tq_quantitative_aptit_percent_find_quick_way:
+    c: [quantitative_aptitude]
+    d: hard
+    t: optimisation
+    f: "percentages and ratios"
+    q: "What is 48 percent of 25? Find the quick way, and say when the trick helps."
+    a: "12. A percentage of a number can be swapped: 48 percent of 25 is the same as 25 percent of 48, and a quarter of 48 is 12. It holds because both are 48 times 25 over 100. The trick helps when the second number is an easy percentage such as 10, 20, 25 or 50."
+    k: ["!Swaps it to 25 percent of 48", "Gets 12 as a quarter of 48", "Explains that multiplication works in either order"]
+    h: ["What is 25 percent of 48?"]
+    fu: ["What is 16 percent of 75, done the same way?"]
+    m: "The swap only works when the two numbers are equal."
+
+  tq_quantitative_aptit_car_covers_kilometres_half:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "rates and work"
+    q: "A car covers 150 kilometres in two and a half hours. How long does it need for 210 kilometres at the same speed?"
+    a: "Three and a half hours. The speed is 150 divided by 2.5, which is 60 kilometres an hour. 210 divided by 60 is 3.5. You could also scale it: 210 is 1.4 times 150, and 1.4 times 2.5 is 3.5, which confirms the answer."
+    k: ["!Finds a speed of 60 kilometres an hour", "Divides 210 by 60", "Gets three and a half hours"]
+    h: ["What is the speed in kilometres an hour?"]
+    fu: ["How much time would it save by going 70 kilometres an hour?"]
+    m: "60 kilometres more means one more hour, plus a bit for traffic."
+
+  tq_quantitative_aptit_drive_town_kilometres_hour:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "You drive to a town at 40 kilometres an hour and back at 60. What is your average speed?"
+    a: "48, not 50. Take 120 kilometres each way: three hours going, two coming back, so 240 kilometres in five hours. More time is spent at the slower speed, and it pulls the average down. In general it's twice the product over the sum of the two speeds."
+    k: ["!Divides total distance by total time", "Gets 240 over 5, which is 48", "Explains that more time is spent at the slower speed"]
+    h: ["How long does each leg take if the town is 120 kilometres away?"]
+    fu: ["How fast must you return to average 80 after going out at 40?"]
+    m: "The average of 40 and 60 is 50."
+
+  tq_quantitative_aptit_trains_kilometres_apart_head:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "Two trains 300 kilometres apart head towards each other at 70 and 80 kilometres an hour. When do they meet?"
+    a: "After two hours. The gap closes at 70 plus 80, which is 150 kilometres an hour, and 300 divided by 150 is 2. By then the first has done 140 kilometres and the second 160, which adds up to 300. If they went the same way, you'd subtract the speeds instead."
+    k: ["!Adds the speeds to get 150", "Divides 300 by 150 to get two hours", "Knows to subtract when both go the same way"]
+    h: ["How fast is the distance between them shrinking?"]
+    fu: ["Where do they meet, measured from the first train's start?"]
+    m: "Use the average speed, 75, so four hours."
+
+  tq_quantitative_aptit_metre_train_passes_pole:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A 120-metre train passes a pole in 6 seconds. How long does it take to cross a 280-metre bridge?"
+    a: "20 seconds. Passing the pole means covering its own length, so the speed is 120 over 6, or 20 metres a second. To clear the bridge, it must cover the bridge plus its own length, 400 metres. 400 over 20 is 20 seconds."
+    k: ["!Gets 20 metres a second from the pole", "Adds the train's length to the bridge", "Divides 400 by 20"]
+    h: ["How far does the front travel until the back has left the bridge?"]
+    fu: ["How long is the whole train on the bridge at once?"]
+    m: "Only the bridge counts, so 280 over 20, 14 seconds."
+
+  tq_quantitative_aptit_pipe_fills_tank_hours:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "One pipe fills a tank in 6 hours, and a leak empties it in 12. With both, how long does filling take?"
+    a: "12 hours. In an hour the pipe fills a sixth and the leak removes a twelfth, so a sixth minus a twelfth, which is a twelfth, is gained. The tank fills at a twelfth an hour, so it takes 12 hours. The leak doubles the time because it takes away half of what comes in."
+    k: ["!Turns the times into rates of a sixth and a twelfth", "Subtracts the leak's rate", "Gets a twelfth an hour, so 12 hours"]
+    h: ["How much of the tank is gained in one hour?"]
+    fu: ["What happens if the leak empties the tank in 6 hours?"]
+    m: "6 plus 12 is 18 hours."
+
+  tq_quantitative_aptit_job_days_works_alone:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "A can do a job in 12 days and B in 18. A works alone for 4 days and then B joins. How many days does the job take in total?"
+    a: "8.8 days. A does a twelfth a day, so a third is done after 4 days and two thirds are left. Together they do a twelfth plus an eighteenth, five thirty-sixths a day. Two thirds divided by that is 4.8 days. Adding the first 4 gives 8.8."
+    k: ["!Finds a third done after 4 days", "Adds the rates to get five thirty-sixths", "Gets 4.8 more days, 8.8 in all"]
+    h: ["How much of the job is left when B arrives?"]
+    fu: ["How long would it take if B joined from the first day?"]
+    m: "The average is 15 days, so half of that is seven and a half."
+
+  tq_quantitative_aptit_five_machines_make_parts:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "rates and work"
+    q: "Five machines make 5 parts in 5 minutes. How long do 100 machines need for 100 parts?"
+    a: "5 minutes. Each machine makes one part in 5 minutes. A hundred machines working side by side make a hundred parts in the same 5 minutes. The trap is to follow the pattern of the numbers and say 100."
+    k: ["!Says that one machine makes one part in 5 minutes", "Sees that the machines work side by side", "Answers 5 minutes, not 100"]
+    h: ["How long does one machine need for one part?"]
+    fu: ["How many parts do 10 machines make in an hour?"]
+    m: "100 minutes, because the pattern is the same number three times."
+
+  tq_quantitative_aptit_twelve_workers_finish_wall:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "Twelve workers finish a wall in 10 days. After 4 days, four of them leave. How long do the rest need?"
+    a: "9 more days. The wall needs 120 worker-days. Twelve workers over 4 days use up 48, so 72 are left. Eight workers do 8 a day, and 72 over 8 is 9. This assumes that everyone works at the same speed and that they don't get in each other's way."
+    k: ["!Counts 120 worker-days in total", "Subtracts 48 to leave 72", "Divides by 8 to get 9 days"]
+    h: ["How many days of one person's work does the wall need?"]
+    fu: ["How many workers would you have to add to finish on time instead?"]
+    m: "A third have left, so it takes a third longer."
+
+  tq_quantitative_aptit_boat_goes_kilometres_downstream:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A boat goes 24 kilometres downstream in 2 hours and comes back in 3. How fast is the current?"
+    a: "2 kilometres an hour. Downstream is 12 and upstream is 8 kilometres an hour. The current adds in one direction and takes away in the other, so it's half the difference: 4 over 2 is 2. The boat's own speed is the average, 10."
+    k: ["!Gets speeds of 12 and 8", "Takes half the difference", "Gives 2 for the current and 10 for the boat"]
+    h: ["What does the current do to the speed in each direction?"]
+    fu: ["How long would the trip each way take in still water?"]
+    m: "12 minus 8 is 4, so the current is 4."
+
+  tq_quantitative_aptit_runs_metres_seconds_beats:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "A runs 100 metres in 10 seconds and beats B by 20 metres. By how much should A start behind the line for a tie?"
+    a: "25 metres. B covers 80 metres while A covers 100, so B's speed is 0.8 of A's. For B to run 100 metres takes 12.5 seconds, and in that time A covers 125. So A should start 25 metres back. A start 20 metres back isn't enough, because B is still short when A finishes 120."
+    k: ["!Finds that B runs at 0.8 of A's speed", "Works out 12.5 seconds for B's 100 metres", "Gets 125 metres for A, so 25 back"]
+    h: ["How long does B need for the full 100 metres?"]
+    fu: ["What head start could B have instead for a tie?"]
+    m: "20 metres back, since that was the winning margin."
+
+  tq_quantitative_aptit_clock_loses_minutes_every:
+    c: [quantitative_aptitude]
+    d: intro
+    t: practical
+    f: "rates and work"
+    q: "A clock loses 5 minutes every hour. It's set right at noon. What does it show when the true time is 6 in the evening?"
+    a: "Half past five. Six hours have passed, and it loses 5 minutes in each of them, 30 minutes in total. So it shows 5:30. Be careful with the reverse question: when this clock shows 6, more than six and a half hours have really passed."
+    k: ["!Counts six true hours", "Multiplies by 5 minutes to get 30", "Answers half past five"]
+    h: ["How many true hours have passed?"]
+    fu: ["What is the true time when this clock shows eleven at night?"]
+    m: "It shows half past six, because the error is added."
+
+  tq_quantitative_aptit_many_times_day_hour:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "How many times a day do the hour and minute hands of a clock overlap?"
+    a: "22 times. The minute hand gains a full lap on the hour hand every 12 over 11 hours, about 65 and a half minutes. So they meet 11 times in twelve hours and 22 times in a day. Many people say 24, but between 11 and 1 there's only one meeting, at twelve."
+    k: ["!Uses the minute hand gaining on the hour hand", "Gets 11 meetings in twelve hours", "Answers 22, not 24"]
+    h: ["How often does the minute hand gain one whole lap?"]
+    fu: ["How often are the hands at a right angle in a day?"]
+    m: "Once an hour, so 24 times."
+
+  tq_quantitative_aptit_angle_between_hands_clock:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "What is the angle between the hands of a clock at 3:30?"
+    a: "75 degrees. At half past, the minute hand is on the 6, at 180 degrees. The hour hand has moved halfway from 3 to 4, so it's at 105 degrees. The difference is 75. People often say 90 because they forget that the hour hand moves too."
+    k: ["!Puts the minute hand at 180 degrees", "Puts the hour hand at 105, not 90", "Subtracts to get 75"]
+    h: ["Where exactly is the hour hand at half past three?"]
+    fu: ["At which time shortly after three do the two hands overlap?"]
+    m: "90 degrees, because one points at 3 and the other at 6."
+
+  tq_quantitative_aptit_roll_dice_total_most:
+    c: [quantitative_aptitude]
+    d: easy
+    t: conceptual
+    f: "probability puzzles"
+    q: "You roll two dice. Which total is most likely, and how likely is it?"
+    a: "Seven, with a probability of one in six. There are 36 equally likely pairs, and six of them make seven: 1 and 6, 2 and 5, 3 and 4, and the same the other way round. Totals further from seven have fewer pairs; two and twelve have only one each."
+    k: ["!Counts 36 equally likely pairs", "Lists six pairs that make seven", "Gives six over 36, one sixth"]
+    h: ["How many ways are there to make a seven?"]
+    fu: ["Which is more likely, a total of nine or a total of ten?"]
+    m: "All totals from 2 to 12 are equally likely."
+
+  tq_quantitative_aptit_chance_least_six_four:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "What is the chance of at least one six in four rolls of a die?"
+    a: "About 52 percent. It's easier to find the chance of no six at all: five sixths multiplied by itself four times is about 0.48. One minus that is 0.52. You can't add four times a sixth, because that would count rolls with two sixes twice, and six rolls would then give certainty."
+    k: ["!Works out the chance of no six", "Raises five sixths to the fourth power", "Subtracts from one to get about 52 percent"]
+    h: ["What is the chance that you never see a six?"]
+    fu: ["How many rolls do you need to be 90 percent sure of a six?"]
+    m: "Four times one sixth is 67 percent."
+
+  tq_quantitative_aptit_test_finds_percent_sick:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "A test finds 99 percent of sick people and wrongly flags 1 percent of healthy ones. One person in 1,000 is sick. You test positive. How worried should you be?"
+    a: "Less than it sounds: about a 9 percent chance of being sick. In 100,000 people, 100 are sick and 99 of them test positive. Of the 99,900 healthy ones, 999 test positive as well. So 99 out of 1,098 positives are really sick. The illness is so rare that false alarms outnumber real cases. A second test would settle it."
+    k: ["!Counts real and false positives in a large group", "Finds that false alarms outnumber real cases", "Gets about 9 percent"]
+    h: ["Out of 100,000 people, how many healthy ones test positive?"]
+    fu: ["How does the answer change if one person in 10 is sick?"]
+    m: "The test is 99 percent accurate, so it's 99 percent likely."
+
+  tq_quantitative_aptit_game_show_pick_three:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "In a game show you pick one of three doors. The host, who knows where the prize is, opens another door with nothing behind it. Should you switch?"
+    a: "Yes. Your first choice is right one time in three, and that doesn't change when the host opens a door, because he can always show an empty one. The remaining two thirds sit with the other door. If it's hard to believe, imagine a hundred doors where the host opens 98 empty ones."
+    k: ["!Your first pick is right one time in three", "The host knows, so his choice carries information", "Switching wins two times in three"]
+    h: ["How often is your first pick right?"]
+    fu: ["Would it still help to switch if the host had opened a door at random?"]
+    m: "Two doors are left, so it's fifty-fifty."
+
+  tq_quantitative_aptit_bag_red_blue_balls:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A bag has 3 red and 2 blue balls. You take two without putting any back. What is the chance that both are red?"
+    a: "Three in ten. The first is red with three fifths. Then 2 of the 4 left are red, so one half. Multiply to get three tenths. If you put the first ball back, the chance would be nine twenty-fifths, a little higher, because the draws no longer affect each other."
+    k: ["!Uses three fifths for the first draw", "Uses two quarters for the second", "Multiplies to get three tenths"]
+    h: ["What is left in the bag after a red one is taken?"]
+    fu: ["What is the chance that the two have different colours?"]
+    m: "Three fifths times three fifths."
+
+  tq_quantitative_aptit_family_children_least_girl:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A family has two children and at least one is a girl. What is the chance that both are girls?"
+    a: "One third, if you know only that at least one is a girl. Of the four equally likely orders, boy-boy is ruled out, and one of the three that are left is girl-girl. If you were told that the older one is a girl, it would be one half. The way you learned the fact matters."
+    k: ["!Lists the four equally likely orders", "Rules out boy-boy and leaves three", "Contrasts this with \"the older is a girl\", which gives one half"]
+    h: ["Which of the four orders does the clue rule out?"]
+    fu: ["How does it change if you meet one of the children at random and she is a girl?"]
+    m: "The other child is a girl or a boy, so always one half."
+
+  tq_quantitative_aptit_coin_landed_heads_five:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "probability puzzles"
+    q: "A coin has landed heads five times in a row. What is the chance of heads next?"
+    a: "Still one half, if the coin is fair. The coin has no memory, so earlier tosses don't change the next one. What was unlikely was the whole run of five, which happens once in 32. If the run went on much longer, I'd start to doubt that the coin is fair."
+    k: ["!Says that tosses are independent", "Answers one half", "Separates the chance of the run from the chance of the next toss"]
+    h: ["Does the coin know what happened before?"]
+    fu: ["After how many heads in a row would you suspect the coin?"]
+    m: "Tails is due, so heads is less likely now."
+
+  tq_quantitative_aptit_many_ways_five_people:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "In how many ways can five people sit in a row if two of them insist on sitting together?"
+    a: "48. Treat the two as one block. Then there are four things to arrange, which is 4 factorial, 24. Inside the block the two can swap, so double it to 48. To check: without any rule there are 120 ways, so 72 keep them apart."
+    k: ["!Treats the pair as one block", "Arranges four things in 24 ways", "Doubles it for the order inside the pair"]
+    h: ["What if you tied the two people together?"]
+    fu: ["How many ways are there if the two refuse to sit together?"]
+    m: "5 factorial divided by 2 is 60."
+
+  tq_quantitative_aptit_ten_people_meeting_all:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "probability puzzles"
+    q: "Ten people at a meeting all shake hands with each other once. How many handshakes is that?"
+    a: "45. Each of the ten shakes nine hands, which makes 90, but that counts every handshake twice, once for each person. So 90 over 2 is 45. The same count gives the number of matches in a league where everyone plays everyone once."
+    k: ["!Multiplies 10 by 9", "Halves it because each handshake is counted twice", "Gets 45"]
+    h: ["How many hands does one person shake?"]
+    fu: ["How many people were there if you count 66 handshakes?"]
+    m: "Ten times ten is 100, minus the ten with themselves, so 90."
+
+  tq_quantitative_aptit_choose_team_three_four:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "You choose a team of three from four women and three men. What is the chance that it has at least one man?"
+    a: "31 in 35. There are 35 ways to choose three out of seven. Only four of them have no man, choosing three of the four women. So 31 of 35 have at least one. \"At least one\" is nearly always easier by counting the opposite."
+    k: ["!Counts 35 possible teams", "Counts 4 with only women", "Subtracts to get 31 out of 35"]
+    h: ["How many teams have no man at all?"]
+    fu: ["How many of the teams have exactly one man?"]
+    m: "Three out of seven people are men, so three sevenths."
+
+  tq_quantitative_aptit_game_costs_rupees_roll:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "A game costs 10 rupees. You roll a die and win 30 rupees on a six, 15 on a five and nothing otherwise. Would you play?"
+    a: "Not for the money. On average you get back 30 over 6 plus 15 over 6, which is 7.50 rupees, for the 10 you pay. So you lose 2.50 a game in the long run. You might still win once or twice; the average only shows over many games."
+    k: ["!Weighs each prize by its probability", "Gets an average return of 7.50", "Compares it with the 10 rupees paid"]
+    h: ["What do you win on average in six games?"]
+    fu: ["What prize on a six would make the game fair?"]
+    m: "You can win three times your stake, so it's worth it."
+
+  tq_quantitative_aptit_people_agree_meet_between:
+    c: [quantitative_aptitude]
+    d: hard
+    t: optimisation
+    f: "probability puzzles"
+    q: "Two people agree to meet between noon and one. Each arrives at a random moment and waits 15 minutes. What is the chance that they meet?"
+    a: "Seven in sixteen, about 44 percent. Draw a square with one arrival time on each side. They meet when the two times differ by less than a quarter of an hour, a band along the diagonal. The two corners left over are triangles that together make three quarters squared, or 9 sixteenths. The rest is 7 sixteenths."
+    k: ["!Draws the two arrival times as a square", "Sees that they meet inside a diagonal band", "Subtracts nine sixteenths to get seven sixteenths"]
+    h: ["What would a picture with one arrival time on each axis look like?"]
+    fu: ["How long must they wait to have a 75 percent chance?"]
+    m: "A quarter of an hour each makes half an hour, so one half."
+
+  tq_quantitative_aptit_estimate_times_head_close:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "estimation under time pressure"
+    q: "Estimate 397 times 21 in your head. How close are you?"
+    a: "About 8,337. Take 400 times 21, which is 8,400, then subtract 3 times 21, which is 63. That gives exactly 8,337. If only a rough answer is needed, 400 times 20 is 8,000 and I'd say \"a bit over\", because I rounded the 21 down by 5 percent."
+    k: ["!Rounds 397 to 400", "Corrects by 63", "Knows which way the rough estimate is off"]
+    h: ["What is 400 times 21?"]
+    fu: ["How would you do 603 times 19 the same way?"]
+    m: "Round both numbers and the errors cancel out."
+
+  tq_quantitative_aptit_larger_decide_without_calculator:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "Which is larger, 7 over 12 or 11 over 19? Decide without a calculator."
+    a: "7 over 12, just. Cross-multiply: 7 times 19 is 133 and 11 times 12 is 132, so the first is larger. In decimals they're 0.583 and 0.579. Comparing how far each is above a half also works: one twelfth against one and a half nineteenths."
+    k: ["!Cross-multiplies", "Gets 133 against 132", "Says 7 over 12 is larger"]
+    h: ["What do you get if you multiply each top number by the other bottom number?"]
+    fu: ["Which is larger, 13 over 27 or 12 over 25?"]
+    m: "11 over 19, because both of its numbers are bigger."
+
+  tq_quantitative_aptit_square_root_roughly_say:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "What is the square root of 150, roughly? Say how you'd get one decimal place."
+    a: "About 12.2. Twelve squared is 144, so I'm 6 short. Each extra 0.1 adds about 2.4, because the slope is twice 12. 6 over 24 is 0.25, so 12.25, whose square is 150.06. So 12.2 to one decimal."
+    k: ["!Starts from 12 squared, 144", "Divides the gap of 6 by twice 12", "Gets about 12.25"]
+    h: ["Which whole number has a square just under 150?"]
+    fu: ["What is the square root of 90, estimated the same way?"]
+    m: "Half of 150 is 75, so take a bit less than that."
+
+  tq_quantitative_aptit_quickly_divided_rule_work:
+    c: [quantitative_aptitude]
+    d: easy
+    t: optimisation
+    f: "estimation under time pressure"
+    q: "How can you tell quickly if 4,572 can be divided by 9? Why does the rule work?"
+    a: "Add the digits: 4 plus 5 plus 7 plus 2 is 18, which is divisible by 9, so 4,572 is too. It works because 10, 100 and 1,000 are each one more than a multiple of 9, so every digit leaves itself as the remainder. The same rule works for 3."
+    k: ["!Adds the digits to get 18", "Concludes that it's divisible", "Explains that powers of ten leave a remainder of 1"]
+    h: ["What is left when you divide 100 by 9?"]
+    fu: ["What is the rule for 11?"]
+    m: "Look at the last digit, as you do for 2 and 5."
+
+  tq_quantitative_aptit_last_digit_power:
+    c: [quantitative_aptitude]
+    d: core
+    t: optimisation
+    f: "estimation under time pressure"
+    q: "What is the last digit of 7 to the power of 50?"
+    a: "9. The last digits of the powers of 7 repeat: 7, 9, 3, 1, and then again. The cycle has four steps. 50 divided by 4 leaves 2, so take the second in the cycle, which is 9. Looking for a cycle beats multiplying."
+    k: ["!Finds the cycle 7, 9, 3, 1", "Divides 50 by 4 and takes the remainder 2", "Answers 9"]
+    h: ["What are the last digits of 7, 7 squared, 7 cubed?"]
+    fu: ["What is the last digit of 3 to the power of 100?"]
+    m: "7 times 50 is 350, so it's 0."
+
+  tq_quantitative_aptit_bill_rupees_split_between:
+    c: [quantitative_aptitude]
+    d: easy
+    t: practical
+    f: "estimation under time pressure"
+    q: "A bill of 2,340 rupees is split between 6 people with a 10 percent tip. About how much does each pay?"
+    a: "About 430 rupees; exactly 429. Ten percent of 2,340 is 234, which makes 2,574. Divided by 6 it's 429. For a quick estimate, 2,400 over 6 is 400, plus a tenth is 440, slightly too high because I rounded up."
+    k: ["!Adds the 10 percent tip", "Divides by 6", "Gives about 430 and knows the direction of the rounding"]
+    h: ["What is 2,400 divided by 6?"]
+    fu: ["What if one of them pays double because they ate more?"]
+    m: "2,340 over 6 is 390, and the tip is the restaurant's concern."
+
+  tq_quantitative_aptit_tank_filled_pipe_hours:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A tank is filled by one pipe in 4 hours, by a second in 6 and by a third in 12. How long do all three take?"
+    a: "2 hours. In an hour they fill a quarter, a sixth and a twelfth. In twelfths that's 3 plus 2 plus 1, six twelfths, or a half. So the tank is full in 2 hours. Imagining a tank of 12 litres avoids the fractions: 3, 2 and 1 litres an hour."
+    k: ["!Turns each time into a share of an hour", "Adds them to get a half", "Answers 2 hours"]
+    h: ["What if the tank held 12 litres?"]
+    fu: ["How long does it take if the third pipe drains instead?"]
+    m: "The average is about 7 hours, so a third of that."
+
+  tq_quantitative_aptit_father_three_times_old:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "A father is three times as old as his son. In 12 years he'll be twice as old. How old are they now?"
+    a: "36 and 12. Call the son x and the father 3x. In 12 years, 3x plus 12 is twice x plus 12, so 3x plus 12 equals 2x plus 24, and x is 12. Check: in 12 years they are 48 and 24. The gap of 24 years always stays the same."
+    k: ["!Writes the ages as x and 3x", "Adds 12 to both ages, not only one", "Gets 12 and 36 and checks"]
+    h: ["What stays the same between two people's ages?"]
+    fu: ["When was the father four times as old as his son?"]
+    m: "Three times now and twice later, so the son is 6."
+
+  tq_quantitative_aptit_average_five_numbers_taken:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "The average of five numbers is 18. If one of them is taken out, the average falls to 16. Which number was taken out?"
+    a: "26. Five numbers with an average of 18 add up to 90. Four with an average of 16 add up to 64. The difference is 26. Turning averages into totals makes most questions of this kind easy."
+    k: ["!Turns the averages into totals of 90 and 64", "Subtracts them", "Gets 26"]
+    h: ["What do the five numbers add up to?"]
+    fu: ["What must a sixth number be to lift the average of the five to 20?"]
+    m: "18 minus 16 is 2, so 20."
+
+  tq_quantitative_aptit_cricketer_averages_innings_must:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A cricketer averages 40 over 10 innings. What must they score in the next one to raise the average to 45?"
+    a: "95. Ten innings at 40 make 400 runs. Eleven at 45 make 495. The difference is 95. In other words, 45 for the new innings and 5 more for each of the ten old ones. That's why an average gets harder to move as the innings add up."
+    k: ["!Turns averages into 400 and 495 runs", "Subtracts to get 95", "Sees that each old innings must be lifted by 5"]
+    h: ["How many runs do they need in total after eleven innings?"]
+    fu: ["How much would they need if they had played 50 innings?"]
+    m: "50, so that the average of 40 and 50 is 45."
+
+  tq_quantitative_aptit_class_averages_marks_another:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "One class of 20 averages 60 marks and another of 30 averages 70. What is the average of all students?"
+    a: "66, not 65. The first class has 1,200 marks and the second 2,100, together 3,300. Over 50 students that's 66. The larger class pulls the average towards itself. You may only take the average of two averages when the groups are the same size."
+    k: ["!Weighs each average by the group's size", "Gets 3,300 over 50", "Answers 66 and says why it isn't 65"]
+    h: ["How many marks did each class get in total?"]
+    fu: ["How many students would the first class need for an overall average of 65?"]
+    m: "60 and 70 make 65 on average."
+
+  tq_quantitative_aptit_sum_all_whole_numbers:
+    c: [quantitative_aptitude]
+    d: core
+    t: optimisation
+    f: "estimation under time pressure"
+    q: "What is the sum of all whole numbers from 1 to 200? Give the quick way."
+    a: "20,100. Pair the first and the last: 1 plus 200 is 201, 2 plus 199 is 201, and so on. There are 100 pairs, so 100 times 201. In general it's n times n plus 1, over 2. The same idea adds up any evenly spaced list."
+    k: ["!Pairs the ends to get 201", "Counts 100 pairs", "Gets 20,100"]
+    h: ["What do the first and the last number add up to?"]
+    fu: ["What is the sum of the even numbers from 2 to 200?"]
+    m: "The average is 100, so 200 times 100 is 20,000."
+
+  tq_quantitative_aptit_many_zeros_end_factorial:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "How many zeros are at the end of 100 factorial?"
+    a: "24. A zero needs a 2 and a 5, and there are more than enough twos, so count the fives. 20 numbers up to 100 are multiples of 5, and 4 of them, 25, 50, 75 and 100, hold a second five. That's 24."
+    k: ["!Says that zeros come from pairs of 2 and 5", "Counts 20 multiples of five", "Adds 4 for the multiples of 25"]
+    h: ["What has to be multiplied to make a 10?"]
+    fu: ["How many zeros are at the end of 25 factorial?"]
+    m: "Ten, one for each multiple of 10 up to 100."
+
+  tq_quantitative_aptit_smallest_number_leaves_remainder:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "estimation under time pressure"
+    q: "What is the smallest number that leaves a remainder of 1 when you divide it by 2, 3, 4, 5 and 6?"
+    a: "61, if you leave out 1 itself. Take one away and the number must be divisible by all five. The least common multiple of 2, 3, 4, 5 and 6 is 60. Add the 1 back and you get 61. The next one is 121."
+    k: ["!Subtracts the remainder first", "Finds 60 as the least common multiple", "Adds 1 to get 61"]
+    h: ["What can you say about the number if you take one away?"]
+    fu: ["What if the remainder is always one less than the divisor?"]
+    m: "2 times 3 times 4 times 5 times 6, plus 1."
+
+  tq_quantitative_aptit_lights_flash_every_seconds:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "estimation under time pressure"
+    q: "Lights flash every 6, 8 and 12 seconds, and they've just flashed together. When will they do so again?"
+    a: "After 24 seconds. You need the smallest number that 6, 8 and 12 all divide. Multiples of 12 are 12 and 24; 8 doesn't divide 12, but all three divide 24. So together every 24 seconds, two and a half times a minute."
+    k: ["!Looks for the least common multiple", "Tests multiples of the largest number", "Gets 24 seconds"]
+    h: ["Which multiples of 12 can also be divided by 8?"]
+    fu: ["How often do only the first two flash together?"]
+    m: "6 plus 8 plus 12 is 26 seconds."
+
+  tq_quantitative_aptit_want_cut_floor_centimetres:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "estimation under time pressure"
+    q: "You want to cut a floor of 420 by 360 centimetres into the largest square tiles with nothing left over. How large are they, and how many do you need?"
+    a: "60 centimetres, and 42 tiles. The side must divide both lengths, so take the greatest common divisor of 420 and 360, which is 60. That gives 7 tiles along and 6 across, 42 in all. Larger tiles would have to be cut."
+    k: ["!Uses the greatest common divisor", "Gets a side of 60 centimetres", "Multiplies 7 by 6 to get 42"]
+    h: ["Which lengths divide both 420 and 360?"]
+    fu: ["How many more tiles would you need at 30 centimetres?"]
+    m: "Divide the area by the longest side."
+
+  tq_quantitative_aptit_six_cats_catch_six:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "rates and work"
+    q: "Six cats catch six rats in six minutes. How many cats are needed to catch 100 rats in 50 minutes?"
+    a: "12 cats. One cat needs six minutes for a rat. In 50 minutes a cat could catch 8 and a third rats, and 100 over 8 and a third is 12. If a cat has to finish a whole rat each time, it's 8 in 50 minutes and you need 13. Saying which you assume is part of a good answer."
+    k: ["!Finds that one cat needs six minutes for a rat", "Gets 12 with fractions of a rat", "Mentions that whole rats need 13"]
+    h: ["How long does one cat need for one rat?"]
+    fu: ["How many rats do three cats catch in an hour?"]
+    m: "100 cats, because the numbers always match."
+
+  tq_quantitative_aptit_candles_same_height_burns:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "Two candles have the same height. One burns down in 4 hours and the other in 3. When is one twice as tall as the other?"
+    a: "After 2.4 hours, 2 hours and 24 minutes. After t hours, 1 minus t over 4 is left of the first and 1 minus t over 3 of the second. Set the first equal to twice the second: 1 minus t over 4 equals 2 minus 2t over 3. So 5t over 12 is 1 and t is 2.4."
+    k: ["!Writes what is left of each as a share", "Sets the slower one to twice the other", "Solves to get 2.4 hours"]
+    h: ["What is left of each one after an hour?"]
+    fu: ["When will the first be three times as tall?"]
+    m: "Halfway, after about one and a half hours."
+
+  tq_quantitative_aptit_bottle_cork_cost_rupees:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "A bottle and a cork cost 110 rupees. The bottle costs 100 more than the cork. How much is the cork?"
+    a: "5 rupees. If the cork is x, the bottle is x plus 100, and together 2x plus 100 is 110, so x is 5. The quick answer, 10, fails the check: the bottle would then cost 110 and the total would be 120. Checking a quick answer takes two seconds."
+    k: ["!Writes the bottle as the cork plus 100", "Solves 2x plus 100 equals 110", "Gets 5 and rejects 10"]
+    h: ["What would the total be if the cork cost 10?"]
+    fu: ["What if the bottle cost ten times as much as the cork?"]
+    m: "The cork costs 10 rupees."
+
+  tq_quantitative_aptit_drawer_holds_black_white:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "A drawer holds 10 black and 10 white socks. It's dark. How many must you take to be sure of a pair, and how many for a black pair?"
+    a: "Three for any pair, twelve for a black pair. With two colours, the third sock has to match one of the first two. To be sure of black, plan for bad luck: the first ten could all be white, so you need two more. \"Sure\" means the worst case, not the likely one."
+    k: ["!Three socks for two colours", "Plans for ten white ones first", "Gets twelve for a black pair"]
+    h: ["What's the worst that could happen with the first two?"]
+    fu: ["How many do you need for a pair of each colour?"]
+    m: "Eleven, because more than half guarantees a pair."
+
+  tq_quantitative_aptit_squared_squared_squared_trick:
+    c: [quantitative_aptitude]
+    d: core
+    t: practical
+    f: "estimation under time pressure"
+    q: "What is 15 squared, 25 squared and 85 squared? Is there a trick?"
+    a: "225, 625 and 7,225. For a number that ends in 5, multiply the tens digit by the next number up and write 25 after it. For 85, 8 times 9 is 72, then 25. It works because 10a plus 5 squared is 100 times a times a plus 1, plus 25."
+    k: ["!Gives 225, 625 and 7,225", "Multiplies the tens digit by the next one", "Explains it with 10a plus 5 squared"]
+    h: ["What is 8 times 9?"]
+    fu: ["What is 85 times 95?"]
+    m: "Square each digit and put them side by side."
+
+  tq_quantitative_aptit_company_sales_fell_percent:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "percentages and ratios"
+    q: "A company's sales fell 20 percent one year and rose 20 percent in each of the next two. Where does it stand now?"
+    a: "15.2 percent above the start. 0.8 times 1.2 is 0.96, and times 1.2 again is 1.152. After the first recovery it was still 4 percent short, and only the second year brought it past. Multiply the factors; don't add plus and minus 20."
+    k: ["!Multiplies 0.8 by 1.2 twice", "Gets 1.152", "Notes it was still 4 percent short after one good year"]
+    h: ["What is 0.8 times 1.2?"]
+    fu: ["What single rise would have undone the first fall?"]
+    m: "Minus 20, plus 20, plus 20 makes plus 20 percent."
+
+  tq_quantitative_aptit_map_scale_villages_centimetres:
+    c: [quantitative_aptitude]
+    d: easy
+    t: scenario
+    f: "percentages and ratios"
+    q: "A map has a scale of 1 to 50,000. Two villages are 6 centimetres apart on it. How far is it in reality?"
+    a: "3 kilometres. One centimetre on the map is 50,000 centimetres, which is 500 metres. Six of them are 3,000 metres. That's as the crow flies; the road is usually longer. For areas the scale counts twice, so a square centimetre is a quarter of a square kilometre."
+    k: ["!Turns 50,000 centimetres into 500 metres", "Multiplies by six", "Gets 3 kilometres"]
+    h: ["How many metres is 50,000 centimetres?"]
+    fu: ["How large is a field that covers 2 square centimetres on this map?"]
+    m: "6 times 50,000 is 300,000 metres."
+
+  tq_quantitative_aptit_double_side_square_happens:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "percentages and ratios"
+    q: "You double the side of a square. What happens to its area, and what would happen to a cube's volume?"
+    a: "The area becomes four times as large and the volume eight times. The area depends on the side twice, so 2 times 2, and the volume three times, so 2 times 2 times 2. It's why a pizza of twice the width feeds four times as many people."
+    k: ["!Area grows by the square, four times", "Volume grows by the cube, eight times", "Gives an everyday example"]
+    h: ["How many small squares fit in the large one?"]
+    fu: ["A 30-centimetre pizza costs 200 rupees. What's a fair price for one of 45?"]
+    m: "Both double, because the side has doubled."
+
+  tq_quantitative_aptit_snail_climbs_metres_metre:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "rates and work"
+    q: "A snail climbs 3 metres up a 10-metre well every day and slides back 2 every night. When is it out?"
+    a: "On the eighth day. It gains 1 metre for each full day and night, so after 7 of them it's at 7 metres. On day 8 it climbs 3 more and reaches the top before it can slide back. \"10 days\" forgets that the last climb isn't followed by a slide."
+    k: ["!Gains one metre per day and night", "Is at 7 metres after 7 nights", "Is out during day 8"]
+    h: ["Where is it on the morning of the eighth day?"]
+    fu: ["How long would it take for a well of 20 metres?"]
+    m: "1 metre a day makes 10 days."
+
+  tq_quantitative_aptit_chance_rain_percent_saturday:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "The chance of rain is 40 percent on Saturday and 50 percent on Sunday. What is the chance of a dry weekend, and what are you assuming?"
+    a: "30 percent, if the two days are independent. Dry on Saturday is 60 percent, on Sunday 50, and together 0.6 times 0.5. Weather tends to stay as it is, though, so a dry Saturday makes a dry Sunday more likely, and the real figure is probably higher than 30."
+    k: ["!Multiplies 0.6 by 0.5", "Names independence as the assumption", "Says that real weather isn't independent"]
+    h: ["What is the chance that each single day is dry?"]
+    fu: ["What is the chance that it rains on exactly one of the two days?"]
+    m: "40 plus 50 is 90 percent rain, so 10 percent dry."
+
+  tq_quantitative_aptit_friend_take_turns_tossing:
+    c: [quantitative_aptitude]
+    d: hard
+    t: scenario
+    f: "probability puzzles"
+    q: "You and a friend take turns tossing a coin; the first to get heads wins. You go first. What's your chance?"
+    a: "Two thirds. You win at once with one half. If both of you get tails, chance one quarter, the game starts again. So p is one half plus a quarter of p, which gives p as two thirds. Going first is worth a lot when a game can end at any turn."
+    k: ["!You win at once with one half", "After two tails the game starts again", "Solves p equals a half plus p over 4"]
+    h: ["What does the game look like after both have missed once?"]
+    fu: ["What's the first player's chance with a die, where a six wins?"]
+    m: "The coin is fair, so it's one half each."
+
+  tq_quantitative_aptit_many_different_arrangements_letters:
+    c: [quantitative_aptitude]
+    d: core
+    t: scenario
+    f: "probability puzzles"
+    q: "How many different arrangements do the letters of the word LEVEL have?"
+    a: "30. Five letters could be arranged in 120 ways, but the two Ls look the same, and so do the two Es. So divide by 2 for each pair: 120 over 4. In a word with no repeated letter you'd have the full 120."
+    k: ["!Starts from 5 factorial, 120", "Divides by 2 for each pair of equal letters", "Gets 30"]
+    h: ["How many arrangements look the same when you swap the two Ls?"]
+    fu: ["How many of them start with V?"]
+    m: "5 letters, so 5 times 5 is 25."
