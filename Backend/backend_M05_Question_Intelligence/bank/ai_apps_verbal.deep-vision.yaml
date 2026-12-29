@@ -1,0 +1,753 @@
+# =============================================================================
+#  DEEP BANK: Applied AI: LLMs, NLP and vision, vision (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ai_apps_verbal
+provenance: generated
+items:
+  tq_opencv_shape_colour_photo_pixels:
+    c: [opencv]
+    d: intro
+    t: scenario
+    f: "images as arrays"
+    q: "What is the shape of a colour photo of 1920 by 1080 pixels in OpenCV, and how much memory does it need?"
+    a: "(1080, 1920, 3): rows first, so the height, then the width, then the three colours. Each value takes one byte, 0 to 255, so 1080 x 1920 x 3 is about 6.2 million bytes. As a JPEG file it may be only 500 KB, as it's compressed there. In grey, the shape is just (1080, 1920). A frequent mistake: resize and drawing functions want (width, height), so the other way round."
+    k: ["!(1080, 1920, 3), height first", "About 6.2 MB", "Some functions want width first"]
+    h: ["How do you read the pixel at x = 100, y = 50?"]
+    fu: ["How much memory do 30 such pictures per second need?"]
+    m: "(1920, 1080), as in the name."
+
+  tq_opencv_brighten_photo_adding_numpy:
+    c: [opencv]
+    d: easy
+    t: debugging
+    f: "images as arrays"
+    q: "You brighten a photo by adding 50 to its NumPy array, and bright areas turn dark. Why?"
+    a: "The type is uint8, which only holds 0 to 255, and NumPy wraps around: 230 + 50 = 280 becomes 24. cv2.add cuts off at 255 instead, which is what one wants here. Or convert to a larger type such as float32, calculate, clip with np.clip(…, 0, 255) and convert back. The same when subtracting: 10 - 20 becomes 246. For differences between two pictures use cv2.absdiff."
+    k: ["!uint8 wraps around, 280 becomes 24", "cv2.add saturates", "Or float, clip, convert back"]
+    h: ["What does 10 - 20 give in uint8?"]
+    fu: ["Which function takes the difference of two pictures safely?"]
+    m: "The camera has reached its limit."
+
+  tq_opencv_cut_out_part_picture:
+    c: [opencv]
+    d: core
+    t: scenario
+    f: "images as arrays"
+    q: "You cut out a part of a picture with img[100:200, 50:150], change it, and the original changes too. Why, and when is this useful?"
+    a: "The cut is a view, not a copy: it points to the same memory. That's quick and useful, for instance to blur a face directly in the picture: change the part and it's done. If the original must stay, use .copy(). In the same way drawing functions change the picture passed in, so copy before drawing boxes, or the next step sees the lines as edges."
+    k: ["!Slicing gives a view", "Useful for changing a region", ".copy() keeps the original"]
+    h: ["Which region does this cut take, in x and y?"]
+    fu: ["Why should you copy before drawing?"]
+    m: "OpenCV saves changes automatically."
+
+  tq_opencv_blurring_before_finding_edges:
+    c: [opencv]
+    d: intro
+    t: scenario
+    f: "filtering and edges"
+    q: "What does blurring do before finding edges, and why isn't that a contradiction?"
+    a: "Edges are quick changes in brightness, and noise is just that in small. Without blurring, one finds thousands of tiny false edges. A light Gaussian blur, for example 5 x 5, smooths away the noise, while real, large edges survive. Too strong, and fine lines disappear too. The Canny method has this step built in for this reason, though OpenCV's version leaves it to the user. For spots like salt and pepper the median filter is better, as it keeps edges sharp."
+    k: ["!Noise looks like small edges", "Light Gaussian blur", "Median for salt and pepper"]
+    h: ["What happens with a kernel of 31 x 31?"]
+    fu: ["Why does the median keep edges sharp?"]
+    m: "Blurring makes edges stronger."
+
+  tq_opencv_thresholds_canny_edge_detection:
+    c: [opencv]
+    d: easy
+    t: scenario
+    f: "filtering and edges"
+    q: "How do the two thresholds in Canny edge detection work, and how do you choose them?"
+    a: "Above the upper one it's surely an edge, below the lower one surely not. In between, it counts only if it's connected to a sure one. So weak parts of a real line are kept, and single weak spots go. A ratio of 1 to 2 or 1 to 3 is usual, such as 50 and 150. With changing light, derive them from the picture, for example around the median brightness. Look at the result in several typical pictures, not just in one."
+    k: ["!Above: edge, below: none, between: if connected", "Ratio 1:2 to 1:3", "Adapt to the picture"]
+    h: ["What happens if both are set too low?"]
+    fu: ["Why is one threshold not enough?"]
+    m: "They're the smallest and largest length of an edge."
+
+  tq_opencv_fixed_threshold_separates_writing:
+    c: [opencv]
+    d: core
+    t: debugging
+    f: "filtering and edges"
+    q: "A fixed threshold separates writing from paper well in the scan, but not in phone photos. What do you do?"
+    a: "In the photo the light is uneven: one corner is in shadow, so the paper there is darker than the writing elsewhere. No single value fits. Use adaptive thresholding: for each pixel, the mean of its surroundings, for example 31 x 31, minus a small constant. The block must be larger than a letter's stroke. Or divide the picture by a strongly blurred version of itself, which evens out the light, and then use Otsu, which chooses the value itself."
+    k: ["!Uneven light, no global value fits", "Adaptive threshold by neighbourhood", "Even out the light, then Otsu"]
+    h: ["How large should the block be?"]
+    fu: ["What does Otsu's method do?"]
+    m: "Take the average of all the photos as the threshold."
+
+  tq_opencv_erosion_dilation_opening_closing:
+    c: [opencv]
+    d: core
+    t: scenario
+    f: "filtering and edges"
+    q: "What are erosion and dilation, and what are opening and closing for?"
+    a: "On a black-and-white picture, erosion shrinks white areas by an edge, and dilation makes them grow. Opening is first erosion, then dilation: small white specks disappear, the rest keeps its size. Closing is the reverse: small holes and gaps close, for instance in a broken line. The kernel's size decides what counts as small: 3 x 3 removes single dots. With a long flat kernel one can keep only horizontal lines, handy for tables."
+    k: ["!Erosion shrinks, dilation grows", "Opening removes specks", "Closing fills gaps"]
+    h: ["Which one do you use for letters that have broken apart?"]
+    fu: ["How do you find only the horizontal lines?"]
+    m: "Opening opens the picture file."
+
+  tq_opencv_three_values_hsv:
+    c: [opencv]
+    d: intro
+    t: scenario
+    f: "colour spaces"
+    q: "What are the three values in HSV?"
+    a: "Hue: which colour, as an angle on a circle. Saturation: how strong, from grey to full colour. Value: how bright. So \"red\" is in one number and not spread over three as in RGB, and shadow mainly changes the brightness. In OpenCV hue goes from 0 to 179 instead of 360, so that it fits into one byte; saturation and value from 0 to 255. Green lies at about 60 there and blue at 120."
+    k: ["!Hue, saturation, value", "Colour in one number", "Hue 0 to 179 in OpenCV"]
+    h: ["What's yellow, 60 degrees, in OpenCV?"]
+    fu: ["What does a saturation of 0 mean?"]
+    m: "Three other names for red, green and blue."
+
+  tq_opencv_search_red_hue_between:
+    c: [opencv]
+    d: easy
+    t: debugging
+    f: "colour spaces"
+    q: "You search for red with hue between 0 and 10, and half of the red object is missing. Why?"
+    a: "Red lies where the circle begins and ends: part of it is at 0 to 10, another at 170 to 179. So make two masks and join them with cv2.bitwise_or. Also give a minimum for saturation and brightness, for example 100 and 50, as grey and black have a random hue. With changing light, measure the values on real photos rather than guess, for example with small sliders in a test window."
+    k: ["!Red wraps around the circle", "Two ranges joined", "Minimum saturation and brightness"]
+    h: ["Why do dark pixels have a meaningless hue?"]
+    fu: ["How would you find good limits?"]
+    m: "Red has a hue of exactly 0."
+
+  tq_opencv_work_grey_hsv_lab:
+    c: [opencv]
+    d: core
+    t: scenario
+    f: "colour spaces"
+    q: "When would you work in grey, in HSV or in Lab?"
+    a: "Grey: for shapes, edges and text, when colour doesn't matter; a third of the data. HSV: for finding an object by its colour with simple limits. Lab: when differences in colour should correspond to what people see, for example \"is this paint the same as the sample?\"; there the distance between two colours is meaningful. Lab's L channel is also good for improving contrast without shifting colours (CLAHE). For neural networks one usually stays with RGB, as in training."
+    k: ["!Grey for shape", "HSV for finding a colour", "Lab for perceived differences"]
+    h: ["Why improve contrast only in the L channel?"]
+    fu: ["Which one would you use to compare paint?"]
+    m: "HSV is always best."
+
+  tq_opencv_resize_photo_people_look:
+    c: [opencv]
+    d: intro
+    t: scenario
+    f: "geometric transforms"
+    q: "You resize a photo from 4000 x 3000 to 800 x 800, and people look too thin. What did you do wrong?"
+    a: "The proportions changed: 4 to 3 became 1 to 1, so the width was squeezed more. Keep the ratio: 800 x 600. If a square is needed, for example for a network, add 100 pixels at the top and bottom each (letterbox), or cut out the middle. For making smaller use INTER_AREA, or fine patterns begin to flicker; for enlarging INTER_CUBIC. The same steps must be used in training and in use."
+    k: ["!Aspect ratio lost", "800 x 600 plus padding, or crop", "INTER_AREA for shrinking"]
+    h: ["What are the disadvantages of cropping?"]
+    fu: ["Which interpolation do you use for enlarging?"]
+    m: "The camera has a faulty lens."
+
+  tq_opencv_difference_between_affine_perspective:
+    c: [opencv]
+    d: easy
+    t: scenario
+    f: "geometric transforms"
+    q: "What's the difference between an affine and a perspective transform, and how many points does each need?"
+    a: "Affine: move, turn, scale, shear; parallel lines stay parallel; three pairs of points are enough. Perspective: as when looking at an angle, parallel lines run together; it needs four pairs. So for straightening a sheet photographed from the side, use the four corners and getPerspectiveTransform plus warpPerspective. For turning a scan by 3 degrees, affine is enough. No three of the four points may lie on one line."
+    k: ["!Affine keeps parallels, three points", "Perspective, four points", "Corners of the sheet"]
+    h: ["What happens if the corners are given in a different order?"]
+    fu: ["Which one would you use for a crooked scan?"]
+    m: "Both are the same, one is just quicker."
+
+  tq_opencv_after_rotating_picture_degrees:
+    c: [opencv]
+    d: core
+    t: debugging
+    f: "geometric transforms"
+    q: "After rotating a picture by 45 degrees with OpenCV, its corners are cut off. Why, and how do you fix it?"
+    a: "The result has the same size as before, but a turned rectangle needs more room. New width: w x cos + h x sin; for 100 x 100 at 45 degrees that's about 141. So calculate the new size, shift the middle in the matrix (add half the difference), and pass the size to warpAffine. For steps of 90 degrees use cv2.rotate, which is exact and loses nothing. The filled corners are black by default; choose another colour if this disturbs."
+    k: ["!Output size unchanged", "New size from cos and sin", "Shift the centre"]
+    h: ["How large is the result for 200 x 100 at 90 degrees?"]
+    fu: ["Which colour do the new corners get?"]
+    m: "Rotation always loses information, so it can't be avoided."
+
+  tq_opencv_contour_opencv_find_out:
+    c: [opencv]
+    d: intro
+    t: scenario
+    f: "contours"
+    q: "What is a contour in OpenCV, and what can you find out with it?"
+    a: "The outline of a connected white area in a black-and-white picture, as a list of points. From it: area, length around, surrounding rectangle, centre. So one can count things, sort out ones that are too small, or tell shapes apart: with approxPolyDP, a triangle leaves 3 points, a rectangle 4. findContours wants white objects on a black background, so invert if necessary. The quality depends almost entirely on the threshold before."
+    k: ["!Outline as points", "Area, box, centre, number of corners", "White on black"]
+    h: ["How do you tell a square from a long rectangle?"]
+    fu: ["What happens with black objects on white?"]
+    m: "An edge found by Canny."
+
+  tq_opencv_measure_photo_many_millimetres:
+    c: [opencv]
+    d: core
+    t: scenario
+    f: "contours"
+    q: "How do you measure from a photo how many millimetres wide a part is?"
+    a: "Put something of known size next to it, on the same plane: a coin of 25 mm that's 200 pixels wide gives 8 pixels per mm. The part with 480 pixels is then 60 mm. Take the photo straight from above or correct the perspective, and correct the lens distortion by calibration, especially at the edge. For width use minAreaRect, which turns with the part. State the accuracy: at one or two pixels of error, that's about 0.2 mm."
+    k: ["!Reference object on the same plane", "8 pixels per mm, 60 mm", "From above, correct lens distortion"]
+    h: ["Why must the coin lie on the same plane?"]
+    fu: ["What does minAreaRect do better than boundingRect?"]
+    m: "The file contains the size in millimetres."
+
+  tq_opencv_contour_counter_reports_objects:
+    c: [opencv]
+    d: hard
+    t: debugging
+    f: "contours"
+    q: "Your contour counter reports 340 objects where 12 screws lie on the table. How do you proceed?"
+    a: "Look at the picture after each step, not only at the number. Probably the threshold turned noise and reflections into hundreds of specks. Smooth first, close gaps, open to remove specks, then keep only contours in a sensible range of area. If one screw is counted twice, inner outlines are included: use RETR_EXTERNAL. If two touch, they count as one: distance transform and watershed. Test on 20 photos with a counted truth, so that a change doesn't spoil others."
+    k: ["!Look at each stage", "Filter by area, clean the mask", "RETR_EXTERNAL, separate touching ones"]
+    h: ["How do you choose the limits for the area?"]
+    fu: ["What does RETR_EXTERNAL do?"]
+    m: "Divide the result by a suitable number."
+
+  tq_opencv_classic_image_processing_opencv:
+    c: [opencv]
+    d: hard
+    t: tradeoff
+    f: "contours"
+    q: "Classic image processing with OpenCV or a neural network: when do you choose which?"
+    a: "Classic: when I control camera, light and background, as on a conveyor belt; no training data, runs on small devices, and one can explain each decision. Network: when objects, light and position vary, like people in the street; it needs examples and more computing. Often both: OpenCV straightens and cuts, the network recognises. First try the simple one for a day: with fixed light, a threshold can reach 99.9%."
+    k: ["!Controlled scene: classic", "Varied scenes: network", "Combine them"]
+    h: ["Which one can you explain more easily?"]
+    fu: ["What would you change in the scene instead of the code?"]
+    m: "Neural networks have made OpenCV unnecessary."
+
+  tq_opencv_read_camera_opencv_without:
+    c: [opencv]
+    d: core
+    t: scenario
+    f: "images as arrays"
+    q: "How do you read a camera with OpenCV without delay building up in a live program?"
+    a: "cap.read() gives frames from a buffer: if my processing takes 100 ms and the camera sends 30 per second, I soon see old frames. Read in a thread of its own that always keeps just the newest, and process that. Or lower the camera's rate, or make the picture smaller. Check each time whether read succeeded, and connect again if the camera is gone. Don't write \"frame by frame\" for a file in this way: there no frame may be missed."
+    k: ["!Buffer fills with old frames", "Reader thread keeps the newest", "Check success, reconnect"]
+    h: ["How many frames per second can you process at 100 ms?"]
+    fu: ["Why is a video file different?"]
+    m: "Buy a faster camera."
+
+  tq_opencv_cv2_imread_gives_none:
+    c: [opencv]
+    d: easy
+    t: debugging
+    f: "images as arrays"
+    q: "cv2.imread gives None, and the next line crashes. What are the usual causes?"
+    a: "OpenCV doesn't raise an error if it can't read the file, it returns None. Usually the path is wrong: relative to another folder than thought, a typing mistake, or backslashes on Windows; also special characters in the path, which cause trouble there. Or the format isn't supported, such as HEIC from an iPhone, or the file is damaged. So check for None right after reading and give an error with the full path."
+    k: ["!No exception, just None", "Wrong path, special characters", "Unsupported or damaged file"]
+    h: ["How do you print the full path?"]
+    fu: ["What do you do with HEIC files?"]
+    m: "OpenCV isn't installed properly."
+
+  tq_opencv_convolution_kernel_image_processing:
+    c: [opencv]
+    d: core
+    t: conceptual
+    f: "filtering and edges"
+    q: "What is a convolution with a kernel in image processing? Give an example with numbers."
+    a: "For each pixel, multiply the neighbours by the kernel's numbers and add. With a 3 x 3 kernel of only 1/9 one gets the mean, so a blur: a white dot of 90 on black becomes a patch of 10. With -1, 0, 1 in each row one gets the difference from left to right, so upright edges (that's nearly Sobel). A kernel that adds up to 1 keeps the brightness; one that adds up to 0 shows only changes."
+    k: ["!Weighted sum of neighbours", "1/9: blur", "Sums to 1 keeps brightness, to 0 shows changes"]
+    h: ["What does the kernel do to an even grey area if it adds up to 0?"]
+    fu: ["What happens at the picture's border?"]
+    m: "The picture is folded in half."
+
+  tq_opencv_need_join_three_overlapping:
+    c: [opencv]
+    d: hard
+    t: scenario
+    f: "geometric transforms"
+    q: "You need to join three overlapping photos into a panorama. Which steps does this take?"
+    a: "Find distinctive points in each (ORB or SIFT) and describe them. Match the descriptions between neighbours and keep only clear matches (ratio test). From these calculate the homography with RANSAC, which ignores wrong pairs. Warp the pictures into a common plane, then blend the seams and even out brightness. It works well if one turned on the spot; with near objects and a moved camera, shifts appear. cv2.Stitcher does all this in one call, a good first try."
+    k: ["!Features, matching, RANSAC homography", "Warp and blend", "Trouble with near objects and movement"]
+    h: ["What does RANSAC do with wrong matches?"]
+    fu: ["How much overlap would you ask for?"]
+    m: "Lay the photos next to each other and cut off the edges."
+
+  tq_opencv_hide_faces_photo_automatically:
+    c: [opencv]
+    d: easy
+    t: scenario
+    f: "filtering and edges"
+    q: "How do you hide faces in a photo automatically, and what's the risk?"
+    a: "Find faces with a detector, such as YuNet, which OpenCV can run, enlarge each box by about 20%, and blur strongly or, more safely, fill it with one colour. A light blur can sometimes be partly undone. The risk is the missed face: from the side, with a mask, small in the background. So set the detector rather sensitive, let a person check important pictures, and delete the hidden data, such as a preview picture and the location in the file."
+    k: ["!Detect, enlarge box, fill or blur strongly", "Missed faces are the risk", "Remove metadata too"]
+    h: ["Why is filling safer than blurring?"]
+    fu: ["Would you prefer too many or too few hits here?"]
+    m: "Make the entire photo smaller."
+
+  tq_nlp_fundamentals_tokenising_computer_need:
+    c: [nlp_fundamentals]
+    d: intro
+    t: scenario
+    f: "tokenising text"
+    q: "What is tokenising, and why does a computer need it?"
+    a: "Cutting text into pieces that the model knows from a list, each with a number: \"unhappiness\" may become \"un\", \"happiness\". The model calculates only with these numbers. Whole words would need an endless list and fail with new words; single letters make texts very long. Pieces in between do both. In English a token is about four letters, so 100 words are around 130 tokens. In Hindi or Tamil the same text usually needs more."
+    k: ["!Text into known pieces with numbers", "Subwords between words and letters", "About 0.75 words per token in English"]
+    h: ["Why does the number of tokens matter for the cost?"]
+    fu: ["What happens to a word that isn't in the list?"]
+    m: "Tokens are always whole words."
+
+  tq_nlp_fundamentals_language_models_trouble_counting:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "tokenising text"
+    q: "Why do language models have trouble counting the letters in a word?"
+    a: "They don't see letters: \"strawberry\" arrives as two or three numbers, and what's inside isn't visible directly. It's as if I were asked how many strokes a Chinese character has that I only know by its meaning. The model may have learned the spelling from texts but isn't sure. Remedy: have it spell the word with spaces first, or let it use a small program. The same reason explains mistakes in rhymes, reversed words and long calculations."
+    k: ["!Sees token numbers, not letters", "Spell out first or use a tool", "Same with reversing and arithmetic"]
+    h: ["Why does spelling it out help?"]
+    fu: ["Which other tasks suffer from this?"]
+    m: "Because they can't count at all."
+
+  tq_nlp_fundamentals_text_classifier_well_english:
+    c: [nlp_fundamentals]
+    d: core
+    t: debugging
+    f: "tokenising text"
+    q: "Your text classifier does well in English, but for Tamil messages it's slow and poor. How is the tokeniser involved?"
+    a: "If the tokeniser was mainly built from English text, it cuts Tamil into very small pieces, sometimes single bytes: one word becomes ten tokens. So texts are longer, slower, dearer, and get cut off at the limit; and the model has to put the meaning together from fragments. Measure tokens per word for each language. Remedy: a multilingual model whose tokeniser has seen these languages, or one made for Indian languages. Changing just the tokeniser isn't possible without training again."
+    k: ["!Rare scripts split into tiny pieces", "Longer, truncated, dearer", "Multilingual model"]
+    h: ["How would you measure it?"]
+    fu: ["Why can't you simply exchange the tokeniser?"]
+    m: "Tamil is a more difficult language."
+
+  tq_nlp_fundamentals_idf_give_example:
+    c: [nlp_fundamentals]
+    d: intro
+    t: scenario
+    f: "representing text"
+    q: "What does TF-IDF do? Give an example."
+    a: "It rates how typical a word is for a text: high if it's frequent here and rare elsewhere. \"The\" is in every document, so its weight is close to zero. \"Tyre\" is in 10 of 1,000 documents: log(1000 / 10) is 2 to base ten, and if it occurs 5 times, it weighs 10. So a text becomes a long list of numbers in which the topic stands out. It doesn't know that \"car\" and \"automobile\" mean the same."
+    k: ["!Frequent here, rare elsewhere", "\"The\" counts for nothing", "No knowledge of synonyms"]
+    h: ["What weight does a word get that's in all documents?"]
+    fu: ["What helps with synonyms?"]
+    m: "It counts how often each word occurs."
+
+  tq_nlp_fundamentals_bank_river_bank_money:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "representing text"
+    q: "\"Bank\" by the river and \"bank\" with money: how do word2vec and a transformer deal with it?"
+    a: "word2vec has one vector per word, so \"bank\" gets a mixture of both meanings, whatever the sentence. A transformer calculates the vector anew from the whole sentence, so \"bank\" by the river lands near \"shore\" and the other near \"credit\". That's the great step from static to contextual vectors. Static ones are still small and quick, good enough for simple similarity or on tiny devices."
+    k: ["!Static: one vector, mixed meanings", "Contextual: depends on the sentence", "Static ones are small and fast"]
+    h: ["How would you show this difference with an experiment?"]
+    fu: ["When are static vectors good enough?"]
+    m: "Both store two separate entries for \"bank\"."
+
+  tq_nlp_fundamentals_make_vector_entire_sentence:
+    c: [nlp_fundamentals]
+    d: core
+    t: scenario
+    f: "representing text"
+    q: "How do you make one vector for an entire sentence from a transformer, and what's the usual mistake?"
+    a: "The model gives a vector per token. The average over the real tokens works well; padding must be left out, or short sentences are drawn towards the same point. The usual mistake is to take plain BERT's first token: it wasn't trained for similarity, so nearly all sentences seem alike. Use a model trained for it, such as a Sentence-Transformers one, and pool exactly as its description says. Then normalise and compare by cosine."
+    k: ["!Mean over real tokens", "Plain BERT isn't trained for similarity", "Use a sentence model, normalise"]
+    h: ["Why must padding be left out?"]
+    fu: ["What does normalising change?"]
+    m: "Put all token vectors one after the other."
+
+  tq_nlp_fundamentals_name_five_typical_tasks:
+    c: [nlp_fundamentals]
+    d: intro
+    t: scenario
+    f: "classic NLP tasks"
+    q: "Name five typical tasks in language processing, each with an example."
+    a: "Classification: is this review good or bad? Finding names (NER): \"Dr Rao\" is a person, \"Chennai\" a place. Translation: English to Hindi. Summarising: ten pages into five sentences. Answering questions: from a manual. Also finding similar texts, for duplicates. For each of them, one measures something different: for classes precision and recall, for names whole hits, for summaries people's judgement. A large language model can do all of them, but a small one made for the task is often cheaper."
+    k: ["!Classification, names, translation, summary, answering", "Different metrics", "Small special models can be cheaper"]
+    h: ["Which task is sorting support mails?"]
+    fu: ["How would you measure a summary?"]
+    m: "There is only one: chat."
+
+  tq_nlp_fundamentals_bio_tags_mark_new:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "classic NLP tasks"
+    q: "What are BIO tags, and how do you mark \"New York City\" and \"Rahul\" in a sentence with them?"
+    a: "Each word gets a tag: B for the beginning of a name, I for inside, O for outside. \"Rahul (B-PER) flew (O) to (O) New (B-LOC) York (I-LOC) City (I-LOC)\". So one sees where a name begins and ends, even if two stand side by side. With subword tokens, usually only the first piece gets the tag, and the others are ignored in the loss; forgetting that is a frequent mistake. One counts whole names, not single tags."
+    k: ["!B begins, I inside, O outside", "Separates neighbouring names", "Tag only the first subword"]
+    h: ["How are two place names side by side marked?"]
+    fu: ["Why does one count whole names?"]
+    m: "BIO stands for biological terms."
+
+  tq_nlp_fundamentals_sentiment_model_rates_not:
+    c: [nlp_fundamentals]
+    d: core
+    t: debugging
+    f: "classic NLP tasks"
+    q: "Your sentiment model rates \"not bad at all\" as negative. Why, and what do you do?"
+    a: "A model that counts words sees \"not\" and \"bad\", both negative, and nothing of their order. Pairs of words (bigrams) such as \"not bad\" help a little. A transformer reads the entire sentence and mostly gets it right. Collect such cases as a test group of their own: negation, irony, \"but\" sentences, as in the average they don't stand out. And look at the preparation: lists of stop words often remove \"not\", which turns the meaning round."
+    k: ["!Bag of words ignores order", "Bigrams or a transformer", "Stop word lists remove \"not\""]
+    h: ["What other test groups would you make?"]
+    fu: ["Why is irony so hard?"]
+    m: "The sentence really is negative."
+
+  tq_nlp_fundamentals_should_still_remove_stop:
+    c: [nlp_fundamentals]
+    d: core
+    t: scenario
+    f: "classic NLP tasks"
+    q: "Should you still remove stop words and reduce words to their stem today?"
+    a: "For transformers no: they were trained on complete sentences, and \"not\", \"to\" and endings carry meaning. For TF-IDF with a linear model it can help: a smaller list, less noise; but test it, as \"flight to Delhi\" and \"flight from Delhi\" become the same. For search engines stemming is useful: \"running\" finds \"run\". So it depends on the model, and each step has to prove its worth on the validation data."
+    k: ["!Not for transformers", "Maybe for TF-IDF and search", "Test each step"]
+    h: ["Which stop words would you never remove?"]
+    fu: ["What's the difference between a stem and a lemma?"]
+    m: "Always, otherwise the text isn't clean."
+
+  tq_nlp_fundamentals_perplexity_language_model:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "evaluating language models"
+    q: "What does perplexity tell you about a language model?"
+    a: "How surprised it is by a text: with a perplexity of 20, it's on average as unsure as if it chose among 20 equally likely next tokens. Lower is better. It's calculated from the average loss: exp(3.0) is about 20. Only comparable with the same tokeniser and the same text. And it says little about usefulness: a model may predict well and still give poor answers. So for a product, test the task, not the perplexity."
+    k: ["!Average uncertainty, like choosing among 20", "exp of the loss", "Not usefulness; same tokeniser only"]
+    h: ["What perplexity does a loss of 0 give?"]
+    fu: ["Why aren't two models with different tokenisers comparable?"]
+    m: "It counts how often the model is wrong."
+
+  tq_nlp_fundamentals_translation_model_gets_low:
+    c: [nlp_fundamentals]
+    d: core
+    t: debugging
+    f: "evaluating language models"
+    q: "Your translation model gets a low BLEU score, but native speakers find it good. How is that possible?"
+    a: "BLEU counts matching word groups with a reference translation. \"The film began late\" and \"The movie started late\" share little but mean the same. So a freer or more elegant translation is punished. It's useful for comparing versions of the same system on many sentences, not for a single sentence. Use several references, or measures based on meaning such as COMET, and above all people's judgement on a sample. If people and metric disagree, trust the people."
+    k: ["!Counts word overlap with a reference", "Paraphrases punished", "Meaning-based metrics, human sample"]
+    h: ["When is BLEU useful nevertheless?"]
+    fu: ["How would you have people judge?"]
+    m: "The native speakers are being polite."
+
+  tq_nlp_fundamentals_must_sort_complaints_topics:
+    c: [nlp_fundamentals]
+    d: hard
+    t: scenario
+    f: "classic NLP tasks"
+    q: "You must sort 50,000 complaints into topics that nobody has defined yet. How do you proceed?"
+    a: "Turn each into a sentence vector, reduce the dimensions, and group them (this is what BERTopic does). For each group look at typical examples and frequent words, and give it a name together with the department. Merge and split until there are perhaps 15 useful topics. Then label some hundred by hand and train a classifier for new ones, as groups shift each time. Keep \"other\", and look into it monthly: new problems appear there first."
+    k: ["!Embed, cluster, look at examples", "Name with the department", "Then a classifier, watch \"other\""]
+    h: ["Why not simply cluster again every month?"]
+    fu: ["What does a growing \"other\" group tell you?"]
+    m: "Ask a model for ten topics and assign them."
+
+  tq_nlp_fundamentals_name_finder_trained_news:
+    c: [nlp_fundamentals]
+    d: hard
+    t: debugging
+    f: "classic NLP tasks"
+    q: "Your name finder was trained on news and fails on chat messages. What's different, and what's the cheapest way to improve it?"
+    a: "Chats have no capitals (\"met priya in goa\"), typing mistakes, mixed languages and emojis, while the model relied on capital letters. Cheapest first: lower-case a part of the training data and add typing mistakes. Then label 500 to 1,000 real chat messages, preferably those the model is unsure about, and train further. Measure on chats only. A large language model with examples can pre-label, and people correct. Removing capital letters everywhere would harm on news."
+    k: ["!Missing capitals, typos, mixed language", "Augment, then label uncertain chats", "Test on the target domain"]
+    h: ["How do you find the messages it's unsure about?"]
+    fu: ["How would you deal with two mixed languages?"]
+    m: "More news articles make it more robust."
+
+  tq_nlp_fundamentals_difference_between_encoder_model:
+    c: [nlp_fundamentals]
+    d: core
+    t: conceptual
+    f: "representing text"
+    q: "What is the difference between an encoder model such as BERT and a decoder model such as GPT?"
+    a: "BERT reads the whole sentence at once, looks left and right, and has learned by filling gaps; good for understanding: classifying, finding names, search vectors. GPT reads from left to right and predicts the next token; good for writing. T5 has both parts, as for translation. Large decoder models can solve understanding tasks too, but for millions of short texts a small encoder is far quicker and cheaper: milliseconds on a CPU."
+    k: ["!Encoder: both directions, understanding", "Decoder: next token, writing", "Small encoder is cheap for classification"]
+    h: ["Which one would you use to sort a million mails?"]
+    fu: ["Why can't BERT write texts well?"]
+    m: "BERT is just an older version of GPT."
+
+  tq_nlp_fundamentals_rules_regular_expressions_trained:
+    c: [nlp_fundamentals]
+    d: hard
+    t: tradeoff
+    f: "classic NLP tasks"
+    q: "Rules with regular expressions or a trained model for getting invoice numbers out of emails: which one?"
+    a: "If the numbers follow a pattern, such as INV-2026-00123, a regular expression is right: quick, explainable, no data needed, one line. A model pays when the form varies and only the context tells (\"our reference below\"). Often both: the rule finds the clear 90%, the model the rest, and a check against the database shows if the invoice exists. Rules get out of hand when there are fifty of them; then it's time for a model."
+    k: ["!Fixed pattern: regex", "Context needed: model", "Combine and validate against the database"]
+    h: ["What would you do with a misread digit?"]
+    fu: ["When do rules get out of hand?"]
+    m: "A model is always the more modern solution."
+
+  tq_nlp_fundamentals_clean_text_web_pages:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "tokenising text"
+    q: "How would you clean text from web pages before using it for language processing?"
+    a: "Take out the HTML and keep only the main text, without menus, cookie notices and footers: a library for it is better than own rules. Fix the character set, or \"CafÃ©\" appears. Unify spaces and quotation marks. Recognise the language and drop what doesn't fit. Remove duplicates, as footers are on each page. Be careful with too much: numbers, capitals and paragraphs may be needed. Look at 50 random results by eye before going on."
+    k: ["!Main text without menus", "Encoding, language, duplicates", "Look at samples, don't over-clean"]
+    h: ["How does \"CafÃ©\" come about?"]
+    fu: ["Which cleaning could harm your task?"]
+    m: "Convert everything to lower case and remove punctuation, then it's clean."
+
+  tq_nlp_fundamentals_isn_accuracy_enough_judge:
+    c: [nlp_fundamentals]
+    d: intro
+    t: scenario
+    f: "evaluating language models"
+    q: "Why isn't accuracy enough to judge a model that finds spam or insults?"
+    a: "If 2% of messages are insulting, a model that never reports anything has 98%. So one looks at recall, how many of the insults it finds, and precision, how many of its reports are right. Which one matters more depends on what happens: if messages get deleted, precision; if a person checks them, recall. Also look at groups: does it wrongly report texts in dialect more often? Such a mistake doesn't show in the average."
+    k: ["!98% by doing nothing", "Recall and precision", "Check groups, e.g. dialect"]
+    h: ["What would you do if deletion is automatic?"]
+    fu: ["How do you check it by dialect?"]
+    m: "98% accuracy is excellent."
+
+  tq_nlp_fundamentals_build_search_shop_finds:
+    c: [nlp_fundamentals]
+    d: hard
+    t: scenario
+    f: "representing text"
+    q: "How would you build a search for a shop that finds \"warm shoes for snow\" when the product is called \"winter boots\"?"
+    a: "Words alone find nothing, as none match. Turn products and queries into vectors with a sentence model, and the nearest ones include the boots. But for \"Nike 42 black\" exact words are better, so do both and combine the rankings (hybrid), then sort the best 50 with a stronger model. Filters such as size and stock belong in the database. Measure with real queries and what people bought afterwards: is the right product among the first ten?"
+    k: ["!Vectors for meaning", "Words for names and numbers, combined", "Measure with real queries"]
+    h: ["Why is word search better for \"Nike 42\"?"]
+    fu: ["Where do you get test data?"]
+    m: "Make a list of synonyms by hand for everything."
+
+  tq_computer_vision_shop_wants_know_camera:
+    c: [computer_vision]
+    d: intro
+    t: scenario
+    f: "classification detection and segmentation"
+    q: "A shop wants to know from camera pictures how many bottles stand on a shelf. Which kind of vision task is that?"
+    a: "Detection: find each bottle and draw a box around it, then count the boxes. Classification would only say \"there are bottles in the picture\". Segmentation would colour each pixel, which is more than needed, unless bottles overlap strongly; then one separates them by instance. If there are hundreds of tiny ones, one estimates a density instead. The question \"what will be done with the result?\" decides which task is right, as labelling boxes is cheaper than masks."
+    k: ["!Detection: box per bottle, then count", "Classification doesn't count", "Labels for masks cost more"]
+    h: ["What do you do when bottles hide one another?"]
+    fu: ["Which labels are the cheapest?"]
+    m: "Classification with the classes 1, 2, 3 and so on."
+
+  tq_computer_vision_difference_between_semantic_instance:
+    c: [computer_vision]
+    d: easy
+    t: scenario
+    f: "classification detection and segmentation"
+    q: "What's the difference between semantic and instance segmentation?"
+    a: "Semantic: each pixel gets a class, and all cars together are one area \"car\". Instance: each car gets its own mask, so one can count them and follow each. Panoptic does both: things such as cars singly, areas such as road and sky as a whole. For \"how much of the field is weeds?\", semantic is enough. For \"how large is each apple?\", one needs instances. Labelling masks takes several minutes per picture; models such as SAM shorten this."
+    k: ["!Class per pixel", "Separate mask per object", "Question decides"]
+    h: ["Which one do you need to count people?"]
+    fu: ["How does a model such as SAM help with labelling?"]
+    m: "Instance segmentation is just more accurate."
+
+  tq_computer_vision_yolo_stage_detector_such:
+    c: [computer_vision]
+    d: core
+    t: scenario
+    f: "classification detection and segmentation"
+    q: "YOLO or a two-stage detector such as Faster R-CNN: how do you choose?"
+    a: "YOLO looks at the picture once and gives all boxes: quick, for video and small devices. Faster R-CNN first suggests regions and then examines each: slower, traditionally better with small and crowded objects. Newer single-stage and transformer detectors have nearly closed this gap. So start with a current small YOLO model, measure on my own pictures, and only change if it isn't enough. Look at the licence as well: some YOLO versions are under AGPL, which matters for products."
+    k: ["!One look: fast", "Two stages: slower, often better on small objects", "Measure on own data, check the licence"]
+    h: ["What does AGPL mean for a product?"]
+    fu: ["What would you try first with small objects?"]
+    m: "The two-stage one, since two are better than one."
+
+  tq_computer_vision_detector_draws_three_boxes:
+    c: [computer_vision]
+    d: core
+    t: debugging
+    f: "classification detection and segmentation"
+    q: "Your detector draws three boxes around the same dog. What's happening, and what do you adjust?"
+    a: "Detectors suggest many overlapping boxes, and non-maximum suppression keeps the best one and deletes those that overlap it strongly. If the limit is too high, for example IoU 0.8, near doubles survive; lower it to about 0.5. If too low, two dogs close together become one. Check also whether it's done per class: a \"dog\" and a \"wolf\" box on the same animal both stay. And raise the minimum score. Some newer detectors don't need this step."
+    k: ["!Non-maximum suppression threshold", "Too high: doubles, too low: neighbours vanish", "Per class or across classes"]
+    h: ["What happens to two dogs standing close together?"]
+    fu: ["Why do \"dog\" and \"wolf\" both stay?"]
+    m: "The model sees three dogs."
+
+  tq_computer_vision_data_augmentation_images_changes:
+    c: [computer_vision]
+    d: intro
+    t: scenario
+    f: "augmentation"
+    q: "What is data augmentation for images? Which changes would you use for photos of road signs?"
+    a: "Making new examples from each picture by small changes, so the model learns what doesn't matter. For road signs: other brightness, slight turning, blur, rain, part of it covered. Not mirroring: \"turn left\" would become \"turn right\", and the label would be wrong. Not turning by 180 degrees either. The rule: a person must still give the same label. It's applied freshly in each epoch, only to training data."
+    k: ["!Small changes, same label", "No mirroring of signs", "Only on training data"]
+    h: ["Which changes would you use for satellite pictures?"]
+    fu: ["Why not on the test data?"]
+    m: "As many changes as possible, the more the better."
+
+  tq_computer_vision_after_adding_strong_augmentation:
+    c: [computer_vision]
+    d: core
+    t: debugging
+    f: "augmentation"
+    q: "After adding strong augmentation, the training accuracy is lower than the validation accuracy. Is that a bug?"
+    a: "Usually not: training pictures are made harder, and validation ones are left as they are, so it's an easier exam. Dropout also acts only in training. Check it by measuring the unchanged training pictures in evaluation mode: that should be at or above validation. If both are low, the augmentation is too strong, and the model can't learn the task. Look at 20 augmented pictures by eye: can I still recognise it?"
+    k: ["!Training images are harder", "Evaluate on clean training images", "Too strong if both are low"]
+    h: ["What else makes the training score look lower?"]
+    fu: ["How do you notice that it's too strong?"]
+    m: "Yes, training must always be higher."
+
+  tq_computer_vision_mixup_cutmix_they_help:
+    c: [computer_vision]
+    d: core
+    t: scenario
+    f: "augmentation"
+    q: "What do Mixup and CutMix do, and when do they help?"
+    a: "Mixup lays two pictures over each other, say 70% cat and 30% dog, and mixes the labels in the same way. CutMix cuts a piece of one picture into the other, and the labels are mixed by area. The model becomes less overconfident and learns not to depend on a single spot. They help when training classifiers for long with medium-sized data sets. For detection one uses mosaic, four pictures in one. When classes differ only in tiny details, they can harm."
+    k: ["!Mix images and labels", "Less overconfidence", "Can harm with fine details"]
+    h: ["What's the label for a picture that's 70% cat?"]
+    fu: ["Why is it often switched off for the last epochs?"]
+    m: "They repair damaged pictures."
+
+  tq_computer_vision_boxes_other_iou:
+    c: [computer_vision]
+    d: easy
+    t: scenario
+    f: "evaluation with IoU and mAP"
+    q: "Two boxes: one from (0, 0) to (10, 10), the other from (5, 0) to (15, 10). What is their IoU?"
+    a: "The overlap is 5 wide and 10 high: 50. Together: 100 + 100 - 50 = 150. So 50 / 150, about 0.33. At the usual limit of 0.5 this wouldn't be a hit, although half of each box is covered. So IoU is stricter than it feels. For small objects a shift of two pixels already does a lot. If they don't overlap at all, it's 0, however far apart they are."
+    k: ["!Overlap 50", "Union 150", "IoU 0.33, below 0.5"]
+    h: ["How far may the box be shifted so that IoU is still 0.5?"]
+    fu: ["Why is IoU hard on small objects?"]
+    m: "50%, as half is covered."
+
+  tq_computer_vision_map_mean_lower_map:
+    c: [computer_vision]
+    d: core
+    t: conceptual
+    f: "evaluation with IoU and mAP"
+    q: "What does mAP@0.5:0.95 mean, and why is it lower than mAP@0.5?"
+    a: "For each class one follows precision over recall, and the area below is the average precision; the mean over all classes is mAP. @0.5 counts a hit from IoU 0.5. @0.5:0.95 is the mean over ten limits from 0.5 to 0.95, so it also demands exact boxes. Hence a model might have 0.70 for one and 0.45 for the other. If I only need to count, the first is enough; for a robot's gripper, the second matters."
+    k: ["!Average precision over classes", "Mean over ten IoU limits", "Demands exact boxes"]
+    h: ["Which one would you look at for counting?"]
+    fu: ["What does a large gap between the two tell you?"]
+    m: "It's the mean of the best and worst class."
+
+  tq_computer_vision_model_map_but_misses:
+    c: [computer_vision]
+    d: core
+    t: debugging
+    f: "evaluation with IoU and mAP"
+    q: "Your model has a mAP of 0.8, but it misses most people at night. Why didn't the metric show it?"
+    a: "It's an average over all pictures, and only 5% of the test pictures were taken at night. So measure groups: day and night, near and far, rain. Give the number of examples in each, as a score from 12 pictures means little. Then collect more night pictures, for the test too, and set a minimum for each group before release, not only for the average. Changing brightness in training helps a little but doesn't replace real night pictures."
+    k: ["!Average hides groups", "Report per condition with counts", "Minimum per group, real night data"]
+    h: ["Which groups would you choose for a driver assistant?"]
+    fu: ["How do you get enough night pictures?"]
+    m: "0.8 is good, so night can't be that bad."
+
+  tq_computer_vision_bring_vision_model_onto:
+    c: [computer_vision]
+    d: easy
+    t: scenario
+    f: "deploying a vision model"
+    q: "How do you bring a vision model onto a phone? What are the steps?"
+    a: "Choose a small model from the beginning, such as MobileNet or a nano detector. Train it, convert it to TensorFlow Lite (LiteRT), Core ML or ONNX, and quantise to 8 bits. Rebuild the preparation in the app exactly: size, order of colours, normalisation; here most mistakes happen. Compare the results for 100 pictures between computer and phone. Measure time, heat and battery on an older device. And plan how a new model gets to the phones."
+    k: ["!Small model, convert, quantise", "Same preprocessing", "Compare and measure on the device"]
+    h: ["Where do most mistakes happen?"]
+    fu: ["How do you update the model later?"]
+    m: "Copy the trained file into the app."
+
+  tq_computer_vision_model_gives_right_answers:
+    c: [computer_vision]
+    d: core
+    t: debugging
+    f: "deploying a vision model"
+    q: "A model gives the right answers in Python but wrong ones in the app. What do you compare first?"
+    a: "The numbers that go into the model. Save the input array for the same picture on both sides and compare. Typical: RGB against BGR, 0 to 1 against 0 to 255, missing mean and deviation, height and width exchanged, other scaling method, the phone's rotation in the EXIF data ignored. If the inputs are equal, compare the outputs: with quantising, small differences are normal, large ones not. Then look at the list of classes: a shifted order turns \"cat\" into \"chair\"."
+    k: ["!Compare input arrays", "Colour order, range, normalisation, rotation", "Order of class names"]
+    h: ["What does the EXIF rotation do?"]
+    fu: ["Which differences are normal after quantising?"]
+    m: "The phone calculates less exactly."
+
+  tq_computer_vision_camera_sends_pictures_per:
+    c: [computer_vision]
+    d: core
+    t: scenario
+    f: "deploying a vision model"
+    q: "A camera sends 30 pictures per second, but your model manages only 10. What do you do?"
+    a: "Often one doesn't need every picture: process each third one and follow the objects in between with a simple tracker such as ByteTrack. Always take the newest picture, so no queue builds up. Then make it quicker: smaller input, smaller model, 8 bits, a run on the graphics chip. Look only where something moves. Ask first what's needed: for counting people at a door, 5 per second is enough; for a fast machine, not."
+    k: ["!Skip frames and track", "Newest frame, no queue", "Smaller model or input"]
+    h: ["How does a tracker bridge the gap?"]
+    fu: ["What does the use case need?"]
+    m: "Save all pictures and process them at night."
+
+  tq_computer_vision_quality_control_camera_model:
+    c: [computer_vision]
+    d: hard
+    t: debugging
+    f: "deploying a vision model"
+    q: "A quality control camera with your model reports more and more false defects over three months. What do you check?"
+    a: "First look at the pictures, then and now: lens dirty, lamp weaker or changed, camera shifted, new material or supplier. A chart of the average brightness and of the scores per day often shows the day it began. Remedy the cause, not the model: clean, fix the lamp, mark the position. Then set up a daily check with a reference part, an alarm if brightness drifts, and store unsure cases for labelling. Retrain only if the product really has changed."
+    k: ["!Compare images then and now", "Lamp, lens, position, new material", "Reference part daily, retrain only if needed"]
+    h: ["What would the daily check with a reference part look like?"]
+    fu: ["When is retraining the right thing?"]
+    m: "Retrain every week, then it adapts."
+
+  tq_computer_vision_need_find_defects_parts:
+    c: [computer_vision]
+    d: hard
+    t: scenario
+    f: "classification detection and segmentation"
+    q: "You need to find defects on parts, but have 5,000 pictures of good parts and only 12 of defects. How do you begin?"
+    a: "Learn what's normal: anomaly methods such as PatchCore compare each area with features of good parts and report deviations, with a heat map showing where. The 12 defects serve for testing and choosing the limit, not for training. Fix light and position, or every shadow is an anomaly. Collect each real defect from now on, and once there are some hundred of a kind, train a detector for them. Artificial defects help a bit but are often too easy."
+    k: ["!Learn normal, flag deviations", "Defects only for testing", "Collect for a later detector"]
+    h: ["How would you choose the limit with 12 defects?"]
+    fu: ["Why isn't a plain classifier sensible here?"]
+    m: "Copy the 12 pictures until there are 5,000."
+
+  tq_computer_vision_check_quality_labels_detection:
+    c: [computer_vision]
+    d: core
+    t: scenario
+    f: "evaluation with IoU and mAP"
+    q: "How do you check the quality of labels for a detection data set?"
+    a: "Have 200 pictures labelled by two people independently and compare: how often do they agree at IoU 0.5? If only in 80%, the model can hardly do better, and the instructions are unclear: does a half-hidden car count? Let the first model run over the training data and look at where it disagrees strongly with the label; many of these are label mistakes. Correct the test set first and most carefully, since all decisions rest on it."
+    k: ["!Two labellers, measure agreement", "Clear rules for edge cases", "Review strong disagreements, test set first"]
+    h: ["What belongs in the labelling instructions?"]
+    fu: ["Why the test set first?"]
+    m: "Labels from a paid service are correct."
+
+  tq_computer_vision_own_model_cloud_service:
+    c: [computer_vision]
+    d: hard
+    t: tradeoff
+    f: "deploying a vision model"
+    q: "Your own model or a cloud service for reading text from photos (OCR)?"
+    a: "Cloud: ready today, good quality, many languages, a price per page; but the pictures leave the house, and it needs a connection. Own (PaddleOCR, Tesseract): no cost per page, data stays, works offline; but effort, and often weaker with handwriting. With 1,000 pages a month the cloud is cheap; with ten million or patient files, own. Test both with 200 of my own pictures, as clean demo pictures say nothing."
+    k: ["!Cloud: quick start, data leaves", "Own: control, effort", "Test with own pictures"]
+    h: ["What matters most with patient files?"]
+    fu: ["How do you measure OCR quality?"]
+    m: "Own models are always worse."
+
+  tq_computer_vision_vision_transformer_differently_cnn:
+    c: [computer_vision]
+    d: core
+    t: conceptual
+    f: "classification detection and segmentation"
+    q: "What does a vision transformer do differently from a CNN?"
+    a: "It cuts the picture into squares, for example 16 x 16 pixels, and treats them like words: a picture of 224 x 224 gives 196 of them. Attention lets each square look at every other from the first layer on, while a CNN first sees only the neighbourhood. In return it lacks the built-in knowledge that neighbours belong together, so it needs more data or good pre-training. With few pictures, fine-tuning a pretrained one, or a CNN, is the better way."
+    k: ["!Patches as tokens, 196", "Global attention from the start", "Needs more data or pre-training"]
+    h: ["What happens to the effort at double the picture width and height?"]
+    fu: ["When would you still take a CNN?"]
+    m: "It turns pictures into text first."
+
+  tq_computer_vision_deal_very_different_picture:
+    c: [computer_vision]
+    d: easy
+    t: scenario
+    f: "augmentation"
+    q: "How would you deal with very different picture sizes when training a classifier?"
+    a: "A network usually wants a fixed size in a batch, for example 224 x 224. In training: cut out a random part and scale it, which is augmentation as well. In testing: scale the shorter side to 256 and take the middle. If the important things are at the edge or details are tiny, rather keep the ratio and pad, or use a larger input. Just squeezing everything to a square distorts, which sometimes doesn't matter and sometimes does. Decide by looking at examples."
+    k: ["!Random resized crop in training", "Resize and centre crop in testing", "Pad when edges or details matter"]
+    h: ["What do you do with tiny defects in a 4,000-pixel picture?"]
+    fu: ["Why must all pictures in a batch be the same size?"]
+    m: "Delete all pictures that have another size."
+
+  tq_computer_vision_school_wants_face_recognition:
+    c: [computer_vision]
+    d: core
+    t: scenario
+    f: "deploying a vision model"
+    q: "A school wants face recognition for attendance. What do you say as the developer?"
+    a: "It works technically, but I'd first ask whether it's needed: faces of children are especially sensitive data, and many countries limit this strictly. Consent isn't really free if there's no other way. Mistakes aren't spread evenly: error rates can differ by skin colour, age and sex. A card or a list does the same with less risk. If they insist: legal check, a real alternative, no pictures stored but only templates, on site, with a deletion date, and a person who corrects mistakes."
+    k: ["!Is it needed, less risky alternatives", "Children's data, consent, uneven errors", "If at all: strict limits"]
+    h: ["What alternative would you suggest?"]
+    fu: ["How would you check the errors by group?"]
+    m: "If the technology works, it can be used."
+
+  tq_computer_vision_picture_classifier_say_something:
+    c: [computer_vision]
+    d: intro
+    t: debugging
+    f: "classification detection and segmentation"
+    q: "What does a picture classifier say about something it has never learned, such as a car shown to a cat-dog model?"
+    a: "It says \"cat\" or \"dog\", possibly with 95%, as it must choose one of its classes, and the values always add up to 100%. It has no \"neither of them\". Remedies: a class \"other\" with many varied pictures; a limit below which it says \"I don't know\", though this isn't reliable; or a check of how far the picture is from all known ones. In the app, one should plan for such pictures, since users will photograph everything."
+    k: ["!Must choose a known class", "High confidence means nothing here", "\"Other\" class or distance check"]
+    h: ["Why isn't a limit on the score reliable?"]
+    fu: ["What pictures would you collect for \"other\"?"]
+    m: "It says that it doesn't know."

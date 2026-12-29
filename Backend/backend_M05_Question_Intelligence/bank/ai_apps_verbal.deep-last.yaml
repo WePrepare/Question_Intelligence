@@ -1,0 +1,705 @@
+# =============================================================================
+#  DEEP BANK: Applied AI: LLMs, NLP and vision, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ai_apps_verbal
+provenance: generated
+items:
+  tq_llm_fine_tuning_colleague_says_model_doesn:
+    c: [llm_fine_tuning]
+    d: intro
+    t: debugging
+    f: "when to fine-tune instead of prompt"
+    q: "A colleague says: \"The model doesn't know our 3,000 products, so let's fine-tune it.\" What do you answer?"
+    a: "Tuning is a poor way to put in facts: it remembers some, mixes others up, and with each new price one would have to train again. Better: search the product table and put the hits into the prompt. Then a change counts at once, and one can show where the answer comes from. Tuning could make sense later, so that it always writes in our style. A quick test with 20 questions about products shows it."
+    k: ["!Facts belong in a search, not in weights", "Changes count at once", "Tuning later for style"]
+    h: ["How would you set up the quick test?"]
+    fu: ["What happens with a product that no longer exists?"]
+    m: "Good idea, afterwards it knows all of them exactly."
+
+  tq_llm_fine_tuning_rank_lora_mean_choose:
+    c: [llm_fine_tuning]
+    d: easy
+    t: scenario
+    f: "LoRA and parameter-efficient tuning"
+    q: "What does the rank in LoRA mean, and how do you choose it?"
+    a: "How much room the change gets: a small rank such as 4 or 8 allows simple adjustments, 32 or 64 more complicated ones, with more memory and more danger of learning by heart. For tone and format 8 or 16 is usually enough. Begin there, and double it only if the score on unseen examples still rises. Also decide which layers get one; attention layers alone often do, all linear layers sometimes do better."
+    k: ["!Room for the change", "Start at 8 or 16", "Double only if validation improves"]
+    h: ["What does the number of trained weights do if you double the rank?"]
+    fu: ["How do you notice that the rank is too high?"]
+    m: "The higher the rank, the cleverer the model."
+
+  tq_llm_fine_tuning_merged_lora_part_base:
+    c: [llm_fine_tuning]
+    d: core
+    t: debugging
+    f: "LoRA and parameter-efficient tuning"
+    q: "You merged a LoRA part into the base model, and the answers are worse than before merging. What do you check?"
+    a: "Whether it's the same base model, to the exact version. Whether the scaling factor was applied, usually alpha divided by rank. Whether merging happened in a 4-bit model: rounding then destroys part of the small change, so load the base in 16 bits, merge, and quantise afterwards. And whether the prompt format is the same. Compare the outputs for the same 20 inputs at temperature 0 before and after; they should be nearly equal."
+    k: ["!Same base version", "Scaling applied, merge in 16 bits", "Compare outputs before and after"]
+    h: ["Why merge at all?"]
+    fu: ["What does alpha do?"]
+    m: "Merging always costs quality."
+
+  tq_llm_fine_tuning_much_data_need_fine:
+    c: [llm_fine_tuning]
+    d: easy
+    t: scenario
+    f: "data for tuning"
+    q: "How much data do you need for fine-tuning, and how do you find out?"
+    a: "It depends on the task: for a fixed format 50 to 200 good examples may do, for sorting into many classes some hundred per class. Instead of guessing: train with 100, 200 and 400 and draw the score on unseen cases. If it still climbs clearly, more examples pay off; if it's flat, better ones do, or it's another problem. Look at the mistakes and add examples precisely there. A thousand similar ones teach little."
+    k: ["!Try 100, 200, 400 and look at the curve", "Add examples where it fails", "Variety over amount"]
+    h: ["What does a flat curve mean?"]
+    fu: ["How do you find missing kinds of examples?"]
+    m: "At least a million."
+
+  tq_llm_fine_tuning_training_data_same_question:
+    c: [llm_fine_tuning]
+    d: intro
+    t: debugging
+    f: "data for tuning"
+    q: "In your training data, the same question has two different answers from two employees. Why is that bad, and what do you do?"
+    a: "The model learns both and mixes them or changes between them by chance. Such contradictions also set a limit to how good it can get. So look for them: put similar questions together and compare the answers. Agree on one with the department, write down the rule and correct all. Often one discovers here that the staff really handle it differently. That has to be settled first, before any model learns it."
+    k: ["!Contradictions are learned", "Group similar questions, agree on one answer", "Settle the rule first"]
+    h: ["How do you find similar questions among 5,000?"]
+    fu: ["What if both answers are right?"]
+    m: "The model picks the better one by itself."
+
+  tq_llm_fine_tuning_catastrophic_forgetting_fine_tuning:
+    c: [llm_fine_tuning]
+    d: core
+    t: scenario
+    f: "evaluating the tuned model"
+    q: "What is \"catastrophic forgetting\" in fine-tuning, and how do you check for it?"
+    a: "While the model learns the new task, old abilities get worse: after tuning on English contracts it may write poorer Hindi or ignore instructions. Check with a small fixed set of general tasks before and after: other languages, calculating, following formats, polite refusal. Countermeasures: a smaller learning rate, fewer rounds, LoRA rather than all weights, and mixing in 10 to 20% general examples. If the model only ever does this one task, some forgetting doesn't matter."
+    k: ["!Old abilities get worse", "Fixed general tests before and after", "Fewer steps, LoRA, mix in general data"]
+    h: ["When does forgetting not matter?"]
+    fu: ["Which general tasks would you choose?"]
+    m: "The model deletes data to make room."
+
+  tq_llm_fine_tuning_fine_tuned_model_learned:
+    c: [llm_fine_tuning]
+    d: intro
+    t: scenario
+    f: "evaluating the tuned model"
+    q: "How do you notice that a fine-tuned model has learned its examples by heart?"
+    a: "It answers training questions perfectly and slightly different ones poorly. It repeats whole sentences from the training, even where they don't fit. The loss on training examples falls while the one on held-back examples rises. Test: ask the same thing in other words. Remedy: fewer rounds, usually one to three are enough, more varied examples, and take the state with the lowest validation loss. With personal data, it's also a data protection problem."
+    k: ["!Perfect on training, poor on variants", "Validation loss rises", "Fewer rounds, more variety"]
+    h: ["How would you reword test questions?"]
+    fu: ["Why is it a data protection problem?"]
+    m: "It's a sign that the training was successful."
+
+  tq_llm_fine_tuning_fine_tuning_small_model:
+    c: [llm_fine_tuning]
+    d: easy
+    t: scenario
+    f: "when to fine-tune instead of prompt"
+    q: "When does fine-tuning a small model pay off compared with calling a large one?"
+    a: "With a narrow task and many calls. Say the large one costs 0.01 per call, the small tuned one 0.001, at 1 million calls a month: 10,000 against 1,000. Preparing data, training and testing might cost 15,000 in working time, so it pays after about two months. With 10,000 calls a month one saves 90, never worth it. Also count upkeep: when the task changes, one has to train again. An advantage besides cost: it answers faster."
+    k: ["!Narrow task, many calls", "9,000 a month saved against 15,000 once", "Count upkeep"]
+    h: ["After how long does it pay at 100,000 calls?"]
+    fu: ["What makes the upkeep expensive?"]
+    m: "Small models are always the cheaper choice."
+
+  tq_llm_fine_tuning_serve_customers_own_tuned:
+    c: [llm_fine_tuning]
+    d: hard
+    t: scenario
+    f: "LoRA and parameter-efficient tuning"
+    q: "You serve 50 customers, each with its own tuned style. How do you run this without 50 servers?"
+    a: "One base model in memory and 50 small LoRA parts of perhaps 20 to 100 MB each; the server loads the right one per request. vLLM and similar servers can even mix requests with different parts in one batch. Test per customer, and keep versions per customer. When the base model is changed, all 50 have to be trained and tested again, so this must run automatically. Ask before whether a description of the style in the prompt would do for most."
+    k: ["!One base, many adapters", "Loaded per request, mixed in a batch", "New base means retraining all"]
+    h: ["What do you do with customers who rarely call?"]
+    fu: ["How would you automate the retraining?"]
+    m: "Train one model with the styles of all 50."
+
+  tq_llm_fine_tuning_must_chat_format_template:
+    c: [llm_fine_tuning]
+    d: core
+    t: conceptual
+    f: "data for tuning"
+    q: "Why must the chat format (template) in training be exactly the same as in use?"
+    a: "A chat model was trained with certain marks for \"here the user speaks, here the answer begins\". For it these are signals. If I train with \"User: ... Bot: ...\" and the server uses other marks, the tuned behaviour hardly appears, or the model doesn't stop and continues the conversation alone. So use the tokeniser's apply_chat_template in both places. And print one finished example with all special marks and look at it, before training for hours."
+    k: ["!Special marks are signals", "Same template in training and serving", "Print and look at one example"]
+    h: ["How do you notice the mistake in the output?"]
+    fu: ["Why does the model sometimes not stop?"]
+    m: "The format only matters for reading it."
+
+  tq_llm_fine_tuning_trained_support_chats_now:
+    c: [llm_fine_tuning]
+    d: hard
+    t: debugging
+    f: "data for tuning"
+    q: "You trained on 3,000 support chats, and now the model tells users \"I'll forward this to Karthik\". What happened, and how do you clean the data?"
+    a: "The chats contain real names, phone numbers and internal routines, and the model imitates them. Besides being embarrassing it's a breach of data protection. Before training: replace names, numbers and addresses with placeholders, by a tool and with a check of a sample by eye. Drop chats that rely on things the bot can't do, such as forwarding or calling back, or rewrite the answer. This model shouldn't stay in use; train again with clean data. Then test specifically for names."
+    k: ["!Imitates names and routines", "Replace personal data before training", "Drop what the bot can't do, retrain"]
+    h: ["How do you test that no real names appear any more?"]
+    fu: ["What do you do with the already trained model?"]
+    m: "Filter the name Karthik out of the answers."
+
+  tq_llm_fine_tuning_need_model_answer_strict:
+    c: [llm_fine_tuning]
+    d: easy
+    t: tradeoff
+    f: "when to fine-tune instead of prompt"
+    q: "You need the model to answer in strict JSON. Prompt, structured output or fine-tuning?"
+    a: "Structured output of the provider first: the form is then guaranteed and costs nothing extra. If the server can't do it: a schema in the prompt, an example and a check with one repeat. Tuning only if the content is wrong as well, for example a complicated classification, or if a small model should do it a million times. So form is a matter for the decoder, content one for prompt or training."
+    k: ["!Structured output guarantees the form", "Else prompt plus check", "Tune only for content or scale"]
+    h: ["What does structured output not guarantee?"]
+    fu: ["How would you do it with an open model?"]
+    m: "Fine-tuning, as only then is the format certain."
+
+  tq_llm_frameworks_chain_summarises_first_translates:
+    c: [llm_frameworks]
+    d: intro
+    t: debugging
+    f: "chains and graphs"
+    q: "Your chain summarises first and then translates. The translation lacks an important number. Where do you look first?"
+    a: "At the result between the steps: is the number still in the summary? If it's missing there, the translation isn't to blame. So always look at each step's input and output one after the other, instead of only at the end. Then the remedy: \"keep all numbers\" in the first step, and a small check by program that compares the numbers of source and result. Or turn the order round, or do both in one step and compare the quality."
+    k: ["!Look at the intermediate result", "Fix the step that lost it", "Check numbers by code"]
+    h: ["How does the number check work?"]
+    fu: ["Would one single step be better here?"]
+    m: "In the last step, since that's where the mistake shows."
+
+  tq_llm_frameworks_state_mean_graph_based:
+    c: [llm_frameworks]
+    d: core
+    t: conceptual
+    f: "chains and graphs"
+    q: "What does \"state\" mean in a graph-based agent framework, and why should it be small and clearly defined?"
+    a: "The common object that all steps read and change: question, documents found, draft, number of tries. If it's typed and small, one sees what each step needs and can test it alone: state in, change out. If everything goes in, it gets large to store, and nobody knows who changed what. When two steps run at once and write the same field, one has to say how to merge: replace or append. Large documents: only store a reference."
+    k: ["!Shared object passed between steps", "Typed and small, testable", "Merge rule for parallel writes"]
+    h: ["What would you put in the state of a support bot?"]
+    fu: ["What happens without a merge rule?"]
+    m: "State is the country in which the server stands."
+
+  tq_llm_frameworks_numbers_watch_day_application:
+    c: [llm_frameworks]
+    d: easy
+    t: scenario
+    f: "tracing a run"
+    q: "Which numbers would you watch each day for an application with a language model?"
+    a: "Requests and errors, by kind: time limit, rate limit, invalid output. Time to the first word and to the end, for the median and the slowest 5%. Tokens and cost per request and per user, as one user in a loop can use up the budget. Share of answers that failed a check or were \"I don't know\". Thumbs down. And a random sample of 20 answers read by a person. An alarm on cost per hour has often saved a month's budget."
+    k: ["!Errors, times, cost per user", "Failed checks and \"don't know\"", "Read a sample, cost alarm"]
+    h: ["What limit would you set for one user?"]
+    fu: ["Why the time to the first word?"]
+    m: "Only the monthly bill."
+
+  tq_llm_frameworks_trace_llm_application:
+    c: [llm_frameworks]
+    d: intro
+    t: scenario
+    f: "tracing a run"
+    q: "What is a trace in an LLM application?"
+    a: "The record of one request from beginning to end, as nested steps: question, search with hits, model call with prompt and answer, tool, final answer, each with duration and cost. If somebody says \"the answer at 10:14 was wrong\", I open this trace and see in a minute whether the search found the wrong page or the model misread the right one. Tools such as LangSmith or Langfuse show it as a tree; OpenTelemetry is an open standard for it."
+    k: ["!One request with all steps", "Duration, cost, inputs, outputs", "Shows where it went wrong"]
+    h: ["How do you find the trace that belongs to a complaint?"]
+    fu: ["What must not be in it?"]
+    m: "A log of the errors of the day."
+
+  tq_llm_frameworks_keep_chat_history_within:
+    c: [llm_frameworks]
+    d: core
+    t: scenario
+    f: "tools and memory"
+    q: "How do you keep a chat's history within limits without the bot forgetting the important things?"
+    a: "Set a budget, for example 6,000 tokens. Fixed: system prompt and firm facts such as order number, name and aim, in a small structured note that the program keeps. Then the last messages word for word. Older ones as a summary that's renewed when it gets too long. Long tool results only as a short version. Test: mention something in message 3 and ask in message 40. And tell the user if they should begin a new chat."
+    k: ["!Budget with fixed facts", "Recent messages verbatim, older summarised", "Test with a fact from early on"]
+    h: ["What does the program note down, and what the model?"]
+    fu: ["What gets lost most easily in the summary?"]
+    m: "Delete the first messages when it gets too long."
+
+  tq_llm_frameworks_users_conversations_got_mixed:
+    c: [llm_frameworks]
+    d: hard
+    t: debugging
+    f: "tools and memory"
+    q: "Two users' conversations got mixed up in your chat app: one saw the other's order. What could be the cause in the code?"
+    a: "Shared memory: the memory object was created once at start and used by everybody, instead of one per conversation. Or the conversation's ID is guessable or comes from the browser without a check of who owns it. Or a cache stores answers by the question only: \"Where's my order?\" is the same for both. Switch it off at once, tell those affected. Then: ID from the sign-in, ownership checked at each access, user in the cache key, and a test with two users at the same time."
+    k: ["!Global memory object", "Unchecked conversation ID", "Cache key without the user"]
+    h: ["How do you test for this automatically?"]
+    fu: ["What do you do in the first ten minutes?"]
+    m: "The model confused the two users."
+
+  tq_llm_frameworks_followed_framework_tutorial_works:
+    c: [llm_frameworks]
+    d: intro
+    t: debugging
+    f: "when a framework helps and when it hides too much"
+    q: "You followed a framework tutorial, and it works, but you can't say what's sent to the model. Why does that matter?"
+    a: "If the answer is bad, I can't improve what I don't see. Perhaps the framework adds its own English instructions, cuts the documents after 2,000 characters or sends the question twice. It also costs, and personal data may go along without my knowing. So switch on the detailed log or put a small proxy in between, and read a complete request. Then decide: overwrite the hidden prompts, or write these 30 lines myself."
+    k: ["!Can't fix what you can't see", "Hidden prompts, cuts, cost, data", "Read one full request"]
+    h: ["How do you make the request visible?"]
+    fu: ["What would you look for in it?"]
+    m: "It works, so the inside doesn't matter."
+
+  tq_llm_frameworks_langchain_llamaindex_haystack_own:
+    c: [llm_frameworks]
+    d: easy
+    t: tradeoff
+    f: "when a framework helps and when it hides too much"
+    q: "LangChain, LlamaIndex, Haystack or your own code for a document bot: how would you decide in a week?"
+    a: "Write down what I need: which sources, which model, permissions, a trace. Build the same small thing with two of them: 100 documents, 20 questions, a day each. Then compare: how much code, how hard was the first special request, can I see the final prompt, how often do versions break something? Own code as the third, since for one source and one model it's perhaps 300 lines. The search quality depends more on cutting and embedding than on the framework."
+    k: ["!List needs, build the same small thing", "Compare special requests and visibility", "Quality comes from chunking and embeddings"]
+    h: ["Which special request would you try?"]
+    fu: ["What speaks for own code?"]
+    m: "The one with the most stars on GitHub."
+
+  tq_llm_frameworks_step_workflow_waits_manager:
+    c: [llm_frameworks]
+    d: hard
+    t: scenario
+    f: "chains and graphs"
+    q: "A step in your workflow waits for a manager's approval, perhaps for two days. How do you build that?"
+    a: "Not with a program that waits. Save the state in a database, end, and send the manager a link. When they decide, load the state by its ID and go on from this point; that's what \"checkpoints\" and \"interrupt\" in graph frameworks are for. Consider: the model or prompt version may have changed meanwhile, facts too, so check the important ones again before acting. A deadline with a reminder. A double click mustn't trigger the action twice."
+    k: ["!Persist state, end, resume by ID", "Recheck facts before acting", "Deadline, no double execution"]
+    h: ["What do you check again after two days?"]
+    fu: ["What happens if nobody answers?"]
+    m: "Let the program sleep and check every second."
+
+  tq_llm_frameworks_workflow_loop_write_check:
+    c: [llm_frameworks]
+    d: core
+    t: debugging
+    f: "chains and graphs"
+    q: "Your workflow has a loop \"write, check, improve\", and some requests run 15 times. What's wrong, and how do you design it?"
+    a: "The check demands something that the writer can't reach, or its judgement changes each time, so it never is satisfied. Look at one such run: does the text get better at all? Limit it to two or three rounds, and take the best version, not the last one. The checker names concrete faults and only those from a fixed list. If it fails after three rounds, hand it to a person with the open points. Usually the first improvement brings the most."
+    k: ["!Unreachable or changing criteria", "Limit rounds, keep the best", "Concrete faults, then a person"]
+    h: ["How do you decide which version is the best?"]
+    fu: ["What does a fixed list of faults prevent?"]
+    m: "15 rounds simply give the best quality."
+
+  tq_llm_frameworks_llm_calls_sometimes_fail:
+    c: [llm_frameworks]
+    d: easy
+    t: scenario
+    f: "when a framework helps and when it hides too much"
+    q: "Your LLM calls sometimes fail with \"too many requests\" or a time-out. What does your code do?"
+    a: "Repeat, with growing waits and a bit of chance: about 1, 2, 4 seconds, and at most three times; if the answer says how long to wait, do that. Only for errors that pass: rate limit, 5xx, time-out; not for an invalid request. Limit how many run at once. After the third failure, a second model or an honest message to the user. SDKs often repeat by themselves already, so don't stack both, or 3 x 3 = 9 tries arise."
+    k: ["!Backoff with jitter, few tries", "Only for temporary errors", "Fallback; don't stack retries"]
+    h: ["Why a bit of chance in the wait?"]
+    fu: ["What would you show the user?"]
+    m: "Repeat at once until it works."
+
+  tq_llm_frameworks_library_framework_decided_against:
+    c: [llm_frameworks]
+    d: core
+    t: behavioural
+    f: "when a framework helps and when it hides too much"
+    q: "Tell me about a library or framework you decided against or took out again. Why?"
+    a: "Name the project, what you hoped for, what disturbed you, and how you decided. For example: \"We used a framework for a bot with a single prompt. An update changed a hidden text, and it took us two days to find it. I replaced it with 120 lines of our own, with tests before and after so nothing changed.\" Also say what you lost, such as ready-made connectors, and when you'd use it again. That shows judgement and not dislike."
+    k: ["!Reason with a concrete problem", "How the switch was made safe", "What was lost, when you'd use it again"]
+    h: ["How did you make sure nothing broke?"]
+    fu: ["When would you use the framework again?"]
+    m: "Say that frameworks are for beginners."
+
+  tq_ml_pipelines_write_down_training_run:
+    c: [ml_pipelines]
+    d: intro
+    t: scenario
+    f: "tracking experiments"
+    q: "What would you write down for each training run, at the very least?"
+    a: "Date and who, the aim in one sentence, version of the code and of the data, all settings, the result on the same validation data, and where the model file lies. If one of them is missing, the run is worthless after a month. A tool records it automatically; by hand one forgets it just when it's hurried. The sentence on the aim is what people leave out most often, and what helps most later: \"Test whether more depth helps with rare classes\"."
+    k: ["!Code, data, settings, result, model file", "Aim in one sentence", "Automatic recording"]
+    h: ["How do you give a data set a version?"]
+    fu: ["Which of them can be recorded automatically?"]
+    m: "Only the best result."
+
+  tq_ml_pipelines_server_lies_model_final:
+    c: [ml_pipelines]
+    d: intro
+    t: debugging
+    f: "registries and promotion"
+    q: "On the server lies \"model_final_new2.pkl\", and nobody knows what it is. How do you avoid this in future?"
+    a: "Models only get to the server through a fixed way: the training run stores the file in a registry with a number, together with data, code and score. The service loads \"version 14\" and shows this number on a status page. Nobody copies files by hand any more. For the present file: compare its answers with those of known versions, and if it can't be traced, train a new, traceable one. Names such as \"final\" say nothing, numbers with origin do."
+    k: ["!Registry with version and origin", "Service shows its version", "No copying by hand"]
+    h: ["How would you find out what this file is?"]
+    fu: ["What should the status page show?"]
+    m: "Agree on better file names."
+
+  tq_ml_pipelines_automatic_checks_must_new:
+    c: [ml_pipelines]
+    d: core
+    t: scenario
+    f: "registries and promotion"
+    q: "Which automatic checks must a new model pass before it goes live?"
+    a: "Score at least as good as the current one, on the same recent data. No important group clearly worse. Fixed examples with a certain result, such as an obvious fraud. Answers quick enough and file not too large. Inputs with missing or strange values don't crash it. Same results in the test environment as in training. And a comparison of predictions: if suddenly 30% are flagged instead of 3%, stop, whatever the score. Then a small share of real users."
+    k: ["!Better than the current one, also by group", "Fixed cases, speed, odd inputs", "Distribution of predictions"]
+    h: ["What do you do if one group is worse and the total better?"]
+    fu: ["Who may override the check?"]
+    m: "A good loss in training is enough."
+
+  tq_ml_pipelines_signs_show_model_needs:
+    c: [ml_pipelines]
+    d: easy
+    t: scenario
+    f: "retraining"
+    q: "What signs show you that a model needs retraining, if you only learn the true results weeks later?"
+    a: "Look at the inputs: do they still look like those in training, such as age, amounts, new categories, more gaps? At the predictions: does it suddenly flag 8% instead of 3%? At early signs that are related: complaints, corrections by staff. And label a small random part by hand each week, which gives a real score quickly. A changed input alone isn't a reason: sometimes the model copes with it. And sometimes a data source is broken; then repair that."
+    k: ["!Input and prediction drift", "Early signals, small hand-labelled sample", "Drift may be a broken source"]
+    h: ["How large would the weekly sample be?"]
+    fu: ["How do you tell drift from a broken source?"]
+    m: "Wait until the results are there."
+
+  tq_ml_pipelines_people_run_same_training:
+    c: [ml_pipelines]
+    d: hard
+    t: debugging
+    f: "reproducible training"
+    q: "Two people run the same training code on the same data and get 0.84 and 0.87. How do you find the reason?"
+    a: "First, is it just chance? Each runs with five seeds; if both range from 0.83 to 0.88, there's no difference. Otherwise compare step by step: library versions, number of rows after loading, a hash of the prepared data, the split into training and test, the first batch, the loss after one step. Where they first differ, there lies the cause. Common: a different order of files from the disk, so a different split. Then sort explicitly and split by a hash of the ID."
+    k: ["!Seeds first", "Compare stage by stage to the first difference", "File order, versions, split"]
+    h: ["Why does the order of files differ between computers?"]
+    fu: ["What does splitting by a hash of the ID bring?"]
+    m: "The better result is the right one."
+
+  tq_ml_pipelines_organise_training_pipeline_failure:
+    c: [ml_pipelines]
+    d: core
+    t: scenario
+    f: "reproducible training"
+    q: "How do you organise a training pipeline so that a failure in the last step doesn't cost the whole night?"
+    a: "Cut it into steps with stored results: load, clean, features, train, evaluate. Each step writes its result with a key made of its inputs and code. On a restart, finished steps are skipped (tools such as DVC, Airflow or Dagster do this). In training save the state every 30 minutes, with optimiser and step number, and be able to resume. Before the long run, a trial with 1% of the data through all steps: most failures show there in five minutes."
+    k: ["!Steps with saved results", "Checkpoints in training", "Trial run with 1% first"]
+    h: ["What belongs in the key so that nothing outdated is reused?"]
+    fu: ["What must be in the checkpoint besides the weights?"]
+    m: "Start it earlier in the evening."
+
+  tq_ml_pipelines_give_example_training_serving:
+    c: [ml_pipelines]
+    d: easy
+    t: scenario
+    f: "feature stores"
+    q: "Give an example of training-serving skew that comes from code, not from data."
+    a: "Training in Python rounds an amount after converting the currency, the live service in Java before it. Or training fills empty fields with the mean and the service with 0. Or the text is lower-cased only in one of them. The model gets other inputs than it learned, and nothing crashes; it's just worse. Remedy: the same code or library for both, or the preparation inside the exported model. And a test with 100 fixed raw rows, whose features have to be equal on both sides."
+    k: ["!Two implementations differ", "No crash, just worse", "Share the code, test with fixed rows"]
+    h: ["Which other differences are typical between two languages?"]
+    fu: ["How do you put the preparation into the model?"]
+    m: "Skew means the data are sorted wrongly."
+
+  tq_ml_pipelines_retrain_scratch_continue_training:
+    c: [ml_pipelines]
+    d: easy
+    t: conceptual
+    f: "retraining"
+    q: "Retrain from scratch or continue training the old model with new data?"
+    a: "From scratch, on a window such as the last 12 months: clean, repeatable, and it forgets what's outdated in a controlled way; costs more computing. Continuing: quick and cheap, but it drifts towards the newest data, forgets rare old cases, and after ten rounds nobody can reproduce it. For tables, from scratch is nearly always right, as it takes minutes. For large networks one continues but mixes in old examples and starts afresh now and then."
+    k: ["!From scratch: repeatable, controlled window", "Continuing: cheap, forgets, hard to reproduce", "Mix in old data"]
+    h: ["How would you choose the length of the window?"]
+    fu: ["Why is reproducing hard after ten rounds?"]
+    m: "Always continue, otherwise the knowledge is lost."
+
+  tq_ml_pipelines_prevent_training_rows_containing:
+    c: [ml_pipelines]
+    d: hard
+    t: scenario
+    f: "feature stores"
+    q: "How do you prevent training rows from containing information from the future when joining feature tables?"
+    a: "Join as of the moment of the event: for a purchase on 5 March at 10:00, only the latest feature value before it counts, not the current one. So feature tables must keep their history, with the time from which a value was known, not only the time it's about: a report on February that arrives on 10 March isn't known on 5 March. In pandas merge_asof does this, feature stores call it a point-in-time join. Test: no feature time later than the event's."
+    k: ["!Point-in-time join", "Store when a value became known", "Test for later timestamps"]
+    h: ["What's the difference between event time and arrival time?"]
+    fu: ["What do you do if the table only holds current values?"]
+    m: "Join by customer number, that's enough."
+
+  tq_ml_pipelines_sensible_retrain_fully_automatically:
+    c: [ml_pipelines]
+    d: core
+    t: scenario
+    f: "retraining"
+    q: "Is it sensible to retrain fully automatically without a person?"
+    a: "For harmless models with quick feedback, such as the order of articles, yes: retrain daily, compare with the old one, take it over only if it's better, and go back by itself if a key figure falls. For credit, medicine or prices a person should look at a report: what has changed, which groups are concerned? Automatic retraining also learns from faulty or manipulated data, so check the data first: number of rows, gaps, shares of classes. And limit how far a new model may deviate."
+    k: ["!Yes with checks and rollback for harmless ones", "Person for high stakes", "Validate data first"]
+    h: ["What belongs in the report for the person?"]
+    fu: ["How could someone manipulate the model through data?"]
+    m: "Yes, people only slow it down."
+
+  tq_ml_pipelines_model_food_orders_trained:
+    c: [ml_pipelines]
+    d: intro
+    t: debugging
+    f: "retraining"
+    q: "Your model for food orders was trained before a big holiday. During the holiday it's far off. Should you retrain at once?"
+    a: "No: that's a short, known exception, and after a week everything's normal again; a model trained on these days would then be wrong. Better give it the information: \"is holiday\", \"days until the holiday\", with last year's data. For now a correction by hand or last year's figures. Retraining is right when the change lasts, for example a new area or changed habits. So ask first: passing, repeating every year, or lasting?"
+    k: ["!Short exception, not a lasting change", "Add holiday features", "Retrain for lasting changes"]
+    h: ["What if there's no data from last year's holiday?"]
+    fu: ["How do you tell a lasting change from a passing one?"]
+    m: "Yes, always when the error rises."
+
+  tq_model_optimisation_model_takes_per_picture:
+    c: [model_optimisation]
+    d: intro
+    t: debugging
+    f: "latency on a device"
+    q: "Your model takes 300 ms per picture on the phone. Before making it smaller, what do you measure?"
+    a: "How the 300 ms are made up: loading and scaling the picture, the model, evaluating the result. Perhaps the model takes only 120, and scaling a photo of 12 megapixels takes 150; then a smaller model hardly helps, but a smaller camera picture does. Also: does it run on the CPU although a graphics chip is there? How many threads? Only when the model is the largest part does it pay to change it. Measure several runs, without the first."
+    k: ["!Split the time into parts", "Preprocessing may dominate", "Only then shrink the model"]
+    h: ["What do you do about the scaling?"]
+    fu: ["How much is won if the model gets twice as fast here?"]
+    m: "The model is always the slowest part."
+
+  tq_model_optimisation_much_memory_language_model:
+    c: [model_optimisation]
+    d: easy
+    t: scenario
+    f: "quantisation"
+    q: "How much memory does a language model with 7 billion weights need in 16, 8 and 4 bits?"
+    a: "Number times bytes per weight: 16 bits are 2 bytes, so 14 GB; 8 bits 7 GB; 4 bits 3.5 GB. Added to this come the cache for the conversation and some overhead, so plan 10 to 30% more. With long inputs and many users at once the cache can become larger than the weights. So on a card with 8 GB only the 4-bit version runs sensibly. Quality falls slightly with 8 bits, more noticeably with 4 and small models."
+    k: ["!14, 7 and 3.5 GB", "Plus cache and overhead", "4 bits fits on 8 GB"]
+    h: ["How much would 13 billion weights need in 8 bits?"]
+    fu: ["What makes the cache grow?"]
+    m: "7 GB in each case, as there are 7 billion."
+
+  tq_model_optimisation_pruning_distillation_quantisation_try:
+    c: [model_optimisation]
+    d: easy
+    t: conceptual
+    f: "pruning and distillation"
+    q: "Pruning, distillation or quantisation: which do you try first?"
+    a: "Quantisation: little effort, often without new training, and it brings a quarter of the size and more speed. If that isn't enough, distillation into a smaller architecture: it brings the most, for example five times quicker, but one has to train and needs data. Pruning last: whole channels can be removed, but the effort is high, and one often reaches the same with a smaller standard model. They can be combined: a distilled model, quantised at the end. Measure quality and time after each step."
+    k: ["!Quantise first", "Distil for more", "Pruning last; can be combined"]
+    h: ["Why at the end quantise and not at the beginning?"]
+    fu: ["When would you begin with a smaller standard model instead?"]
+    m: "All three at once, then it's quickest."
+
+  tq_model_optimisation_after_exporting_onnx_test:
+    c: [model_optimisation]
+    d: core
+    t: scenario
+    f: "exporting with ONNX"
+    q: "After exporting to ONNX, how do you test that the model is still right?"
+    a: "Run 100 real inputs, not random numbers, through both and compare the raw outputs: a largest difference of about 0.0001 to 0.001 is normal in 32 bits. Then compare what matters: the same class in all cases, the same score on the validation data. Try different batch sizes and lengths, also extreme ones, such as an empty text. Set the model to evaluation mode before exporting, or dropout goes along. Put this comparison into the build, so each new version is tested."
+    k: ["!Same real inputs, small differences", "Different sizes and edge cases", "Evaluation mode, automatic test"]
+    h: ["What do you do if one input differs strongly?"]
+    fu: ["Why real inputs instead of random ones?"]
+    m: "If the export gives no error, it's right."
+
+  tq_model_optimisation_exported_model_includes_network:
+    c: [model_optimisation]
+    d: easy
+    t: debugging
+    f: "exporting with ONNX"
+    q: "Your exported model includes the network but not the preparation of the inputs, and three teams have each written their own. What's the risk, and what would you do?"
+    a: "Each does it slightly differently: other rounding, colours the wrong way round, another mean, and the results differ without an error. Best to build the preparation into the exported model, so that the raw picture or text goes in. Many steps can be exported as operations; for tokenising there are extensions. If that isn't possible: one common library and ten test examples with expected numbers, which each team has to pass. And a description of the inputs that comes with the model."
+    k: ["!Differing preprocessing, silent errors", "Put it into the model", "Or shared code with test vectors"]
+    h: ["Which steps are hard to export?"]
+    fu: ["What belongs in the description of the inputs?"]
+    m: "Three implementations are safer than one."
+
+  tq_model_optimisation_numbers_graphics_card_matter:
+    c: [model_optimisation]
+    d: core
+    t: scenario
+    f: "GPU basics"
+    q: "Which numbers of a graphics card matter for running a language model, and why?"
+    a: "First the memory: if the model doesn't fit, nothing else counts. Then the memory bandwidth: for each new token, all the weights have to be read once, so with 14 GB and 1,000 GB/s at most about 70 tokens per second for one user. The computing power matters more for reading long inputs and with many users at once. So a card with more bandwidth writes faster, even if its computing power is the same. That's also why 4 bits is quicker: there's less to read."
+    k: ["!Memory size first", "Bandwidth limits tokens per second", "Compute matters for long inputs and batches"]
+    h: ["How many tokens per second would there be with 3.5 GB?"]
+    fu: ["Why does a batch raise the total number of tokens?"]
+    m: "Only the number of cores."
+
+  tq_model_optimisation_difference_between_cpu_gpu:
+    c: [model_optimisation]
+    d: intro
+    t: scenario
+    f: "GPU basics"
+    q: "What's the difference between a CPU and a GPU, with an everyday picture?"
+    a: "A CPU is like a few very clever cooks who can prepare any dish. A GPU is like a thousand helpers who all chop onions at the same time. Neural networks consist of a huge number of equal, simple calculations, so onions; there the GPU wins by far. For a single small request, telling the thousand helpers what to do takes longer than chopping, and the CPU is quicker. And everything must first be carried to them, which takes time too."
+    k: ["!Few clever against many simple workers", "Networks are many equal calculations", "Small jobs: CPU, transfer costs"]
+    h: ["What does carrying mean for real data?"]
+    fu: ["Which tasks does a GPU do badly?"]
+    m: "A GPU is only for displaying pictures."
+
+  tq_model_optimisation_quality_falls_lot_language:
+    c: [model_optimisation]
+    d: hard
+    t: scenario
+    f: "quantisation"
+    q: "Quality falls a lot when your language model runs in 4 bits. Which options do you have before giving up?"
+    a: "Better methods than simple rounding: AWQ or GPTQ use example texts to see which weights matter and protect those. Leave sensitive parts, such as the last layer, in 16 bits. A mixture: 4 bits for most, 8 for some layers. Or 5 to 6 bits, if the program supports it. Or a smaller model in 8 bits, which may be better than a large one in 4 at the same memory. Test on my own task, since general figures hide weaknesses in calculating or in other languages."
+    k: ["!Calibrated methods", "Keep sensitive layers higher", "Smaller model at 8 bits; test own task"]
+    h: ["What example texts would you use for the calibration?"]
+    fu: ["Which abilities suffer first?"]
+    m: "4 bits always means poor quality."
+
+  tq_model_optimisation_phone_first_request_takes:
+    c: [model_optimisation]
+    d: core
+    t: debugging
+    f: "latency on a device"
+    q: "On the phone, the first request takes 4 seconds, the later ones 100 ms. What's behind it, and what do you do?"
+    a: "The first time the model is loaded from storage, memory is reserved, and for the graphics chip the operations are translated. So do this when starting, in the background, with an empty trial run, before the user needs it. Store the translated form, if the library can (cache). Load the model once and keep it, rather than anew for each request. If the system removes the app from memory, it comes again, so show a short progress sign. A smaller file helps when loading as well."
+    k: ["!Loading and compiling at first use", "Warm up in the background", "Keep it loaded, cache compiled form"]
+    h: ["What if the user opens the camera immediately?"]
+    fu: ["How would you measure the start properly?"]
+    m: "The phone is too slow, nothing can be done."
+
+  tq_model_optimisation_calculate_user_device_server:
+    c: [model_optimisation]
+    d: easy
+    t: tradeoff
+    f: "latency on a device"
+    q: "Calculate on the user's device or on the server: how do you decide for a photo app?"
+    a: "Device: works offline, photos stay private, no server cost, no waiting for the network; but only small models, differences between devices, battery, and updates through the app. Server: large models, one place to update, the same for all; but cost per picture, data protection and dependence on the network. For live effects in the camera only the device comes into question. For rare, difficult things, such as removing a person, the server. A mixture is common: small one on the device, large one on request."
+    k: ["!Device: private, offline, limited", "Server: powerful, costs, data leaves", "Often a mixture"]
+    h: ["What do you do for old phones?"]
+    fu: ["How does the number of users change the sum?"]
+    m: "Always on the server, since it's stronger."
+
+  tq_model_optimisation_half_precision_fp16_bf16:
+    c: [model_optimisation]
+    d: easy
+    t: conceptual
+    f: "GPU basics"
+    q: "What does half precision (FP16 or BF16) bring, and how do the two differ?"
+    a: "Half the memory and often about double the speed on modern cards, with hardly any loss of quality. FP16 has finer steps but a small range up to 65,504, so large values become infinite, and in training one needs loss scaling. BF16 has the range of 32 bits with coarser steps, so it's more stable and usual for training today, if the card supports it. For running a finished model both do. Quantising to 8 bits goes a step further."
+    k: ["!Half the memory, faster", "FP16: small range, overflow", "BF16: wide range, coarser"]
+    h: ["Why does FP16 need loss scaling?"]
+    fu: ["What happens to 70,000 in FP16?"]
+    m: "Half precision means half of the results are wrong."
+
+  tq_model_optimisation_small_model_distilled_better:
+    c: [model_optimisation]
+    d: hard
+    t: conceptual
+    f: "pruning and distillation"
+    q: "Why can a small model that was distilled be better than the same model trained directly on the labels?"
+    a: "The large model's soft answers contain more per example: which classes resemble each other and which example is ambiguous. That works like additional, gentler labels, so it learns more steadily. In addition the large one can label unlimited unlabelled data, from which the small one learns much more than from the few labelled ones. It may also smooth out wrong labels. The limit: it rarely surpasses its teacher, and it takes over its prejudices as well."
+    k: ["!Soft targets carry more information", "Unlimited pseudo-labels", "Inherits the teacher's errors"]
+    h: ["What data would you give the teacher to label?"]
+    fu: ["How do you check for inherited mistakes?"]
+    m: "It copies the weights of the large one and keeps the best."
+
+  tq_nlp_fundamentals_find_duplicates_among_customer:
+    c: [nlp_fundamentals]
+    d: easy
+    t: scenario
+    f: "classic NLP tasks"
+    q: "How do you find duplicates among 100,000 customer messages when the wording differs?"
+    a: "Exact copies by a hash after unifying spaces and case. For nearly equal ones, MinHash or the share of common word groups. For the same content in other words, sentence vectors and a nearest-neighbour search, as comparing everything with everything would be 5 billion pairs. Choose the limit by looking at 100 pairs around it: too low, and \"cancel order\" meets \"cancel subscription\". Then group and keep one with the number of copies, as the frequency is information."
+    k: ["!Hash, MinHash, then embeddings", "Nearest neighbours instead of all pairs", "Choose the limit by looking"]
+    h: ["How many pairs would all against all be?"]
+    fu: ["What does the frequency tell you?"]
+    m: "Sort alphabetically and compare neighbours."
+
+  tq_nlp_fundamentals_handle_texts_longer_model:
+    c: [nlp_fundamentals]
+    d: core
+    t: scenario
+    f: "tokenising text"
+    q: "How do you handle texts that are longer than your model's limit, for example 512 tokens?"
+    a: "Never let it be cut off silently: check the length first. For classification, often the beginning and end contain the decisive parts; or cut into overlapping pieces, classify each and combine by maximum or mean. For finding names, pieces with overlap, and merge double hits. For summarising, pieces first and then a summary of the summaries. Or a model with a longer limit. Which one is best, the validation data decide. Note how many texts are affected at all: with 2% simple cutting may do."
+    k: ["!Don't truncate silently", "Overlapping pieces, combine", "Check how many are affected"]
+    h: ["When would you take the maximum and when the mean?"]
+    fu: ["What's lost with a summary of summaries?"]
+    m: "The model reads on by itself."
+
+  tq_nlp_fundamentals_word_vectors_trained_old:
+    c: [nlp_fundamentals]
+    d: intro
+    t: debugging
+    f: "representing text"
+    q: "Your word vectors were trained on old newspapers. Which problems could that bring?"
+    a: "New words are missing, such as \"UPI\" or \"podcast\", or have an older meaning, as \"tweet\" did. Prejudices of the time are in them: \"doctor\" nearer to \"he\", \"nurse\" to \"she\", and this carries over to applications such as sorting CVs. And the language is formal, so chat messages fit poorly. Check: look at the nearest words for 50 important terms, and compare results for changed names or sexes. A newer model with fitting texts is usually simpler than correcting."
+    k: ["!Missing or changed words", "Old prejudices", "Check neighbours, use fitting newer data"]
+    h: ["How would you test for prejudices?"]
+    fu: ["What do you do with a word that's missing?"]
+    m: "Old texts are better, as they contain fewer mistakes."
+
+  tq_nlp_fundamentals_text_classifier_macro_accuracy:
+    c: [nlp_fundamentals]
+    d: easy
+    t: conceptual
+    f: "evaluating language models"
+    q: "Your text classifier has a macro F1 of 0.60 and an accuracy of 0.90. How do you explain the difference to a manager?"
+    a: "\"It gets 90 of 100 messages right, since most belong to the two large topics, which it knows well. But with rare topics, such as legal threats, it often misses. The second number treats every topic as equally important and shows just this.\" Then the consequence: which topics are rare but important, and what does a mistake there cost? Suggest: collect more examples for those three, and until then send unsure ones to a person. No formulas, one example per topic."
+    k: ["!Accuracy driven by big classes", "Macro F1 shows weak rare ones", "Say what follows from it"]
+    h: ["Which rare topics matter most?"]
+    fu: ["What would you show as a picture?"]
+    m: "One of the two numbers must be wrong."
+
+  tq_prompt_engineering_assistant_answers_question_law:
+    c: [prompt_engineering]
+    d: intro
+    t: debugging
+    f: "reducing hallucination"
+    q: "Your assistant answers a question about a law from 2026 with the rules of 2023. Why, and what do you do?"
+    a: "Its knowledge ends at some point, and it doesn't notice by itself that something has changed since. So for current things, never ask from memory: fetch the valid text and put it into the prompt, with today's date. Let it say which version its answer rests on. For law add a note and a contact to a person. Test with ten questions whose answer has changed recently; these show at once whether it uses the text or its memory."
+    k: ["!Knowledge has an end date", "Supply the current text and date", "Test with recently changed facts"]
+    h: ["How do you make sure the text supplied is current?"]
+    fu: ["What should it say if no text is found?"]
+    m: "The model updates itself every day."
+
+  tq_prompt_engineering_get_model_return_long:
+    c: [prompt_engineering]
+    d: core
+    t: scenario
+    f: "structured output"
+    q: "How do you get a model to return long lists completely, for example all 80 items of an order?"
+    a: "Long lists tend to be shortened (\"... and so on\") or lose single items. So cut the input into parts of 20 lines, extract each and join by program. Give each line a number and demand it in the output; then the program sees which are missing and asks again for just those. Have it state the total as well and compare. Set the output limit high enough, as otherwise the JSON breaks off. Check sums where possible: do the prices add up to the total?"
+    k: ["!Split into parts, join in code", "Line numbers show gaps", "Check totals and output limit"]
+    h: ["How do you notice that the output was cut off?"]
+    fu: ["What's the advantage of asking only for missing ones?"]
+    m: "Write \"all, really all!\" in the prompt."
+
+  tq_prompt_engineering_detailed_prompt_rules_short:
+    c: [prompt_engineering]
+    d: easy
+    t: tradeoff
+    f: "instructions and examples"
+    q: "A detailed prompt with 20 rules or a short one with five examples: how do you choose?"
+    a: "Examples show form, tone and borders quickly, and are hard to misunderstand, but the model takes over chance features as well. Rules cover cases that no example shows, and one can check them singly. Usually both: a short instruction with the aim and the three most important rules, and two to four examples that differ. If there's a contradiction, the example mostly wins, so check that the examples keep the rules. Let the test set decide, and remove what makes no difference."
+    k: ["!Examples show form, rules cover cases", "Combine a few of each", "Examples must obey the rules; test"]
+    h: ["What happens if an example breaks a rule?"]
+    fu: ["How do you find out which rule is unnecessary?"]
+    m: "The longer the prompt, the better the result."
+
+  tq_computer_vision_mirrored_ray_pictures_chest:
+    c: [computer_vision]
+    d: core
+    t: debugging
+    f: "augmentation"
+    q: "You mirrored X-ray pictures of the chest at random during training. A doctor objects. Is the objection right?"
+    a: "Yes. The heart lies on the left; mirrored, the picture shows something that occurs in about 1 in 10,000 people and is a finding of its own. The model may learn that the side doesn't matter, though it does, for example for \"fluid on the left\". Allowed are changes that happen in reality: slightly turned, other brightness, shifted, a bit of noise. So for medical pictures always go through the list of changes with a specialist, and test each one's use."
+    k: ["!Side carries meaning", "Only realistic changes", "Ask a specialist"]
+    h: ["Which changes do happen in real X-rays?"]
+    fu: ["For which medical pictures would mirroring be fine?"]
+    m: "More pictures always help, so mirror them."
+
+  tq_ai_agents_assistant_should_know_today:
+    c: [ai_agents]
+    d: intro
+    t: debugging
+    f: "tools and function calling"
+    q: "Your assistant should know today's weather. Why can't the model simply answer, and what do you build?"
+    a: "Its knowledge comes from training and ends at some date; it has no window to look out of. If asked, it might make up something plausible. So give it a tool, get_weather(city), that calls a weather service. The model recognises that it needs it and asks for the call, my program carries it out, and the model puts the result into a sentence. If the service doesn't answer, it should say so and not guess."
+    k: ["!No live knowledge", "Tool called by the program", "Say so when the tool fails"]
+    h: ["What does it do if the user names no city?"]
+    fu: ["Which other questions need a tool?"]
+    m: "Train the model anew each morning."
+
+  tq_retrieval_augmente_search_company_pdfs_rag:
+    c: [retrieval_augmented_generation]
+    d: intro
+    t: debugging
+    f: "chunking and indexing"
+    q: "You search your company's 2,000 PDFs with a RAG bot, and for some files it never finds anything. What do you check first?"
+    a: "Whether there's any text in them: scanned PDFs are only pictures, and the extraction returns nothing or a few characters. List all files with the number of characters per page; those under about 50 are suspicious. Run text recognition (OCR) on them and look at some by eye. Also look for files that failed while reading, since many programs skip these silently, and protected ones. In the end, the number of documents in the index should equal the number in the folder."
+    k: ["!Scans have no text", "Characters per page, then OCR", "Compare counts, log failures"]
+    h: ["How do you notice files that were skipped?"]
+    fu: ["How good must the text recognition be?"]
+    m: "The search needs a better model."
+
+  tq_opencv_document_scanner_finds_edges:
+    c: [opencv]
+    d: intro
+    t: debugging
+    f: "filtering and edges"
+    q: "Your document scanner finds edges everywhere in a photo of a sheet on a wooden table. How do you get only the sheet's edge?"
+    a: "The wood's grain gives many small edges. Make the picture smaller, for example 500 pixels high, and blur it, so that fine lines disappear. Then Canny, close gaps by dilation, find contours, and look at the largest ones only: the first with four corners after approxPolyDP and more than, say, 20% of the area is the sheet. If nothing fits, let the user set the corners by hand. A plain, dark background solves it even before the code does."
+    k: ["!Shrink and blur to lose fine lines", "Largest contour with four corners", "Fallback by hand"]
+    h: ["Why does shrinking help?"]
+    fu: ["What if the sheet's corner lies outside the photo?"]
+    m: "Set the thresholds so high that only one edge is left."
