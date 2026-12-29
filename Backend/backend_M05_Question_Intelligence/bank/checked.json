@@ -1468,6 +1468,154 @@
    "print": "ff64048642a649bd",
    "read": "2026-12-26"
   },
+  "tq_attention_and_tran_attention_get_expensive_long": {
+   "print": "39b20d794cd0a327",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_attention_mean_language_model": {
+   "print": "c2227524e0f782c1",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_calculate_attention_weights_scores": {
+   "print": "88ee3fc0cc3f34e9",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_causal_mask_happens_forget": {
+   "print": "56ecee323898a9a4",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_encoder_decoder_both_kind": {
+   "print": "7b0235c6615dc036",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_feed_forward_part_transformer": {
+   "print": "d38c4bb6a30d4550",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_fine_tune_encoder_judge": {
+   "print": "e8cdf2249768cf00",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_kinds_position_information_many": {
+   "print": "f476ceefed854b76",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_large_cache_keys_values": {
+   "print": "4b09eec0b13037b7",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_make_transformer_cope_much": {
+   "print": "ca9e76cd3fca6fc3",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_multi_head_attention_numbers": {
+   "print": "fd7817ff2947fc27",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_parts_make_transformer_block": {
+   "print": "63c1dce35b88216e",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_read_off_attention_weights": {
+   "print": "da3523b99d69af05",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_self_built_transformer_learns": {
+   "print": "27378986029d861a",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_special_tokens_models_such": {
+   "print": "691340de198d6230",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_transformer_gives_different_results": {
+   "print": "38a1bf45976e7519",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_transformer_reads_long_input": {
+   "print": "840ea5e8f0d3ef75",
+   "read": "2026-12-29"
+  },
+  "tq_attention_and_tran_transformer_train_faster_recurrent": {
+   "print": "4cc79100d7245ec4",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_backpropagation_gives_all_gradients": {
+   "print": "5bcea93f5772fadd",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_backpropagation_need_much_more": {
+   "print": "6a41ea04c0a3b353",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_backpropagation_without_formulas_chain": {
+   "print": "404a6f63e899dc85",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_calculate_hand_target_loss": {
+   "print": "df84f5f5c953e38f",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_chain_rule_say_everyday": {
+   "print": "0b90fb16c05bdede",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_colleague_says_backpropagation_changes": {
+   "print": "2bfe9931ca96532d",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_gradient_flow_through_max": {
+   "print": "e2a7d26389832321",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_gradients_network_first_layers": {
+   "print": "cfdf30a523477907",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_happens_gradient_branch_value": {
+   "print": "8988e7500c37ceca",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_loss_combines_parts_training": {
+   "print": "844010e1522adf8a",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_need_gradients_through_step": {
+   "print": "449ff352f8edd6cd",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_neuron_sigmoid_output_large": {
+   "print": "c8f8e11d99564cbc",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_numerical_gradients_backpropagation_nobody": {
+   "print": "5971aa65130e5f39",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_relu_gradient_way_back": {
+   "print": "f7188d6ffb4c598d",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_reset_gradients_step_deliberately": {
+   "print": "aa595a9d9676b4a9",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_softmax_cross_entropy_gradient": {
+   "print": "26c240e03ab6991b",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_three_things_training_step": {
+   "print": "aaf1380723f55b6e",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_weight_value_gradient_learning": {
+   "print": "960be6889cfd87b3",
+   "read": "2026-12-29"
+  },
+  "tq_backpropagation_written_layer_own_gradient": {
+   "print": "c61b585dc1bc305a",
+   "read": "2026-12-29"
+  },
   "tq_bias_variance_trad_bagging_boosting_act_bias": {
    "print": "00836a63497c0647",
    "read": "2026-12-29"
@@ -1544,6 +1692,82 @@
    "print": "38cbb6188bca5436",
    "read": "2026-12-29"
   },
+  "tq_convolutional_netw_calculate_output_size_input": {
+   "print": "8421cd66d54f8c64",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_cnn_always_needs_pictures": {
+   "print": "74006d03c32c6ed6",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_cnn_recognises_cows_well": {
+   "print": "e7693265eaa6ebea",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_convolution_good": {
+   "print": "cfaea1e40f2ea7ef",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_convolutional_network_see_cat": {
+   "print": "fd3fe19c0a18463a",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_convolutions_help_things_other": {
+   "print": "68c9dedcf5469b5d",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_depthwise_separable_convolution_work": {
+   "print": "e2b6ac14fd2ed409",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_design_network_counts_people": {
+   "print": "fe7bcfc62176dbf2",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_detect_very_small_objects": {
+   "print": "9c91bff6fb1e6e9a",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_filter_convolutional_network_show": {
+   "print": "90db1f06448efad9",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_many_weights_convolution_filters": {
+   "print": "b9db14b43ea011cf",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_max_pooling_numbers_area": {
+   "print": "5b9eaddd322c57e3",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_modern_networks_stack_small": {
+   "print": "74e7de02d9ca1454",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_net_differently_popular_medical": {
+   "print": "34ebe4b1e4a11290",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_network_classifies_same_photo": {
+   "print": "8b42ccb899c8eec6",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_padding_convolution": {
+   "print": "370efc1568c18242",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_pneumonia_classifier_works_rays": {
+   "print": "bfab7f5ba4e63873",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_receptive_field_matter": {
+   "print": "eca80f8aea02ef2c",
+   "read": "2026-12-29"
+  },
+  "tq_convolutional_netw_resnet_efficientnet_convnext_vision": {
+   "print": "e2f7e114d8d04f42",
+   "read": "2026-12-29"
+  },
   "tq_cross_validation_cross_validate_model_data": {
    "print": "7a321cfc3bc9a860",
    "read": "2026-12-29"
@@ -1618,6 +1842,82 @@
   },
   "tq_dimensionality_red_want_fewer_dimensions_data": {
    "print": "14810f87c20cbe51",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_app_find_photos_type": {
+   "print": "cc1e559be5b94240",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_approximate_nearest_neighbour_indexes": {
+   "print": "295954dabdc8e0c6",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_changed_embedding_model_new": {
+   "print": "41f4e9315be31a3d",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_contrastive_learning_make_good": {
+   "print": "15f9b7c7d6213b63",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_create_vectors_whole_documents": {
+   "print": "e1a844479a80b1be",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_deal_new_users_products": {
+   "print": "2e49527b0530fec6",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_draw_embeddings_sne_three": {
+   "print": "9e2e76bdfb353d15",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_embedding_map": {
+   "print": "428e09caa085db35",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_embedding_table_million_product": {
+   "print": "6fa74cde2e77b418",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_embeddings_products_recommendations_without": {
+   "print": "c437900b7a1f0a55",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_famous_example_king_man": {
+   "print": "6bff736bee8c5d83",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_many_dimensions_should_embedding": {
+   "print": "c12b141a448f749b",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_model_learned_vector_per": {
+   "print": "972ecab1860b86a7",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_must_search_million_vectors": {
+   "print": "8f7a87e02e4b5422",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_nearly_all_pairs_sentence": {
+   "print": "5f6297dacee2da6f",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_often_normalise_vectors_length": {
+   "print": "4f018504eadcdf2d",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_train_own_embeddings_take": {
+   "print": "40319d5fdd0c0b7e",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_word_vectors_similar_they": {
+   "print": "c0af2c58565986fa",
+   "read": "2026-12-29"
+  },
+  "tq_embeddings_word_vectors_such_word2vec": {
+   "print": "e1281234dd82e22a",
    "read": "2026-12-29"
   },
   "tq_ensemble_methods_five_mediocre_models_together": {
@@ -1706,6 +2006,86 @@
   },
   "tq_k_nearest_neighbou_weighting_neighbours_distance_bring": {
    "print": "4492dac035da5579",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_application_worked_english_inputs": {
+   "print": "59f29dfb51e27f2a",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_ask_language_model_same": {
+   "print": "0188212d2e1d3448",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_bot_sometimes_stops_middle": {
+   "print": "be31c5211d2d0c04",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_context_window": {
+   "print": "a4de9e25a7a0b934",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_estimate_application_language_model": {
+   "print": "caaf796dd94e7889",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_find_out_whether_language": {
+   "print": "308b04b5464316e3",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_hallucination_mean_language_models": {
+   "print": "d97eb7b3e0c11ba4",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_language_model_search_engine": {
+   "print": "164c016621b8214c",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_language_model_write_text": {
+   "print": "5e3b46ecbc77a29d",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_large_model_simple_prompt": {
+   "print": "1e268b5bf82a6b18",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_limits_speed_language_model": {
+   "print": "2c1d8eca8bc05a54",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_mixture_experts_model": {
+   "print": "52dc14c63ba23bef",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_open_weights_model_through": {
+   "print": "6bfbc1fe98362c91",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_prompt_caching_arrange_prompt": {
+   "print": "32610eda11299eb9",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_same_model_good_programmer": {
+   "print": "dde106a3b6e1c56c",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_stages_training_chat_model": {
+   "print": "97f6f7e075cc11e1",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_team_model_agreed_user": {
+   "print": "9a8cb0588176e737",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_temperature_top_values_extracting": {
+   "print": "aecd94bf109bb5b2",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_tokens_per_second_first": {
+   "print": "ea5d750b339ebc23",
+   "read": "2026-12-29"
+  },
+  "tq_large_language_mod_user_pastes_page_document": {
+   "print": "e085723ebc8a84b4",
    "read": "2026-12-29"
   },
   "tq_linear_algebra_for_difference_between_euclidean_distance": {
@@ -1800,6 +2180,86 @@
    "print": "0e9a6d02e9f96f3d",
    "read": "2026-12-29"
   },
+  "tq_ml_deployment_and_after_update_preparation_code": {
+   "print": "31fdd786f35c5484",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_belongs_plan_model_fails": {
+   "print": "f6f4a5b8523c9001",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_canary_shadow_test_difference": {
+   "print": "7060affe334e38d0",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_colleague_tests_model_production": {
+   "print": "dec7a2e8ba822330",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_cpu_gpu_serving_model": {
+   "print": "58916ab68db7833c",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_design_monitoring_model_recognises": {
+   "print": "dedd47b26297c2fb",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_difference_between_data_drift": {
+   "print": "a3b24fc91aad791e",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_feedback_loop_danger_deployed": {
+   "print": "1065055d9304e4e4",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_keep_service_running_traffic": {
+   "print": "8b0ed2bd3c3a7fd4",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_mean_put_model_production": {
+   "print": "3ef524904771ecb0",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_measure_data_drift_point": {
+   "print": "f3b06eada8d6958e",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_model_answers_average_but": {
+   "print": "b4891dc951959597",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_model_error_rate_suddenly": {
+   "print": "e6c1eae5a86294d5",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_model_fine_drift_alarm": {
+   "print": "bc7fe0670d90b935",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_model_needs_input_isn": {
+   "print": "35e1edbe6d0afb9b",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_model_runs_once_night": {
+   "print": "2820ae8d038bd8f3",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_offer_model_web_service": {
+   "print": "3a49dbb03dd4ee80",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_only_learn_after_days": {
+   "print": "0281e418237523f0",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_should_prediction_stored_model": {
+   "print": "6d8ce5cb8ea50f52",
+   "read": "2026-12-29"
+  },
+  "tq_ml_deployment_and_update_model_device_server": {
+   "print": "3d2454de3b72343b",
+   "read": "2026-12-29"
+  },
   "tq_ml_problem_framing_baseline_predicting_tomorrow_sales": {
    "print": "03fb503cb5f15cc0",
    "read": "2026-12-29"
@@ -1886,6 +2346,154 @@
   },
   "tq_naive_bayes_naive_bayes_variants_know": {
    "print": "556cde730171b1bf",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_bias_weights_draw_line": {
+   "print": "f3d2185c177e1708",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_choose_output_layer_loss": {
+   "print": "2219cb7a0d851a79",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_deeper_wider_spend_budget": {
+   "print": "873b474fb63654a0",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_difference_between_deep_learning": {
+   "print": "4c9265bd1555c69d",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_difference_between_parameter_hyperparamete": {
+   "print": "2c73e7ed3c39ad0d",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_find_out_inputs_matter": {
+   "print": "864add9e273d14ab",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_many_weights_network_inputs": {
+   "print": "a3c489326a8e1840",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_network_without_activation_functions": {
+   "print": "9777b65c36439e2b",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_normalise_inputs_neural_network": {
+   "print": "f4a4634f4bb3f282",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_recognise_handwritten_postcodes_build": {
+   "print": "7535a855165d7b7a",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_regression_network_always_predicts": {
+   "print": "90a342bd697c4ab2",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_relu_gelu_sigmoid_tanh": {
+   "print": "2e0539ff16b5da50",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_set_neural_network_ordinary": {
+   "print": "e82140f9bca19d2b",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_single_artificial_neuron_calculate": {
+   "print": "bb8be136117f0bb9",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_small_batches_large_more": {
+   "print": "81f72fa95d32fdee",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_softmax_calculate_scores_happens": {
+   "print": "dcf298cf43add9fa",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_start_all_weights_zero": {
+   "print": "5bb04dfc476cfafa",
+   "read": "2026-12-29"
+  },
+  "tq_neural_network_bas_trainings_same_settings_but": {
+   "print": "868b139749695445",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_adam_bias_correction_first": {
+   "print": "2572ba99831a6f96",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_adam_regularisation_hardly_effect": {
+   "print": "e8cf310356f6e8f8",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_batch_size_mean_influence": {
+   "print": "b19be5c3bc4cb619",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_calculate_steps_momentum_learning": {
+   "print": "11e79ade257ff79f",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_changed_batch_size_training": {
+   "print": "505a4342b8ffbdae",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_epoch_many_need": {
+   "print": "b2fd5ebb5b2e7e24",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_exponential_moving_average_ema": {
+   "print": "43d7bf0bc722382e",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_find_good_learning_rate": {
+   "print": "1ccbe44b1393eca2",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_learning_rate_happens_too": {
+   "print": "348a60f6c27276b7",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_learning_rate_schedule_transformers": {
+   "print": "bcc8c2fbd9f5b6a2",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_loss_falls_nicely_steps": {
+   "print": "ce07a47552cf10e7",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_people_keep_copy_best": {
+   "print": "81174c4015e59e93",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_saddle_point_bad_local": {
+   "print": "a4a718ed62cb7f98",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_sgd_momentum_adamw_take": {
+   "print": "c2472c6d06b340b5",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_stochastic_mean_stochastic_gradient": {
+   "print": "4aa233a666951fb1",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_training_model_takes_most": {
+   "print": "6fc70442ee4a3245",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_tuning_short_optimiser_settings": {
+   "print": "172e942807ec1810",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_validation_loss_stands_still": {
+   "print": "a8badfa7224e6dce",
+   "read": "2026-12-29"
+  },
+  "tq_optimisers_weight_decay_choose_value": {
+   "print": "ea0e0b49b22df8ea",
    "read": "2026-12-29"
   },
   "tq_overfitting_learning_curve_show_decide": {
@@ -1978,6 +2586,86 @@
   },
   "tq_probability_for_ml_rare_event_chance_per": {
    "print": "8a1fa4618a5d573c",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_augmentation_numpy_gives_same": {
+   "print": "378d2e7a1f6d3477",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_autograd_store_calculation_grad": {
+   "print": "39b989801842091d",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_dataloader_crashes_stack_expects": {
+   "print": "b3f1d3a4df288428",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_dataset_dataloader": {
+   "print": "d44b52913366d889",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_difference_between_view_reshape": {
+   "print": "0a0aa9d2464bdd3d",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_load_state_dict_reports": {
+   "print": "0bfe0915ad39b931",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_loss_pytorch_training_doesn": {
+   "print": "05ec9822ef549f3b",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_make_pytorch_training_run": {
+   "print": "f4ec80eb0f29beb6",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_mixed_precision_pytorch_add": {
+   "print": "dfc3cf5e9e8c0d33",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_model_train_model_eval": {
+   "print": "e0e8f222d105c8fa",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_nvidia_smi_shows_though": {
+   "print": "35af8ab71d1fa844",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_organise_training_script_run": {
+   "print": "cd11fe88125a675b",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_save_load_trained_pytorch": {
+   "print": "7ceec55a99fa26e6",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_should_training_data_shuffled": {
+   "print": "45627bdd0f5a0a66",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_tensor_pytorch_three_properties": {
+   "print": "2565ad88beef8981",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_torch_compile_isn_worth": {
+   "print": "a15a6ffabd94a20c",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_train_batch_size_only": {
+   "print": "34d608ce5124d595",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_train_gpu_pytorch_must": {
+   "print": "4a78e6a5fc5e6e78",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_trying_backward_through_graph": {
+   "print": "94b3b4a3ad72aa21",
+   "read": "2026-12-29"
+  },
+  "tq_pytorch_write_steps_training_loop": {
+   "print": "3d918f82ab56d77a",
    "read": "2026-12-29"
   },
   "tq_q_learning_and_sar_action_steering_angle_between": {
@@ -2088,6 +2776,82 @@
    "print": "578b858cb8ac2a44",
    "read": "2026-12-29"
   },
+  "tq_sequence_models_beam_search_better_worse": {
+   "print": "8b9d97efe039b1a1",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_bidirectional_network": {
+   "print": "a9752f00f81eec76",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_build_speech_recognition_shows": {
+   "print": "36e7b4d897ca6a3f",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_decoder_same_sentence_repeated": {
+   "print": "d77682387291f1d9",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_gradients_vanish_explode_recurrent": {
+   "print": "337b10eec25b2424",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_gru_lstm_difference_take": {
+   "print": "77521f5cbcd4f672",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_lstm_sales_forecasts_simply": {
+   "print": "5201cd2c35ec7a01",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_lstm_transformer_gradient_boosting": {
+   "print": "ef2ec4d94cee1c4c",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_model_predict_next_word": {
+   "print": "21c040b2c74af0ed",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_order_words_matter_model": {
+   "print": "c4391f9b0efd0aa1",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_ordinary_dense_network_deal": {
+   "print": "0ae22caae977fc26",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_prepare_sensor_signal_values": {
+   "print": "1ca507f853e2a047",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_problem_first_translation_networks": {
+   "print": "d221eaa105c2a391",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_rnn_gives_good_results": {
+   "print": "e0ae9ba313fda78b",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_sequence_model_machine_failures": {
+   "print": "9b1c48768714afdc",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_state_space_models_such": {
+   "print": "c8dc4f382c1c53b3",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_tasks_sequence_input_output": {
+   "print": "3c10ba5311fb0a76",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_teacher_forcing_problem_arises": {
+   "print": "beaaefaa825379f9",
+   "read": "2026-12-29"
+  },
+  "tq_sequence_models_three_gates_lstm": {
+   "print": "9bcca60d5d45ae57",
+   "read": "2026-12-29"
+  },
   "tq_support_vector_mac_gamma_svm_rbf_kernel": {
    "print": "ae29a8454a138965",
    "read": "2026-12-29"
@@ -2124,6 +2888,86 @@
    "print": "877a5252581ecae9",
    "read": "2026-12-29"
   },
+  "tq_tensorflow_after_converting_tensorflow_lite": {
+   "print": "3dcc9d5673107fc1",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_callbacks_keras_name_three": {
+   "print": "72aad5b6a505437d",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_causes_retracing_function_control": {
+   "print": "1d9252cfd559f616",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_compile_fit_evaluate_predict": {
+   "print": "3eaaf649fb858dd4",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_data_pipeline_uses_shuffle": {
+   "print": "3abe95d1e4184b0f",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_data_simple_pipeline_look": {
+   "print": "51a9f695ed75daa9",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_difference_between_eager_execution": {
+   "print": "aae87479aa04871e",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_find_out_whether_data": {
+   "print": "f8d57e6565021222",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_formats_save_keras_model": {
+   "print": "5e88674ed85f07c2",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_gradienttape_good": {
+   "print": "ddc72051393c3b7f",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_inside_function_append_python": {
+   "print": "bd45509d23cc04e1",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_keras_classifier_stays_accuracy": {
+   "print": "542b8afca0cc4030",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_need_network_picture_table": {
+   "print": "f2a989bd602c6114",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_order_put_cache_shuffle": {
+   "print": "0c9322edfa1c7ebf",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_saved_model_loads_computer": {
+   "print": "df0ac71f99f0fd40",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_serve_keras_model_tensorflow": {
+   "print": "a8857fc6300cdc11",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_shouldn_load_photos_big": {
+   "print": "665c7fecf83a06e3",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_tensorflow_keras_belong_together": {
+   "print": "10f0383e4b4f0c74",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_tensorflow_pytorch_new_project": {
+   "print": "0af88534fc33e8bd",
+   "read": "2026-12-29"
+  },
+  "tq_tensorflow_want_show_keras_model": {
+   "print": "e0503192dc2907b8",
+   "read": "2026-12-29"
+  },
   "tq_time_series_foreca_forecast_mape_compare_before": {
    "print": "b3826f38bb3780c8",
    "read": "2026-12-29"
@@ -2154,6 +2998,158 @@
   },
   "tq_train_test_split_test_set_turns_out": {
    "print": "c0be5df7c503e355",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_batch_normalisation_layer_normalisation": {
+   "print": "cd9623faaeaa2eb0",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_calculate_long_training_take": {
+   "print": "059754e74c5f1d3a",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_check_tiny_experiment_network": {
+   "print": "c83bf0225e005811",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_deep_networks_trained_graphics": {
+   "print": "6d7af25632b747cd",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_dropout_switched_off_network": {
+   "print": "6c23eb8dda20d7c7",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_four_gpus_divide_training": {
+   "print": "8c8c42970c475ee7",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_gradient_checkpointing_cost": {
+   "print": "f1b2eb9f5f026852",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_gradient_clipping_need": {
+   "print": "88ace61abb3248cd",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_half_precision_training_gives": {
+   "print": "fcbba01fd3aba6e9",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_label_smoothing_leave_out": {
+   "print": "112914f392912967",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_look_first_loss_curves": {
+   "print": "9d3a03117f830954",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_loss_falls_normally_but": {
+   "print": "8f69e86367cca362",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_must_train_network_examples": {
+   "print": "aaec9eb129104c3a",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_overconfidence_neural_networks_should": {
+   "print": "dd7fddb578ca66a0",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_residual_connections_make_very": {
+   "print": "32192c57ebdb9225",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_train_large_model_five": {
+   "print": "b3978bad4501618c",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_train_noisy_labels_wrong": {
+   "print": "7560f1f596060189",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_training_runs_batch_size": {
+   "print": "f7842dbb67bc7636",
+   "read": "2026-12-29"
+  },
+  "tq_training_deep_netw_validation_loss_excellent_but": {
+   "print": "1f0b6d08f529d83d",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_adapt_model_daylight_photos": {
+   "print": "e07110bed3049d4f",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_after_fine_tuning_validation": {
+   "print": "254f66ebc9b436e7",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_choose_pretrained_model_thousands": {
+   "print": "1b38d79679df6669",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_difference_between_fine_tuning": {
+   "print": "e9f99bcfef53c806",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_fine_tune_model_five": {
+   "print": "e53fa93ef0a6af19",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_fine_tuned_model_good": {
+   "print": "b352cefecb863937",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_fine_tuned_model_photos": {
+   "print": "34f9c4a4dd8e54e4",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_fine_tuning_need_much": {
+   "print": "762889b934aee6d8",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_foundation_model": {
+   "print": "59e528cb4eff97d0",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_freezing_layers_mean": {
+   "print": "eaf83a508aaf11d1",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_know_whether_should_gather": {
+   "print": "8e86888a6b109b91",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_labelled_unlabelled_pictures_factory": {
+   "print": "7979c867d553e30a",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_large_model_vectors_simple": {
+   "print": "f6a3886d13a7f3a2",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_pretrained_network_gives_poor": {
+   "print": "37fea740fc6ca2ec",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_smaller_learning_rate_pretrained": {
+   "print": "5297a65f1b935409",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_transfer_learning_harm_rather": {
+   "print": "fa0f2841b73f4b30",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_transfer_learning_someone_who": {
+   "print": "f2a4635d38e14da3",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_want_recognise_kinds_screws": {
+   "print": "867f412ea431ab75",
+   "read": "2026-12-29"
+  },
+  "tq_transfer_learning_zero_shot_classification_model": {
+   "print": "ce7bf2ddf90a12f3",
    "read": "2026-12-29"
   },
   "train_test_split__q1": {
