@@ -1,0 +1,921 @@
+# =============================================================================
+#  DEEP BANK: Cybersecurity, people (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: security_verbal
+provenance: generated
+items:
+  tq_identity_and_acces_session_website_know_second:
+    c: [identity_and_access_management]
+    d: intro
+    t: conceptual
+    f: "single sign-on and federation"
+    q: "What is a session, and how does a website know on the second click that it's still you?"
+    a: "After you sign in, the server creates a long random value, stores who it belongs to, and sends it as a cookie. The browser returns it with every request, and the server looks it up. So whoever has that value is you as far as the server's concerned. That's why it must be unguessable, sent only over HTTPS, unreadable for scripts, and ended on logout and after some time."
+    k: ["!Random value linked to the user", "Sent back with each request", "Whoever has it is you"]
+    h: ["What should happen to it when you change your password?"]
+    fu: ["Why must the value be random and not a counter?"]
+    m: "The website remembers your IP address."
+
+  tq_identity_and_acces_oauth_openid_connect_they:
+    c: [identity_and_access_management]
+    d: easy
+    t: conceptual
+    f: "single sign-on and federation"
+    q: "What are OAuth 2.0 and OpenID Connect, and how do they differ?"
+    a: "OAuth is about permission: an app may read my calendar without getting my password. It receives an access token with a limited scope. OpenID Connect sits on top and is about identity: it adds an ID token that says who signed in, when, and for which app. So \"Sign in with Google\" is OpenID Connect. Using a plain OAuth access token as proof of identity is a classic mistake, since it may have been issued to another app."
+    k: ["!OAuth: permission", "OpenID Connect: identity with an ID token", "Access token isn't proof of who"]
+    h: ["What does the ID token contain?"]
+    fu: ["Why is an access token bad proof of identity?"]
+    m: "They're two names for the same standard."
+
+  tq_identity_and_acces_sign_google_happens_step:
+    c: [identity_and_access_management]
+    d: core
+    t: conceptual
+    f: "single sign-on and federation"
+    q: "In \"Sign in with Google\", what happens step by step, and why is there a code in between?"
+    a: "My site sends the browser to Google with my client id, a return address and a random state. The user signs in there. Google sends the browser back with a short-lived code. My server exchanges the code directly with Google for the tokens. The code passes through the browser, where it could be seen, but alone it's useless without the client secret or the PKCE value. state proves that the answer belongs to my request."
+    k: ["!Redirect, sign in, code back, server exchanges", "Code alone is useless", "state and PKCE"]
+    h: ["What does PKCE protect against?"]
+    fu: ["What could go wrong without checking state?"]
+    m: "Google sends the password to my site."
+
+  tq_identity_and_acces_new_employee_starts_monday:
+    c: [identity_and_access_management]
+    d: easy
+    t: scenario
+    f: "provisioning and deprovisioning"
+    q: "A new employee starts on Monday. How should their access be set up in a well-run company?"
+    a: "The HR system creates the person, and from department and role the accounts follow automatically: mail, chat, the tools that role needs. Nothing's copied from \"a colleague who does the same\", since that copies old extra rights too. Anything beyond the role is requested, approved by the owner of that system, and given an end date. A second factor is registered on the first day. The same process, reversed, applies on leaving or changing teams."
+    k: ["!From HR data and role", "Not copied from a colleague", "Extra rights by request with an end"]
+    h: ["What happens when they move to another team after a year?"]
+    fu: ["Who approves an extra right?"]
+    m: "Give them admin rights until things settle."
+
+  tq_identity_and_acces_review_find_active_accounts:
+    c: [identity_and_access_management]
+    d: core
+    t: debugging
+    f: "provisioning and deprovisioning"
+    q: "In a review you find 60 active accounts belonging to nobody on the staff list. What could they be, and what do you do?"
+    a: "Leavers never removed, contractors, test accounts, and service accounts used by programs. Don't delete them all at once, or something stops at night. For each: last use, what it can do, who created it. Disable the unused ones first and wait, then delete. Each service account gets a named owner and a purpose. Then fix the cause: connect to the HR data so that a leaver is locked out on the same day."
+    k: ["!Sort: leavers, contractors, services", "Disable before deleting", "Give each an owner, fix the cause"]
+    h: ["How do you find out whether a program is using one?"]
+    fu: ["Which of them would you disable today?"]
+    m: "Delete all 60 immediately."
+
+  tq_identity_and_acces_second_factor_better_none:
+    c: [identity_and_access_management]
+    d: easy
+    t: scenario
+    f: "multi-factor authentication"
+    q: "Why is any second factor better than none, but not all of them stop phishing?"
+    a: "A stolen password alone is no longer enough. But a code from an SMS or an app can be typed into a fake page, which passes it on within seconds. A security key or passkey is tied to the real address: on a fake domain it doesn't answer. And push messages can be confirmed out of tiredness, which is why the number shown on the screen should be typed in. So for administrators, keys; for others at least an app."
+    k: ["!Codes can be passed on by a fake page", "Keys and passkeys are bound to the address", "Push fatigue"]
+    h: ["What does a passkey check that a person doesn't?"]
+    fu: ["Which accounts would you equip with keys first?"]
+    m: "With a second factor phishing is impossible."
+
+  tq_identity_and_acces_passkey_safer_password:
+    c: [identity_and_access_management]
+    d: easy
+    t: conceptual
+    f: "multi-factor authentication"
+    q: "What is a passkey, and why is it safer than a password?"
+    a: "A key pair for each site: the private key stays on the phone or computer and is unlocked with a fingerprint or PIN, and the site has only the public one. To sign in, the device signs a random challenge. So there's nothing to steal from the server, nothing to reuse elsewhere, and nothing to type into a fake page, as the key is tied to the domain. The open question is recovery when all devices are lost."
+    k: ["!Key pair per site, private key stays", "Nothing to steal at the server", "Bound to the domain"]
+    h: ["What happens if you lose your phone?"]
+    fu: ["What does the server store?"]
+    m: "A long password kept in the cloud."
+
+  tq_identity_and_acces_users_site_report_break:
+    c: [identity_and_access_management]
+    d: core
+    t: debugging
+    f: "multi-factor authentication"
+    q: "Users of your site report break-ins, though your server wasn't attacked. The passwords come from another site's leak. What do you do?"
+    a: "That's credential stuffing: lists of leaked pairs are tried automatically. For those affected: end sessions, force a reset. In general: compare passwords with known leaks when set, limit attempts per account and per network, notice unusual patterns such as many accounts from one address, and offer a second factor or passkeys. A captcha only when suspicious. Error messages mustn't reveal whether an account exists. Locking accounts permanently would let an attacker lock everyone out."
+    k: ["!Reused passwords from other leaks", "Compare with leaks, limit attempts, second factor", "Not lock permanently"]
+    h: ["How would it look in the logs?"]
+    fu: ["What could an attacker do with a permanent lock?"]
+    m: "Make users change passwords every month."
+
+  tq_identity_and_acces_who_should_able_see:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "auditing access"
+    q: "Who should be able to see customer data in a support team of 50, and how do you check it later?"
+    a: "Only those handling a case, and only the fields needed: the last four digits instead of the whole card number. Each look is logged with person, customer, time and ticket. Then look for the odd: someone opening 300 records in a day, or a celebrity's, or one without a ticket. The team should know it's logged, as that alone prevents curiosity. Reading isn't harmless just because nothing was changed."
+    k: ["!Only needed fields", "Log each look with a reason", "Search for unusual patterns"]
+    h: ["What pattern would make you suspicious?"]
+    fu: ["Who checks those who read the logs?"]
+    m: "All 50, as they all signed a contract."
+
+  tq_identity_and_acces_single_logout_signing_out:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "single sign-on and federation"
+    q: "What is single logout, and why does signing out of one app often leave you signed in to others?"
+    a: "With single sign-on, there's a session at the identity provider and one in each app. Signing out of an app ends only its own; one click later you're in again without a password, since the provider still knows you. Single logout tells all of them, by back-channel calls from the provider to each app. It's often incomplete. So: short sessions in apps, checking with the provider on renewal, and a clear \"sign out everywhere\"."
+    k: ["!Several sessions: provider and apps", "Logging out of one ends only one", "Short sessions help"]
+    h: ["What does this mean on a shared computer?"]
+    fu: ["How quickly does a disabled account lose access to each app?"]
+    m: "Closing the browser signs you out everywhere."
+
+  tq_identity_and_acces_give_administrators_rights_they:
+    c: [identity_and_access_management]
+    d: hard
+    t: scenario
+    f: "provisioning and deprovisioning"
+    q: "How do you give administrators the rights they need without them having them all day?"
+    a: "Just-in-time access: normally they have an ordinary account. For a task they ask for the higher role with a reason, someone else or a rule approves, and it ends by itself after an hour. Everything done in that time is recorded. So a stolen laptop on a normal day gives little. For emergencies there's a sealed account with a hardware key, and its use sets off an alarm. Daily mail reading is never done as admin."
+    k: ["!Higher rights for a time, with a reason", "Ends by itself, is recorded", "Emergency account with alarm"]
+    h: ["What if the approval system is down at 3 a.m.?"]
+    fu: ["How long should an hour's right really last?"]
+    m: "Two passwords for admins."
+
+  tq_identity_and_acces_separation_duties_give_example:
+    c: [identity_and_access_management]
+    d: core
+    t: conceptual
+    f: "auditing access"
+    q: "What is separation of duties? Give an example outside and one inside IT."
+    a: "No one person can carry out a harmful act alone. In accounting: one enters an invoice, another releases the payment. In IT: the developer writes the change, someone else approves it, and the pipeline deploys it. It protects from fraud and from mistakes, and also the person, who can't be blackmailed so easily. In small teams it's hard; there one uses logging and later checks by someone else. Watch out for people collecting both roles after a move."
+    k: ["!No one does it all alone", "Payment and code release", "Logging where it can't be done"]
+    h: ["Which two rights should never be with one person in your company?"]
+    fu: ["What does a team of three do?"]
+    m: "Each does only one task in life."
+
+  tq_identity_and_acces_want_everyone_company_second:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "multi-factor authentication"
+    q: "You want everyone in a company to use a second factor. How do you introduce it without locking people out?"
+    a: "Begin with IT and those with powerful rights. Announce it with the reason and a short guide. Let people register for two or three weeks, then make it compulsory group by group. Everyone registers two ways, such as phone and key, plus recovery codes. The help desk needs a safe procedure for lost phones, since attackers call there: check by video or in person, never by birthday. Measure how many are left and speak to them directly."
+    k: ["!Powerful accounts first, then groups", "Two ways plus recovery codes", "Safe help-desk procedure"]
+    h: ["How does the help desk know it's really the employee?"]
+    fu: ["What about people without a company phone?"]
+    m: "Switch it on for all on Monday."
+
+  tq_identity_and_acces_after_changing_identity_provider:
+    c: [identity_and_access_management]
+    d: core
+    t: debugging
+    f: "single sign-on and federation"
+    q: "After changing the identity provider's signing certificate, nobody can sign in to one app any more. Why?"
+    a: "The app checks the signature of the sign-in message with the provider's public key, and it still has the old one stored. Others fetch the keys automatically from the provider's published address. Put in the new certificate, and arrange for the future: both old and new valid for a while, the app fetching the keys by itself, a reminder weeks ahead. An app without a way round for administrators also needs an emergency sign-in."
+    k: ["!App still trusts the old key", "Overlap of both", "Fetch keys automatically"]
+    h: ["How long should old and new overlap?"]
+    fu: ["How do you get in if the sign-in itself is broken?"]
+    m: "Switch off the signature check."
+
+  tq_identity_and_acces_should_start_build_own:
+    c: [identity_and_access_management]
+    d: core
+    t: tradeoff
+    f: "single sign-on and federation"
+    q: "Should your start-up build its own login or use a service such as Cognito, Auth0 or Keycloak?"
+    a: "A service for nearly all: password storage, resets, second factor, limits on attempts, sign-in with Google are all easy to get subtly wrong. A paid service costs per user and ties you to it; Keycloak is free but has to be run and updated by you. If you use your framework's tested login, that's fine for a simple case. Never invent the storing of passwords yourself. Check early how to export users, as moving later is hard."
+    k: ["!Easy to get wrong oneself", "Service costs and ties, Keycloak needs running", "Check the way out"]
+    h: ["What happens to the passwords if you change providers?"]
+    fu: ["How many users will you have in two years?"]
+    m: "Build it yourself, it's only a table with passwords."
+
+  tq_identity_and_acces_access_reviews_every_quarter:
+    c: [identity_and_access_management]
+    d: core
+    t: optimisation
+    f: "auditing access"
+    q: "Access reviews every quarter take managers a day, and they approve everything without reading. How do you make them useful?"
+    a: "Show them less and better: only changes since last time, unused rights, and unusual ones compared with colleagues. \"Priya hasn't used the payroll system for 200 days. Remove?\" with remove as the default. Rights for a limited time disappear by themselves and needn't be reviewed. The owner of the system decides on its powerful rights, not the line manager who doesn't know them. Measure how many were removed; zero means nobody looked."
+    k: ["!Only the notable ones", "Unused rights go by default", "Rights with an end date"]
+    h: ["What does it tell you if nothing's ever removed?"]
+    fu: ["Who knows what a given right really allows?"]
+    m: "Every month instead of every quarter."
+
+  tq_identity_and_acces_script_needs_read_another:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "provisioning and deprovisioning"
+    q: "A script needs to read from another system every night. What account does it use, and what not?"
+    a: "Its own account, a service or workload identity, which may only do this one thing, and not the developer's personal account: that would stop when they leave, and the log would name the wrong one. If the platform offers it, without any fixed password: the system proves who it is and gets a token for an hour. Otherwise the secret lies in a vault and is changed regularly. It has an owner and can't sign in to a web page."
+    k: ["!Own account with only this right", "Not a person's", "Short-lived tokens rather than fixed passwords"]
+    h: ["What happens if the developer whose account it uses leaves?"]
+    fu: ["Who's called if the script does something strange?"]
+    m: "The administrator's account, so that it always works."
+
+  tq_identity_and_acces_should_sign_log_contain:
+    c: [identity_and_access_management]
+    d: easy
+    t: conceptual
+    f: "auditing access"
+    q: "What should a sign-in log contain, and what should never be in it?"
+    a: "Who, when, from which address and device, which app, successful or not, which second factor, and why it failed. Changes too: new factor registered, password reset, rights given. Never the password, not even a wrong one: people often type the right one with a slip or the password in the name field. No complete tokens either. Kept safe from change, and long enough that a break-in noticed after months can still be traced."
+    k: ["!Who, when, where, result, factor", "Never passwords or tokens", "Kept safe and long enough"]
+    h: ["Why is a wrong password in the log dangerous?"]
+    fu: ["How long would you keep it?"]
+    m: "Everything that was sent, to be complete."
+
+  tq_identity_and_acces_saml_openid_connect_connecting:
+    c: [identity_and_access_management]
+    d: hard
+    t: tradeoff
+    f: "single sign-on and federation"
+    q: "SAML or OpenID Connect for connecting a new app to the company's sign-in: which would you choose?"
+    a: "OpenID Connect for new things: JSON and signed tokens, good libraries, works for web, mobile and APIs. SAML is older, based on XML, only for browsers, and its signature check has often gone wrong in home-made code; but many large companies and purchased products expect it. So if I sell to companies, I'll need both, best through a service that translates. For either: use a well-kept library and never check signatures by yourself."
+    k: ["!OIDC for new and mobile", "SAML where companies expect it", "Library, never own checks"]
+    h: ["What do your customers' identity systems support?"]
+    fu: ["What makes checking XML signatures hard?"]
+    m: "SAML, as it's older and so more secure."
+
+  tq_identity_and_acces_user_lost_phone_authenticator:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "multi-factor authentication"
+    q: "A user has lost their phone with the authenticator app. How do they get back in without opening a door for attackers?"
+    a: "Best is prevention: at registration, ten one-time recovery codes and a second method. If neither's there: a slow way with several proofs, for example confirming by the known email plus a waiting time of a day, with a notice to all known addresses, so the real owner can object. In a company, in person or by video with a colleague who knows them. Birthday or mother's name aren't proof. Then the old device is removed and sessions are ended."
+    k: ["!Recovery codes and second method beforehand", "Slow, with notices", "No birthday questions"]
+    h: ["What would an attacker say on the phone to the help desk?"]
+    fu: ["Why does a waiting time help?"]
+    m: "Switch the second factor off for them on request."
+
+  tq_identity_and_acces_rbac_roles_worth_person:
+    c: [identity_and_access_management]
+    d: core
+    t: conceptual
+    f: "provisioning and deprovisioning"
+    q: "What are RBAC roles worth if each person ends up with their own role?"
+    a: "Little: with 400 people and 380 roles, nobody can see who may do what. It happens when each special wish gets a role of its own. Better: few roles by real work, such as \"support, reading\", and exceptions as separate rights with an end date. Look for roles with only one member and roles hardly different from each other. If it depends on conditions such as \"own region only\", an attribute is better than a role for each region."
+    k: ["!Too many roles are no order", "Few by work, exceptions with an end", "Attributes instead of a role per region"]
+    h: ["How many roles have just one member?"]
+    fu: ["What does region as an attribute replace?"]
+    m: "The more roles, the more precise and so the better."
+
+  tq_identity_and_acces_colleague_finance_suddenly_signs:
+    c: [identity_and_access_management]
+    d: core
+    t: debugging
+    f: "auditing access"
+    q: "A colleague in finance suddenly signs in from two countries within an hour. What do you check, and what do you do?"
+    a: "Maybe harmless: a VPN, a mobile network with an exit abroad. So look: device known? second factor used? what was done afterwards, such as new forwarding rules in the mailbox? Ask the colleague by phone, not by mail, as the mailbox may be read. If in doubt, end sessions, change the password, check registered factors. Impossible travel is a good alarm but brings false ones, so combine it with \"new device\"."
+    k: ["!Known device, factor, actions after", "Ask by another channel", "End sessions if in doubt"]
+    h: ["Why not ask by email?"]
+    fu: ["What do attackers often set up first in a mailbox?"]
+    m: "Block the country."
+
+  tq_identity_and_acces_deny_default_mean_good:
+    c: [identity_and_access_management]
+    d: intro
+    t: scenario
+    f: "auditing access"
+    q: "What does \"deny by default\" mean, and why is it a good rule for access?"
+    a: "If nothing says that something's allowed, it's forbidden. So a forgotten rule leads to a complaint and not to a leak: someone says \"I can't get in\", and it's put right. The other way round, \"all allowed except...\", a forgotten rule goes unnoticed until it's misused. In code: a new route without a permission statement refuses, or better, the build fails. The same with firewalls and cloud storage."
+    k: ["!Forbidden unless allowed", "Mistakes are noticed as complaints", "Same in code, network, storage"]
+    h: ["How do you notice a forgotten rule in each case?"]
+    fu: ["What does a new route in your app do without a rule?"]
+    m: "Nobody gets any access at all."
+
+  tq_identity_and_acces_companies_merge_own_sign:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "single sign-on and federation"
+    q: "Two companies merge and each has its own sign-in system. How do their people use each other's apps soon and safely?"
+    a: "Federation: each company keeps its own system, and they trust each other. An app of A sends B's people to B to sign in and accepts the signed answer. So no second accounts arise, and who leaves B is out everywhere. Decide what B may say: not \"is an administrator\" for A's systems. Require the second factor from both. Bringing both into one system comes later, at leisure."
+    k: ["!Mutual trust, each signs in at home", "No double accounts", "Limit what the partner may claim"]
+    h: ["What if the partner's system gets broken into?"]
+    fu: ["Which rights would you never accept from the other side?"]
+    m: "Create 5,000 new accounts by hand."
+
+  tq_identity_and_acces_phishing_attack_victim_signed:
+    c: [identity_and_access_management]
+    d: hard
+    t: debugging
+    f: "multi-factor authentication"
+    q: "In a phishing attack the victim signed in with password and app code, and the attacker is now in the mailbox. How was that possible, and what helps?"
+    a: "The fake page sat in between and passed everything on live to the real one, including the code. The real one then issued a session cookie, and the attacker kept it. So the second factor was used correctly and still didn't help. Remedies: passkeys or security keys, which are tied to the address; sign-in only from managed devices; short sessions; alarm for a new device. Now: end all sessions, look for forwarding rules and newly registered factors."
+    k: ["!Page in between passes on the code", "Session cookie stolen", "Passkeys, managed devices"]
+    h: ["Why does changing the password alone not throw the attacker out?"]
+    fu: ["What would a security key have done on the fake page?"]
+    m: "The victim must have told someone the code."
+
+  tq_identity_and_acces_auditor_asks_who_change:
+    c: [identity_and_access_management]
+    d: core
+    t: scenario
+    f: "auditing access"
+    q: "An auditor asks: \"Who could change salaries on 3 March last year?\" How do you make sure you can answer?"
+    a: "Keep not only the present rights but their history: who got which right when, from whom, with which reason, and when it ended. Best if rights are given only through one system or as code in Git; then the state on any day can be recalculated. Changes past that system must be found by a regular comparison. In addition the log of what was actually changed. \"Could\" and \"did\" are two questions, and the auditor will ask both."
+    k: ["!History of rights", "One way for giving them", "Could and did are separate"]
+    h: ["What if somebody was given the right directly in the database?"]
+    fu: ["How long must you keep it?"]
+    m: "Look at who has the right today."
+
+  tq_incident_response_phases_responding_security_incident:
+    c: [incident_response]
+    d: intro
+    t: conceptual
+    f: "detect triage contain recover"
+    q: "What are the phases of responding to a security incident, in simple words?"
+    a: "Prepare: who's called, where are the backups, how do we talk if mail is down? Detect and judge: is it real, how bad? Contain: stop it from spreading. Remove: close the way in and throw the attacker out. Recover: bring systems back and watch them closely. Learn: what do we change? In practice one jumps back and forth, since new traces keep turning up. Most of the success is decided in the preparation."
+    k: ["!Prepare, detect, contain, remove, recover, learn", "Goes back and forth", "Preparation decides"]
+    h: ["Which phase does your company neglect?"]
+    fu: ["How would you talk if the company's mail is read by the attacker?"]
+    m: "First reinstall, then find out."
+
+  tq_incident_response_triage_mean_alarms_come:
+    c: [incident_response]
+    d: easy
+    t: conceptual
+    f: "detect triage contain recover"
+    q: "What does \"triage\" mean when 200 alarms come in a day?"
+    a: "Sorting quickly by urgency, as in an emergency room. For each: is it real, what does it concern, how bad could it get? An alarm on the domain controller comes before one on a test computer. Known false ones are closed with a reason and the rule is improved. A few minutes for each, then either \"done\" or \"someone looks deeper\". Without it one works through them in order, and the important one is number 170."
+    k: ["!Quick sorting by urgency", "Real, what's affected, how bad", "Improve rules for false ones"]
+    h: ["Which of your systems makes any alarm urgent?"]
+    fu: ["What do you do with an alarm that's false every day?"]
+    m: "Working through them in the order they came."
+
+  tq_incident_response_decide_whether_throw_out:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "detect triage contain recover"
+    q: "How do you decide whether to throw out an attacker at once or watch them for a while?"
+    a: "At once if harm is happening: data flowing out, encryption running. If they've been in for a while and I only know one of their ways, a hasty closing warns them, and they return by the second one. Then first quietly find out where they are everywhere, and close all in one go. Watching costs risk, so it needs a decision by management and a limit in time. For most companies: contain quickly, and look carefully afterwards."
+    k: ["!At once if harm is happening", "Otherwise find all ways, then close together", "Decision with a time limit"]
+    h: ["What would make you act within the minute?"]
+    fu: ["How would you notice a second way in?"]
+    m: "Always watch, one learns the most."
+
+  tq_incident_response_logs_should_switched_before:
+    c: [incident_response]
+    d: easy
+    t: scenario
+    f: "reading security logs"
+    q: "Which logs should be switched on before anything happens, so that you can trace a break-in?"
+    a: "Sign-ins, successful and failed; changes to rights and accounts; starts of programs on servers and PCs; network connections to outside and DNS queries; accesses to the web server; changes in the cloud account; and actions in important apps. All sent to one place at once, since attackers delete local ones, with the same time everywhere. Kept for at least a year if possible: break-ins are often noticed only after weeks or months."
+    k: ["!Sign-in, rights, programs, network, cloud", "Central, at once", "Same time, long enough"]
+    h: ["What would you miss first with only 30 days of logs?"]
+    fu: ["Why aren't logs on the server itself enough?"]
+    m: "Logs are switched on when something happens."
+
+  tq_incident_response_failed_sign_ins_per:
+    c: [incident_response]
+    d: core
+    t: debugging
+    f: "reading security logs"
+    q: "Failed sign-ins: 1 per account, but at 4,000 accounts within an hour, from many addresses. What is it, and why did your lock not react?"
+    a: "Password spraying: one common password, such as \"Winter2026!\", is tried on many accounts. As each account sees only one attempt, the lock after five never applies. So count the other way: number of accounts with failures per hour, compared with a normal day. Check which ones succeeded in that time, as those are the urgent ones. Then forbid common passwords and require a second factor, and switch off old sign-in ways that don't know it."
+    k: ["!One password on many accounts", "Count across all accounts", "Look at the successful ones first"]
+    h: ["Which accounts do you check first?"]
+    fu: ["What would you have to count so that an alarm goes off?"]
+    m: "4,000 people forgot their password."
+
+  tq_incident_response_indicators_compromise_give_examples:
+    c: [incident_response]
+    d: easy
+    t: conceptual
+    f: "indicators of compromise"
+    q: "What are indicators of compromise? Give some examples, and say why they age quickly."
+    a: "Traces known from an attack: the hash of a bad file, a domain or address it talks to, a certain registry entry, a name of a scheduled task. One searches one's own logs for them. They age, since attackers change addresses and files in minutes: one altered byte gives a new hash. Behaviour lasts longer: \"Word starts a command line\" or \"a server that never spoke to outside sends 20 GB\". So use both."
+    k: ["!Hashes, domains, addresses", "Quickly changed", "Behaviour lasts longer"]
+    h: ["How easily can an attacker change a file's hash?"]
+    fu: ["Which behaviour would be odd on your web server?"]
+    m: "Signs that the computer is slow."
+
+  tq_incident_response_partner_company_sends_list:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "indicators of compromise"
+    q: "A partner company sends you a list of 500 bad IP addresses. What do you do with it?"
+    a: "First look back: did any of our computers talk to them in the last months? Then forward: alarm on contact, maybe block. But check the list first: how old is it, are there shared addresses among them, such as those of cloud providers or a CDN, where a block would hit many innocent sites? Give entries an end date. A hit is a hint and not proof: see which program connected, and what else happened there."
+    k: ["!Search back, then alarm", "Check for age and shared addresses", "A hit is only a hint"]
+    h: ["What happens if one address belongs to a large CDN?"]
+    fu: ["What do you look at after a hit?"]
+    m: "Block all 500 for ever."
+
+  tq_incident_response_shows_alarm_powershell_started:
+    c: [incident_response]
+    d: core
+    t: debugging
+    f: "detect triage contain recover"
+    q: "A PC shows an alarm: \"PowerShell started by Word\". What do you check, and why's this suspicious?"
+    a: "Word normally has no reason to start a command line. That's typical of a document with a harmful macro or link. Look at the full command, often hidden by encoding, what it loaded, where it connected, and which other programs it started. Take the PC off the network but leave it on. Ask the user what they opened, without blame. Search for the same mail in all other mailboxes, since it was rarely sent to just one."
+    k: ["!Unusual parent and child", "Command, downloads, connections", "Same mail for others"]
+    h: ["How do you find out who else got the mail?"]
+    fu: ["Why leave the PC on?"]
+    m: "A normal update of Office."
+
+  tq_incident_response_hold_review_after_incident:
+    c: [incident_response]
+    d: intro
+    t: scenario
+    f: "the post-incident review"
+    q: "Why do you hold a review after an incident, even if everything went well?"
+    a: "Since luck and skill look alike from outside. One writes down the course with times: when did it begin, when did we notice, when was it stopped? Then: what helped, what was missing, what was chance? From this come a few tasks with a name and a date. The best question is \"why was it possible at all?\", and not \"who was it?\". Without this, the same thing comes again in half a year, and people remember only the stress."
+    k: ["!Course with times", "Few tasks with names and dates", "Cause and not culprit"]
+    h: ["How long was the time between beginning and noticing?"]
+    fu: ["What becomes of the tasks after four weeks?"]
+    m: "To find out who's to blame."
+
+  tq_incident_response_break_entry_march_noticed:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "the post-incident review"
+    q: "From a break-in: entry on 2 March, noticed on 20 May, stopped on 21 May. What do you learn from these numbers?"
+    a: "79 days unnoticed, one day to stop. So the response works, and detection doesn't. The money belongs there: which trace was in the logs on 2 March, and why did nobody see it? Perhaps a sign-in from a new country, with no alarm for it. Also: do the logs go back that far, and does the backup from before 2 March still exist? If backups are kept for 30 days only, all of them contain the attacker."
+    k: ["!Long unnoticed, quickly stopped", "Improve detection", "Logs and backups must reach back"]
+    h: ["What do you do if all backups are younger than the break-in?"]
+    fu: ["Which alarm would have shortened the 79 days?"]
+    m: "We were quick: only one day."
+
+  tq_incident_response_stay_calm_useful_first:
+    c: [incident_response]
+    d: core
+    t: behavioural
+    f: "detect triage contain recover"
+    q: "Tell me how you'd stay calm and useful if you were the first to notice a serious incident."
+    a: "Write down the time and what I see, and don't touch much. Call the agreed person rather than writing a mail that nobody reads. Say what I know and what I only suspect. Then a clear division: one leads, one investigates, one informs others, one writes along. I'd do one thing at a time and say it aloud beforehand: \"I'm taking server 4 off the network now.\" And after some hours, hand over, since tired people make mistakes."
+    k: ["!Note time and facts", "Call the agreed person", "Roles, one thing at a time"]
+    h: ["Who would you call at your place?"]
+    fu: ["What would you not do in the first minutes?"]
+    m: "Try to solve it alone, so as not to disturb anyone."
+
+  tq_incident_response_web_server_log_entries:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "reading security logs"
+    q: "You have a web server's log. Which entries would make you think of an attack?"
+    a: "Many 404s in a short time from one address: someone is looking for known pages such as /wp-admin. Parameters with quotes, \"../\" or \"<script\". A POST to a file that didn't exist yesterday, such as /uploads/x.php, answered with 200: very bad, probably a planted script. Unusually large answers. Requests at an even pace. Attempts alone are everyday noise on the internet; what matters is which of them got a 200."
+    k: ["!Searching, odd parameters, new files", "200 on a strange file", "Attempts are normal, success counts"]
+    h: ["What does a 200 on /uploads/x.php tell you?"]
+    fu: ["Which of these happen every day on any server?"]
+    m: "Any 404 is an attack."
+
+  tq_incident_response_cleaned_infected_server_three:
+    c: [incident_response]
+    d: hard
+    t: debugging
+    f: "indicators of compromise"
+    q: "You've cleaned an infected server, and three days later the attacker is back. What did you miss?"
+    a: "Another way in or a place to return from: a scheduled task, a new user, an added SSH key, a changed service, a stolen password or token still valid, or another computer in the network from which they come. Or the hole itself is still open. So don't clean, but build anew from a known good source, change all secrets that were on it, close the hole, and look at its neighbours in the network. Cleaning by hand never finds everything."
+    k: ["!Hidden ways to return", "Valid stolen credentials", "Rebuild and change all secrets"]
+    h: ["Which secrets were on this server?"]
+    fu: ["Where might a new SSH key be hiding?"]
+    m: "The virus scanner was out of date."
+
+  tq_incident_response_customer_data_stolen_whom:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "detect triage contain recover"
+    q: "Customer data was stolen. Whom do you have to inform, and when?"
+    a: "Inside at once: management, legal, data protection. Outside depends on law and contract: in the EU the authority within 72 hours of becoming aware, and those affected if the risk is high; in India CERT-In within 6 hours for many kinds of incident. So the clock starts early, and one reports with what one knows and adds later. Honest text to customers: what happened, which data, what they should do. Not \"we take security seriously\" and nothing else. Lawyers decide on details."
+    k: ["!Management and legal at once", "Deadlines of hours or days", "Clear text: what, which data, what to do"]
+    h: ["When does the 72-hour clock start?"]
+    fu: ["What would you want to read as a customer?"]
+    m: "Only once everything's been cleared up."
+
+  tq_incident_response_belongs_runbook_laptop_stolen:
+    c: [incident_response]
+    d: core
+    t: practical
+    f: "the post-incident review"
+    q: "What belongs in a runbook for \"a laptop was stolen\", and why write it beforehand?"
+    a: "Whom the person calls, also on Sundays. Lock the account and end sessions; wipe by remote; revoke certificates and tokens on it; check if the disk was encrypted; what was on it; report to police and data protection; a replacement. Each step with who and how, so that a person who's never done it can. Beforehand, as nobody finds the right menu at night. Try it out once a year with a device, and it turns out that the wiping doesn't work."
+    k: ["!Steps with who and how", "Lock, wipe, revoke, check", "Practise it"]
+    h: ["What was on the laptop if the disk is encrypted?"]
+    fu: ["Which step fails when you practise?"]
+    m: "Everyone knows what to do anyway."
+
+  tq_incident_response_alarm_says_computer_asks:
+    c: [incident_response]
+    d: core
+    t: debugging
+    f: "indicators of compromise"
+    q: "An alarm says a computer asks for a strange domain name every 60 seconds, day and night. What could it be?"
+    a: "A person doesn't work at such an even beat, so a program: possibly malware reporting to its controller for orders (\"beaconing\"). It may be harmless too: an update service, a weather widget, a printer driver. So look which program it is, how old the domain is, whether other computers ask for it, and what's in the answers. If only one computer does so and the domain was registered last week, it's serious: isolate it and preserve its memory."
+    k: ["!Even beat suggests a program", "Which program, age of the domain, others", "Isolate if serious"]
+    h: ["What does it tell you that only one computer does it?"]
+    fu: ["Which harmless programs behave like this?"]
+    m: "Someone is pressing refresh."
+
+  tq_incident_response_attacker_got_administrator_rights:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "reading security logs"
+    q: "An attacker got administrator rights on a server and deleted its logs. How do you find out what happened anyway?"
+    a: "Other places saw it too: the central log store if entries are sent at once; the firewall for connections; DNS; the identity provider; the cloud provider's log; computers it connected to. On the server itself: memory, times of files, deleted entries that can sometimes be restored from the disk copy. The deletion itself is a trace with a time. So the lesson is to send logs away immediately to where a server administrator can't delete them."
+    k: ["!Other systems saw it", "Copy of memory and disk", "Send logs away at once"]
+    h: ["Who could delete the central logs?"]
+    fu: ["What does the time of deletion tell you?"]
+    m: "Without logs nothing can be found out."
+
+  tq_incident_response_mistake_caused_incident_opened:
+    c: [incident_response]
+    d: core
+    t: behavioural
+    f: "the post-incident review"
+    q: "Your mistake caused the incident: you opened a port to the whole internet. How do you handle the review?"
+    a: "Say so early and plainly, since hiding it costs hours in the search. Describe what I saw at that time and why it seemed right: a test in a hurry, a rule copied. Then the question that helps: why did nothing stop it? No check on such rules, no second pair of eyes, no alarm. Suggest making it technically impossible, and take on that task myself. A good team doesn't punish this, or the next person will keep quiet."
+    k: ["!Say so early", "Why it was possible", "Technical barrier rather than blame"]
+    h: ["What would have stopped the change?"]
+    fu: ["What does a punished mistake teach the others?"]
+    m: "Say nothing until someone asks."
+
+  tq_incident_response_check_whether_new_widely:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "indicators of compromise"
+    q: "How do you check whether a new, widely known vulnerability has already been used against you?"
+    a: "Two questions: are we affected, and were we attacked? Affected: a list of what we run, with versions, including inside packages; without a list, this takes days. Attacked: search logs for the known patterns since before the publication, as it's often used earlier; look for new files, users, connections on affected servers. Patch or shield first, but keep a copy of the state beforehand, or the traces are gone. No finding only means that we saw nothing."
+    k: ["!Affected: list of versions", "Attacked: search logs back", "Keep the state before patching"]
+    h: ["How long would your list take you?"]
+    fu: ["Why start the search before the day of publication?"]
+    m: "Install the patch, then it's settled."
+
+  tq_incident_response_should_pay_after_ransomware:
+    c: [incident_response]
+    d: hard
+    t: tradeoff
+    f: "detect triage contain recover"
+    q: "Should you pay after a ransomware attack? What do you consider?"
+    a: "Better not: it's no guarantee, the decryption is often slow and incomplete, it finances the next, stolen data stays stolen, and paying certain groups may be a crime. Against it stands: if there are no usable backups and people's lives or the company depend on it. That's a decision for management with lawyers, police and insurance, not for IT. The honest preparation is that one doesn't have to face it: backups the attacker can't delete, and practised restoring."
+    k: ["!No guarantee, may be illegal", "Decision by management", "Offline backups avoid the question"]
+    h: ["How long would restoring take you, measured?"]
+    fu: ["Does paying bring back confidentiality?"]
+    m: "Yes, it's always the quickest way."
+
+  tq_incident_response_mail_possibly_being_read:
+    c: [incident_response]
+    d: core
+    t: scenario
+    f: "detect triage contain recover"
+    q: "Mail is possibly being read by the attacker. How does the team communicate during the response?"
+    a: "By another channel set up beforehand: a separate messenger group, phone, a small independent mail domain, with accounts not connected to the company's sign-in. Phone numbers are on paper. In the normal mail one goes on as usual, so as not to warn them. No screenshots of the plan in the company chat, as it's the same account. A practised channel is worth much; setting one up in the middle of the night isn't."
+    k: ["!Separate channel, set up beforehand", "Not linked with the company sign-in", "Don't warn them by mail"]
+    h: ["Where's the list of phone numbers if the network is down?"]
+    fu: ["What would an attacker learn from your chat?"]
+    m: "By mail, but with \"confidential\" in the subject."
+
+  tq_incident_response_security_team_drowns_alarms:
+    c: [incident_response]
+    d: core
+    t: optimisation
+    f: "reading security logs"
+    q: "Your security team drowns in 2,000 alarms a day, 95% false. How do you improve this?"
+    a: "Count by rule: usually five rules make most of the noise. For each of these, sharpen it, add exceptions with a reason, or switch it off. Join alarms that belong together into one case. Let a machine collect the first facts: who's the user, is the device known. Each rule has an owner and a test showing that it fires on a real attack. Better 30 a day that get looked at than 2,000 clicked away."
+    k: ["!Few rules make most noise", "Sharpen, combine, switch off", "Fewer that are really looked at"]
+    h: ["How many of the 2,000 come from the top five rules?"]
+    fu: ["How do you know a rule still works?"]
+    m: "Hire ten more analysts."
+
+  tq_incident_response_find_suspicious_program_server:
+    c: [incident_response]
+    d: hard
+    t: scenario
+    f: "indicators of compromise"
+    q: "You find a suspicious program on a server. How do you find out safely what it does?"
+    a: "Don't run it on a normal computer. First from outside: hash, look up whether it's known, but don't upload the file itself if it might be made for us, since attackers watch that. Text strings in it, imported functions, signature. Then run it in an isolated environment without a real network, and see which files, processes and connections it creates. From this come traces to search for elsewhere. For deep analysis, get a specialist."
+    k: ["!Hash first, don't upload carelessly", "Isolated environment", "Derive traces to search for"]
+    h: ["What does an attacker notice if you upload the file?"]
+    fu: ["What might a program do when it notices the isolated environment?"]
+    m: "Double-click it and watch."
+
+  tq_incident_response_tabletop_exercise_work_bring:
+    c: [incident_response]
+    d: core
+    t: practical
+    f: "detect triage contain recover"
+    q: "How does a tabletop exercise work, and what does it bring?"
+    a: "People sit together, someone tells a story: \"Friday, 5 p.m., three servers show a ransom note.\" Each says what they'd do now. Then the next piece: \"The backup server doesn't answer.\" After two hours one knows: nobody has the lawyer's number, two people think they lead, the backup needs a password that's stored in the encrypted system. It costs an afternoon and no technology. Write down the gaps and close them, and next year another story."
+    k: ["!Story step by step", "Shows gaps in roles, contacts, access", "Cheap"]
+    h: ["Who leads in your company at 5 p.m. on a Friday?"]
+    fu: ["Which password would you be missing?"]
+    m: "It's a test that people can fail."
+
+  tq_incident_response_same_phishing_attack_works:
+    c: [incident_response]
+    d: core
+    t: debugging
+    f: "the post-incident review"
+    q: "The same phishing attack works for the third time in a year. What's gone wrong with your reviews?"
+    a: "Probably each time the outcome was \"train the staff\", with no owner and nothing technical. People will always click now and then, so the system has to stand it: passkeys, blocking new domains, warnings on outside mail, an easy \"report\" button. Look at the tasks from the first two reviews: who had them, are they done? Unfinished tasks belong in the normal planning with the management's support, or they lose out to each new feature."
+    k: ["!\"Train staff\" isn't enough", "Technical barriers", "Follow up the tasks"]
+    h: ["What happened to the tasks from the first review?"]
+    fu: ["What would have to be true so that a click does no harm?"]
+    m: "People are careless, nothing can be done."
+
+  tq_memory_corruption_lies_stack_heap_program:
+    c: [memory_corruption_and_exploitation]
+    d: intro
+    t: conceptual
+    f: "stack and heap overflows"
+    q: "What lies on the stack and what on the heap in a C program?"
+    a: "The stack holds what belongs to a function call: local variables, saved registers, the return address. It grows and shrinks by itself with each call. The heap holds what's requested with malloc and stays until free. For security the difference matters: next to a local buffer on the stack lies the return address, so an overflow there can change where the program continues. On the heap lie other objects and management data beside it."
+    k: ["!Stack: locals and return address", "Heap: malloc until free", "What lies beside the buffer matters"]
+    h: ["What lies directly behind a local array?"]
+    fu: ["Who frees memory on the heap?"]
+    m: "The stack is on the disk, the heap in memory."
+
+  tq_memory_corruption_gets_removed_wrong_strcpy:
+    c: [memory_corruption_and_exploitation]
+    d: easy
+    t: conceptual
+    f: "stack and heap overflows"
+    q: "Why is gets() removed from C, and what's wrong with strcpy(buf, input)?"
+    a: "Both write as much as comes, without knowing how big buf is. gets couldn't even be told, so there's no safe use of it. strcpy copies until the zero byte; if the input is longer than buf, it writes over what lies behind. Use fgets with a size, or snprintf(buf, sizeof buf, \"%s\", input), and check if something was cut off. strncpy isn't a cure: it may leave out the closing zero."
+    k: ["!Write without knowing the size", "fgets, snprintf with a size", "strncpy may lack the zero"]
+    h: ["What does snprintf return, and why look at it?"]
+    fu: ["What's behind buf in memory?"]
+    m: "They're too slow."
+
+  tq_memory_corruption_char_buf_int_buf:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "stack and heap overflows"
+    q: "char buf[8]; for (int i = 0; i <= 8; i++) buf[i] = 0; What's wrong, and can one byte be dangerous?"
+    a: "It writes nine bytes: index 8 is behind the array. i < 8 would be right. One byte seems harmless but may change a neighbouring variable, such as a flag or a length, or the lowest byte of a saved pointer. Such off-by-one mistakes have led to real attacks. The program often seems to work, as there may be only padding behind. AddressSanitizer reports it at once when tests run with it."
+    k: ["!Index 8 is outside", "One byte can change a neighbour", "AddressSanitizer finds it"]
+    h: ["What might lie at buf[8]?"]
+    fu: ["Why does the program often seem to run normally?"]
+    m: "One byte never does any harm."
+
+  tq_memory_corruption_plain_words_return_address:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "how an overflow becomes control"
+    q: "In plain words, what does a return address do, and why is it attractive to an attacker?"
+    a: "When a function's called, the processor stores where to go on afterwards. This address lies on the stack, near the local variables. If an overflow changes it, the function \"returns\" to a place the attacker chose. So a mistake in copying data becomes control over the running. That's why protections look right here: a check value in front of it that's tested before returning, and processors that keep a second, protected copy."
+    k: ["!Says where to go on", "Changing it means choosing where", "Canary and shadow stack protect it"]
+    h: ["When is the changed address actually used?"]
+    fu: ["What does a second copy of the address help?"]
+    m: "It's the address of the attacker's computer."
+
+  tq_memory_corruption_stack_canary_not_protect:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "mitigations"
+    q: "What is a stack canary, and what does it not protect against?"
+    a: "A random value placed between the local buffers and the return address. Before returning, the function checks whether it's unchanged; if not, the program stops. An overflow that runs through in one go must change it. It doesn't help against: writing at a chosen place without touching it, overflow on the heap, changing other local variables in front of it, or if the value leaks through a reading mistake. It turns an attack into a crash, which is still an outage."
+    k: ["!Random value before the return address", "Checked before returning", "Not for the heap, targeted writes, leaks"]
+    h: ["What happens when the check fails?"]
+    fu: ["How could an attacker learn the value?"]
+    m: "It prevents the overflow."
+
+  tq_memory_corruption_dep_aslr_they_together:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "mitigations"
+    q: "What are DEP/NX and ASLR, and why are they used together?"
+    a: "NX marks data areas as not executable, so code smuggled in as data doesn't run. Attackers then reuse code that's already there, by jumping to pieces of it. For this they need addresses, and ASLR loads program, libraries and stack at random places each time, so they're unknown. Each alone can be got round: together they force an attacker to find a second mistake that reveals an address. The program has to be built as position-independent."
+    k: ["!NX: data doesn't run", "ASLR: random addresses", "Together need a leak as well"]
+    h: ["What does an attacker need if both are active?"]
+    fu: ["Why does a single leaked address help so much?"]
+    m: "They're two virus scanners."
+
+  tq_memory_corruption_printf_userinput_compiles_seems:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "stack and heap overflows"
+    q: "printf(userInput) compiles and seems to work. Why is it a security hole?"
+    a: "printf reads its first argument as a pattern. If the user types %x or %s, printf takes values from registers or the stack that nobody passed, and prints them: a leak. With %n it even writes. Right is printf(\"%s\", userInput): then it's only text. Compilers warn with -Wformat-security, which should be an error in the build. The same thought as with SQL: the user's data must never become the instruction."
+    k: ["!Input becomes a pattern", "Reads and even writes memory", "printf(\"%s\", input)"]
+    h: ["What does the input %x%x%x print?"]
+    fu: ["Which other attack has the same basic idea?"]
+    m: "It only prints wrong letters."
+
+  tq_memory_corruption_size_count_malloc_size:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "stack and heap overflows"
+    q: "size = count * 16; p = malloc(size); With a large count, the program writes beyond the memory. How?"
+    a: "The multiplication overflows. With 32 bits, count = 268,435,457 gives 4,294,967,312, which doesn't fit, and 16 is left. malloc returns 16 bytes, and the loop writes count elements. So check before calculating: if (count > SIZE_MAX / 16) refuse, or use calloc(count, 16), which checks by itself. Limit count sensibly anyway: nobody needs 268 million entries. Numbers from files and networks are always suspicious."
+    k: ["!Multiplication wraps around", "Small block, large loop", "Check beforehand or calloc"]
+    h: ["What's left of the product in 32 bits?"]
+    fu: ["What limit would make sense for count?"]
+    m: "malloc has returned an error."
+
+  tq_memory_corruption_company_large_program_measures:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: scenario
+    f: "mitigations"
+    q: "Your company has a large C++ program. Which measures reduce the risk of memory mistakes without rewriting it?"
+    a: "In the build: all warnings as errors, stack protector, position-independent, fortified functions, control-flow protection. In testing: AddressSanitizer and UndefinedBehaviorSanitizer, and fuzzing of everything that reads foreign data. In the code: vector, string, span and smart pointers rather than raw ones. In the structure: put parsers of foreign files into a process with few rights. Write new parts in a memory-safe language, beginning where outside data comes in. Studies show that most of the mistakes are in newer code."
+    k: ["!Compiler protections, sanitizers, fuzzing", "Isolate parsers", "New parts in a safe language"]
+    h: ["Which part of the program reads data from strangers?"]
+    fu: ["Which of these could you switch on this week?"]
+    m: "Only rewriting everything helps."
+
+  tq_memory_corruption_addresssanitizer_isn_left_production:
+    c: [memory_corruption_and_exploitation]
+    d: easy
+    t: conceptual
+    f: "stack and heap overflows"
+    q: "What does AddressSanitizer do, and why isn't it left on in production?"
+    a: "The compiler builds checks into each memory access and puts forbidden zones around each object. Reading or writing outside, or after free, stops the program with an exact report: which line, which object, where it was freed. It makes the program about twice as slow and needs much more memory, and it isn't built as a protection from attackers. So it belongs in tests and fuzzing. For production there are cheaper means, such as memory tagging on newer ARM chips."
+    k: ["!Checks each access, zones around objects", "Exact report", "Twice as slow, for tests"]
+    h: ["What does the report tell you about a use after free?"]
+    fu: ["Why's it a bad protection against an attacker?"]
+    m: "It repairs mistakes while running."
+
+  tq_memory_corruption_fuzzing_find_mistakes_normal:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "stack and heap overflows"
+    q: "What is fuzzing, and why does it find mistakes that normal tests don't?"
+    a: "A program feeds the code with millions of altered inputs and watches for crashes. Modern ones such as AFL++ or libFuzzer see which lines ran and keep inputs that reach new ones, so they work their way deeper. People test what they thought of; a fuzzer tries a length of minus one or a picture 0 pixels wide. Together with AddressSanitizer it also notices silent mistakes. It suits parsers, decoders and protocols best."
+    k: ["!Millions of altered inputs", "Guided by reached code", "Best with a sanitizer, for parsers"]
+    h: ["Which function in your program would you fuzz first?"]
+    fu: ["Where do the first inputs come from?"]
+    m: "Random typing in the user interface."
+
+  tq_memory_corruption_program_crashes_free_corrupted:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "stack and heap overflows"
+    q: "A program crashes in free() with \"corrupted size vs. prev_size\". What does it tell you, and how do you find the cause?"
+    a: "The heap's own management data has been damaged. free only noticed it; the culprit wrote beyond its block earlier, somewhere quite different. So the place of the crash isn't the place of the mistake. Run it with AddressSanitizer or Valgrind, which report at the moment of writing. Suspects: strings without space for the closing zero, sizes from a file, a loop with <=. It's to be treated as a possible security hole and not only a crash."
+    k: ["!Management data overwritten", "Cause is earlier and elsewhere", "Sanitizer shows the write"]
+    h: ["Why does the crash come so late?"]
+    fu: ["How much space does strlen(s) leave for the zero?"]
+    m: "free is broken, leave it out."
+
+  tq_memory_corruption_meant_double_free_more:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "how an overflow becomes control"
+    q: "What is meant by a \"double free\", and why can it be more than a crash?"
+    a: "The same block is given back twice. The memory management may then hand it out twice, so that two parts of the program believe it's theirs. One writes text into it, the other reads it as an object with a pointer. If someone can influence the text, they influence the pointer. Avoid it: one owner for each block, unique_ptr in C++, set to NULL after free in C. Modern allocators detect simple cases and stop."
+    k: ["!Block given back twice", "Handed out to two owners", "Clear ownership"]
+    h: ["Who's the owner of a block in your program?"]
+    fu: ["What does setting the pointer to NULL help?"]
+    m: "The memory is only freed more thoroughly."
+
+  tq_memory_corruption_program_without_source_permitted:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: scenario
+    f: "reading a binary"
+    q: "You're given a program without its source, and permitted to analyse it. What do you look at first, without running it?"
+    a: "file: what kind, which processor, are symbols still there? strings: texts, addresses, error messages. Which libraries and functions it uses, such as network or encryption. Which protections it was built with, by checksec. Then a disassembler such as Ghidra, which also shows something like C code. I start from an interesting text or function and look at who uses it, and not from the first line on. Check whether licence and law allow it."
+    k: ["!Kind, texts, imports, protections", "Ghidra from interesting places", "Only with permission"]
+    h: ["What do the imported functions tell you?"]
+    fu: ["Where would you begin in Ghidra?"]
+    m: "Run it as administrator and watch."
+
+  tq_memory_corruption_see_disassembler_lost_compared:
+    c: [memory_corruption_and_exploitation]
+    d: easy
+    t: conceptual
+    f: "reading a binary"
+    q: "What do you see in a disassembler, and what's lost compared with the source code?"
+    a: "The processor's instructions, function by function, with jumps. Lost are names of variables, comments, types, and often the structure, as the compiler has merged and rearranged things. A decompiler guesses C code from it, with names like local_18. If symbols are present, function names remain. One works like a detective: rename what one's understood, and it becomes readable bit by bit. Text and calls to known functions give the best footholds."
+    k: ["!Instructions and jumps", "Names, types, comments are gone", "Rename step by step"]
+    h: ["Which hints help you find the meaning of a function?"]
+    fu: ["What changes if the program was built with debug information?"]
+    m: "The exact source code."
+
+  tq_memory_corruption_checksec_shows_program_canary:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "reading a binary"
+    q: "checksec shows for a program: no canary, NX on, no PIE. What does each tell you, and what would you ask the developers to change?"
+    a: "Without a canary, an overflow on the stack isn't noticed. NX on: smuggled-in data can't be run. No PIE: the program itself always lies at the same address, so ASLR doesn't help for its own code, and an attacker knows where useful pieces are. Ask them to build with -fstack-protector-strong, -fPIE -pie, and full RELRO. These are flags in the build, cost nearly nothing, and are the default on many systems. They don't repair a mistake, but make it harder to use."
+    k: ["!Meaning of each", "Fixed address helps the attacker", "Compiler flags, nearly free"]
+    h: ["Why does a fixed address help an attacker?"]
+    fu: ["What do the flags not do?"]
+    m: "All is well since NX is on."
+
+  tq_memory_corruption_return_oriented_programming_roughly:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: conceptual
+    f: "mitigations"
+    q: "What is return-oriented programming, roughly, and which protections aim at it?"
+    a: "As one can't run code of one's own, one strings together small pieces of existing code that each end in \"return\", by putting a row of addresses on the stack. Each piece does a tiny thing; together they do what's wanted. Against it: ASLR, so that the addresses are unknown; a shadow stack, a second protected copy of return addresses in the processor, which notices a wrong one; and control-flow integrity, which permits only intended jump targets."
+    k: ["!Pieces of existing code strung together", "Needs known addresses", "ASLR, shadow stack, control-flow integrity"]
+    h: ["Why doesn't NX stop this?"]
+    fu: ["What does the shadow stack compare?"]
+    m: "An attack on the return of goods in shops."
+
+  tq_memory_corruption_rust_make_memory_mistakes:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: scenario
+    f: "stack and heap overflows"
+    q: "Does Rust make memory mistakes impossible?"
+    a: "In safe Rust, use after free, double free, access outside an array, and data races are excluded, mostly by the compiler, and for array limits by a check while running. In unsafe blocks and in C libraries that are called, they remain possible, but these places are few and can be looked at specially. Not prevented: wrong logic, missing permission checks, SQL injection, leaked secrets, crashes by panic. So it takes away one large class, not all."
+    k: ["!Excluded in safe Rust", "unsafe and C libraries remain", "Not other kinds of mistakes"]
+    h: ["How much unsafe is in your dependencies?"]
+    fu: ["Which hole in your last project would Rust not have prevented?"]
+    m: "Yes, Rust programs can't be hacked."
+
+  tq_memory_corruption_mistake_only_reads_too:
+    c: [memory_corruption_and_exploitation]
+    d: hard
+    t: conceptual
+    f: "how an overflow becomes control"
+    q: "How can a mistake that only reads too much, as in Heartbleed, be as bad as one that writes?"
+    a: "Heartbleed: the request said \"send back my 64,000 bytes\" but contained only one. The server believed the length and sent what lay beside it in memory: passwords, session cookies, even private keys. Nothing crashed, and nothing was in the log. Also, such a leak reveals addresses and check values, which gets round ASLR and canaries. So reading beyond the limit is as serious. The cure was one comparison: claimed length against real length."
+    k: ["!Believed the claimed length", "Leaks secrets without a trace", "Also undermines other protections"]
+    h: ["What would you have to change after such a leak, besides the patch?"]
+    fu: ["Which comparison was missing?"]
+    m: "Reading can't harm anything."
+
+  tq_memory_corruption_check_build_all_programs:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: practical
+    f: "mitigations"
+    q: "How would you check in the build that all your programs have the usual protections?"
+    a: "A step after building that runs checksec on each file and stops if something's missing: canary, NX, PIE, RELRO. The flags lie in one place for all projects, not copied into each. In addition compiler warnings as errors for the dangerous kinds. Foreign finished libraries are checked too, since one old one without PIE weakens the whole. Allow exceptions only with a reason and an end date."
+    k: ["!Check automatically and stop", "Flags in one place", "Foreign libraries as well"]
+    h: ["Which of your programs would fail today?"]
+    fu: ["What do you do with a purchased library that fails?"]
+    m: "Trust that the compiler does it."
+
+  tq_memory_corruption_python_memory_safe_python:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: scenario
+    f: "stack and heap overflows"
+    q: "Python is memory safe. Can a Python web app still suffer from a memory mistake?"
+    a: "Yes, through what's underneath: the interpreter itself and libraries in C, such as those for images, numbers, encryption or XML. If someone uploads a prepared picture, the C code of the image library reads it. So: update these packages quickly, limit file types and sizes, do the conversion in a separate process or container with few rights and no network. For the app's own Python code, other things matter: injection, wrong permissions."
+    k: ["!C libraries underneath", "Update, limit, isolate", "Own code has other risks"]
+    h: ["Which of your packages contain C code?"]
+    fu: ["Where do you process uploaded pictures?"]
+    m: "No, Python can't have security holes."
+
+  tq_memory_corruption_program_checks_len_memcpy:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: debugging
+    f: "how an overflow becomes control"
+    q: "A program checks if (len < 100) memcpy(buf, src, len); buf has 100 bytes and len is an int from the network. How can it still overflow?"
+    a: "len can be negative. -1 is smaller than 100, so the check passes. memcpy takes an unsigned size, and -1 becomes a huge number: it writes far beyond. So use size_t for lengths, or check len >= 0 as well. In addition: does src have as many bytes as claimed? Otherwise it reads too much. Compilers warn on mixing with -Wsign-compare and -Wsign-conversion."
+    k: ["!Negative passes the check", "Becomes huge as unsigned", "Unsigned type or check both limits"]
+    h: ["What does -1 become as a 64-bit unsigned number?"]
+    fu: ["What about the length of src?"]
+    m: "It can't, the check's correct."
+
+  tq_memory_corruption_protections_compiler_cost_speed:
+    c: [memory_corruption_and_exploitation]
+    d: hard
+    t: tradeoff
+    f: "mitigations"
+    q: "Protections in the compiler cost speed. How do you justify them to a team that measures every percent?"
+    a: "With numbers: canaries, PIE and RELRO cost around one percent or less on 64-bit systems; I'd measure it on their own benchmark. Against it: a hole found costs an emergency release, and a used one much more. Where it's really critical, one can exclude a single inner function with a reason and after review, instead of the whole program. Dear things such as full sanitizers stay in tests. So the question isn't \"yes or no\" but \"where not\"."
+    k: ["!About one percent, measure it", "Exempt single functions only", "Dear checks stay in tests"]
+    h: ["Which function in the program is really critical?"]
+    fu: ["What does an emergency release cost you?"]
+    m: "Speed comes first, attackers are rare."
+
+  tq_memory_corruption_undefined_behaviour_mean_security:
+    c: [memory_corruption_and_exploitation]
+    d: intro
+    t: scenario
+    f: "stack and heap overflows"
+    q: "What does \"undefined behaviour\" in C mean for security?"
+    a: "For certain mistakes, such as writing beyond an array or an overflow of signed numbers, the language says nothing at all: anything may happen. The compiler assumes they don't occur, and may even remove a check: if (x + 100 < x) is left out for signed x, since it \"can't\" be true. So a program can be right today and vulnerable with the next compiler version. Hence check before calculating, and test with UndefinedBehaviorSanitizer."
+    k: ["!Anything may happen", "Compiler may remove checks", "Check before calculating"]
+    h: ["How would you write the overflow check properly?"]
+    fu: ["Why does it work without optimisation?"]
+    m: "The program always crashes then."
+
+  tq_memory_corruption_memory_hole_library_published:
+    c: [memory_corruption_and_exploitation]
+    d: core
+    t: scenario
+    f: "how an overflow becomes control"
+    q: "A memory hole in a library you use was published. The text says \"remote code execution, but only with ASLR disabled\". How urgent is it?"
+    a: "Not to be shelved. \"Only without ASLR\" means that this demonstration doesn't manage it; a second hole that reveals an address could complete it, and attackers combine. In any case it can crash the service. Then: is the affected function reached with data from outside with us? If so, update this week, or sooner if the service is public. If not, in the normal round. Check that ASLR and PIE are really on with us."
+    k: ["!Others may combine it", "Crash possible in any case", "Decide by reachability"]
+    h: ["Does outside data reach this function in your app?"]
+    fu: ["What does \"not exploitable\" today mean in a year?"]
+    m: "Not urgent, as ASLR is always on."
