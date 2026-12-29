@@ -1,0 +1,693 @@
+# =============================================================================
+#  DEEP BANK: Data engineering, flow (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  tq_data_quality_and_g_mean_people_say_data:
+    c: [data_quality_and_governance]
+    d: intro
+    t: conceptual
+    f: "checks that catch bad data"
+    q: "What does it mean when people say that data is \"complete, correct, unique and up to date\"?"
+    a: "Complete: nothing's missing, all of yesterday's orders are there. Correct: the values agree with reality, no age of 200. Unique: each order is there once. Up to date: the newest is as fresh as promised, such as by seven in the morning. These are four different tests. Often one more is added: consistent, so that the sum in sales equals that in accounting. Good data is data that's good enough for its purpose."
+    k: ["!Four different qualities", "An example of each", "Measured by the purpose"]
+    h: ["Which of the four would a duplicated load break?"]
+    fu: ["How would you test \"up to date\" by machine?"]
+    m: "Data without empty fields."
+
+  tq_data_quality_and_g_five_checks_put_daily:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "checks that catch bad data"
+    q: "Which five checks would you put on a daily orders table first?"
+    a: "Number of rows against the usual for this weekday. The order number is unique and never empty. The amount is between 0 and a sensible limit. Each customer number exists in the customer table. The newest order is less than 24 hours old. Those take ten lines in dbt or Great Expectations. If one fails, the table isn't passed on, and the owner gets a message. I add more when a real mistake got through."
+    k: ["!Amount, uniqueness, range, relation, freshness", "Stop and report", "Grow from real mistakes"]
+    h: ["Which one would catch an empty delivery?"]
+    fu: ["What's a sensible limit for the amount?"]
+    m: "Compare each row with the source by hand."
+
+  tq_data_quality_and_g_check_fails_five_morning:
+    c: [data_quality_and_governance]
+    d: core
+    t: scenario
+    f: "checks that catch bad data"
+    q: "A check fails at five in the morning. Should the pipeline stop, or go on with a warning?"
+    a: "It depends on what's worse: old data or wrong data. Doubled revenue: stop, and the dashboard shows yesterday's state with a note. Three missing postcodes among a million: go on, warn, and somebody looks in the morning. So each check gets a level when it's written, \"stops\" or \"warns\". Better still: load into a side table, check there, and only swap it in when all's well. Then nobody ever sees bad data."
+    k: ["!Old against wrong data", "Two levels", "Check in a side table before publishing"]
+    h: ["What does the reader of the report see when it stops?"]
+    fu: ["What happens to warnings that nobody reads?"]
+    m: "Always stop, to be safe."
+
+  tq_data_quality_and_g_check_says_least_rows:
+    c: [data_quality_and_governance]
+    d: core
+    t: debugging
+    f: "checks that catch bad data"
+    q: "Your check says \"at least 1,000 rows a day\". One day 40 percent of the data are missing, and it stays green. How do you improve it?"
+    a: "A fixed limit is too crude: with usually 50,000 rows, 30,000 are still over 1,000. Compare with the same weekday in the last weeks, and report if it deviates by more than 20 percent. Also split by source: perhaps one branch delivered nothing, and that's lost in the total. For holidays a calendar, or it raises an alarm each time. And test it: remove part of the data on purpose, and see if it goes red."
+    k: ["!Compare with the usual", "Split by source", "Try the check itself"]
+    h: ["Which source was missing?"]
+    fu: ["How do you prevent false alarms on holidays?"]
+    m: "Set the limit to 50,000."
+
+  tq_data_quality_and_g_data_lineage_good:
+    c: [data_quality_and_governance]
+    d: core
+    t: conceptual
+    f: "lineage"
+    q: "What's data lineage, and what's it good for?"
+    a: "The way data takes: which report comes from which tables, and these from which sources, best down to single columns. Three uses. If a source breaks, I see who's affected. If a number looks odd, I follow it back. If somebody asks where personal data goes, I can answer. dbt draws it from the SQL, tools such as OpenLineage collect it from running jobs. Drawn by hand, it's out of date after a month."
+    k: ["!From source to report, by column", "Effects forward, causes back", "Created automatically"]
+    h: ["Which reports hang on your orders table?"]
+    fu: ["Where does it break off, for example at an Excel file?"]
+    m: "A list of all tables."
+
+  tq_data_quality_and_g_someone_says_number_report:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "lineage"
+    q: "Someone says, \"This number in the report is wrong.\" How do you follow it back?"
+    a: "First understand: which number, which filter, what do they expect, and where do they have that from? Often both are right, and one's with VAT, the other without. Then backwards step by step: report, mart table, cleaned table, raw data, source. At each I calculate the same number for one day. Where it changes, there's the cause. I pick one single order and follow it through. In the end a check that would've found it."
+    k: ["!Clear up the definition first", "Halve the way, one day, one order", "Check for the future"]
+    h: ["What do they compare it with?"]
+    fu: ["At which stage would you begin?"]
+    m: "Correct it in the report."
+
+  tq_data_quality_and_g_who_should_owner_dataset:
+    c: [data_quality_and_governance]
+    d: core
+    t: conceptual
+    f: "ownership and access"
+    q: "Who should be the owner of a dataset, and what does this person do?"
+    a: "Someone from the team that creates it and understands what it means, not automatically the data team. They decide what a column means, who may see it, how fresh it is, and answer when something's wrong. The data team looks after the pipes. The name is in the catalogue beside the table. If nobody wants to be it, that's a sign that nobody needs it, and it can be archived. Without an owner, questions go round in circles."
+    k: ["!Team that creates and understands it", "Meaning, access, promises", "Name in the catalogue"]
+    h: ["Who'd you ask today about the column \"status\"?"]
+    fu: ["What do you do with tables without an owner?"]
+    m: "The database administrator, for all."
+
+  tq_data_quality_and_g_give_employees_access_data:
+    c: [data_quality_and_governance]
+    d: core
+    t: scenario
+    f: "ownership and access"
+    q: "How do you give 200 employees access to data without everybody seeing everything?"
+    a: "By roles and not by person: \"sales India\" sees sales there. Three levels: public in the company, internal, confidential. For salaries or health data, only a few with a reason and an end date. In the table itself, columns can be masked, showing only the last four digits, and rows filtered by region. Each access is recorded. Asking for it must be easy, or people pass on Excel files, and that's far worse."
+    k: ["!Roles and levels", "Mask columns, filter rows", "Easy to request, recorded"]
+    h: ["What do people do if access takes two weeks?"]
+    fu: ["What happens when someone changes department?"]
+    m: "All see everything, we trust each other."
+
+  tq_data_quality_and_g_difference_between_anonymous_pseudonymous:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "privacy and retention"
+    q: "What's the difference between anonymous and pseudonymous data?"
+    a: "Pseudonymous: the name's replaced by a number, but a table somewhere says who it is. It remains personal data. Anonymous: nobody can get back to the person, not even with other data. That's harder than it looks: postcode, birthday and sex together often point to just one person. So for analysis: leave out what's not needed, make it coarser, such as age groups, and don't show groups under ten people."
+    k: ["!Number with a table: still personal", "Anonymous: no way back", "Combinations give people away"]
+    h: ["What does postcode plus birthday tell you?"]
+    fu: ["What would you leave out for a sales report?"]
+    m: "If the name's gone, it's anonymous."
+
+  tq_data_quality_and_g_user_demands_all_data:
+    c: [data_quality_and_governance]
+    d: core
+    t: scenario
+    f: "privacy and retention"
+    q: "A user demands that all their data be deleted. Your data lies in a lake, a warehouse, backups and with two partners. How do you do this?"
+    a: "A list of where personal data is, which one needs beforehand. The user's number is the key in all of them. In the warehouse DELETE, in the lake with Delta or Iceberg a delete too, and then VACUUM so that old versions go as well. Backups: they run out after 30 days, and after a restore the list of deletions is applied again. Partners get the order and confirm it. What the law requires one to keep, such as invoices, stays, locked. Keep a record of it."
+    k: ["!Map of personal data by key", "Old versions and backups too", "Partners, exceptions by law, record"]
+    h: ["Where are old versions of files still lying?"]
+    fu: ["How do you prevent a restore from bringing them back?"]
+    m: "Delete the row in the user table."
+
+  tq_data_quality_and_g_long_should_keep_raw:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "privacy and retention"
+    q: "How long should you keep raw data?"
+    a: "As long as there's a purpose, and that's decided beforehand and written down. For recalculating after a mistake, 90 days are often enough. For personal data as short as possible, since each day more is a risk. Law sets lower limits, such as years for invoices, and upper ones. Totals without persons may stay for long. The deletion runs automatically by partition and is checked. \"We might need it sometime\" isn't a purpose and costs money."
+    k: ["!Purpose decides", "Personal data short, totals long", "Automatic deletion"]
+    h: ["Which data have you never looked at again?"]
+    fu: ["What does deleting by partition save?"]
+    m: "For ever, storage is cheap."
+
+  tq_data_quality_and_g_sum_sales_warehouse_percent:
+    c: [data_quality_and_governance]
+    d: core
+    t: debugging
+    f: "checks that catch bad data"
+    q: "The sum of sales in the warehouse is 0.3 percent below that in the shop system, every day. How do you find the difference?"
+    a: "I take one day and compare by order number: which ones are missing in the warehouse, which differ in amount? Mostly it's a pattern: orders around midnight because of the time zone, cancelled ones, one currency, orders changed later. With India it's five and a half hours, so orders in the early morning land on the day before. Then repair the cause and make the comparison a daily check with a limit such as 0.01 percent."
+    k: ["!Compare one day by order", "Look for a pattern: midnight, cancelled, currency", "Daily comparison"]
+    h: ["Which orders are missing?"]
+    fu: ["On which day does an order at 3 a.m. in India fall in UTC?"]
+    m: "0.3 percent is within tolerance."
+
+  tq_data_quality_and_g_data_contract_between_team:
+    c: [data_quality_and_governance]
+    d: core
+    t: conceptual
+    f: "checks that catch bad data"
+    q: "What's a \"data contract\" between the team that produces data and the one that uses it?"
+    a: "An agreement in a file: which fields, types and meanings, which are never empty, how fresh, who answers, and how changes are announced. It's checked in the producer's build: if somebody removes a field, the test fails there, and not at night with us. Breaking changes come as a new version beside the old. It helps where a source team doesn't even know who's reading along. Not for every table, but for those on which much depends."
+    k: ["!Fields, meaning, freshness, responsible", "Checked at the producer", "New version for breaking changes"]
+    h: ["Who notices today when a field is renamed?"]
+    fu: ["For which tables would you begin?"]
+    m: "A contract with a data supplier."
+
+  tq_data_quality_and_g_three_departments_three_definitions:
+    c: [data_quality_and_governance]
+    d: core
+    t: scenario
+    f: "ownership and access"
+    q: "Three departments have three definitions of \"active customer\". What do you do?"
+    a: "Not decide it myself. I write down all three with the number for the same month: 12,000, 9,500, 14,200. That makes the difference visible. Then bring the three together and ask what each decides by it. Often it needs one official one and one or two with other names, such as \"logged in in 30 days\" and \"bought in 90 days\". These are calculated in one place, and all reports use them. The name says what it means."
+    k: ["!Put the definitions side by side with figures", "One official, others named differently", "Calculated in one place"]
+    h: ["What does each department decide with the number?"]
+    fu: ["Where would you store the definition?"]
+    m: "Use the one with the highest number."
+
+  tq_data_quality_and_g_company_tables_nobody_knows:
+    c: [data_quality_and_governance]
+    d: hard
+    t: scenario
+    f: "lineage"
+    q: "Your company has 4,000 tables, and nobody knows which are important. How do you bring order?"
+    a: "Use the logs: who's read what in the last 90 days? Usually a few hundred make up nearly everything. Those get an owner, a description, checks and a sign \"trusted\". Tables that no one has read are first locked and deleted after a month without complaints. New ones need an owner and an end date if they're only for a trial. A searchable catalogue shows the trusted first. Not describe all 4,000, nobody would keep that up."
+    k: ["!Usage from the logs", "Care for the few important ones", "Lock and delete unused, rules for new ones"]
+    h: ["How many are read each day?"]
+    fu: ["What do you do about yearly reports?"]
+    m: "Write a description for each."
+
+  tq_data_quality_and_g_masking_hashing_encrypting_phone:
+    c: [data_quality_and_governance]
+    d: easy
+    t: conceptual
+    f: "privacy and retention"
+    q: "What do masking, hashing and encrypting do for a phone number, and when do you use each?"
+    a: "Masking: ******4321, for people who only need to recognise it, as in support. Hashing with a secret key: always the same value for the same number, so one can count and join without seeing it. Encrypting: it can be turned back with a key, for those who really have to call. Plain hashing isn't enough: there are only ten thousand million numbers, and all can be tried. Best is not to copy it into the warehouse at all."
+    k: ["!Mask to recognise, hash to join, encrypt to get back", "Hash only with a key", "Best not to store it"]
+    h: ["Who in the analysis team really needs the number?"]
+    fu: ["Why can plain hashes be tried out?"]
+    m: "All three are the same protection."
+
+  tq_data_quality_and_g_receive_csv_partner_every:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "checks that catch bad data"
+    q: "You receive a CSV from a partner every day. What can go wrong with it, and how do you guard against it?"
+    a: "A comma in a name, another encoding so that umlauts break, a date as 03/04/2026, \"1.234,50\", a new column in the middle, an empty file, or the same as yesterday. So: fixed rules in writing, checking against the expected columns before loading, everything first as text, then convert, with bad rows aside in their own table with the reason. A hash of the file recognises repeats. Better would be Parquet or an API, but partners often can only do CSV."
+    k: ["!Encoding, dates, columns, repeats", "Check first, bad rows aside", "Raw as text, then convert"]
+    h: ["Is 03/04/2026 in March or April?"]
+    fu: ["What do you do with 12 bad rows out of 10,000?"]
+    m: "CSV is simple, nothing can go wrong."
+
+  tq_data_quality_and_g_machine_learning_team_says:
+    c: [data_quality_and_governance]
+    d: hard
+    t: debugging
+    f: "checks that catch bad data"
+    q: "A machine learning team says that their model has got worse, although no code was changed. What do you look at in the data?"
+    a: "If the distribution has shifted: share of empty values, average, new categories, by week. Perhaps the app has a new version that sends metres in place of kilometres, or a field that's now empty by default. Or the calculation of a feature differs between training and use. Perhaps the world has changed, and the data is right. So for important columns watch not only \"valid\" but also the distribution, with a comparison to the last weeks."
+    k: ["!Look at distributions over time", "Units, default values, new versions", "Real change is possible too"]
+    h: ["Since when has it been worse?"]
+    fu: ["How would you notice a change of unit by machine?"]
+    m: "Train the model again."
+
+  tq_data_quality_and_g_quality_checks_take_longer:
+    c: [data_quality_and_governance]
+    d: core
+    t: optimisation
+    f: "checks that catch bad data"
+    q: "Your quality checks take longer than the pipeline itself. How do you make them cheaper?"
+    a: "Only check what's new: today's partition and not five years. Put many checks into one query, one pass with ten counts, rather than ten passes. Uniqueness over all history only once a week, daily just within the day and against recent days. For very large tables a sample for distributions, but not for keys. And look at which checks have never failed and wouldn't matter: out. Measure what each costs."
+    k: ["!Only new partitions", "Many checks in one pass", "Expensive ones less often"]
+    h: ["Which check reads the whole table?"]
+    fu: ["For which checks is a sample not enough?"]
+    m: "Check only on Sundays."
+
+  tq_data_pipelines_extract_transform_load_mean:
+    c: [data_pipelines]
+    d: intro
+    t: conceptual
+    f: "extract transform load"
+    q: "What do extract, transform and load mean? Give an example of each."
+    a: "Extract: get data from the source, such as yesterday's orders from the shop's database. Transform: clean and shape it, so dates in one format, currency to rupees, doubles out, joined with customers. Load: write it where it's needed, the warehouse. Between the steps I store what I've got, above all the raw data unchanged. If the calculation was wrong, I can do it again without asking the source."
+    k: ["!Get, shape, write", "Keep the raw data", "Repeat without the source"]
+    h: ["Why is it useful to keep the raw data?"]
+    fu: ["What would you do in the transform step for an address?"]
+    m: "Three programs by three makers."
+
+  tq_data_pipelines_nightly_batch_enough_need:
+    c: [data_pipelines]
+    d: easy
+    t: conceptual
+    f: "batch versus streaming"
+    q: "When is a nightly batch enough, and when do you need something faster?"
+    a: "The question is: who does what with it, and how quickly? If the boss looks at the numbers at nine, nightly is enough. If the warehouse must reorder within the hour, every 15 minutes. Blocking a stolen card needs seconds. Quicker costs more: running all the time, late events, harder to repair. Often \"every ten minutes, small batches\" is a good middle way. \"Real time\" is asked for more often than it's needed, so I ask what happens in that minute."
+    k: ["!Decided by the use", "Faster costs more to run", "Small batches as a middle way"]
+    h: ["What would someone do with a number one minute old?"]
+    fu: ["What gets harder with streaming?"]
+    m: "Real time is always better."
+
+  tq_data_pipelines_idempotent_mean_pipeline_step:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "idempotent and re-runnable loads"
+    q: "What does \"idempotent\" mean for a pipeline step, and how do you achieve it?"
+    a: "Running it twice gives the same as once. Ways: write a day completely, so delete the partition and write it anew in one go; or MERGE by key, which updates what's there and adds the rest. Never just append. The step doesn't use \"now\" but the day it's meant for as a parameter, so that a repeat tomorrow gives the same. Test: run it twice and compare number and sum. So a restart at night isn't dangerous."
+    k: ["!Twice is the same as once", "Replace a partition or MERGE by key", "Day as a parameter, not \"now\""]
+    h: ["What happens with INSERT if you run it twice?"]
+    fu: ["What does \"now\" break?"]
+    m: "It runs without errors."
+
+  tq_data_pipelines_load_only_new_table:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "extract transform load"
+    q: "How do you load only what's new from a table with 200 million rows each night?"
+    a: "By a column such as updated_at: all since the last mark. Traps: rows that are written just now with an older time, so go back an hour and overlap, and MERGE by key. Deleted rows aren't noticed like this; for them change data capture from the log or a mark \"deleted\". The mark is only moved on when loading has worked. Once a week a comparison of the count by day shows if something's been missed."
+    k: ["!Since the last mark, with an overlap", "Deletions need something else", "Move the mark after success"]
+    h: ["What happens to rows that were deleted in the source?"]
+    fu: ["Why go back an hour?"]
+    m: "Load all 200 million each time."
+
+  tq_data_pipelines_change_data_capture_nightly:
+    c: [data_pipelines]
+    d: core
+    t: conceptual
+    f: "extract transform load"
+    q: "What's change data capture, and what does it have over a nightly query?"
+    a: "It reads the change log that the database keeps anyway, and passes on each insert, change and deletion, within seconds. Advantages: deletions are included, intermediate states too, and the source is hardly burdened, as no big query runs. Debezium is a well-known tool. Drawbacks: rights and settings on the database, the log must be kept until it's been read, or its disk fills up, and changes to the table's structure have to be dealt with."
+    k: ["!From the database's log", "Deletions and intermediate states", "Log can fill the disk"]
+    h: ["What does a nightly query not see?"]
+    fu: ["What happens to the log if the reader is down for two days?"]
+    m: "A copy of the database each night."
+
+  tq_data_pipelines_pipeline_ran_year_fails:
+    c: [data_pipelines]
+    d: core
+    t: debugging
+    f: "idempotent and re-runnable loads"
+    q: "A pipeline that ran for a year fails every day since Monday with \"out of memory\". How do you proceed?"
+    a: "What's changed: amount of data, code, version, the machine? Often it's grown slowly and has now gone past the limit, or a join brings far too many rows since a key is no longer unique. I look at the row counts after each step for last week and today. If a join turns one million into 400 million, that's it. A larger machine helps for tonight; then process in parts, pick only the columns needed, or repair the key."
+    k: ["!Compare row counts per step", "Join multiplies because of double keys", "Larger machine only as a stopgap"]
+    h: ["Between which two steps does the amount explode?"]
+    fu: ["What do you do for tonight?"]
+    m: "Double the memory every time."
+
+  tq_data_pipelines_orchestrator_list_cron_jobs:
+    c: [data_pipelines]
+    d: easy
+    t: scenario
+    f: "orchestration"
+    q: "What does an orchestrator do that a list of cron jobs doesn't?"
+    a: "It knows what depends on what: B starts when A is finished and not \"at three, as A has always been done by then\". It repeats after failures, shows what ran when, tells someone, and can recalculate old days. With cron one builds a chain by times, and as soon as A takes longer, B computes with half the data and nobody notices. For two jobs cron is enough. From about five that depend on each other, a tool such as Airflow, Dagster or Prefect is worth it."
+    k: ["!Dependencies instead of times", "Repeat, history, alarms, old days", "Cron for a few single ones"]
+    h: ["What does B do if A is late today?"]
+    fu: ["How would you see with cron that a job didn't run?"]
+    m: "It runs jobs faster than cron."
+
+  tq_data_pipelines_pipeline_meant_ready_but:
+    c: [data_pipelines]
+    d: core
+    t: debugging
+    f: "orchestration"
+    q: "Your pipeline is meant to be ready at 7:00, but lately it's 8:30. How do you find what to do?"
+    a: "Draw the course with times: which chain of steps decides the end? Only on this critical path does shortening help. Then compare with three months ago: which step has grown? Perhaps something waits for a source that comes later, and then I can calculate as fast as I like. Measures: run independent ones side by side, load only what's new, begin earlier, or do the important table first. And ask who really needs what at seven."
+    k: ["!Critical path", "Compare with earlier", "Side by side, only new, important first"]
+    h: ["Which step does everything wait for?"]
+    fu: ["What does it bring to speed up a step off the critical path?"]
+    m: "Larger machines for all steps."
+
+  tq_data_pipelines_orders_come_belong_day:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "handling late and bad data"
+    q: "Orders come in that belong to a day you've already calculated. How do you deal with them?"
+    a: "Two times are kept: when it happened and when it arrived. Each run calculates not only yesterday but the last three days anew, as replacing the partitions does no harm. How many days, I look up in the data: if 99.9 percent arrive within three. What comes later goes in a list, and once a month those days are recalculated. The report says \"provisional\" for the last three days. For closed months in accounting: a correction in the current month."
+    k: ["!Time of event and of arrival", "Recalculate the last days", "Mark as provisional"]
+    h: ["How late do 99 percent of them arrive?"]
+    fu: ["What do you say to accounting if January changes in March?"]
+    m: "Give them today's date."
+
+  tq_data_pipelines_rows_processed_example_invalid:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "handling late and bad data"
+    q: "What do you do with rows that can't be processed, for example with an invalid date?"
+    a: "Neither throw them away silently nor stop everything for one. They go into a side table with the original, reason and time. The run goes on if there are few, and stops above a limit such as one percent, since then something's wrong in general. Someone looks at them daily, corrects the cause and feeds them in again. The number is on the dashboard. A replacement such as 1970-01-01 is the worst way, as it later shows up in averages."
+    k: ["!Side table with reason", "Limit for stopping", "Correct and feed in again"]
+    h: ["Who looks into this table?"]
+    fu: ["What does 1970-01-01 do in an analysis?"]
+    m: "Delete them, there are few."
+
+  tq_data_pipelines_pipeline_reads_small_files:
+    c: [data_pipelines]
+    d: hard
+    t: optimisation
+    f: "batch versus streaming"
+    q: "A pipeline reads 5,000 small files of 50 KB each and takes 40 minutes. The amount is only 250 MB. What's going on?"
+    a: "Each file costs an own opening, listing and closing, perhaps half a second over the network: 5,000 times that is over 40 minutes. The data itself would be read in seconds. So combine: write fewer, larger files, 128 MB or more, or a step that puts them together every hour. Read many at once. With Delta or Iceberg there's OPTIMIZE. And ask the producer why they write so many: often each task writes its own file."
+    k: ["!Cost per file, not per byte", "Combine into large ones", "Change the producer"]
+    h: ["How long are 5,000 times half a second?"]
+    fu: ["What's a good size for a file?"]
+    m: "The network is too slow for 250 MB."
+
+  tq_data_pipelines_test_data_pipeline:
+    c: [data_pipelines]
+    d: easy
+    t: scenario
+    f: "idempotent and re-runnable loads"
+    q: "How do you test a data pipeline?"
+    a: "Small functions with invented rows: input and expected output, with the special cases such as empty, double, cancelled. The SQL against a small database in the build. Then the whole with a tiny data set from beginning to end. Before a release, new and old side by side on a real day, and compare the results. In operation the checks of the data itself. Because most trouble comes from the data and not the code, both kinds are needed."
+    k: ["!Functions with small cases", "Old against new on a real day", "Checks in operation"]
+    h: ["Which five rows would you invent?"]
+    fu: ["What do you do if old and new differ in 30 rows?"]
+    m: "Run it and see if it's green."
+
+  tq_data_pipelines_etl_tool_clicking_own:
+    c: [data_pipelines]
+    d: core
+    t: tradeoff
+    f: "extract transform load"
+    q: "ETL tool with clicking, or own code: how do you choose?"
+    a: "Ready-made connectors, such as Fivetran or Airbyte, for standard sources: Salesforce, Google Ads, PostgreSQL. Their APIs change all the time, and others look after that. Own code for what's special, or where the amounts make the tool too dear, since many charge by rows. Transformations I'd write in SQL with dbt, as it can be reviewed and tested. Clicked logic is hard to compare and to test. The question's also who'll look after it in two years."
+    k: ["!Standard sources: ready-made", "Transform as code", "Price by rows, upkeep"]
+    h: ["How often does the API of your source change?"]
+    fu: ["What would it cost with ten times the rows?"]
+    m: "Always write it yourself, it's free."
+
+  tq_data_pipelines_design_way_shop_database:
+    c: [data_pipelines]
+    d: hard
+    t: design
+    f: "extract transform load"
+    q: "Design the way from a shop's database to a daily sales report, for 100,000 orders a day."
+    a: "Nothing big is needed. At two in the night fetch what's new from a read copy into raw tables of the warehouse, unchanged with the load time. Then with dbt: clean, join, a table of facts by order line, a table by day and product. Checks after each stage, and swap in only if all's green. The report reads the last one. An orchestrator starts it, repeats, and reports. 100,000 rows are small; PostgreSQL or BigQuery is enough, Spark isn't needed."
+    k: ["!Raw, cleaned, report", "Checks and swapping in", "Fitting size, no Spark"]
+    h: ["Why from a copy and not the live database?"]
+    fu: ["What would you change with 100 million a day?"]
+    m: "Kafka, Spark and a cluster."
+
+  tq_data_pipelines_runs_same_pipeline_started:
+    c: [data_pipelines]
+    d: core
+    t: debugging
+    f: "idempotent and re-runnable loads"
+    q: "Two runs of the same pipeline were started at the same time and the table has a mix of both. How do you prevent this?"
+    a: "Only one run per target at a time: in Airflow max_active_runs=1, or a lock in the database. In addition writing in such a way that it does no harm: each writes into its own temporary table and swaps it at the end in one step, so the last one wins completely and there's no mix. With Delta or Iceberg the second notices the conflict. Then I repair the day by running it again. Who started the second one, a person or a repeat after a time limit?"
+    k: ["!Only one at a time", "Write aside and swap", "Find out why there were two"]
+    h: ["What does a reader see in the middle of the writing?"]
+    fu: ["Why might the orchestrator have started a second one?"]
+    m: "Tell colleagues to be careful."
+
+  tq_data_pipelines_source_api_allows_requests:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "batch versus streaming"
+    q: "Your source is an API that allows 100 requests a minute, and you need 60,000 records. How do you do it?"
+    a: "With pages of 100 records that's 600 requests, so six minutes; one by one it'd be ten hours. So first look if there are large pages or an export. Obey the limit, on 429 wait as long as Retry-After says. Remember the position after each page, so that after a failure it goes on from there. Store the raw answers. Next time only what's changed since. If it's still too slow, ask the provider for a higher limit or a file."
+    k: ["!Large pages: 600 requests", "Obey the limit, remember the position", "Next time only changes"]
+    h: ["How long does it take one by one?"]
+    fu: ["What happens if it breaks off after page 400?"]
+    m: "Many threads, then it's quicker."
+
+  tq_data_pipelines_backfill_watch_out:
+    c: [data_pipelines]
+    d: easy
+    t: scenario
+    f: "handling late and bad data"
+    q: "What's a \"backfill\", and what do you watch out for?"
+    a: "Calculating past days again, because of a mistake or a new column. The steps must be able to run for any day and replace instead of append. Watch: does the raw data for then still exist? Did today's rules hold at that time, such as the VAT? Not 700 days at once, or the warehouse and today's run suffer: in batches, with a limit. Beforehand, look at one day closely. Tell people that figures of the past will change."
+    k: ["!Recalculate past days, replacing", "Old rules and raw data", "In batches, tell people first"]
+    h: ["Which rate was valid in 2024?"]
+    fu: ["What suffers if you start all at once?"]
+    m: "Load a backup."
+
+  tq_data_pipelines_upstream_downstream_mean_need:
+    c: [data_pipelines]
+    d: core
+    t: conceptual
+    f: "orchestration"
+    q: "What do upstream and downstream mean, and why do you need to know both when changing a table?"
+    a: "Upstream is where my data comes from, downstream who uses it. If I change a column, everything downstream may break: tables, reports, a model, an export to a partner. If upstream changes, it hits me. Before a change I look at the lineage and the logs, inform the users and offer both columns side by side for a while. The most dangerous are users who aren't in any list, such as somebody's Excel with a direct connection."
+    k: ["!Source and users", "Look and inform before changing", "Unknown users through the logs"]
+    h: ["Who reads your table without your knowing?"]
+    fu: ["How long do you keep the old column?"]
+    m: "Upstream is upload, downstream is download."
+
+  tq_data_pipelines_month_end_table_exactly:
+    c: [data_pipelines]
+    d: hard
+    t: scenario
+    f: "idempotent and re-runnable loads"
+    q: "At month's end a table has to be exactly right for accounting. What do you do differently from a normal pipeline?"
+    a: "It's closed: after the month's end a state is frozen with a date and version, and later changes come as corrections in the next month. Comparison with the source system, sum by sum, and someone signs it. Every number can be followed back to its documents. No estimated or missing values. Changes to the calculation go through a second person. Speed counts less than traceability. For the daily report, the running table is still used."
+    k: ["!Freeze and correct later", "Compare and approve", "Traceable to the document"]
+    h: ["What do you do if a mistake is found in March's figures in May?"]
+    fu: ["What must an auditor be able to see?"]
+    m: "Nothing, data is data."
+
+  tq_stream_processing_difference_between_event_processing:
+    c: [stream_processing]
+    d: intro
+    t: conceptual
+    f: "event time versus processing time"
+    q: "What's the difference between event time and processing time?"
+    a: "Event time: when it happened, for example the click at 10:02 on the phone. Processing time: when my system sees it, perhaps 10:07, as the phone was in a tunnel. Counting by processing time gives other results if the system is held up or data is read again. So one counts by event time and must accept that something can still come later. For \"how loaded is my server just now\", processing time is right."
+    k: ["!When it happened, when it's seen", "Counting by event time", "Repeatable results"]
+    h: ["Which minute does the click in the tunnel belong to?"]
+    fu: ["What happens to the count if you read everything again?"]
+    m: "Both are the same, only the time zone differs."
+
+  tq_stream_processing_kinds_windows_stream_processing:
+    c: [stream_processing]
+    d: easy
+    t: conceptual
+    f: "windows and watermarks"
+    q: "What kinds of windows are there in stream processing? Give an example of each."
+    a: "Tumbling: one after the other without overlap, orders per hour. Sliding: overlapping, \"the last ten minutes, updated every minute\"; each event counts in ten windows. Session: as long as something's going on, with a gap of, say, 30 minutes as the end, for one user's visit. Without a window, a sum over an endless stream would never be finished. The choice depends on the question and affects how much has to be remembered."
+    k: ["!Tumbling, sliding, session", "Example of each", "Sliding counts events several times"]
+    h: ["In how many windows does one event fall with ten minutes every one?"]
+    fu: ["Which would you take for \"time per visit\"?"]
+    m: "A window is the batch size."
+
+  tq_stream_processing_watermark_simple_words:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "windows and watermarks"
+    q: "What's a watermark, in simple words?"
+    a: "A guess of the system: \"I think that everything up to 10:05 has arrived.\" It's usually the newest event time minus a tolerance, such as five minutes. When it passes the end of a window, the window's calculated and given out. If the tolerance is small, results come soon but more events are too late. If it's large, one waits longer and remembers more. If one partition stands still, the watermark can stand still for all, a well-known trap."
+    k: ["!Estimate up to when all is there", "Tolerance: speed against completeness", "A quiet partition holds it up"]
+    h: ["What's the watermark if the newest event is 10:12 and the tolerance five minutes?"]
+    fu: ["What do you do about a quiet partition?"]
+    m: "A mark in the data that nobody sees."
+
+  tq_stream_processing_event_arrives_after_window:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "windows and watermarks"
+    q: "An event arrives after its window's been closed. What can you do with it?"
+    a: "Three ways. Drop it and count how many: fine for a live display. Leave the window open for a further time and give out a corrected result, if the receiver can replace, so by key and not append. Or put it aside and correct in a nightly batch. For money always one of the last two. I look at the data: how late are they? If 99.5 percent arrive within two minutes, that's the tolerance, and the rest goes the slow way."
+    k: ["!Drop, correct or put aside", "Receiver must be able to replace", "Tolerance from the data"]
+    h: ["What does the receiver do with a second result for the same hour?"]
+    fu: ["How many are you dropping today?"]
+    m: "Count it in the current window."
+
+  tq_stream_processing_state_streaming_job_hard:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "state and checkpoints"
+    q: "What's \"state\" in a streaming job, and why's it the hard part?"
+    a: "What the job must remember between events: running sums, open windows, numbers already seen. An event by itself is easy; the memory makes it hard: it grows, has to survive a crash, and be divided when more machines come. Flink keeps it on local disk with RocksDB and saves it regularly. So everything stored needs an end: a TTL for the numbers seen, or after a month it's hundreds of gigabytes."
+    k: ["!Memory between events", "Has to survive and be divided", "TTL against growing"]
+    h: ["What does your job have to remember?"]
+    fu: ["How large does it get in a year?"]
+    m: "The state is whether the job's running or not."
+
+  tq_stream_processing_checkpoint_happens_after_crash:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "state and checkpoints"
+    q: "What's a checkpoint, and what happens after a crash?"
+    a: "From time to time, the job stores its state together with the position in the input, in one consistent picture. After a crash it loads the last one and reads on from that position. So nothing's lost and nothing's counted twice inside. Outside it may be: what was written to a database after the checkpoint is written again. So the target must replace by key or take part in the transaction. Frequent ones mean little repetition but more effort."
+    k: ["!State and position together", "Restart from there", "Output can be repeated"]
+    h: ["What was already written after the last checkpoint?"]
+    fu: ["How often would you save?"]
+    m: "A place where data is tested."
+
+  tq_stream_processing_most_once_least_once:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "delivery guarantees"
+    q: "Explain at most once, at least once and exactly once with the example of a payment message."
+    a: "At most once: note it first, then process; if it crashes in between, the payment's missing. At least once: process, then note; if it crashes, it's paid twice. Exactly once: the effect comes about only once, though the message may be delivered several times. In practice that's at least once plus recognising doubles by the payment's number, or writing effect and position in one transaction. Between two foreign systems nobody can simply switch it on."
+    k: ["!Lost, double, once in effect", "At least once plus recognising doubles", "Not by a switch"]
+    h: ["What happens in each case if the power fails in the middle?"]
+    fu: ["What's the number that recognises a double?"]
+    m: "Exactly once means that the network never repeats."
+
+  tq_stream_processing_count_unique_visitors_per:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "event time versus processing time"
+    q: "How do you count unique visitors per day in a stream of a thousand million events without storing all the numbers?"
+    a: "Approximately, with HyperLogLog: 12 to 16 KB of memory gives the number with about one percent error. These sketches can be joined, so days to a week, and results of several machines. Exactly would mean remembering each number: 50 million users times 16 bytes are 800 MB, which is possible too, if divided. For a dashboard the estimate is enough, for billing it isn't. The engine often has it built in: approx_count_distinct."
+    k: ["!HyperLogLog, about one percent error", "Can be joined", "Exact if billed"]
+    h: ["Can you add up the daily numbers to get the week?"]
+    fu: ["How much would exact counting take?"]
+    m: "Count all events and divide by ten."
+
+  tq_stream_processing_job_down_hour_came:
+    c: [stream_processing]
+    d: core
+    t: debugging
+    f: "event time versus processing time"
+    q: "At 14:00 the job was down for an hour. When it came back, the count of the last hour jumped to ten times normal. What was wrong?"
+    a: "It counts by processing time: everything that had been waiting was worked off in minutes and counted as \"now\". With event time each would have landed in its own hour. Second possibility: an alarm \"too many orders\" went off although nothing was wrong. So switch windows to event time, and for alarms check if the job is just catching up, by the lag. Then try it: stop the job on purpose, start it again, and compare the result."
+    k: ["!Processing time makes a peak", "Switch to event time", "Test with a pause on purpose"]
+    h: ["In which hour did these events happen?"]
+    fu: ["How would you see that the job's catching up?"]
+    m: "Users came back all at once."
+
+  tq_stream_processing_join_stream_orders_customer:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "event time versus processing time"
+    q: "How do you join a stream of orders with customer data that changes sometimes?"
+    a: "The customer data are kept in the job as a table, fed from their own stream of changes, and each order looks up there. Asking a database per order would be slow and would overload it. The question is which state: the one now or the one at the time of ordering? For prices the one then, so a join by time. If the order comes before the customer, wait briefly or let it through marked as incomplete. Small, rarely changing lists are loaded into each worker."
+    k: ["!Table in the state, fed by changes", "As of the event time", "Deal with missing ones"]
+    h: ["Which price applies if it changed a minute after the order?"]
+    fu: ["What happens if the customer isn't there yet?"]
+    m: "SELECT for each event."
+
+  tq_stream_processing_flink_spark_structured_streaming:
+    c: [stream_processing]
+    d: core
+    t: tradeoff
+    f: "delivery guarantees"
+    q: "Flink, Spark Structured Streaming or Kafka Streams: what would you think about when choosing?"
+    a: "Kafka Streams is a library in an ordinary Java program: no cluster, but only from Kafka to Kafka. Spark works in small batches, some seconds of delay or less, good if the team knows Spark and also does batches. Flink works event by event, milliseconds, strongest with large state and event time, but needs its own operation. First question: what delay is needed, and what does the team know? For \"every minute\", SQL in the warehouse may suffice."
+    k: ["!Library, small batches, single events", "Delay and team's knowledge", "Perhaps none needed"]
+    h: ["What delay does the user notice?"]
+    fu: ["Who looks after the cluster?"]
+    m: "Flink, as it's the fastest."
+
+  tq_stream_processing_streaming_job_checkpoints_get:
+    c: [stream_processing]
+    d: core
+    t: debugging
+    f: "state and checkpoints"
+    q: "A streaming job's checkpoints get slower and slower and finally fail. What might be behind it?"
+    a: "The state is growing: keys that never expire, a window that never closes as the watermark stands still. Or back pressure: a slow target holds everything up, and the marks for the checkpoint don't get through. I look at the size of the state per operator and at which one is overloaded. Remedies: TTL, incremental checkpoints, a faster target or batch writing, unaligned checkpoints. One hot key can cause it as well."
+    k: ["!Growing state or back pressure", "Size and load per operator", "TTL, incremental, faster target"]
+    h: ["Which operator has the largest state?"]
+    fu: ["What does back pressure do to the watermark?"]
+    m: "The disk is too slow, buy another."
+
+  tq_stream_processing_test_streaming_job:
+    c: [stream_processing]
+    d: easy
+    t: scenario
+    f: "delivery guarantees"
+    q: "How do you test a streaming job?"
+    a: "With a small list of events with times, in the wrong order and with one that's late, and an expected result. Test tools let you move the clock and the watermark by hand, so no waiting. Then with a real Kafka in a container. Then the unpleasant things: kill the job in the middle, and compare the result with an uninterrupted run. And read a stored hour of real events again with the new version, comparing with the old before switching over."
+    k: ["!Events out of order and late", "Control time by hand", "Kill it and compare"]
+    h: ["Which event would you let arrive late?"]
+    fu: ["What should be the same after a crash?"]
+    m: "Let it run and look at the numbers."
+
+  tq_stream_processing_detect_card_cities_within:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "windows and watermarks"
+    q: "How do you detect that a card was used in two cities within ten minutes?"
+    a: "Divide the stream by card number, so all events of a card go to the same worker. For each card I remember the last place and time. With a new event: if the distance divided by time is over, say, 900 kilometres an hour, report it. The state expires after a day. By event time, as terminals may send late. Online purchases have no place and are left out. Then what's reported goes to rules or people, not straight to a block."
+    k: ["!By card number, remember the last", "Speed as the criterion", "Event time, expiry"]
+    h: ["How fast would one have to travel from Mumbai to Delhi in ten minutes?"]
+    fu: ["What do you do with an event that arrives an hour late?"]
+    m: "Search the database for each payment."
+
+  tq_stream_processing_change_code_streaming_job:
+    c: [stream_processing]
+    d: hard
+    t: debugging
+    f: "state and checkpoints"
+    q: "You have to change the code of a streaming job that has 200 GB of state. How do you do this without losing it?"
+    a: "Take a savepoint, stop, start the new version from it. For that each operator needs a fixed id, or the state can't be assigned. New fields must have defaults, as the format has to be able to evolve. If the logic is so different that the old state's worthless: start the new job beside the old, let it build its state from stored events, compare, and then switch over. Practise it with a copy, and measure how long loading 200 GB takes."
+    k: ["!Savepoint and fixed ids", "Format can evolve", "Otherwise run in parallel and switch"]
+    h: ["How long is the job down?"]
+    fu: ["How far back do your stored events go?"]
+    m: "Start anew, the state builds up again."
+
+  tq_stream_processing_dashboard_says_live_ask:
+    c: [stream_processing]
+    d: easy
+    t: scenario
+    f: "event time versus processing time"
+    q: "When a dashboard says \"live\", what do you ask before you build streaming for it?"
+    a: "Who looks at it, and what do they do when the number changes? If it's looked at twice a day, a table refreshed every ten minutes is enough. How bad is a wrong number that's corrected later? How much delay is unnoticed: a second, a minute? Is somebody there at night if it stops? Often \"live\" means \"from today and not from yesterday\". A simple query every minute on a small table can be the entire solution."
+    k: ["!Who does what with it", "Permitted delay", "Simple query often enough"]
+    h: ["What happens if it's five minutes old?"]
+    fu: ["What does the simplest version look like?"]
+    m: "Live means Kafka and Flink."
+
+  tq_stream_processing_back_pressure_stream_processing:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "delivery guarantees"
+    q: "What's \"back pressure\" in stream processing?"
+    a: "If one stage is slower than the one before, it tells it to slow down, up to the source, which then reads more slowly. Nothing's lost, but the delay grows, seen as lag in Kafka. Without it, the memory of the slow stage would fill up until it crashes. Causes: a slow database, a hot key, too few workers. It's a protection and a signal at the same time. If the lag doesn't go down at night, the capacity isn't enough."
+    k: ["!Slow stage slows down the source", "No loss, but delay", "Signal for a bottleneck"]
+    h: ["Which stage is the slowest?"]
+    fu: ["How would you notice that it isn't temporary?"]
+    m: "A fault in the network."
+
+  tq_stream_processing_window_hours_updated_every:
+    c: [stream_processing]
+    d: hard
+    t: optimisation
+    f: "windows and watermarks"
+    q: "A window over 24 hours, updated every minute, uses too much memory. How do you do this more cheaply?"
+    a: "Such a sliding window puts each event in 1,440 windows. Instead: calculate sums per minute, 1,440 small numbers, and each minute add up the last 1,440, or add the new one and take off the oldest. So memory depends on the number of minutes and not of events. That works for sums, counts and maximum with a bit of care, but not for exact medians; there sketches help. Also ask if every five minutes wouldn't be enough."
+    k: ["!Each event in 1,440 windows", "Pre-sum per minute", "Works for sums, medians by sketch"]
+    h: ["How many numbers do you keep per key?"]
+    fu: ["Why's the maximum harder than the sum?"]
+    m: "Give the job more memory."
+
+  tq_stream_processing_job_removes_doubles_remembering:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "state and checkpoints"
+    q: "A job removes doubles by remembering all event numbers it's seen. After two months it dies. How do you do better?"
+    a: "Remember only as long as doubles are likely: look in the data at how far apart they come, mostly minutes. So a TTL of a day or so. Per number, 16 bytes of hash and not the entire text. Divided by key over the workers. For the rare late ones, the target does it: MERGE by the number. A Bloom filter saves memory but sometimes throws away a real event. For money the target with its unique key is the safe place."
+    k: ["!TTL from the real gap", "Small keys, divided", "Unique key in the target as the last protection"]
+    h: ["How long after the original do doubles come?"]
+    fu: ["What does a Bloom filter do wrong?"]
+    m: "More memory each month."

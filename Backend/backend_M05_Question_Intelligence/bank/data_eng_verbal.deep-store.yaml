@@ -1,0 +1,633 @@
+# =============================================================================
+#  DEEP BANK: Data engineering, store (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  tq_data_warehousing_difference_between_fact_table:
+    c: [data_warehousing]
+    d: intro
+    t: conceptual
+    f: "facts and dimensions"
+    q: "What's the difference between a fact table and a dimension table?"
+    a: "Facts are what happened, with numbers that can be added up: each order line with quantity and amount. Many rows, few columns, mostly keys and numbers. Dimensions describe who, what, where, when: customer, product, shop, day. Few rows, many columns with text. In a question such as \"sales by brand and month\", the sum comes from the fact, and brand and month from the dimensions. The fact holds their keys."
+    k: ["!Events with numbers", "Descriptions", "Question joins the two"]
+    h: ["Where does \"colour of the product\" belong?"]
+    fu: ["Which of the two grows by a million rows a day?"]
+    m: "Facts are true, dimensions are estimated."
+
+  tq_data_warehousing_grain_mean_fact_table:
+    c: [data_warehousing]
+    d: easy
+    t: conceptual
+    f: "facts and dimensions"
+    q: "What does \"grain\" mean for a fact table, and why do you decide it first?"
+    a: "What one row stands for: one order line, one order, or the sum of a day per shop. It's decided first, as everything else follows from it: which dimensions fit and which numbers can be added. If one mixes grains, for example puts the shipping cost of the whole order on each line, it's counted several times. The finest grain keeps all questions open; sums can be made from it later, but not the other way round."
+    k: ["!What a row stands for", "Don't mix grains", "Finest keeps questions open"]
+    h: ["What happens to the shipping cost with three lines?"]
+    fu: ["What can you no longer answer with daily sums?"]
+    m: "The size of the table."
+
+  tq_data_warehousing_kinds_number_add_all:
+    c: [data_warehousing]
+    d: core
+    t: scenario
+    f: "facts and dimensions"
+    q: "Which kinds of number can you add up over all dimensions, and which can't you? Give examples."
+    a: "Sales amount: over days, shops, products, always. Account balance or stock: over shops yes, over days no; Monday's plus Tuesday's stock makes no sense, there one takes the last or the average. Percentages and unit prices: not at all; one stores numerator and denominator and divides at the end. Unique customers can't be added either, since the same one comes on several days. A frequent mistake in reports is the average of averages."
+    k: ["!Sales: always", "Stock: not over time", "Rates: store the parts"]
+    h: ["What's the right margin over two products with 10 and 50 percent?"]
+    fu: ["How do you store unique customers so that weeks work?"]
+    m: "All numbers can be added up."
+
+  tq_data_warehousing_keep_separate_system_analysis:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "OLTP versus OLAP"
+    q: "Why does one keep a separate system for analysis and not simply ask the shop's database?"
+    a: "The questions differ. The shop reads and writes single orders in milliseconds, many at once. Analysis reads millions of rows but few columns, for seconds or minutes. A big query in the shop's database slows down buying. Data from several sources are needed as well, and history that the shop overwrites. For small amounts a read copy is enough. From some tens of millions of rows or several sources, a warehouse is worth it."
+    k: ["!Single rows against large scans", "Don't disturb the shop", "Several sources and history"]
+    h: ["What happens to checkout if someone starts a five-minute query?"]
+    fu: ["When is a read copy enough?"]
+    m: "Because databases can't do sums."
+
+  tq_data_warehousing_query_table_five_years:
+    c: [data_warehousing]
+    d: core
+    t: optimisation
+    f: "columnar storage and partitioning"
+    q: "Your query on a table with five years of data takes a minute, although only last week is asked for. What do you do?"
+    a: "Partition by day, so only seven of 1,800 pieces are read. The condition must be on the partition column itself: WHERE order_date >= ..., not a function around it, or it reads everything. In addition cluster or sort by the column most often filtered, such as customer. Read only the needed columns. In the query plan I check how many partitions were read. Not too finely: by the hour gives thousands of tiny pieces."
+    k: ["!Partition by date", "Condition directly on the column", "Check the plan"]
+    h: ["What does WHERE YEAR(order_date) = 2026 do to it?"]
+    fu: ["When is a partition too small?"]
+    m: "An index on every column."
+
+  tq_data_warehousing_column_store_compress_well:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "columnar storage and partitioning"
+    q: "Why does a column store compress so well, and why does that make queries faster?"
+    a: "In a column, similar values lie together: country has just 30 different ones. So one stores a list of the 30 and short numbers for each row, or \"India, 5,000 times\". Often a fifth or a tenth of the size remains. Less has to be read from disk, and some work goes directly on the short numbers. With minimum and maximum per block, whole blocks can be skipped. The price: reading or changing one entire row is slow."
+    k: ["!Similar values side by side", "Fewer bytes to read, skip blocks", "Single rows are slow"]
+    h: ["How does sorting help compression?"]
+    fu: ["What does an UPDATE of one row cost?"]
+    m: "Columns are shorter than rows."
+
+  tq_data_warehousing_type_slowly_changing_dimensions:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "slowly changing dimensions"
+    q: "What are type 1, 2 and 3 of slowly changing dimensions?"
+    a: "How one deals with changes in, for example, a customer's city. Type 1: overwrite; the history's gone, right for corrected typing errors. Type 2: a new row with valid-from and valid-to and its own key; old sales stay with the old city. Type 3: an extra column \"previous city\", only one step back, rare. Type 2 is the usual one when history counts. One chooses it by column and not for everything, or the table grows for nothing."
+    k: ["!Overwrite, new row, extra column", "Type 2 keeps history", "Choose by column"]
+    h: ["Which key does the sale refer to in type 2?"]
+    fu: ["What would you take for a corrected spelling?"]
+    m: "Three sizes of dimension tables."
+
+  tq_data_warehousing_after_switching_type_report:
+    c: [data_warehousing]
+    d: core
+    t: debugging
+    f: "slowly changing dimensions"
+    q: "After switching to type 2, a report counts more customers than before. Why?"
+    a: "A customer now has several rows, one for each state. COUNT(*) on the dimension counts states and not people. Right: COUNT(DISTINCT customer_id), or only the current ones, WHERE is_current. When joining to facts: over the key of the state and not the customer number, or each sale is multiplied by the number of states. I'd offer a view \"current customers\", so that not everybody has to know this. And check that the times don't overlap."
+    k: ["!Several rows per customer", "DISTINCT or only current ones", "Join by the right key"]
+    h: ["What happens to sales if you join by the customer number?"]
+    fu: ["How do you check that the times don't overlap?"]
+    m: "New customers have come."
+
+  tq_data_warehousing_lakehouse_format_such_delta:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "lake versus warehouse"
+    q: "What does a lakehouse format such as Delta or Iceberg add to plain Parquet files in a lake?"
+    a: "A list of which files belong to the table now, with a history. Out of this follow: all or nothing when writing, so nobody reads half a result; UPDATE, DELETE and MERGE; travelling back to yesterday's version; changing columns without rewriting; and skipping files thanks to statistics. Several engines can read the same data. In return one must tidy up: join small files and delete old versions."
+    k: ["!Log over the files", "Transactions, MERGE, time travel", "Upkeep needed"]
+    h: ["What does a reader see while someone is writing?"]
+    fu: ["Why must you tidy up?"]
+    m: "A faster kind of CSV."
+
+  tq_data_warehousing_star_schema_very_wide:
+    c: [data_warehousing]
+    d: core
+    t: tradeoff
+    f: "facts and dimensions"
+    q: "Star schema or one very wide table for reports: how do you decide?"
+    a: "Star: facts and dimensions apart, changes to a product in one place, many questions possible, but joins. Wide table: everything ready joined, simple for users and fast in column stores, but if the product's category changes, it all has to be rewritten, and several grains get mixed up. Usual: a star as the clean core, and from it some wide tables for the most frequent reports, built anew each day. So the logic is only in one place."
+    k: ["!Star: clean, flexible", "Wide: simple and fast, but copies", "Core as a star, wide ones built from it"]
+    h: ["What happens with a renamed category?"]
+    fu: ["Who writes the queries: experts or everyone?"]
+    m: "Joins are forbidden in a warehouse."
+
+  tq_data_warehousing_layers_such_raw_staging:
+    c: [data_warehousing]
+    d: core
+    t: scenario
+    f: "columnar storage and partitioning"
+    q: "What are layers such as raw, staging and marts good for?"
+    a: "Raw: as it came, unchanged, so one can recalculate. Staging: one table per source, cleaned: types, names, doubles. Core: joined, with the common definitions such as \"active customer\". Marts: ready for a department. So one knows where to look for a mistake, and each rule is in one place. Reports read just marts, never raw. More layers than needed only slow you down; three are often enough."
+    k: ["!Unchanged, cleaned, joined, for the department", "One place per rule", "Reports only on top"]
+    h: ["In which layer does the currency conversion belong?"]
+    fu: ["What happens if a report reads directly from raw?"]
+    m: "Three copies for safety."
+
+  tq_data_warehousing_warehouse_table_nothing_but:
+    c: [data_warehousing]
+    d: easy
+    t: scenario
+    f: "facts and dimensions"
+    q: "Why does a warehouse have a table with nothing but dates in it?"
+    a: "A row per day with year, quarter, month, week, weekday, holiday, financial year. So everybody computes the same: the Indian financial year begins in April, and nobody needs to write that in each query. Days without sales also appear, as one starts from the calendar and joins the sales to it; otherwise they'd be missing from the graph. \"Compared with the same weekday last year\" gets easy too. It's made once for 20 years, some 7,300 rows."
+    k: ["!Attributes per day in one place", "Days without sales become visible", "Financial year, holidays"]
+    h: ["What's missing in a graph if on Sunday nothing's sold?"]
+    fu: ["How many rows are 20 years?"]
+    m: "To save storage."
+
+  tq_data_warehousing_warehouse_bill_tripled_find:
+    c: [data_warehousing]
+    d: hard
+    t: scenario
+    f: "OLTP versus OLAP"
+    q: "The warehouse bill has tripled. How do you find out what's behind it and reduce it?"
+    a: "The query log by cost: which 20 queries make up most of it? Often a dashboard that refreshes every five minutes and reads the whole table each time, or a dbt model that's always completely rebuilt. Then: incremental, partition filter, a small summary table for the dashboard, less frequent refresh. Computing resources that switch themselves off after a minute. Old raw data into cheap storage. Costs by team visible, with quotas. After that, measure again."
+    k: ["!Most expensive queries first", "Incremental, summary, less often", "Visible per team"]
+    h: ["How often does somebody really look at the dashboard?"]
+    fu: ["What does a full rebuild cost, compared with only yesterday?"]
+    m: "Buy a smaller warehouse."
+
+  tq_data_warehousing_orders_cancelled_later_model:
+    c: [data_warehousing]
+    d: core
+    t: scenario
+    f: "facts and dimensions"
+    q: "Orders can be cancelled later. How do you model that in the warehouse?"
+    a: "Several ways. One row per event: \"ordered +500\", \"cancelled -500\" with its own day; so past sales don't change, and the sum's right. Or one row per order with columns for each step: ordered, paid, shipped, cancelled on, which is updated; good for questions such as \"how long until shipping\". Often one has both. What's important: say whether \"sales in March\" goes down later if one's cancelled in April. That's for the department to decide."
+    k: ["!Events with plus and minus", "Or a row per order with dates", "Department decides about past figures"]
+    h: ["What does the March report say in May?"]
+    fu: ["Which model answers \"how long does it take to ship\"?"]
+    m: "Delete the cancelled orders."
+
+  tq_data_warehousing_surrogate_key_not_customer:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "OLTP versus OLAP"
+    q: "What's a surrogate key, and why not use the customer number from the source?"
+    a: "A number of its own, made in the warehouse, without meaning. The source's number can be reused, change with a new system, or be the same in two sources: customer 17 in the shop and customer 17 in the branch. With type 2 I also need several rows for each customer, and each needs its own key. The source's number stays as an ordinary column. With today's tools, a hash of source plus number plus date is often taken, so it can be recalculated."
+    k: ["!Own key without meaning", "Source numbers collide or change", "Needed for type 2"]
+    h: ["What happens when two companies are merged?"]
+    fu: ["What's the advantage of a hash over a counter?"]
+    m: "Numbers are quicker than texts, that's the only reason."
+
+  tq_data_warehousing_change_table_partitions_day:
+    c: [data_warehousing]
+    d: core
+    t: debugging
+    f: "columnar storage and partitioning"
+    q: "You change a table's partitions from day to hour, and everything gets slower. Why?"
+    a: "Too many small pieces: five years by hour are 43,800 partitions, each with little data. For each, there's an entry to read and a file to open, and small files compress badly. A partition should have at least some hundred MB, up to a gigabyte. With 2 GB a day, a day is right, or even a month. For finer filtering, sort or cluster inside. It's a frequent mistake to partition by customer number as well."
+    k: ["!Too many tiny pieces", "Some hundred MB each", "Sort inside for finer filtering"]
+    h: ["How large would an hour be with 2 GB a day?"]
+    fu: ["What happens when partitioning by customer number?"]
+    m: "Hours are more precise, so it must get faster."
+
+  tq_data_warehousing_belongs_data_lake_keep:
+    c: [data_warehousing]
+    d: easy
+    t: scenario
+    f: "lake versus warehouse"
+    q: "What belongs in a data lake, and how do you keep it from becoming a swamp?"
+    a: "Raw data of all kinds, cheaply: logs, JSON, pictures, exports. It becomes a swamp if everybody drops things in, and after a year nobody knows what they are. So: fixed areas by source and date, a responsible person and a description for each, a deletion date, rights from the start, open formats such as Parquet. What's used regularly goes into cleaned tables. What nobody has read for a year goes away. Not everything has to be collected."
+    k: ["!Raw data cheaply", "Order, owner, deletion date", "Used things become tables"]
+    h: ["How would someone new find the data of last March?"]
+    fu: ["What would you not even store?"]
+    m: "Everything, as one never knows."
+
+  tq_data_warehousing_get_new_source_system:
+    c: [data_warehousing]
+    d: hard
+    t: scenario
+    f: "slowly changing dimensions"
+    q: "You get a new source system, and the history of customers must go on without a break. How do you do it?"
+    a: "First a table that links old and new numbers, built from sure features such as the tax number, and doubtful cases checked by hand. The surrogate key stays the same, only the source's number changes. The old system's history remains; the new one adds rows from the changeover date. Run both side by side for a month and compare the sums. Categories that are called something else get a translation table. Document the date, as graphs may have a bend there."
+    k: ["!Link old and new numbers", "Own key remains", "Parallel run, note the date"]
+    h: ["How do you match customers without a common number?"]
+    fu: ["What do you say when a graph has a jump on that day?"]
+    m: "Begin anew, history is unimportant."
+
+  tq_data_warehousing_report_needs_numbers_they:
+    c: [data_warehousing]
+    d: easy
+    t: scenario
+    f: "OLTP versus OLAP"
+    q: "A report needs numbers \"as they were known on 1 March\". What do you need in the warehouse for this?"
+    a: "Two times for each row: from when it held in reality, and when we learned of it. Then I can ask: \"all that was known by 1 March\", without corrections that came later. With type 2 only for the reality, that isn't possible. Other ways: a daily snapshot of important tables, or time travel in Delta or Iceberg, but that only reaches back as far as old versions are kept. For banks and accounting it's mandatory, elsewhere often too much."
+    k: ["!Valid time and known time", "Or daily snapshots", "Time travel is limited"]
+    h: ["What's changed about February since 1 March?"]
+    fu: ["How long are old versions kept with you?"]
+    m: "Filter by the order date."
+
+  tq_distributed_data_p_count_words_text_machines:
+    c: [distributed_data_processing]
+    d: intro
+    t: conceptual
+    f: "splitting work across machines"
+    q: "You have to count words in 1 TB of text with 100 machines. How does it go, in simple words?"
+    a: "Each machine gets a hundredth, 10 GB, and counts for itself. Then all counts of the same word must come together: the machines send them to each other, by a rule such as the hash of the word. So one machine gets all the \"house\" counts and adds them up. This is map, shuffle and reduce. The computing goes to the data and not the data to the program. If a machine fails, its part is done by another."
+    k: ["!Divide and count locally", "Same words to the same machine", "A failed part is repeated"]
+    h: ["Why must the same word go to the same machine?"]
+    fu: ["Which step uses the network?"]
+    m: "One machine reads, 99 wait."
+
+  tq_distributed_data_p_shuffle_people_try_avoid:
+    c: [distributed_data_processing]
+    d: easy
+    t: conceptual
+    f: "partitions and shuffles"
+    q: "What's a shuffle, and why do people try to avoid it?"
+    a: "Data being redistributed between machines so that the same keys come together, for group by, join, distinct or sort. It's written to disk, sent over the network, and read again, and all must wait until all have sent. That's by far the most expensive step. Reduce it: filter first, only needed columns, add up locally before sending, send a small table to all, and divide data in advance by the key that's often used."
+    k: ["!Redistribution by key", "Disk and network, waiting for all", "Filter, pre-sum, broadcast"]
+    h: ["Which of filter, group by and join needs one?"]
+    fu: ["What does adding up beforehand bring with the word count?"]
+    m: "Random mixing of the data for tests."
+
+  tq_distributed_data_p_many_partitions_should_data:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "partitions and shuffles"
+    q: "How many partitions should your data have in a distributed job?"
+    a: "So many that all cores have work, and each fits in memory: a rule of thumb is 100 to 200 MB each and two to four times as many as cores. 200 GB with 128 MB are 1,600. Too few: some cores idle, and big pieces don't fit. Too many: the overhead per task outweighs, and lots of small files come out. After strong filtering, put them together. Newer versions adjust this by themselves after a shuffle."
+    k: ["!100 to 200 MB each", "Too few: idle and memory; too many: overhead", "Adjust after filtering"]
+    h: ["How many are left with data after a filter that keeps 1 percent?"]
+    fu: ["How many files does writing 1,600 partitions make?"]
+    m: "As many as machines."
+
+  tq_distributed_data_p_data_skew_recognise:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "skewed data"
+    q: "What's data skew, and how do you recognise it?"
+    a: "A few keys have far more rows than others: \"unknown\" as the customer, or one giant customer. All its rows land on one machine, and while 199 tasks finish in a minute, the last one runs for an hour. In the overview of the tasks one sees maximum far above the middle in time and amount. A query with the most frequent keys shows which it is. More machines don't help, since the one piece isn't divided by that."
+    k: ["!Few keys with very many rows", "One task runs far longer", "More machines don't help"]
+    h: ["Which key would be suspicious in your data?"]
+    fu: ["What does the median of the tasks tell you?"]
+    m: "The table isn't sorted."
+
+  tq_distributed_data_p_deal_join_percent_rows:
+    c: [distributed_data_processing]
+    d: core
+    t: scenario
+    f: "skewed data"
+    q: "How do you deal with a join in which 30 percent of the rows have \"null\" as the key?"
+    a: "null matches nothing, so these rows can't find a partner anyway. With an inner join, filter them out before; with a left join split them off, attach empty columns, and put them back with union. So they aren't sent, all to one machine. For a real, very frequent key: \"salting\", so add a random number from 0 to 9 to the key and copy the other side ten times. Or treat just this key separately with a broadcast."
+    k: ["!null never matches: remove or separate first", "Salting for real frequent keys", "Treat it separately"]
+    h: ["What comes out for null in an inner join?"]
+    fu: ["What does salting cost on the other side?"]
+    m: "Replace null with 0."
+
+  tq_distributed_data_p_narrow_wide_steps_filter:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "wide versus narrow transformations"
+    q: "What are narrow and wide steps, using filter, map, group by and join as examples?"
+    a: "Narrow: each output part needs just one input part, as with filter and map, so everything runs through on the same machine. Wide: an output part needs pieces of many, as with group by, distinct, and mostly join, so there's a shuffle and with it a new stage. If a machine fails, for narrow ones only its part is recalculated, for wide ones perhaps more. A join is narrow if both sides are already divided by the same key."
+    k: ["!One input part against many", "Shuffle and new stage", "Join can be narrow if divided the same way"]
+    h: ["Is a sort narrow or wide?"]
+    fu: ["How do you see in the plan where a stage ends?"]
+    m: "Narrow means few columns."
+
+  tq_distributed_data_p_data_need_cluster:
+    c: [distributed_data_processing]
+    d: core
+    t: tradeoff
+    f: "splitting work across machines"
+    q: "Your data is 50 GB. Do you need a cluster?"
+    a: "Usually not. A single machine with 64 or 128 GB of memory and good tools, such as DuckDB or Polars, processes that in minutes, as they read only the needed columns and work off the disk if need be. In Parquet, 50 GB of CSV may be just ten. A cluster brings waiting for the start, a network and mistakes that are harder to find. I'd move when a single machine takes too long in spite of that, or the data grows to terabytes."
+    k: ["!Often one machine is enough", "Column formats and modern tools", "Cluster only from a real limit"]
+    h: ["How large is it as Parquet with the needed columns?"]
+    fu: ["How fast is the amount growing?"]
+    m: "Everything over 10 GB is big data and needs Spark."
+
+  tq_distributed_data_p_job_runs_just_long:
+    c: [distributed_data_processing]
+    d: core
+    t: debugging
+    f: "splitting work across machines"
+    q: "Your job runs just as long with 40 machines as with 20. What could be the reason?"
+    a: "Something doesn't get divided. Too few partitions: 100 pieces occupy at most 100 cores. One oversized key. A step on just one machine, such as collecting the result or writing one file. The source supplies no faster, for example a database with one connection. Or the shuffle's network is the limit. I look at the time line: are most cores idle, and what are they waiting for? Then exactly this, and not more machines."
+    k: ["!Number of partitions limits", "Skew, a single-machine step, slow source", "Look at the time line"]
+    h: ["How many tasks are running at the same time?"]
+    fu: ["What does reading from one database connection do?"]
+    m: "The machines are too weak."
+
+  tq_distributed_data_p_join_table_quickly:
+    c: [distributed_data_processing]
+    d: core
+    t: optimisation
+    f: "partitions and shuffles"
+    q: "How can you join a table of 2 TB with one of 50 MB quickly?"
+    a: "Send the small one to every machine, a broadcast join: each worker keeps it in memory as a hash table, and the large one stays where it is. So no shuffle of 2 TB. The engine does it by itself if it knows the size, up to a limit such as 10 MB in Spark, or I give a hint. If the small one grows to several gigabytes, it no longer fits, and the job breaks. Filter it first and take only needed columns."
+    k: ["!Small one to all", "No shuffle of the large one", "Limit by memory"]
+    h: ["What happens if the small one is 20 GB one day?"]
+    fu: ["How does the engine know the size?"]
+    m: "Sort both and compare."
+
+  tq_distributed_data_p_happens_machines_fails_middle:
+    c: [distributed_data_processing]
+    d: easy
+    t: scenario
+    f: "wide versus narrow transformations"
+    q: "What happens if one of 100 machines fails in the middle of a job?"
+    a: "The coordinator notices the missing sign of life and gives its tasks to others. They read the input again, as it's on common storage. If the machine had results of a shuffle, these are recalculated. So the job takes a bit longer but goes on. Thus tasks must be repeatable: a task that sends mails or adds to a table does it twice. If the coordinator itself fails, the job usually starts from the beginning."
+    k: ["!Tasks are repeated elsewhere", "Must be repeatable", "Coordinator is the weak point"]
+    h: ["What happens with a task that sends mails?"]
+    fu: ["Where does the input lie so that another can read it?"]
+    m: "The whole job begins anew every time."
+
+  tq_distributed_data_p_stragglers_done:
+    c: [distributed_data_processing]
+    d: core
+    t: scenario
+    f: "partitions and shuffles"
+    q: "What are \"stragglers\", and what can be done about them?"
+    a: "Single tasks that are much slower than the others, although they've no more data: a machine with a broken disk or other load. As all wait for the last, one of them holds up the entire job. Speculative execution: the same task is started on a second machine, and the first result counts. It helps with slow machines but not with skew, since the second would be just as slow. For tasks with side effects switch it off."
+    k: ["!Slow tasks hold up all", "Start a second time", "Not a remedy for skew"]
+    h: ["How do you tell a slow machine from a large piece?"]
+    fu: ["Why's this dangerous for tasks that write to a database?"]
+    m: "Tasks that arrive too late and are thrown away."
+
+  tq_distributed_data_p_bring_computation_data_mean:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "splitting work across machines"
+    q: "What does \"bring the computation to the data\" mean, and does it still hold in the cloud?"
+    a: "Sending a program of a few KB is cheaper than sending terabytes. With Hadoop, the data lay on the same machines that computed. In the cloud, storage (S3) and computing are separate: data always comes over the network, but that's fast now, and one can enlarge both independently and switch the computers off. The principle lives on in another form: filter and choose columns already when reading, so less has to come at all."
+    k: ["!Small program instead of large data", "Cloud separates storage and computing", "Filter when reading"]
+    h: ["What's the advantage of being able to switch off the computers?"]
+    fu: ["What does Parquet do so that less is read?"]
+    m: "Yes, the data must be on the same machine."
+
+  tq_distributed_data_p_find_pairs_similar_customers:
+    c: [distributed_data_processing]
+    d: hard
+    t: scenario
+    f: "skewed data"
+    q: "You've to find pairs of similar customers in 20 million entries. All against all would be 200 million million comparisons. What do you do?"
+    a: "Form groups first, so only plausible ones are compared: same postcode and first letters of the name, or the same phone number. That's called blocking. Several such rules, so that a typing error in one doesn't prevent it. In groups of 100 there are only 4,950 comparisons. Watch out for huge groups. For texts there's locality-sensitive hashing, where similar ones land together. Then check a sample by hand: what's missed?"
+    k: ["!Blocking by features", "Several rules", "LSH, check what's missed"]
+    h: ["What happens with a typing error in the postcode?"]
+    fu: ["How many pairs are there in a group of 100?"]
+    m: "More machines, then all pairs work."
+
+  tq_distributed_data_p_count_distinct_large_table:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "wide versus narrow transformations"
+    q: "Why does \"count distinct\" over a large table cost much more than \"count\"?"
+    a: "count: each machine counts its rows and sends one number. distinct: the same value may be on several machines, so all values have to be sent, divided by hash, so that equal ones meet. With 5 thousand million user numbers that's a large shuffle. Approximately, with HyperLogLog, each sends a sketch of some KB, and these are joined. For reports, one percent error is mostly fine. Several distincts in one query multiply the effort."
+    k: ["!One number against all values", "Shuffle needed", "Sketch with a small error"]
+    h: ["What does each machine send in both cases?"]
+    fu: ["When does it have to be exact?"]
+    m: "Both read the whole table, so they cost the same."
+
+  tq_distributed_data_p_colleague_calls_collect_table:
+    c: [distributed_data_processing]
+    d: core
+    t: debugging
+    f: "partitions and shuffles"
+    q: "A colleague calls collect() on a table with 300 million rows, and the program dies. Explain why, and what's better."
+    a: "collect brings all rows into the memory of the one coordinating program, perhaps 60 GB. The data was spread out just because it doesn't fit there. Better: do the calculation distributed and bring only the result, such as 100 rows; to look at it, take(20) or limit; to pass it on, write to a table or files in parallel. toPandas is the same trap. A limit in the settings (maxResultSize) stops it earlier with a clear message."
+    k: ["!All into one program", "Bring only small results", "Write in parallel, take(20)"]
+    h: ["How much is it at 200 bytes a row?"]
+    fu: ["What's a harmless way of looking at the data?"]
+    m: "The network was too slow."
+
+  tq_distributed_data_p_drawbacks_doing_something_many:
+    c: [distributed_data_processing]
+    d: easy
+    t: scenario
+    f: "splitting work across machines"
+    q: "What are the drawbacks of doing something on many machines that would run on one?"
+    a: "Dividing and starting takes time, often half a minute. Data goes over the network. Errors are harder to find: 50 logs in place of one. Something always breaks. The costs run for all machines, even if most are waiting. And the code gets more complicated, since order and doubles matter. There's a well-known observation that a good program on a laptop beat clusters in graph tasks. So first use up one machine."
+    k: ["!Start, network, errors, cost", "More complicated code", "First one machine"]
+    h: ["At what size does it begin to be worth it with you?"]
+    fu: ["What's the simplest thing you could try before?"]
+    m: "None, more is always faster."
+
+  tq_distributed_data_p_sorting_cluster_work_principle:
+    c: [distributed_data_processing]
+    d: hard
+    t: optimisation
+    f: "skewed data"
+    q: "Sorting 10 TB on a cluster: how does this work in principle?"
+    a: "A sample first: from this one works out borders so that each part gets about the same amount, A to C, D to F. Each machine sends its rows to the one responsible for the area, that's the shuffle. There it's sorted, with files on disk if it doesn't fit in memory, and merged. The parts in order give the whole. Bad borders give skew. Often one doesn't need complete order: for the 100 largest each sends its 100, which is far cheaper."
+    k: ["!Borders from a sample", "Send by area, sort locally", "Top 100 without a full sort"]
+    h: ["What happens if the sample is misleading?"]
+    fu: ["Do you really need everything sorted?"]
+    m: "One machine sorts and the others help."
+
+  tq_distributed_data_p_check_small_scale_distributed:
+    c: [distributed_data_processing]
+    d: core
+    t: scenario
+    f: "splitting work across machines"
+    q: "How do you check on a small scale that your distributed job is right before it runs for three hours?"
+    a: "With one percent of the data or one day, on my own computer in local mode, with an expected result I know. Then ten percent on the cluster: from the time I estimate the full one, but not simply times ten, since the shuffle grows differently. Special cases are put in on purpose: empty key, frequent key. During the big run compare the number of rows by stage. Intermediate results are written, so that not everything has to be begun again."
+    k: ["!Small part with a known result", "Ten percent for the estimate", "Intermediate results"]
+    h: ["Which special cases do you add?"]
+    fu: ["Why isn't ten times the data ten times the time?"]
+    m: "Start it in the evening and look in the morning."
+
+  tq_distributed_data_p_danger_files_split_such:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "skewed data"
+    q: "What's the danger of files that can't be split, such as one 40 GB gzip file?"
+    a: "A gzip can only be read from the start, so one single core reads the 40 GB, and the other 200 wait. Parquet with Snappy inside can be divided, since it's compressed in blocks. So either many smaller gzip files of 100 to 200 MB, or a format that can be split. If it comes from outside: one step that reads it once, divides it and stores it as Parquet, and everything after that is parallel. bzip2 can be split but is slow."
+    k: ["!Only one core can read gzip", "Smaller files or Parquet", "Convert once"]
+    h: ["How many tasks do you see when reading it?"]
+    fu: ["What do you ask the supplier for?"]
+    m: "Compression makes everything faster."
+
+  tq_sap_platform_sap_data_people_large:
+    c: [sap_platform]
+    d: intro
+    t: conceptual
+    f: "HANA's column store"
+    q: "What's SAP, and why do data people in large companies meet it so often?"
+    a: "Software in which large companies run their business: purchasing, stock, orders, accounting, pay. So the most important data lie there. S/4HANA is the present version, on the HANA database; ECC the older one. The tables have short German names: VBAK for the heads of sales orders, VBAP for their lines, MARA for materials, KNA1 for customers. Without somebody who knows the processes, one hardly understands the columns."
+    k: ["!Business processes and their data", "S/4HANA and ECC", "Short names, knowledge of processes needed"]
+    h: ["What would you look for in VBAK and VBAP?"]
+    fu: ["Whom do you ask what a status means?"]
+    m: "A database like PostgreSQL."
+
+  tq_sap_platform_hana_keeps_data_main:
+    c: [sap_platform]
+    d: easy
+    t: conceptual
+    f: "HANA's column store"
+    q: "HANA keeps data in main memory. What does it do so that nothing's lost when the power fails?"
+    a: "Each change is also written to a log on disk before it counts as done, and every few minutes there's a savepoint of the changed data. After a power cut it loads the last savepoint and applies the log. So memory is the place of work and disk the safeguard. Also there are backups and a second system that follows along. When starting, large tables needn't all be loaded at once; columns come when they're needed."
+    k: ["!Log on disk before confirming", "Savepoints", "Restart from both, plus backup and standby"]
+    h: ["What's lost if the power goes out in the middle of a change?"]
+    fu: ["Why does the first query after a restart take longer?"]
+    m: "Memory keeps its content without power."
+
+  tq_sap_platform_delta_main_store_hana:
+    c: [sap_platform]
+    d: core
+    t: conceptual
+    f: "HANA's column store"
+    q: "What are the delta and the main store in a HANA column table?"
+    a: "The main store is strongly compressed and good for reading, but changing it is dear. So new and changed rows go into the delta store, which is easy to write. A query reads both and joins them. From time to time the delta merge builds a new main store. If there's a large load without a merge, queries get slower and memory rises. After mass loading, one triggers it on purpose, and not after each small step."
+    k: ["!Main compressed for reading", "Delta for writing", "Merge brings them together"]
+    h: ["What happens with reading if the delta gets very large?"]
+    fu: ["When would you start the merge yourself?"]
+    m: "Delta stores only the deleted rows."
+
+  tq_sap_platform_sap_data_amounts_yen:
+    c: [sap_platform]
+    d: core
+    t: scenario
+    f: "modelling views"
+    q: "In SAP data, amounts of 100 yen appear as 1.00. What's going on, and how do you deal with it?"
+    a: "SAP stores amounts with two decimals as standard. Currencies without decimals, such as yen, are therefore shifted by a factor of 100. The table TCURX says how many decimals a currency has. When extracting, one has to multiply accordingly, or yen are too small by a factor of 100. The amount must always be read with its currency column (WAERS). Likewise quantities with their unit. I test with some documents, comparing with the SAP screen."
+    k: ["!Two decimals fixed, yen shifted", "TCURX gives the decimals", "Amount only with currency"]
+    h: ["What about currencies with three decimals, such as the Kuwaiti dinar?"]
+    fu: ["How do you check your result?"]
+    m: "The yen has fallen."
+
+  tq_sap_platform_ways_getting_data_out:
+    c: [sap_platform]
+    d: core
+    t: scenario
+    f: "extraction and BW"
+    q: "Which ways are there of getting data out of S/4HANA into a warehouse?"
+    a: "Released CDS views with extraction, which can also give only changes, over the ODP interface or OData. SLT replicates tables almost at once by triggers. SAP Datasphere as SAP's own way. Tools of other makers such as Fivetran or Azure Data Factory build on these. Reading tables directly is technically possible but often not allowed by the licence, and breaks with upgrades. Check with SAP's present notes which interface may be used by other programs."
+    k: ["!CDS views with changes", "SLT for near real time", "Check licence and permission"]
+    h: ["How do you notice deleted documents?"]
+    fu: ["Who has to approve it?"]
+    m: "SELECT * on all tables with a normal user."
+
+  tq_sap_platform_difference_between_report_directly:
+    c: [sap_platform]
+    d: core
+    t: conceptual
+    f: "extraction and BW"
+    q: "What's the difference between BW and a report directly in S/4HANA?"
+    a: "Directly in S/4HANA: the present state, one system, for daily work: \"which orders are open today?\" With HANA quick enough. BW, now BW/4HANA, or Datasphere: a warehouse of its own with history, data from several systems, joined figures and stored states. So \"sales over five years, with three subsidiaries on other systems\" belongs there. One needn't copy everything: what's only about today stays where it is."
+    k: ["!Present and operational", "History and several sources", "Don't copy everything"]
+    h: ["Which report needs data that doesn't come from SAP?"]
+    fu: ["What happens to history when old documents are archived?"]
+    m: "BW is the older version of HANA."
+
+  tq_sap_platform_report_sap_warehouse_show:
+    c: [sap_platform]
+    d: core
+    t: scenario
+    f: "reporting on SAP data"
+    q: "A report in SAP and one in your warehouse show different sales for March. How do you clear this up?"
+    a: "First the definition: order entry, delivery or invoice? Which date: document, posting, or creation date? Net or with tax, returns taken off, which company codes, which currency at which rate? Then one day, one customer, down to a single document in both. Often it's returns, cancelled invoices, or posting periods. Then write down the definition with the finance department, and put a daily comparison in place."
+    k: ["!Clear up the definition: which event, which date", "Down to a single document", "Fix it with finance"]
+    h: ["Which date does finance use?"]
+    fu: ["How do cancelled invoices appear in SAP?"]
+    m: "SAP is always right."
+
+  tq_sap_platform_calculation_view_hana_gives:
+    c: [sap_platform]
+    d: core
+    t: debugging
+    f: "modelling views"
+    q: "A calculation view in HANA gives double amounts. What's probably the cause?"
+    a: "A join that brings several rows: for example material texts in several languages without a filter on the language, or prices with several validity periods. Then each sales line is there twice. The cardinality set in the join, such as n:1, is only a promise, and if it's wrong, HANA optimises wrongly. I look at each node with the data preview and count rows. Remedy: filter by language, choose the valid period, or aggregate before joining."
+    k: ["!Join multiplies", "Language or validity missing", "Check node by node"]
+    h: ["How many languages does the text table have?"]
+    fu: ["What does a wrong cardinality do?"]
+    m: "HANA adds up twice for safety."
+
+  tq_sap_platform_build_view_sales_customer:
+    c: [sap_platform]
+    d: core
+    t: scenario
+    f: "modelling views"
+    q: "How would you build a view for \"sales by customer group and month\" on HANA so that it stays fast?"
+    a: "Filter first, by year and company code, as low as possible. Fetch only needed columns. A star join with the sales as fact and customer and time as dimensions, with n:1. Aggregate early. Currency conversion after summing up by currency, not line by line. No calculated columns in the filter. Then look at the plan with PlanViz: how many rows go from node to node? In S/4HANA today, one would often write this as a CDS view."
+    k: ["!Filter and aggregate early", "Star join, right cardinality", "Check with PlanViz"]
+    h: ["Why convert the currency after summing up?"]
+    fu: ["What does the plan show you?"]
+    m: "All columns, so that all questions are possible."
+
+  tq_sap_platform_idoc_bapi_odata_mean:
+    c: [sap_platform]
+    d: easy
+    t: conceptual
+    f: "reporting on SAP data"
+    q: "What do IDoc, BAPI and OData mean when someone talks about SAP interfaces?"
+    a: "IDoc: a document in a fixed format, sent asynchronously, for example an order to a partner; old, widespread and robust. BAPI: a function in SAP that one calls from outside, such as \"create sales order\", with SAP's checks. OData: a web interface over HTTP with JSON, modern, for apps. For writing always such an official way and never directly into the tables, since otherwise checks and follow-up bookings are missing."
+    k: ["!Message, function call, web interface", "Write only by official ways", "Direct writing skips checks"]
+    h: ["What would be missing if you wrote to VBAK yourself?"]
+    fu: ["Which one would you take for a mobile app?"]
+    m: "Three databases by SAP."
+
+  tq_sap_platform_company_asks_all_sap:
+    c: [sap_platform]
+    d: core
+    t: tradeoff
+    f: "HANA's column store"
+    q: "A company asks: all SAP data to a cloud warehouse, or do the analysis in SAP?"
+    a: "What do they want to join? If mostly SAP data and SAP tools are there, SAP's own means are quicker to reach the goal, as they know the meaning of the fields. If much comes from elsewhere, such as web, machines, marketing, and the team can do SQL and Python, a cloud warehouse. Costs: licences for extraction, twice the storage, people. Often: some twenty important tables out, the rest stays. Begin with one question that someone really has."
+    k: ["!What's to be joined", "Skills and licences", "A selection and not everything"]
+    h: ["Which question needs data from outside SAP?"]
+    fu: ["How many tables are really needed?"]
+    m: "Copy everything, then we'll see."
+
+  tq_sap_platform_replicate_sap_tables_lake:
+    c: [sap_platform]
+    d: hard
+    t: scenario
+    f: "extraction and BW"
+    q: "You replicate SAP tables into your lake every few minutes. In the evening, orders without lines keep appearing. Why, and what do you do?"
+    a: "Head and lines are separate tables and are carried over separately, so for a moment one's there without the other. This isn't a mistake in SAP but in how I read. Remedies: process only up to a mark up to which all tables are certain to have arrived; or join in the model and leave out incomplete ones until the lines come; or use a CDS view, which delivers the document as a whole. A check then counts heads without lines older than an hour."
+    k: ["!Tables arrive separately", "Common mark or wait for completeness", "Check on old incomplete ones"]
+    h: ["How long is an order incomplete at most?"]
+    fu: ["What does a report show in this moment?"]
+    m: "Create the missing lines by oneself."
+
+  tq_sap_platform_learn_first_come_data:
+    c: [sap_platform]
+    d: easy
+    t: scenario
+    f: "HANA's column store"
+    q: "What would you learn first if you come as a data person into a project with SAP?"
+    a: "The business process and not the technology: order, delivery, invoice, payment, and what the document flow looks like. Then the ten to fifteen most important tables and their keys, with client (MANDT), company code and plant as recurring columns. I sit down with someone from the department, enter an order in the test system and look for it in the tables. A list \"column, meaning, who said so\" grows with it. The rest comes with time."
+    k: ["!Process first", "A few tables and keys", "Follow one document with the department"]
+    h: ["What happens in the data when an order is delivered?"]
+    fu: ["Which column must be in every condition?"]
+    m: "All of ABAP."
+
+  tq_sap_platform_sap_extractions_often_need:
+    c: [sap_platform]
+    d: core
+    t: conceptual
+    f: "extraction and BW"
+    q: "Why do SAP extractions often need a \"delta\", and what makes it difficult?"
+    a: "Tables with hundreds of millions of rows can't be fetched each night, so just what's changed. Difficult: not every table has a reliable date of change; deletions and cancellations must come along; the same change may be delivered twice; and the queue for the delta must be read regularly, or it grows and has to be set up anew. After a mistake, a new full load with a clear start. That's why one takes the extractors or CDS views that already manage a delta."
+    k: ["!Only changes for large tables", "Deletions, doubles, missing change date", "Use ready-made delta mechanisms"]
+    h: ["What happens if nobody reads the queue for two weeks?"]
+    fu: ["How do you fit the full load and the first delta together?"]
+    m: "Take the last thousand rows."
