@@ -1,0 +1,825 @@
+# =============================================================================
+#  DEEP BANK: Analytics and statistics, tests (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: analytics_verbal
+provenance: generated
+items:
+  tq_ab_testing_control_group_treatment_group:
+    c: [ab_testing]
+    d: intro
+    t: conceptual
+    f: "designing the experiment"
+    q: "What are a control group and a treatment group, and why must they be formed at the same time?"
+    a: "The control sees the old version, the treatment the new one. Both run at the same time, since weekday, weather, holidays and advertising then affect both equally. If I compared this week with last week, I couldn't tell whether the change or the festival sale made the difference. Splitting by chance makes the two groups alike in everything else, even in things I haven't thought of. What's left as a difference comes from the change or from chance."
+    k: ["!Old against new version", "Same time, same influences", "Random split makes them alike"]
+    h: ["What differs between this week and last week, apart from your change?"]
+    fu: ["How does chance make groups alike?"]
+    m: "The control group is the people who watch the test."
+
+  tq_ab_testing_belongs_plan_test_before:
+    c: [ab_testing]
+    d: easy
+    t: conceptual
+    f: "designing the experiment"
+    q: "What belongs in the plan of an A/B test before it starts?"
+    a: "One sentence of expectation: \"The shorter form raises finished sign-ups.\" The main metric, exactly defined. Who takes part, how they're split. The smallest change that would matter, and from it the number of users and the duration. Metrics that mustn't get worse. What we'll do with each result: better, worse, unclear. Written down beforehand, as afterwards one finds something good in every result."
+    k: ["!Expectation and one main metric", "Size and duration", "Decision for each outcome beforehand"]
+    h: ["What would you do if the result is unclear?"]
+    fu: ["Why does the main metric have to be fixed first?"]
+    m: "Start, and see what turns out interesting."
+
+  tq_ab_testing_make_sure_user_always:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "designing the experiment"
+    q: "How do you make sure a user always sees the same version during a test?"
+    a: "Calculate a hash from the user's number and the test's name, and take the remainder by 100: 0 to 49 is A, 50 to 99 is B. So no list is needed, and the same user gets the same on each visit and device, if they're signed in. The test's name in it makes sure that different tests are split independently. For people not signed in there's a cookie, which gets lost and doesn't work across devices, so results there get blurred."
+    k: ["!Hash of user and test name", "No list, always the same", "Cookies are only an aid"]
+    h: ["Why's the test's name in the hash?"]
+    fu: ["What happens with a user who has two devices and isn't signed in?"]
+    m: "Draw anew at each visit."
+
+  tq_ab_testing_page_converts_visitors_want:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "sample size and power"
+    q: "Your page converts 5% of visitors. You want to notice an increase to 5.5%. Roughly how many visitors do you need per group?"
+    a: "A rule of thumb for 80% power and 5% significance: 16 x p x (1 - p) / difference squared. So 16 x 0.05 x 0.95 / 0.005 squared = about 30,400 per group. With 4,000 visitors a day, that's 15 days for both. If I'd like to notice half the difference, I need four times as many. So one asks first how small a change is worth knowing about."
+    k: ["!About 30,000 per group", "Half the difference: four times as many", "Turn it into a duration"]
+    h: ["How long does it take with 4,000 visitors a day?"]
+    fu: ["What do you do if you only have 200 visitors a day?"]
+    m: "1,000 are enough, as that's a big number."
+
+  tq_ab_testing_power_test_happens_too:
+    c: [ab_testing]
+    d: core
+    t: conceptual
+    f: "sample size and power"
+    q: "What is the power of a test, and what happens if it's too low?"
+    a: "The chance of noticing a real effect of a certain size. 80% is usual, so one in five real effects is missed. With too few users it may be 20%: then \"no difference found\" means nearly nothing. And there's a second harm: what's found then is mostly exaggerated, since only accidentally large values cross the threshold. So before a test ask what size it could notice at all."
+    k: ["!Chance of noticing a real effect", "Low: silence means nothing", "Found effects are exaggerated"]
+    h: ["What does \"not significant\" tell you at 20% power?"]
+    fu: ["Why are findings from small tests exaggerated?"]
+    m: "Power is the computing power of the server."
+
+  tq_ab_testing_new_version_won_test:
+    c: [ab_testing]
+    d: core
+    t: debugging
+    f: "reading the result"
+    q: "The new version won by 12% in the test, but after release sales rose by only 2%. How can this be?"
+    a: "Winner's curse: one picks those that looked good, and part of it was luck, so the true effect's mostly smaller. Also: the test ran in a sale week, novelty has worn off, or only signed-in users took part and now everybody. Several tests, each \"+5%\", don't add up either. Remedy: larger tests, report the interval and not only the point, keep a small group on the old version for months and compare."
+    k: ["!Selected results are exaggerated", "Special time or users", "Keep a long-term control group"]
+    h: ["What did the confidence interval of the 12% say?"]
+    fu: ["How would you measure the long-term effect?"]
+    m: "The customers have changed their mind."
+
+  tq_ab_testing_difference_between_statistical_practical:
+    c: [ab_testing]
+    d: easy
+    t: conceptual
+    f: "reading the result"
+    q: "What is the difference between statistical and practical significance?"
+    a: "Statistical: the difference is hardly chance. Practical: it's large enough to matter. With a million users, even +0.02% becomes \"significant\", though it doesn't pay for the work. With 500 users, +10% may remain unclear though it would matter a lot. So first set the smallest change that's worth it, then look whether the interval lies above it. Costs also count: a change that slows the site needs a larger benefit."
+    k: ["!Hardly chance against large enough", "Many users make tiny things significant", "Compare the interval with the threshold"]
+    h: ["How large would the change have to be for you to act?"]
+    fu: ["What does the interval tell you that the p-value doesn't?"]
+    m: "Significant means important."
+
+  tq_ab_testing_novelty_effect_recognise_test:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "novelty and peeking"
+    q: "What's a novelty effect, and how do you recognise it in a test?"
+    a: "Regular users click on something new because it's new, and after a week it's forgotten. The reverse too: people used to the old design are slower at first and later quicker. Look at the effect by day since the first contact: if it falls towards zero, it's novelty. New users don't know the old version, so compare with them separately. So let the test run for at least two full weeks, and don't sell the first days as the result."
+    k: ["!New attracts for a short time", "Effect by day since first contact", "Compare new users"]
+    h: ["What does the curve look like with a real effect?"]
+    fu: ["Why are new users a good comparison?"]
+    m: "New things are always better."
+
+  tq_ab_testing_should_test_run_whole:
+    c: [ab_testing]
+    d: easy
+    t: scenario
+    f: "novelty and peeking"
+    q: "Why should an A/B test run for whole weeks?"
+    a: "People behave differently at the weekend: in a food delivery app, orders on Friday evening are not those of a Tuesday noon. If a test runs from Monday to Thursday, it says something about weekdays only. With whole weeks, each day's in it equally often. Two weeks also show whether the first impression lasts. Avoid special days, such as a festival sale, or repeat it. Even if the number of users was reached after three days, I'd let it go on."
+    k: ["!Weekday and weekend differ", "Each day equally often", "At least one or two full weeks"]
+    h: ["What do you do if the number's reached after three days?"]
+    fu: ["Which special days would you avoid?"]
+    m: "So that the developers have more time."
+
+  tq_ab_testing_guardrail_metrics_give_three:
+    c: [ab_testing]
+    d: easy
+    t: conceptual
+    f: "guardrail metrics"
+    q: "What are guardrail metrics? Give three for a test of a new recommendation box."
+    a: "Values that mustn't get worse, while the main one improves. For the box: loading time of the page, share of returns, number of complaints or unsubscribes. If clicks rise by 10% but the page takes 0.5 seconds longer and returns rise, it isn't a win. One sets beforehand how much worse is still acceptable, for example at most +50 ms. They also catch technical faults, such as a rising error rate, and then the test is stopped at once."
+    k: ["!Mustn't get worse", "Loading time, returns, complaints", "Limits set beforehand"]
+    h: ["What do you do if the main metric rises and one of these falls?"]
+    fu: ["Which one leads to stopping at once?"]
+    m: "Metrics for guarding the server room."
+
+  tq_ab_testing_test_groups_differ_even:
+    c: [ab_testing]
+    d: core
+    t: debugging
+    f: "designing the experiment"
+    q: "In your test, the groups differ even before anything has been changed. How do you notice this, and what do you do?"
+    a: "An A/A test: both groups see the same. In 5% of cases one still finds a \"significant\" difference, that's normal; if it's 30%, something's wrong with the splitting or the calculation. Or compare the two groups' values from before the test. If they differ, look: is it split by user and calculated by visit, are heavy users in one group by chance? One can also use the earlier values in the calculation (CUPED), which makes the result more exact."
+    k: ["!A/A test", "5% false alarms are normal", "Compare earlier values, use CUPED"]
+    h: ["What does 30% \"significant\" A/A tests tell you?"]
+    fu: ["What does CUPED use?"]
+    m: "Simply swap the groups in the middle."
+
+  tq_ab_testing_cuped_shorten_tests:
+    c: [ab_testing]
+    d: hard
+    t: conceptual
+    f: "sample size and power"
+    q: "What does CUPED do, and why does it shorten tests?"
+    a: "It uses what's known about each user from before the test. If someone spent a lot in the last month, they'll probably do so now as well, whatever group they're in. This predictable part is subtracted, so there's less scatter left. If the past explains half of the variance (correlation 0.7), one needs only half as many users. It brings nothing for new users, as there's no past. The earlier value must come from before the test, or one subtracts the effect."
+    k: ["!Subtract what's predictable from the past", "Less scatter, fewer users", "Only values from before the test"]
+    h: ["By how much does the need fall at a correlation of 0.7?"]
+    fu: ["Why isn't it any help with new users?"]
+    m: "It removes the users who don't fit."
+
+  tq_ab_testing_taxi_app_want_test:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "designing the experiment"
+    q: "In a taxi app you want to test a new price for drivers. Why's a normal split by user a problem, and what do you do instead?"
+    a: "The groups influence each other: if half the customers get cheaper rides, they take the drivers away from the others, who wait longer. So the control gets worse because of the test, and the effect seems too large. Instead split by city, or by time: in one city, change between old and new every two hours by chance (switchback). Then fewer independent units are left, so calculate with cities or time slots, not with single rides."
+    k: ["!Groups compete for the same drivers", "Split by city or time slots", "Fewer independent units"]
+    h: ["What happens to the control's waiting time?"]
+    fu: ["How many units do you have with 10 cities?"]
+    m: "Simply take more users."
+
+  tq_ab_testing_tested_change_eight_groups:
+    c: [ab_testing]
+    d: core
+    t: debugging
+    f: "reading the result"
+    q: "You tested one change on eight groups: by country, by device. In one, \"Android users in Pune\", it's significant. What do you make of it?"
+    a: "With eight looks at 5% each, there's a 34% chance of at least one false alarm. So it's an idea and not a result. Was this group stated beforehand? Is there a reason why just they should react differently? How large is the interval, and how many are there? If it would matter, test it anew for just this group. In the report say that eight were looked at. Correcting, for example by Bonferroni at 0.05/8, is stricter."
+    k: ["!34% chance of a false alarm", "Treat as an idea, test anew", "State how many were looked at"]
+    h: ["What's the threshold with Bonferroni for eight?"]
+    fu: ["What would make the finding more believable?"]
+    m: "Release it for Android users in Pune."
+
+  tq_ab_testing_test:
+    c: [ab_testing]
+    d: easy
+    t: scenario
+    f: "designing the experiment"
+    q: "When can't you do an A/B test, and what do you do then?"
+    a: "If it concerns everyone at once, such as a new brand; if there are too few users; if it would be unfair or illegal; or if it's already happened. Then: comparison before and after with a similar region as a control (difference in differences), introducing it step by step, or interviewing and observing users. These are weaker since something else may have changed. Say openly how sure one is. With few users, big changes and conversations bring more than a test."
+    k: ["!Everyone at once, few users, unfair", "Comparison region, stepwise introduction", "Weaker, say so"]
+    h: ["Which region would you take as a comparison?"]
+    fu: ["What do you do with 200 users a month?"]
+    m: "One can test everything."
+
+  tq_ab_testing_test_shows_purchases_interval:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "reading the result"
+    q: "A test shows +3% purchases with a 95% interval from +0.5% to +5.5%. What do you tell a product manager in two sentences?"
+    a: "\"The new version very probably sells more; our best estimate is 3% more purchases, and anything between half a percent and five and a half fits the data. As it costs nothing in loading time or returns, I'd release it, and keep 5% on the old version to check.\" So: direction, size with range, side effects, recommendation. No p-value unless asked. Don't promise 3%, as it may well turn out to be 1%."
+    k: ["!Direction, size with range", "Side effects", "Clear recommendation, no promise"]
+    h: ["What would you say if the interval went from -1% to +7%?"]
+    fu: ["Why not promise the 3%?"]
+    m: "The p-value is 0.02, so we reject the null hypothesis."
+
+  tq_ab_testing_company_wants_bandit_algorithm:
+    c: [ab_testing]
+    d: hard
+    t: tradeoff
+    f: "novelty and peeking"
+    q: "Your company wants to use a bandit algorithm instead of A/B tests. When is it a good idea?"
+    a: "A bandit sends more and more users to the version that's doing better, so less is lost during the test. Good for short things with quick feedback: headlines, advertising pictures, offers for a weekend. Less good if I need to know how large the effect is, if feedback comes late (cancellation after a month), or if behaviour changes by weekday, as it then misjudges. For decisions that last years, a plain test. Both can live side by side."
+    k: ["!Shifts users to the better one", "Good for short-lived things", "Test for effect size and lasting decisions"]
+    h: ["What does late feedback do to a bandit?"]
+    fu: ["Which of your decisions last for only a weekend?"]
+    m: "Bandits are always better, as no user is lost."
+
+  tq_ab_testing_test_raises_clicks_button:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "guardrail metrics"
+    q: "A test raises clicks on a button by 20%, but purchases remain equal. What do you do?"
+    a: "Clicks were probably the wrong goal: more people click, but no more buy, so perhaps the button only arouses curiosity or misleads. Look at the steps after it: where do the additional ones drop out? If there's a hurdle, repair that. Was the test large enough to notice a change in purchases, which are rarer? Release only if there's no harm. For the next one, take a goal nearer to the benefit."
+    k: ["!Clicks aren't the goal", "Look at where they drop out", "Was purchase measured with enough power"]
+    h: ["What could make people click and not buy?"]
+    fu: ["How many users would you need for the purchases?"]
+    m: "Release it, 20% is a lot."
+
+  tq_ab_testing_test_error_rate_new:
+    c: [ab_testing]
+    d: core
+    t: debugging
+    f: "guardrail metrics"
+    q: "During a test, the error rate in the new version rises from 0.1 to 2%. The main metric is up. What do you do?"
+    a: "Stop, or limit it to a few, and repair: 2% of users have a broken experience, and the figure is distorted, as those with errors may not be counted. The result up to now isn't usable either, since after the repair it's a different version. Then begin anew with fresh data. A limit for errors belongs in the plan, with an automatic stop, so nobody has to weigh it up at the weekend."
+    k: ["!Stop and repair", "Result so far isn't usable", "Automatic limit in the plan"]
+    h: ["Who's missing from the numbers if the page crashes?"]
+    fu: ["Why can't you simply go on after repairing?"]
+    m: "Go on, the main metric counts."
+
+  tq_ab_testing_halving_smallest_effect_want:
+    c: [ab_testing]
+    d: easy
+    t: scenario
+    f: "sample size and power"
+    q: "Why does halving the smallest effect you want to detect need four times as many users?"
+    a: "The uncertainty of an average falls with the square root of the number: four times as many users, half the uncertainty. To see something half as large, I need half the uncertainty, so four times as many. A tenth would mean a hundred times as many. That's why large companies can test tiny improvements and small ones should test bold changes. Lowering the scatter, for example by CUPED, helps in the same way."
+    k: ["!Uncertainty falls by the square root", "Half the effect: four times the users", "Small companies test bold things"]
+    h: ["How many times more users for a third of the effect?"]
+    fu: ["What else lowers the uncertainty, besides users?"]
+    m: "Twice as many are enough."
+
+  tq_ab_testing_metric_revenue_per_user:
+    c: [ab_testing]
+    d: hard
+    t: scenario
+    f: "sample size and power"
+    q: "Your metric is revenue per user, and a few users spend 100 times the average. What does this do to the test, and what do you do about it?"
+    a: "A single big buyer can decide which group wins, and the scatter is so large that one needs very many users. Options: cap at, say, the 99th percentile, decided beforehand; look at the share of buyers and the amount per buyer separately; use the logarithm; estimate the interval by resampling (bootstrap). Report the uncapped figure too, since the big ones may matter to the business. Check whether the largest are real people and not dealers or tests."
+    k: ["!Outliers decide the result", "Cap, split into two metrics, bootstrap", "Fixed beforehand"]
+    h: ["What do you lose by capping?"]
+    fu: ["How do you decide on the limit?"]
+    m: "Remove the big buyers from the group that they disturb."
+
+  tq_ab_testing_check_tracking_test_works:
+    c: [ab_testing]
+    d: core
+    t: practical
+    f: "designing the experiment"
+    q: "How would you check that the tracking of an A/B test works before you trust it?"
+    a: "Go through both versions myself, and see the events arrive with the right test name and group. Compare numbers: users in the test against users on the page, the ratio of the groups against the plan (chi-square). Purchases by events against orders in the database. Is it counted when the version was really seen, or already when assigned? Are bots and employees out? Run an A/A test on a new system. Half an hour now saves two weeks later."
+    k: ["!Click through and see the events", "Compare with other sources", "Ratio of groups, A/A"]
+    h: ["Which second source do you have for purchases?"]
+    fu: ["What's the difference between \"assigned\" and \"seen\"?"]
+    m: "If the dashboard shows numbers, it works."
+
+  tq_ab_testing_react_director_wants_release:
+    c: [ab_testing]
+    d: core
+    t: behavioural
+    f: "reading the result"
+    q: "Tell me how you'd react if a director wants to release a version that lost the test."
+    a: "First ask why: maybe there's a reason outside the numbers, such as a law or a brand. Show the result simply: what we tested, what came out, how sure it is, what it would cost a year. Offer ways: change the version and test again, or release for a part and watch. If it's still decided so, that's their right; I note down the decision and the expected effect, and we look again after a month. No fight about the p-value."
+    k: ["!Ask for the reason", "Show result and cost simply", "Offer ways, record the decision"]
+    h: ["What could speak for it in spite of the test?"]
+    fu: ["How do you present the loss in money?"]
+    m: "Release it and hide the result."
+
+  tq_descriptive_statis_mean_median_mode_numbers:
+    c: [descriptive_statistics]
+    d: intro
+    t: conceptual
+    f: "centre and spread"
+    q: "What are mean, median and mode? Use the numbers 2, 3, 3, 4, 28."
+    a: "Mean: the sum by the number, 40 / 5 = 8. Median: the one in the middle after sorting, 3. Mode: the most frequent, 3. Here nobody has 8, as the 28 pulls the mean up. So for incomes, prices or waiting times, the median describes the typical one better. The mean is right if the total matters: 5 orders at 8 on average are 40 in all. The mode is mainly for categories, such as the most common size."
+    k: ["!8, 3 and 3", "Median for skewed data", "Mean when the total matters"]
+    h: ["What happens to the median if 28 becomes 2,800?"]
+    fu: ["When do you need the mean?"]
+    m: "The median is always smaller than the mean."
+
+  tq_descriptive_statis_standard_deviation_don_just:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "centre and spread"
+    q: "What does the standard deviation tell you, and why don't you just take the average deviation?"
+    a: "How far values typically lie from the mean, in the same unit as the data. The plain deviations cancel out to zero, plus and minus, so one squares them, averages, and takes the root. For heights of 170 cm with 7 cm, about two thirds lie between 163 and 177, if it's bell-shaped. It reacts strongly to outliers. For skewed data the interquartile range is more honest: where the middle half lies."
+    k: ["!Typical distance from the mean, same unit", "Squares as plus and minus cancel", "Sensitive to outliers"]
+    h: ["What share lies within two standard deviations in a bell curve?"]
+    fu: ["When would you use the interquartile range?"]
+    m: "It's the difference between the largest and the smallest value."
+
+  tq_descriptive_statis_divide_not_variance_sample:
+    c: [descriptive_statistics]
+    d: core
+    t: conceptual
+    f: "centre and spread"
+    q: "Why do you divide by n - 1 and not by n for the variance of a sample?"
+    a: "The sample's own mean is used, and the values lie closer to it than to the true mean. So dividing by n makes the variance too small on average. n - 1 corrects this exactly. With 5 values it's a difference of 25%, with 1,000 it doesn't matter. If I have the whole population, such as all 30 pupils of the class, n is right. In NumPy the default is n, in pandas n - 1, which has confused many people."
+    k: ["!Values are closer to their own mean", "n - 1 corrects it", "n for the whole population"]
+    h: ["What does NumPy do by default?"]
+    fu: ["How large is the difference with 1,000 values?"]
+    m: "As one value is always wrong."
+
+  tq_descriptive_statis_mean_distribution_skewed_right:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "distributions and skew"
+    q: "What does it mean that a distribution is skewed to the right? Give an example, and what follows for reporting."
+    a: "Most values are small, and a long tail reaches to the right: incomes, delivery times, order values, visits per user. The mean lies above the median. So report the median and one or two percentiles, for example \"half of the orders are below 500, one in ten above 2,000\". A standard deviation says little here. For a chart a histogram with a logarithmic axis. Many simple tests assume symmetry, so take care with small samples."
+    k: ["!Many small, few large", "Mean above median", "Median and percentiles"]
+    h: ["Is the age at death skewed to the right or left?"]
+    fu: ["Why does the standard deviation help little here?"]
+    m: "Skewed to the right means that most values are large."
+
+  tq_descriptive_statis_normal_distribution_look_like:
+    c: [descriptive_statistics]
+    d: easy
+    t: scenario
+    f: "distributions and skew"
+    q: "What does a normal distribution look like, and what are the 68-95-99.7 numbers?"
+    a: "A symmetrical bell around the mean. 68% lie within one standard deviation, 95% within two, 99.7% within three. For IQ with 100 and 15: 95% between 70 and 130. It arises when many small influences add up, such as height or measuring errors. Money, clicks and waiting times aren't like that. So a value four standard deviations away is a rarity with heights, and quite normal with order values."
+    k: ["!Symmetrical bell", "68, 95, 99.7%", "Fits sums of small influences, not money"]
+    h: ["Between which values are 68% of IQs?"]
+    fu: ["Which of your data is surely not normal?"]
+    m: "All large data sets are normally distributed."
+
+  tq_descriptive_statis_compare_mark_maths_mean:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "distributions and skew"
+    q: "How do you compare a mark of 75 in maths (mean 60, SD 10) with 80 in English (mean 75, SD 5)?"
+    a: "By the distance from the mean in standard deviations (z-score): maths (75 - 60) / 10 = 1.5; English (80 - 75) / 5 = 1.0. So relative to the others, the maths result is better, though the number is smaller. With a bell curve, 1.5 corresponds to about the 93rd percentile, 1.0 to the 84th. Such standardising is also used when variables of different units are to be compared or put into a model."
+    k: ["!z = distance by standard deviation", "1.5 against 1.0", "Maths relatively better"]
+    h: ["Which percentile is a z of 0?"]
+    fu: ["When does the comparison by z-score mislead?"]
+    m: "80 is more than 75, so English is better."
+
+  tq_descriptive_statis_baby_percentile_weight_worried:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "percentiles"
+    q: "How do you explain \"your baby is at the 30th percentile in weight\" to worried parents?"
+    a: "Of 100 babies of the same age, about 30 weigh less and 70 more. It isn't a mark, and 30 isn't \"30% of what's normal\". Somebody has to be at the 30th, and healthy children are found from about the 3rd to the 97th. More interesting is the course: if a child has always been at about 30, all's well; if it falls from 70 to 30 within two months, the doctor should have a look."
+    k: ["!30 of 100 weigh less", "Not a mark and not a share of normal", "The course matters"]
+    h: ["What does the 50th percentile mean?"]
+    fu: ["What would be a reason to look more closely?"]
+    m: "The baby weighs 30% too little."
+
+  tq_descriptive_statis_average_response_fell_yet:
+    c: [descriptive_statistics]
+    d: core
+    t: debugging
+    f: "percentiles"
+    q: "Average response time fell from 300 to 250 ms, yet complaints rise. Which figures do you look at?"
+    a: "The upper end: the 95th and 99th percentile. Perhaps many quick requests became even quicker, while a few take 8 seconds. With 1% slow requests and 50 requests per visit, 40% of visits meet at least one. Also by group: one country, one device, large customers. And the errors: a request that breaks off quickly lowers the average. The mean mixes all this. So report the median, p95, p99 and error rate."
+    k: ["!Percentiles at the top", "Many requests per visit", "By group, errors count as quick"]
+    h: ["Why do 1% slow requests affect so many visits?"]
+    fu: ["How can errors lower the average?"]
+    m: "Complaints are only a matter of mood."
+
+  tq_descriptive_statis_define_outlier_rule_once:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "outliers"
+    q: "How do you define an outlier with a rule, and what do you do once you've found one?"
+    a: "Common: more than 1.5 times the interquartile range below the first or above the third quartile, as in a box plot. With quartiles 10 and 20, everything above 35 is noticeable. For a bell curve that's under 1% of values; for skewed data many more, though nothing's wrong with them. The rule only points at it. Then ask: typing mistake, other unit, a real rarity? Remove only with a reason, and report the result with and without."
+    k: ["!Quartiles plus 1.5 times their distance", "Rule only points", "Check the reason, report both ways"]
+    h: ["What's the lower limit in this example?"]
+    fu: ["Why does the rule find too many in order values?"]
+    m: "Everything beyond the limit is deleted."
+
+  tq_descriptive_statis_correlation_say_doesn_say:
+    c: [descriptive_statistics]
+    d: easy
+    t: conceptual
+    f: "correlation versus causation"
+    q: "What does a correlation of 0.8 say, and what doesn't it say?"
+    a: "Two things rise and fall together, fairly closely, along a line. It doesn't say which causes which, nor how steep the line is: 0.8 can mean that 10 more in x brings 0.1 in y. It explains about 64% of the scatter (0.8 squared). It misses curves: with a perfect U shape, it's near 0. A single outlier can create or destroy it. So always look at the picture first."
+    k: ["!Together along a line", "Not cause, not steepness", "Misses curves, sensitive to outliers"]
+    h: ["What's the correlation of a perfect U shape?"]
+    fu: ["How much scatter remains unexplained at 0.8?"]
+    m: "80% of x causes y."
+
+  tq_descriptive_statis_towns_more_doctors_more:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "correlation versus causation"
+    q: "Towns with more doctors have more sick people. Should one close practices? How do you explain this?"
+    a: "Both depend on a third: the size of the town. Large towns have more of everything. Compare per 1,000 inhabitants, and it may vanish. It could also be the other way round: where there are more sick people, more doctors settle. To speak of cause, one would need an experiment or a clever comparison, such as similar towns with and without a new practice. The same trap is in \"customers with more support contacts cancel more often\"."
+    k: ["!Third factor: size", "Direction may be reversed", "Compare per head, look for an experiment"]
+    h: ["What's the third factor in the example of support contacts?"]
+    fu: ["How would you check it with data?"]
+    m: "Yes, the numbers show it clearly."
+
+  tq_descriptive_statis_average_rating_product_ratings:
+    c: [descriptive_statistics]
+    d: core
+    t: debugging
+    f: "centre and spread"
+    q: "The average rating of a product is 4.0 from 10 ratings, another has 3.9 from 2,000. Which should be first in the list?"
+    a: "The second one, as we know much more about it. With 10 ratings, chance is large: the true value might be 3.3. A common way: mix in some assumed average ratings, for example 20 at 3.5. Then the first gets (10 x 4.0 + 20 x 3.5) / 30 = 3.67, the second remains 3.9. Or sort by the lower limit of the interval. Look also at the distribution: only fives and ones are something else than all fours."
+    k: ["!Few ratings are uncertain", "Mix in average ratings or take the lower limit", "Look at the distribution"]
+    h: ["How many mixed-in ratings would you take?"]
+    fu: ["What do only fives and ones tell you?"]
+    m: "4.0 is more than 3.9."
+
+  tq_descriptive_statis_central_limit_theorem_simple:
+    c: [descriptive_statistics]
+    d: core
+    t: conceptual
+    f: "distributions and skew"
+    q: "What's the central limit theorem, in simple words, and why's it useful?"
+    a: "Averages of many values are distributed like a bell, even if the values themselves aren't. Roll one die: all numbers equally often. The average of 30 dice: mostly close to 3.5, in a bell. That's why one can state intervals for means even with skewed data. How many are needed depends on the skewness: 30 for mild, thousands with order values and a few giants. It's about the average, not the single values."
+    k: ["!Averages become bell-shaped", "Even from other distributions", "More values needed with strong skew"]
+    h: ["Which distribution do the single rolls have?"]
+    fu: ["When aren't 30 enough?"]
+    m: "With enough data, the data becomes normally distributed."
+
+  tq_descriptive_statis_average_speed_drive_back:
+    c: [descriptive_statistics]
+    d: easy
+    t: scenario
+    f: "centre and spread"
+    q: "Average speed: you drive 60 km at 30 km/h and 60 km back at 60 km/h. What's the average?"
+    a: "Not 45. The way there takes 2 hours, back 1 hour, so 120 km in 3 hours: 40 km/h. One spends more time at the slow speed, so it counts more. That's the harmonic mean. The same trap: average price per litre if one fills up for the same money each time, or a conversion rate as the average of daily rates, although Sunday has far fewer visitors. So divide the total by the total."
+    k: ["!40 km/h", "Slow part takes longer", "Total by total"]
+    h: ["What would the average be if you drove one hour at each speed?"]
+    fu: ["How do you average daily conversion rates properly?"]
+    m: "(30 + 60) / 2 = 45."
+
+  tq_descriptive_statis_report_shows_average_age:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "percentiles"
+    q: "Your report shows the average age of customers as 38. What would you add so that it isn't misleading?"
+    a: "How it's distributed: perhaps there are two groups, students at 22 and parents at 50, and hardly anyone is 38. So a histogram, or the shares by age group. In addition the number, and how many have no age: if 40% are missing, and mainly the young, 38 is wrong. And implausible values, such as 1 January 1900, which count as 126. Then what it's for: for advertising, two groups are more useful than an average."
+    k: ["!Shape: maybe two groups", "Missing and default values", "Shares instead of one number"]
+    h: ["What does a default birthday do to the average?"]
+    fu: ["Who doesn't state their age?"]
+    m: "Two decimals: 38.24."
+
+  tq_descriptive_statis_histogram_prices_strange_peaks:
+    c: [descriptive_statistics]
+    d: core
+    t: debugging
+    f: "distributions and skew"
+    q: "A histogram of prices has strange peaks at 99, 199, 299. Is the data faulty?"
+    a: "No, that's how prices are set. Peaks may also come from rounding (people give their weight as 70 or 80), from default values, or limits such as a maximum of 500. One notices this only with narrow bars; with wide ones, it vanishes. So play with the width of the bars. It also tells something: whoever models prices as a smooth curve gets it wrong. Peaks at 0 or 999 are more suspicious, as they often stand for \"unknown\"."
+    k: ["!Set prices, rounding, limits", "Bar width decides what's visible", "0 and 999 often mean unknown"]
+    h: ["What does a peak at 999 suggest?"]
+    fu: ["How do you choose the width of the bars?"]
+    m: "Smooth it, then it looks right."
+
+  tq_descriptive_statis_difference_between_correlation_regression:
+    c: [descriptive_statistics]
+    d: easy
+    t: scenario
+    f: "correlation versus causation"
+    q: "What's the difference between \"correlation\" and \"regression\"?"
+    a: "Correlation is one number for how closely two things go together, and it doesn't matter which is x. Regression draws a line: sales = 200 + 3 x advertising, so it says how much y changes with x and can estimate. For that one has to decide what explains what. With several influences, regression can hold others constant: the effect of advertising with the season taken out. Neither proves a cause. Beyond the observed range, the line is a guess."
+    k: ["!One number against an equation", "Regression: how much, several influences", "Neither proves a cause"]
+    h: ["What does the 3 in the equation mean?"]
+    fu: ["What happens at an advertising budget far above any observed?"]
+    m: "They're the same, only regression has more digits."
+
+  tq_descriptive_statis_data_employees_longer_training:
+    c: [descriptive_statistics]
+    d: hard
+    t: debugging
+    f: "correlation versus causation"
+    q: "In data on employees, longer training goes with lower performance. The training is well rated. What could be the explanation?"
+    a: "Selection: those who were weak were sent to longer training. So performance before decided about the training. Compare each person before and after, or those just above and just below the limit for being sent, who are nearly alike. Or within the group of equally weak: did those with training improve more? A simple comparison of the two groups is unfair to the training. The same with hospitals: the best ones have the hardest cases."
+    k: ["!Weak ones were sent", "Compare change, or people at the limit", "Unfair comparison of groups"]
+    h: ["Who decides who gets the training?"]
+    fu: ["What comparison would be fair?"]
+    m: "The training harms, stop it."
+
+  tq_descriptive_statis_data_set_delivery_times:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "centre and spread"
+    q: "How do you describe a data set of 10,000 delivery times in three sentences to someone without a statistics background?"
+    a: "\"Half of the deliveries arrive within 28 minutes, and nine out of ten within 45. About one in a hundred takes more than an hour and a half, mostly on Friday evenings. Compared with last month, the typical time is the same, but the late ones have become rarer.\" So the typical one, the range, the exceptions and the change. No mean, no deviation, no decimals. Then what one should do about it."
+    k: ["!Typical, range, exceptions", "Everyday words", "Comparison and consequence"]
+    h: ["What would you leave out, and why?"]
+    fu: ["Which question will come next?"]
+    m: "Mean 31.42, SD 17.8, skewness 2.1."
+
+  tq_descriptive_statis_survey_shows_average_satisfaction:
+    c: [descriptive_statistics]
+    d: core
+    t: debugging
+    f: "outliers"
+    q: "A survey shows average satisfaction of 4.6 out of 5. The manager is delighted. What do you ask?"
+    a: "Who answered: 4% of customers? Perhaps those who are satisfied, or only those asked right after a good conversation. Those who left aren't in it. How was the question put, \"How great was our service?\" What was it before, and what do others get? How are the answers distributed: is there a group of ones? Then compare with behaviour: do they buy again? A number without knowing who's missing says little."
+    k: ["!Who answered and who didn't", "Wording and comparison", "Compare with behaviour"]
+    h: ["How do you reach those who've left?"]
+    fu: ["What does an answer rate of 4% do to the result?"]
+    m: "4.6 is excellent, no questions."
+
+  tq_descriptive_statis_ice_cream_sales_drowning:
+    c: [descriptive_statistics]
+    d: intro
+    t: conceptual
+    f: "correlation versus causation"
+    q: "Why is \"ice cream sales and drowning rise together\" a favourite example?"
+    a: "It shows at once that going together doesn't mean causing: on hot days, people eat more ice cream and swim more. The heat is the common cause. Nobody would forbid ice cream to prevent drowning. In companies such false conclusions are harder to notice: \"users with the app spend more, so everyone should install it\", when loyal customers simply install the app more often. So always ask: what third thing could cause both?"
+    k: ["!Heat drives both", "Same false conclusion at work", "Ask for the third factor"]
+    h: ["What's the third factor for app and spending?"]
+    fu: ["How would you find out whether the app has an effect?"]
+    m: "Ice cream makes people tired in the water."
+
+  tq_descriptive_statis_say_machines_works_more:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "distributions and skew"
+    q: "You're to say which of two machines works more evenly: A has a mean of 100 g, SD 2; B a mean of 500 g, SD 5. How do you compare?"
+    a: "By the deviation relative to the mean (coefficient of variation): A 2%, B 1%. So B is more even in relation to the amount, though its deviation in grams is larger. If the tolerance is given in grams, such as plus or minus 5 g, then that decides: A lies within it for nearly all, B only for 68%. So first ask what the customer needs. The coefficient makes no sense for values around zero or temperatures in degrees Celsius."
+    k: ["!2% against 1%", "If the tolerance is in grams, A is better", "Ask what's required"]
+    h: ["Why isn't it suitable for degrees Celsius?"]
+    fu: ["What share does A have within plus or minus 5 g?"]
+    m: "A, as 2 is less than 5."
+
+  tq_descriptive_statis_report_trimmed_mean_capped:
+    c: [descriptive_statistics]
+    d: core
+    t: tradeoff
+    f: "centre and spread"
+    q: "When would you report a trimmed mean or a capped value instead of the median?"
+    a: "A trimmed mean leaves out, for example, the highest and lowest 5% and averages the rest, so it uses more information than the median and still isn't thrown by a few giants. Useful for comparing groups over time, as the median doesn't move when only the upper half changes. Capping keeps everyone but limits the largest. Both have to be declared, with the limit. If the money in the peaks is what matters, neither, as they hide just that."
+    k: ["!Without the extremes, more information than the median", "Median doesn't notice changes at the top", "State the limit"]
+    h: ["What does the median not notice?"]
+    fu: ["When would trimming hide the most important thing?"]
+    m: "Always, as it's in between the two."
+
+  tq_hypothesis_testing_null_hypothesis_alternative_coin:
+    c: [hypothesis_testing]
+    d: intro
+    t: conceptual
+    f: "null and alternative"
+    q: "What are a null hypothesis and an alternative? Use a coin as the example."
+    a: "Null: the coin is fair, heads comes half of the time. Alternative: it isn't. One assumes the null and asks how surprising the data would then be. With 60 heads in 100 throws, a fair coin does this or something as extreme in about 6% of cases: unusual but not enough for the common threshold. 70 heads would be under 0.01%. One never proves that it's fair, only that there's not enough against it."
+    k: ["!Null: nothing special", "How surprising is the data under it", "Never proves the null"]
+    h: ["What do you conclude from 60 of 100?"]
+    fu: ["Why can't you prove that the coin is fair?"]
+    m: "The null hypothesis is the one that you want to prove."
+
+  tq_hypothesis_testing_difference_between_sided_sided:
+    c: [hypothesis_testing]
+    d: easy
+    t: conceptual
+    f: "null and alternative"
+    q: "What's the difference between a one-sided and a two-sided test, and which do you normally take?"
+    a: "Two-sided: I look for a difference in either direction. One-sided: only for, say, \"better\". It needs a smaller effect to be significant, so it's tempting. But then I must commit beforehand not to report a worsening. Normally two-sided, since a change can do harm and I want to know. Switching to one-sided after seeing p = 0.08 is cheating: it halves the value and doubles the false alarms."
+    k: ["!Both directions against one", "Usually two-sided", "Decide beforehand"]
+    h: ["What do you do if the change makes things worse in a one-sided test?"]
+    fu: ["Why does switching afterwards double the false alarms?"]
+    m: "One-sided is for small samples."
+
+  tq_hypothesis_testing_chance_new_version_better:
+    c: [hypothesis_testing]
+    d: core
+    t: conceptual
+    f: "p-values and what they are not"
+    q: "\"p = 0.04, so there's a 96% chance that the new version is better.\" What's wrong with this?"
+    a: "The p-value starts from there being no difference, and says how often such data would come up then. It isn't the probability that there's a difference. That also depends on how believable it was before: if only 1 in 10 of our ideas works, then with 80% power and 5% threshold, out of 100 tests 8 true ones and 4.5 false ones become significant, so more than a third of the \"wins\" are false. To state such probabilities one needs a Bayesian approach."
+    k: ["!p assumes no difference", "Not the chance of being right", "Depends on how often ideas work"]
+    h: ["What share of wins is false in this example?"]
+    fu: ["What would you need to state a probability?"]
+    m: "It's 4% wrong and 96% right."
+
+  tq_hypothesis_testing_mean_effect:
+    c: [hypothesis_testing]
+    d: easy
+    t: scenario
+    f: "p-values and what they are not"
+    q: "Does p = 0.4 mean that there's no effect?"
+    a: "No, only that the data doesn't speak clearly against \"no effect\". Perhaps there's one, and the sample was too small. Look at the interval: from -0.2% to +0.3% means that a large effect is ruled out, so practically nothing. From -10% to +18% means that we know nothing. Two studies with p = 0.4 can say quite different things. To show that two things are equal, there's the equivalence test with a limit fixed beforehand."
+    k: ["!Not evidence of nothing", "The interval decides", "Equivalence test for equality"]
+    h: ["Which of the two intervals ends the discussion?"]
+    fu: ["How do you show that two versions are equally good?"]
+    m: "Yes, above 0.05 there's no effect."
+
+  tq_hypothesis_testing_confidence_interval_mean_depend:
+    c: [hypothesis_testing]
+    d: easy
+    t: conceptual
+    f: "confidence intervals"
+    q: "What does a 95% confidence interval for a mean depend on, and how do you make it narrower?"
+    a: "On the scatter, the number, and the chosen certainty: about mean plus or minus 2 x SD / root of n. With SD 20 and 100 people: plus or minus 4; with 400: plus or minus 2. So four times as many for half the width. Less scatter helps too: measure more exactly, compare the same people before and after. 90% instead of 95% makes it narrower as well but only by being content with less certainty."
+    k: ["!Scatter, number, certainty", "Four times as many for half the width", "Reduce the scatter"]
+    h: ["How many people do you need for plus or minus 1?"]
+    fu: ["What does a comparison within the same people bring?"]
+    m: "Narrower by taking a sample that fits better."
+
+  tq_hypothesis_testing_groups_overlapping_confidence_intervals:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "confidence intervals"
+    q: "Two groups have overlapping confidence intervals. Does this mean that there's no difference?"
+    a: "Not necessarily. If one of the means lies inside the other's interval, there's hardly a significant difference. But if they overlap only a little, the difference can still be significant, as the uncertainty of a difference is smaller than the sum of the two. So calculate the interval of the difference itself: if zero isn't in it, it's significant. If the two intervals don't overlap at all, it's certain. In charts with error bars this gets misread all the time."
+    k: ["!Slight overlap can still be significant", "Look at the interval of the difference", "No overlap: significant"]
+    h: ["How do you calculate the interval for the difference?"]
+    fu: ["What do error bars in a chart often leave unsaid?"]
+    m: "Overlap always means no difference."
+
+  tq_hypothesis_testing_spam_filter_smoke_detector:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "type I and type II errors"
+    q: "A spam filter and a smoke detector: which kind of error is worse for each, and how do you set the threshold?"
+    a: "Smoke detector: missing a fire (type II) is fatal, a false alarm (type I) only annoying, so set it sensitively; but too many false alarms, and people take the battery out. Spam filter: a lost job offer in the spam folder (type I) is worse than an advertisement in the inbox, so strict: only move it if quite sure. So the 5% isn't a law of nature; it follows from what each error costs."
+    k: ["!Fire missed is worst", "Good mail lost is worst", "Threshold follows from the costs"]
+    h: ["What do people do after ten false alarms?"]
+    fu: ["What would you choose for a medical screening?"]
+    m: "5% in both cases, that's the standard."
+
+  tq_hypothesis_testing_test_means_shares_more:
+    c: [hypothesis_testing]
+    d: easy
+    t: conceptual
+    f: "choosing a test"
+    q: "Which test do you use for: two means, two shares, more than two means, two categories? Name them."
+    a: "Two means: t-test, best Welch's version, which doesn't assume equal scatter. The same people before and after: the paired t-test. Two shares: z-test or chi-square. More than two means: analysis of variance (ANOVA), then comparing in pairs with correction. Two categories, such as region and product: chi-square. Skewed data with few values: Mann-Whitney. Whichever it is, first look at the picture and state the size of the effect."
+    k: ["!t-test, paired, chi-square, ANOVA", "Mann-Whitney for skewed small samples", "Effect size as well"]
+    h: ["Which do you take for the same people before and after?"]
+    fu: ["Why not do five t-tests for five groups?"]
+    m: "The t-test always fits."
+
+  tq_hypothesis_testing_someone_compares_conversion_before:
+    c: [hypothesis_testing]
+    d: core
+    t: debugging
+    f: "choosing a test"
+    q: "Someone compares conversion before and after a redesign with a t-test on 200,000 page views, from 3,000 users. What's wrong?"
+    a: "Page views of the same user aren't independent: whoever has bought once behaves similarly again. The test believes it has 200,000 separate pieces of evidence, but it's rather 3,000. So the uncertainty comes out far too small and everything looks significant. Calculate per user first, then compare users. Also before and after isn't a random split, so season and advertising are mixed in. The unit of calculation must be the unit of splitting."
+    k: ["!Views of a user hang together", "Uncertainty too small", "One value per user; no random split"]
+    h: ["What's the right unit here?"]
+    fu: ["What else changed between before and after?"]
+    m: "Nothing, 200,000 is a good sample."
+
+  tq_hypothesis_testing_threshold_often_sacred:
+    c: [hypothesis_testing]
+    d: easy
+    t: scenario
+    f: "type I and type II errors"
+    q: "Why is the 5% threshold used so often, and is it sacred?"
+    a: "It's a habit that goes back to Fisher in the 1920s: one false alarm in twenty was considered bearable. In physics, for new particles, it's about 1 in 3.5 million; in a quick test of a headline, 10% may do. It depends on what a false alarm costs. p = 0.049 and p = 0.051 say practically the same. So report the value itself and the interval, not only a star. If one does 100 tests, 5 false alarms are to be expected."
+    k: ["!Habit, not a law", "By the cost of an error", "0.049 and 0.051 are alike"]
+    h: ["How many false alarms do you expect in 100 tests without any effect?"]
+    fu: ["Which threshold would you take for a medicine?"]
+    m: "Below 0.05 it's true, above it false."
+
+  tq_hypothesis_testing_shop_claims_deliveries_sample:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "null and alternative"
+    q: "A shop claims that 90% of deliveries are on time. In your sample of 50, 41 were. Can you refute the claim?"
+    a: "41 of 50 are 82%. If 90% were true, one would expect 45, and 41 or fewer occur in about 6 to 7% of samples: noticeable but not clear proof. So: \"The claim is doubtful but not refuted.\" With 200 deliveries and the same 82%, it would be very unlikely (under 0.1%). So collect more, and check whether the sample was random and not just the complaints."
+    k: ["!About 6% chance", "Doubtful, not refuted", "More data, random sample"]
+    h: ["What would 82% mean with 200 deliveries?"]
+    fu: ["How could the sample be distorted?"]
+    m: "82 is less than 90, so it's refuted."
+
+  tq_hypothesis_testing_bootstrap:
+    c: [hypothesis_testing]
+    d: hard
+    t: conceptual
+    f: "confidence intervals"
+    q: "What's a bootstrap, and when do you use it?"
+    a: "From my 500 values I draw 500 with putting back, calculate, for example, the median, and repeat it 10,000 times. The scatter of these results shows how uncertain my median is; the middle 95% are the interval. It needs no formula and no bell curve, so it's good for medians, ratios and percentiles. It can't replace missing data: if the sample is small or distorted, the bootstrap is too. For the largest value it doesn't work."
+    k: ["!Draw again with replacement many times", "Interval without a formula", "Can't repair a bad sample"]
+    h: ["Why with putting back?"]
+    fu: ["For which figure does it fail?"]
+    m: "It produces more data, so the sample gets larger."
+
+  tq_hypothesis_testing_colleague_tests_daily_days:
+    c: [hypothesis_testing]
+    d: core
+    t: debugging
+    f: "p-values and what they are not"
+    q: "Your colleague tests daily for 20 days and stops as soon as p is below 0.05. What's the real rate of false alarms?"
+    a: "Far above 5%: with 20 looks about 20 to 25%, as every look is a new chance to be fooled. Either fix the number beforehand and look only at the end, or use a method made for it, sequential tests with stricter limits, or always-valid intervals as in some experiment tools. For real harm, one may stop at any time. In the report say how often one looked."
+    k: ["!Each look is another chance", "About 20 to 25%", "Fixed size or a sequential method"]
+    h: ["When may you stop early anyway?"]
+    fu: ["What do sequential methods ask in return?"]
+    m: "5%, as each test has 5%."
+
+  tq_hypothesis_testing_value_tiny_effect_large:
+    c: [hypothesis_testing]
+    d: easy
+    t: conceptual
+    f: "p-values and what they are not"
+    q: "What does a p-value of 0.0001 with a tiny effect tell you, and one of 0.2 with a large one?"
+    a: "The first: surely not chance but maybe meaningless, typical of a huge amount of data. The second: could be important but we can't tell, typical of little data. So never look at p alone. The question for a decision is: how large is it probably, between what limits, and what's it worth? In the first case one leaves it alone or takes it along if it's free. In the second one collects more data."
+    k: ["!Certain but small", "Large but uncertain", "Size and interval decide"]
+    h: ["What would you do in the second case?"]
+    fu: ["What amount of data do you suspect in the first?"]
+    m: "The first is important, the second isn't."
+
+  tq_hypothesis_testing_confidence_interval_manager_without:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "confidence intervals"
+    q: "How do you explain a confidence interval to a manager without statistical language?"
+    a: "\"We asked 400 people, 40% like it. If we'd asked all customers, it would probably be somewhere between 35 and 45. So we can say that it's less than half, but not whether 38 or 42.\" With a picture: a dot with a bar. What matters is which decisions it permits: \"even in the worst case it pays.\" Strictly, the 95% belongs to the method and not to this one interval, but for a decision that nuance rarely matters."
+    k: ["!Sample against all customers", "Which decisions it allows", "Dot with a bar"]
+    h: ["What decision would need a narrower range?"]
+    fu: ["What would you say if the manager wants \"one number\"?"]
+    m: "There's a 95% certainty that the null hypothesis is wrong."
+
+  tq_hypothesis_testing_bayesian_classical_evaluation_tests:
+    c: [hypothesis_testing]
+    d: hard
+    t: tradeoff
+    f: "choosing a test"
+    q: "Bayesian or classical evaluation of A/B tests: what would you recommend to a company?"
+    a: "Bayesian gives sentences that people understand: \"There's a 93% chance that B is better, the expected gain is 1.2%.\" It needs an assumption beforehand, which can be disputed but with much data hardly counts. Classical is better known, and error rates over many tests are controlled. With daily looking, both need rules, and Bayesian isn't a licence to stop whenever one likes. More important than the choice: enough users, one main metric, no picking of results."
+    k: ["!Bayesian: understandable, needs a prior", "Classical: known, controlled error rate", "Discipline matters more"]
+    h: ["What prior would you choose for a button's colour?"]
+    fu: ["What do both have in common if you look daily?"]
+    m: "Bayesian, as it needs less data."
+
+  tq_hypothesis_testing_study_says_programme_lowers:
+    c: [hypothesis_testing]
+    d: core
+    t: debugging
+    f: "confidence intervals"
+    q: "A study says: \"The programme lowers risk by 50%.\" It fell from 2 in 10,000 to 1 in 10,000. How do you put this right?"
+    a: "Both are true, but 50% relative sounds enormous, and in absolute numbers it's 0.01 percentage points. 10,000 people have to take part so that one benefits. Whether it's worth it depends on cost and side effects. So always state both: from what to what. The same trick in companies: \"error rate halved\" from 0.02 to 0.01%. The other way round: a small relative change of a large base can be a lot of money."
+    k: ["!Relative against absolute", "10,000 people for one", "Always say from what to what"]
+    h: ["How many must take part if the risk falls from 20 to 10%?"]
+    fu: ["What would you ask with \"sales doubled\"?"]
+    m: "50% is 50%, that's a lot."
+
+  tq_hypothesis_testing_statistically_independent_mean_many:
+    c: [hypothesis_testing]
+    d: easy
+    t: scenario
+    f: "null and alternative"
+    q: "What does \"statistically independent\" mean, and why do so many tests need it?"
+    a: "Knowing one value tells me nothing about another: two throws of a die. Tests count each value as a separate piece of evidence. If values hang together (pupils of one class, days one after another, clicks of one user), there's less evidence than it seems, and the p-value comes out too small. Remedy: average per class or user, or models that take the grouping into account. First question on any data set: what's one independent unit here?"
+    k: ["!One value says nothing about the other", "Grouped data has less evidence", "Average per unit"]
+    h: ["What's the independent unit with 30 pupils each from 4 schools?"]
+    fu: ["What happens to p if you ignore it?"]
+    m: "Independent means the data comes from different files."
+
+  tq_hypothesis_testing_must_check_metrics_changes:
+    c: [hypothesis_testing]
+    d: hard
+    t: scenario
+    f: "type I and type II errors"
+    q: "You must check 200 metrics for changes every morning. How do you avoid being flooded by false alarms?"
+    a: "At 5%, 10 a day would ring without anything having happened. Control the share of false ones among the alarms (Benjamini-Hochberg), or a stricter threshold. Report only if it's also large enough to matter, and lasts two days. Compare with the same weekday. Group connected metrics into one alarm. Then keep count: how many alarms led to an action? If under half, tighten. For the ten most important metrics, a separate, more sensitive rule."
+    k: ["!10 false ones a day at 5%", "Control the false share, require size and duration", "Count useful alarms"]
+    h: ["What's the difference between Bonferroni and Benjamini-Hochberg?"]
+    fu: ["Which metrics get a rule of their own?"]
+    m: "Someone looks through all 200 each morning."
+
+  tq_hypothesis_testing_test_users_buy_better:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "p-values and what they are not"
+    q: "In a test, 8 of 100 users buy in A and 14 of 100 in B. Is B better?"
+    a: "Six points difference, but uncertain: the 95% interval of the difference goes from about -3 to +15 points, and p is about 0.18. So B may be much better, or not at all. With the same shares and 400 each, it would be significant (p about 0.007). So go on testing; and don't stop just at the moment when it looks good. The best statement now: \"promising, not proven\"."
+    k: ["!Interval includes zero", "p about 0.18", "Collect more, with a fixed size"]
+    h: ["How many users would you need?"]
+    fu: ["What would you say to someone who wants to release it now?"]
+    m: "Yes, 14 is nearly twice as many as 8."
+
+  tq_hypothesis_testing_run_permutation_test_easy:
+    c: [hypothesis_testing]
+    d: core
+    t: practical
+    f: "null and alternative"
+    q: "How would you run a permutation test, and why's it easy to understand?"
+    a: "Question: is the difference between the two groups chance? If it were, the labels \"A\" and \"B\" would mean nothing. So shuffle the labels, calculate the difference, and repeat 10,000 times. If the real difference is larger than 99% of the shuffled ones, it's hardly chance: p = 0.01. It needs no formula and no bell curve, works for medians as well, and can be written in ten lines. It assumes that single values are independent."
+    k: ["!Shuffle the labels, many times", "Compare the real difference with these", "No assumption about the shape"]
+    h: ["What does it mean if the real one lies in the middle of the shuffled ones?"]
+    fu: ["What do you shuffle if there are several values per user?"]
+    m: "Swap the groups once and see if it's the same."
+
+  tq_hypothesis_testing_analysis_reports_significant_difference:
+    c: [hypothesis_testing]
+    d: core
+    t: debugging
+    f: "type I and type II errors"
+    q: "An analysis reports: \"no significant difference in side effects between drug and placebo (p = 0.12)\", with 40 people. Should you be reassured?"
+    a: "No. With 40 people one could only notice very frequent side effects. If a serious one occurs in 1 in 100, one would see none or one case. \"Not found\" isn't \"not there\". One wants to see the interval: from half as many to five times as many, perhaps. For safety, the burden is reversed: show that the rate isn't higher than a limit fixed beforehand. The rule of three: no case in 40 people is still compatible with up to 7.5%."
+    k: ["!Too few to notice it", "Look at the interval", "No case in 40: up to 7.5% possible"]
+    h: ["How many people do you need to rule out 1%?"]
+    fu: ["Why is the burden reversed for safety?"]
+    m: "Yes, p is above 0.05."

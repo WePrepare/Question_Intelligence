@@ -1,0 +1,1473 @@
+# =============================================================================
+#  DEEP BANK: Analytics and statistics, work (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: analytics_verbal
+provenance: generated
+items:
+  tq_exploratory_data_a_row_mean_first_question:
+    c: [exploratory_data_analysis]
+    d: intro
+    t: conceptual
+    f: "first look at a dataset"
+    q: "What does \"one row is one ...\" mean, and why's it the first question about a table?"
+    a: "It's the grain: one row per customer, per order, or per order line? If I don't know it, every sum may be wrong. In a table of order lines, an order with three products appears three times, so adding up the order total counts it three times. Check: is the supposed key really unique, so number of rows = number of different keys? Then write the grain down as a sentence. Many wrong reports come from just this."
+    k: ["!What a row stands for", "Otherwise sums count double", "Check that the key is unique"]
+    h: ["How do you check whether customer_id is unique?"]
+    fu: ["What goes wrong when you add up order totals in a table of lines?"]
+    m: "Each row is always one customer."
+
+  tq_exploratory_data_a_five_commands_run_first:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: conceptual
+    f: "first look at a dataset"
+    q: "Which five commands do you run first on a new table in pandas, and what do you look for?"
+    a: "df.shape: how large. df.head() and a random df.sample(5): what does it look like, not only the beginning. df.info(): types and missing values; numbers stored as text stand out here. df.describe(): smallest and largest, such as an age of -1. df[\"status\"].value_counts(dropna=False): which categories, and how written. Then df.duplicated().sum(). It takes ten minutes and saves days."
+    k: ["!Size, sample, types, missing", "Limits and categories", "Duplicates"]
+    h: ["What does a price column of type object tell you?"]
+    fu: ["Why a random sample besides head()?"]
+    m: "df.plot(), then you see everything."
+
+  tq_exploratory_data_a_get_file_without_description:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "first look at a dataset"
+    q: "You get a file without any description. How do you find out what the columns mean?"
+    a: "Ask whoever made it; that's quicker than guessing. Meanwhile look: names, units (are 1,200 grams or rupees?), range, typical values, how columns hang together, for instance whether total = price x number. Look up a few cases I know in the real system. Write down what I assume, and have it confirmed. A column called \"date\" may be ordered, paid or delivered. Wrong guesses here can't be seen in any later chart."
+    k: ["!Ask the source", "Check units, ranges, relations", "Confirm the assumptions"]
+    h: ["How do you check whether an amount is with or without tax?"]
+    fu: ["What does \"date\" possibly mean?"]
+    m: "Column names always tell enough."
+
+  tq_exploratory_data_a_difference_between_values_missing:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: conceptual
+    f: "missing and odd values"
+    q: "What's the difference between values missing by chance and missing for a reason? Give an example."
+    a: "By chance: a sensor failed now and then, whatever the temperature was. For a reason: people with a high income leave out the income question. In the first case one can leave out the rows and only loses some data. In the second, the rest is distorted, and the average comes out too low, and filling with the mean makes it worse. Check whether the share of missing ones differs by group. And \"missing\" itself may be a signal, so keep a column for it."
+    k: ["!Failure against a reason linked to the value", "Second kind distorts", "Compare the missing share by group"]
+    h: ["How do you check it with the data you have?"]
+    fu: ["When is \"missing\" itself informative?"]
+    m: "Missing values can always be filled with the mean."
+
+  tq_exploratory_data_a_column_values_places_suspect:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "missing and odd values"
+    q: "A column has the values 0, -1, 999 and 1900-01-01 in places. What do you suspect?"
+    a: "Substitutes for \"unknown\" from an old system. If they stay, they distort: an average age with 999 in it is nonsense. See how often each occurs, whether it's suspiciously round, and whether it began on a certain date. Ask the source. Then turn them into real missing values and note it down. Take care with 0: it can be a real value (no purchases) or stand for unknown (weight 0). So check for each column."
+    k: ["!Codes for unknown", "Turn into missing values", "0 can be real"]
+    h: ["How do you find such codes with value_counts?"]
+    fu: ["What does weight 0 mean, and what does 0 purchases mean?"]
+    m: "Delete all rows that contain them."
+
+  tq_exploratory_data_a_city_column_bangalore_bengaluru:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "missing and odd values"
+    q: "The city column has \"Bangalore\", \"Bengaluru\", \"BLR\" and \"bangalore \". What does this do to your analysis, and how do you solve it?"
+    a: "One city becomes four, so it seems smaller than Pune, and grouping is wrong. First the mechanical: trim, same case. Then a table of names that maps variants to one, kept where others can see it and not hidden in my code. For many variants, similarity search suggests pairs, but a person confirms, as \"Hyderabad\" exists twice. Best at the source: a selection list instead of free text. Report how many couldn't be matched."
+    k: ["!One city split into several", "Trim, then a mapping table", "Fix at the source"]
+    h: ["How do you find the variants without reading 10,000 rows?"]
+    fu: ["Why shouldn't matching run fully automatically?"]
+    m: "Take only the most frequent spelling and leave out the rest."
+
+  tq_exploratory_data_a_look_relationships_between_columns:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "distributions and relationships"
+    q: "How do you look for relationships between columns in a new data set?"
+    a: "Two numbers: a scatter plot, with transparency or bins if there are many points. A number and a category: box plots side by side. Two categories: a cross table with percentages by row. All numbers at once: a correlation matrix, only as an overview, as it misses curves. Then by group, for example by region, since a relationship can turn round within groups. Begin from the question one has, otherwise there are hundreds of pairs."
+    k: ["!Plot by type of columns", "Matrix as an overview", "Also within groups"]
+    h: ["What do you do with 2 million points in a scatter plot?"]
+    fu: ["What does a correlation matrix miss?"]
+    m: "Only the correlation matrix, it contains everything."
+
+  tq_exploratory_data_a_scatter_plot_advertising_against:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "distributions and relationships"
+    q: "A scatter plot of advertising against sales shows two separate clouds. What do you think of?"
+    a: "Two different groups or times: weekdays and weekends, online and shop, before and after a price change, or two currencies. A single line through both would be wrong for each. Colour the points by the candidates until the clouds have an explanation, and then look at them separately. It might also be a mistake, such as thousands and units mixed up. The most interesting finds of an exploration are often just such breaks."
+    k: ["!Hidden groups", "Colour by candidates", "Or mixed units"]
+    h: ["By which column would you colour first?"]
+    fu: ["What would a line through both clouds say?"]
+    m: "Leave out the smaller cloud."
+
+  tq_exploratory_data_a_turn_vague_question_customers:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: scenario
+    f: "forming hypotheses"
+    q: "How do you turn a vague question, \"why are customers unhappy?\", into something that data can check?"
+    a: "Ask what makes them think so, and what they'd decide with the answer. Then make it concrete: unhappy = rating 1 or 2, or cancelling within 30 days. Possible reasons as checkable sentences: \"Customers whose delivery came late give lower ratings.\" Which data shows this? What would I expect to see if it's not true? Two or three such sentences, the most important first. If the data doesn't exist, say so at once and suggest asking people."
+    k: ["!Ask what's to be decided", "Define measurably", "Checkable sentences"]
+    h: ["What would disprove your sentence?"]
+    fu: ["What do you do if there's no data for it?"]
+    m: "Load all data and look for something."
+
+  tq_exploratory_data_a_look_data_set_too:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "first look at a dataset"
+    q: "How do you look at a data set that's too large for your computer?"
+    a: "Don't load it: calculate where it lies, with SQL in the database, and fetch only the results. For getting to know it, a random sample of 100,000 rows is nearly always enough; not the first ones, as these are the oldest. Rare things, such as fraud, have to be taken in more strongly on purpose. DuckDB or Polars read Parquet files larger than memory. Load only the needed columns. Then check the final numbers against the entire data."
+    k: ["!Calculate in the database", "Random sample, not the first rows", "DuckDB or Polars, needed columns"]
+    h: ["Why aren't the first 100,000 rows a good sample?"]
+    fu: ["How do you treat rare cases?"]
+    m: "Buy more memory."
+
+  tq_exploratory_data_a_sensor_data_exactly_values:
+    c: [exploratory_data_analysis]
+    d: hard
+    t: debugging
+    f: "missing and odd values"
+    q: "In sensor data, exactly the values of the hottest days are missing. What does this mean for the average temperature?"
+    a: "It comes out too low, as the failures depend on the value itself: the sensor gives up above 45 degrees, say. Filling with the mean or the neighbours makes it look complete and wrong. So say: \"the average of the measured hours; the hottest are missing.\" Look for a second source, such as a neighbouring station, and use it to estimate. The number of failures is itself a sign of heat. For the future, a sensor that stands it."
+    k: ["!Missing depends on the value", "Filling hides the distortion", "Second source, state it openly"]
+    h: ["How do you find out that it's the hot hours?"]
+    fu: ["What would interpolation do here?"]
+    m: "Average over the rest, that's fair."
+
+  tq_exploratory_data_a_exploring_find_customers_newsletters:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "forming hypotheses"
+    q: "In exploring, you find that customers from newsletters buy more. What do you do before telling anyone?"
+    a: "Try to break it: is it true in other months, in both countries, without the ten largest customers? Is there a simple explanation, such as that only existing customers get the newsletter? How many are there? Is the definition the same for both groups? Then phrase it carefully: \"newsletter customers buy 20% more; whether the newsletter is the reason, we don't know.\" Suggest a test: leave it out for a random part. Findings that survive this are rare and worth telling."
+    k: ["!Try to disprove it", "Look for a trivial explanation", "Careful wording, suggest a test"]
+    h: ["What's the trivial explanation here?"]
+    fu: ["How would the test look?"]
+    m: "Tell everyone at once, it's exciting."
+
+  tq_exploratory_data_a_histogram_show_table_mean:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: conceptual
+    f: "distributions and relationships"
+    q: "What does a histogram show that a table of mean and deviation doesn't?"
+    a: "The shape: one hill or two, a long tail, gaps, a limit, peaks at round numbers. Anscombe's four data sets have the same mean, deviation and correlation and look quite different. Two groups at 20 and 60 have a mean of 40 that nobody has. Play with the width of the bars: too wide hides, too narrow makes noise. For comparing several groups, density curves or box plots, though a box plot hides two hills."
+    k: ["!Shape, two hills, tails, limits", "Same key figures, different shapes", "Bar width matters"]
+    h: ["What does a box plot hide?"]
+    fu: ["How do you choose the number of bars?"]
+    m: "Nothing, the table is more exact."
+
+  tq_exploratory_data_a_after_loading_csv_file:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "first look at a dataset"
+    q: "After loading a CSV file, the postcodes have lost their zeros at the front and long numbers look like 1.23E+15. What happened?"
+    a: "The program took text for numbers. Postcodes, phone numbers and customer numbers aren't quantities, even though they consist of digits: nobody adds them up. So read them as text: dtype={\"plz\": str} in pandas, or in Excel by the import with the column type \"text\". Long numbers lose digits beyond the 15th in this way, which can't be brought back, so load the original anew. The same with dates: 03/04 may be March or April."
+    k: ["!Identifiers aren't quantities", "Read as text", "Lost digits: load anew"]
+    h: ["Which other columns need to be text?"]
+    fu: ["Why can't the lost digits be brought back?"]
+    m: "Format the column with more digits."
+
+  tq_exploratory_data_a_document_exploration_somebody_else:
+    c: [exploratory_data_analysis]
+    d: core
+    t: practical
+    f: "missing and odd values"
+    q: "How do you document an exploration so that somebody else can follow it in three months?"
+    a: "A notebook that runs from top to bottom without tricks, with headings in the form of statements: \"Late deliveries doubled in March\". At the top: question, source, date of the data, number of rows. Each filter with a reason and how many rows it took away. Assumptions and open questions collected in one place. Findings that came to nothing in one sentence, so nobody repeats them. At the end a short summary. Code that several people need goes out into functions."
+    k: ["!Runs from top to bottom", "Source, filters, assumptions", "Also what led to nothing"]
+    h: ["How many rows did each filter take away?"]
+    fu: ["What would you not find again yourself after three months?"]
+    m: "The code speaks for itself."
+
+  tq_exploratory_data_a_sources_give_different_birthday:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "missing and odd values"
+    q: "Two sources give a different birthday for the same customer. How do you proceed?"
+    a: "How often does it happen: in 0.1% or 20%? Is there a pattern: day and month swapped, one always 1 January, one year apart? Which source is nearer to the truth, such as an identity check rather than a web form? From this a rule: source A first, B only if A's missing. Keep both originals and mark the conflict. For the few important cases, ask. Tell the owner of the worse source. Not an average of two dates."
+    k: ["!Extent and pattern", "Rule by reliability", "Keep originals, mark conflicts"]
+    h: ["What pattern would swapped day and month give?"]
+    fu: ["When is it worth asking the customer?"]
+    m: "Take whichever is newer."
+
+  tq_exploratory_data_a_much_spend_exploring_before:
+    c: [exploratory_data_analysis]
+    d: core
+    t: tradeoff
+    f: "forming hypotheses"
+    q: "How much time do you spend on exploring before you deliver something?"
+    a: "As long as the next look could still change the decision. For a question by tomorrow: one hour for quality, two for the main question. I set a time limit and show something rough after a third of it, since the client often sees at once that I've misunderstood. For a model that runs for years, days are right. A sign for stopping: new charts confirm what I know. Leave room for writing it up, as an unexplained finding is worth nothing."
+    k: ["!As long as it can change the decision", "Time limit, show rough results early", "Keep time for writing up"]
+    h: ["What do you show after the first third?"]
+    fu: ["What tells you that you can stop?"]
+    m: "Until all columns have been looked at."
+
+  tq_exploratory_data_a_data_average_revenue_per:
+    c: [exploratory_data_analysis]
+    d: hard
+    t: debugging
+    f: "distributions and relationships"
+    q: "In your data, average revenue per customer falls in each segment, yet rises overall. How can that be?"
+    a: "The mix has changed: there are more customers in the high segment than before, and they pull up the total though each segment got worse. Example: small from 10 to 9, large from 100 to 90; share of large from 10 to 20%: from 19 to 25.2 in total. So always split a change into \"what happened within groups\" and \"how did the mix change\". For the decision, the fall within the groups is the real news."
+    k: ["!Change of mix", "Split into within and between", "The segment view matters here"]
+    h: ["How do you calculate the share of each effect?"]
+    fu: ["What would you tell the manager?"]
+    m: "A calculation mistake, it's impossible."
+
+  tq_exploratory_data_a_check_data_set_such:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: scenario
+    f: "first look at a dataset"
+    q: "What do you check about time in a data set, such as orders with a timestamp?"
+    a: "From when to when, and are there gaps? Orders per day as a line shows missing days, breaks and the unfinished last day. Which time zone, and is it the same everywhere? Is it the time of ordering or of loading: many rows at exactly 00:00 or 03:15 suggest the latter. Dates in the future? Weekly pattern sensible? Definition changed at some point? And leave out the present day, since it always looks like a collapse."
+    k: ["!Range and gaps, daily counts", "Time zone, event or loading time", "Leave out the unfinished day"]
+    h: ["What do 5,000 rows at exactly 03:15 mean?"]
+    fu: ["How does the unfinished day look in a chart?"]
+    m: "Time columns are right if they're in the right format."
+
+  tq_exploratory_data_a_compare_shops_larger_average:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "distributions and relationships"
+    q: "You compare two shops: one has a larger average basket. What else do you look at before deciding that it's the better one?"
+    a: "How many customers come: 200 at 30 is more than 50 at 60. Opening hours, size, place, what they sell. Distribution: is it a few large buyers? Period: was there a promotion? Costs, as revenue isn't profit. Compare similar things: the same products, the same month. Then ask what \"better\" means: more profit per square metre, or growth? An average answers only the question that somebody happened to put."
+    k: ["!Number of customers, distribution, period", "Costs and conditions", "What does \"better\" mean"]
+    h: ["What's the revenue of each in the example?"]
+    fu: ["Which figure would the owner use?"]
+    m: "The one with the larger basket is better."
+
+  tq_exploratory_data_a_exploration_notebook_takes_minutes:
+    c: [exploratory_data_analysis]
+    d: core
+    t: optimisation
+    f: "first look at a dataset"
+    q: "Your exploration notebook takes 15 minutes to run each time. How do you make working with it bearable?"
+    a: "Work on a sample of 1%, and only at the end on all of it. Save the cleaned table as Parquet, so that loading and cleaning run only once. Load only the needed columns, with suitable types: a text with ten different values as a category takes a tenth of the memory. Aggregate in the database. Replace loops over rows with column operations. Measure with %time which cell takes the longest; usually it's one or two."
+    k: ["!Sample, then everything", "Save the cleaned state as Parquet", "Aggregate in the database, no row loops"]
+    h: ["Which cell takes the longest?"]
+    fu: ["What must you check when going back from the sample?"]
+    m: "Let it run and drink coffee."
+
+  tq_exploratory_data_a_difference_between_exploring_data:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: conceptual
+    f: "forming hypotheses"
+    q: "What's the difference between exploring data and confirming something, and why keep them apart?"
+    a: "Exploring looks for ideas: one tries many things, and something will always stand out by chance. Confirming checks one idea fixed beforehand on data that didn't give rise to it. If I find a pattern and \"prove\" it with the same data, I've only described it twice. So keep a part of the data aside, or test on next month's. In the report mark both clearly: \"observed\" and \"tested\"."
+    k: ["!Many attempts find something", "Confirm on fresh data", "Label them"]
+    h: ["Which data could you keep aside?"]
+    fu: ["How would you word an \"observed\" finding?"]
+    m: "What's found in the data is proven by it."
+
+  tq_exploratory_data_a_number_active_users_fell:
+    c: [exploratory_data_analysis]
+    d: core
+    t: debugging
+    f: "forming hypotheses"
+    q: "The number of active users fell by 30% on 1 June. Before looking for reasons in behaviour, what do you check?"
+    a: "Whether the measurement changed: new app version without an event, changed definition, cookie banner introduced, bots filtered out, a broken job, a missing source. A sudden step on a round date nearly always comes from the technology; behaviour changes gradually. Compare with an independent figure: did orders or sign-ins fall too? By platform: if only Android fell, look at its release. Only when that's ruled out look at users."
+    k: ["!Sharp step: measurement first", "Compare with an independent figure", "By platform and version"]
+    h: ["What would a real change in behaviour look like?"]
+    fu: ["Which independent figure do you have?"]
+    m: "Users go on holiday in June."
+
+  tq_exploratory_data_a_outlier_shouldn_throw_out:
+    c: [exploratory_data_analysis]
+    d: intro
+    t: scenario
+    f: "distributions and relationships"
+    q: "What is an outlier, and why shouldn't you throw it out right away?"
+    a: "A value far from the rest. It might be a typing mistake (weight 700 kg), a different unit, a test, or the most important case of all: the fraud, the largest customer, the machine about to break. Whoever deletes without looking may delete the answer. So look at the single record, ask, and then decide: correct, leave out with a note, or look at it separately. And show the result with and without it."
+    k: ["!Mistake or the most interesting case", "Look at the record", "Report with and without"]
+    h: ["What could 700 kg have been?"]
+    fu: ["When is the outlier the thing you're looking for?"]
+    m: "Outliers are errors."
+
+  tq_exploratory_data_a_before_merger_find_out:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "first look at a dataset"
+    q: "Before a merger, you're to find out how many customers two companies have in common. How do you begin?"
+    a: "What do both have: mail address, phone, name, address? Bring each into the same form: small letters, no spaces, numbers with country code. First exact matches by mail and phone. Then similar names with the same postcode, with a score, and check a sample by hand to see how often it's right. Give the result as a range: \"at least 12,000, probably 14,000\". Clear up beforehand if the data may be compared at all; hashed values are often used for this."
+    k: ["!Normalise, match exactly, then similar", "Check a sample", "Range, and permission first"]
+    h: ["What errors arise with the same name and postcode?"]
+    fu: ["Why give a range?"]
+    m: "Compare the names in Excel."
+
+  tq_exploratory_data_a_should_duplicate_rows_decide:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: scenario
+    f: "missing and odd values"
+    q: "What should you do about duplicate rows, and how do you decide whether they really are duplicates?"
+    a: "Equal in all columns, including time and number: probably loaded twice. Equal apart from the loading time: also. Two orders for the same product by the same customer on one day can be real. So first define by the business: what makes one order unique? Count how many there are, and since when. Remove by the key, keep the newest, note the number. And find the cause, for example a job that ran twice, or tomorrow they're there again."
+    k: ["!Define uniqueness by the business", "Count, keep the newest", "Remove the cause"]
+    h: ["What would tell you that a job ran twice?"]
+    fu: ["Which two equal rows might be real?"]
+    m: "drop_duplicates() and done."
+
+  tq_exploratory_data_a_company_wants_know_new:
+    c: [exploratory_data_analysis]
+    d: hard
+    t: scenario
+    f: "forming hypotheses"
+    q: "A company wants to know if its new office rule harms work. You've got only the calendar and ticket data. How do you form hypotheses?"
+    a: "What would we see if it does harm: longer time for tickets, more meetings, work shifted to the evening? And if it doesn't? Compare teams that began earlier with those that began later, before and after. Name what the data can't show: mood, quality, people who are looking for another job. Consider seasonal effects. Suggest a short survey in addition. Respect privacy: evaluate by team, not by person, and settle this with the works council or HR beforehand."
+    k: ["!What would we see if it's true, and if not", "Compare early and late teams", "Limits and privacy"]
+    h: ["What can't ticket data show?"]
+    fu: ["Why evaluate only by team?"]
+    m: "Count the emails per person."
+
+  tq_exploratory_data_a_check_quickly_whether_new:
+    c: [exploratory_data_analysis]
+    d: core
+    t: practical
+    f: "distributions and relationships"
+    q: "How would you check quickly whether a new data source can be trusted?"
+    a: "Compare a total with a known figure: revenue in March against the accounts. Take ten cases at random and look them up in the source system. Rules that must hold: no negative ages, delivery after order, shares add up to 100. How complete is it by day? How old is the newest entry? Who's responsible and what happens if it fails? If the total is off by 2%, find out why before going on: often it's returns or tax."
+    k: ["!Compare with a known total", "Look up ten cases", "Rules, completeness, age"]
+    h: ["What do you do if it's 2% off?"]
+    fu: ["Which rule must always hold in your data?"]
+    m: "If it loads without errors, it's right."
+
+  tq_exploratory_data_a_handle_exploration_contradicts_boss:
+    c: [exploratory_data_analysis]
+    d: core
+    t: behavioural
+    f: "forming hypotheses"
+    q: "Tell me about how you'd handle it when your exploration contradicts what the boss firmly believes."
+    a: "Check twice first, as a wrong contradiction costs trust. Then show it step by step, beginning with what we agree on: the same total, the same source. Then the one chart in which it can be seen. Ask what they've seen that leads to their belief: perhaps they know of a special case that my data doesn't contain. Say how sure I am, and suggest a small test. It isn't about being right but about a better decision."
+    k: ["!Check twice", "Start from common ground, one chart", "Ask for their reason, suggest a test"]
+    h: ["What could the boss know that the data doesn't show?"]
+    fu: ["What do you do if they don't change their mind?"]
+    m: "Leave out the finding."
+
+  tq_sql_for_analytics_want_customers_more_orders:
+    c: [sql_for_analytics]
+    d: intro
+    t: conceptual
+    f: "window functions"
+    q: "You want customers with more than 5 orders in 2026. Which condition goes into WHERE and which into HAVING, and why?"
+    a: "WHERE filters rows before grouping, HAVING filters groups afterwards. \"Customers with more than 5 orders in 2026\": WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01', GROUP BY customer_id, HAVING COUNT(*) > 5. A condition on a sum can't be in WHERE, as the sum doesn't exist yet. A condition on plain rows in HAVING often works but makes the database group everything first, so it's slower."
+    k: ["!WHERE: rows before", "HAVING: groups after", "Filter as early as possible"]
+    h: ["Can COUNT(*) be in WHERE?"]
+    fu: ["In which order does the database work through the clauses?"]
+    m: "HAVING is the newer form of WHERE."
+
+  tq_sql_for_analytics_row_number_rank_dense:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "window functions"
+    q: "What do ROW_NUMBER, RANK and DENSE_RANK give for the values 100, 90, 90, 80?"
+    a: "ROW_NUMBER: 1, 2, 3, 4, with the order of the two 90s left to chance. RANK: 1, 2, 2, 4, as in sports with a gap. DENSE_RANK: 1, 2, 2, 3, without a gap. For \"exactly one row per customer\" ROW_NUMBER, with a second sort column so that the result's always the same. For \"the three highest prices\" DENSE_RANK. The mistake is using RANK = 1 and expecting only one row."
+    k: ["!1234, 1224, 1223", "One row per group: ROW_NUMBER", "Extra sort column for ties"]
+    h: ["Which one gives the third highest salary?"]
+    fu: ["Why does the order need a second column?"]
+    m: "All three give the same."
+
+  tq_sql_for_analytics_lag_calculate_growth_month:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "window functions"
+    q: "What does LAG do? Use it to calculate growth from month to month."
+    a: "LAG(value) OVER (ORDER BY month) fetches the value of the previous row. Growth: value / LAG(value) OVER (ORDER BY month) - 1. The first month has no previous one, so NULL. If a month is missing from the data, LAG takes the one before that and compares January with March, so first complete the calendar. By region: PARTITION BY region. NULLIF(LAG(...), 0) prevents dividing by zero. In whole numbers multiply by 1.0 first."
+    k: ["!Value of the previous row", "Missing months distort", "NULL first, zero, whole numbers"]
+    h: ["What happens if February is missing?"]
+    fu: ["How do you get it separately for each region?"]
+    m: "LAG delays the query."
+
+  tq_sql_for_analytics_calculate_product_share_total:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "window functions"
+    q: "How do you calculate each product's share of total sales in one query?"
+    a: "SUM(sales) / SUM(SUM(sales)) OVER () with GROUP BY product: the inner one is the product's sum, the outer the sum over all groups. Per category: OVER (PARTITION BY category). As numbers with decimals, so multiply by 1.0 or 100.0, or whole-number division gives 0. Running share for \"which products make up 80%\": SUM(...) OVER (ORDER BY sales DESC) divided by the total. Without windows one needs a second query for the total."
+    k: ["!Sum over sums with OVER ()", "PARTITION BY for category shares", "Avoid integer division"]
+    h: ["What does SUM(SUM(x)) OVER () mean?"]
+    fu: ["How do you find the products that make up 80%?"]
+    m: "Calculate it in Excel afterwards."
+
+  tq_sql_for_analytics_last_value_price_partition:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "window functions"
+    q: "LAST_VALUE(price) OVER (PARTITION BY product ORDER BY day) returns the current row's price and not the last one. Why?"
+    a: "With ORDER BY, the window by default runs only from the beginning to the current row, so the \"last\" one is the current. Either give the frame: ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING, or simpler FIRST_VALUE with ORDER BY day DESC. The same default makes SUM with ORDER BY a running sum, which surprises many. With equal days, RANGE counts all equal ones at once, ROWS each by itself."
+    k: ["!Default window ends at the current row", "Give the frame or use FIRST_VALUE DESC", "ROWS against RANGE"]
+    h: ["What does SUM(x) OVER (PARTITION BY p) without ORDER BY give?"]
+    fu: ["What's the difference between ROWS and RANGE with equal days?"]
+    m: "LAST_VALUE is faulty in all databases."
+
+  tq_sql_for_analytics_calculate_day_moving_average:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "window functions"
+    q: "How do you calculate a 7-day moving average in SQL?"
+    a: "First one row per day, with missing days filled in as 0. Then AVG(orders) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). ROWS counts rows and not days, so gaps would make the window longer than a week. The first six days have fewer values, so leave them out or mark them. It evens out the weekly pattern, since each weekday occurs exactly once in it, and shows the trend with a delay of about three days."
+    k: ["!One row per day, gaps filled", "ROWS BETWEEN 6 PRECEDING", "First six days incomplete"]
+    h: ["Why 7 and not 5 days?"]
+    fu: ["What does a missing day do with ROWS?"]
+    m: "AVG(orders) with GROUP BY week."
+
+  tq_sql_for_analytics_recursive_cte_analytics:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "CTEs"
+    q: "What's a recursive CTE, and what do you use one for in analytics?"
+    a: "A CTE that refers to itself: a start and a step that's repeated until nothing new comes. Uses: a list of all days between two dates, where there's no generate_series; a hierarchy, such as all employees under a manager at any depth; parts lists. Give a limit, for example level < 20, as a circle in the data runs for ever. For large hierarchies, a prepared table of paths is quicker."
+    k: ["!Start plus repeated step", "Calendars and hierarchies", "Limit against circles"]
+    h: ["What happens if an employee is their own manager's manager?"]
+    fu: ["How do you make a list of the days of 2026?"]
+    m: "A CTE that's executed twice."
+
+  tq_sql_for_analytics_query_lines_long_make:
+    c: [sql_for_analytics]
+    d: easy
+    t: scenario
+    f: "CTEs"
+    q: "When a query is 200 lines long, how do you make it readable?"
+    a: "One CTE per step, with names that say what's in it: paid_orders, orders_per_customer, final. Each does one thing. Then I can look at each step by itself with SELECT * FROM step. Filter and pick columns at the top. No SELECT *. A comment for each odd rule: \"test accounts begin with 9\". If a part is used in several queries, a view or a model in dbt with tests. Formatted automatically, so that nobody argues about commas."
+    k: ["!One step per CTE, telling names", "Check each step", "Shared parts into a view or model"]
+    h: ["How do you look for a mistake in step three?"]
+    fu: ["When would you turn a step into a view?"]
+    m: "Write it on one line, then it's shorter."
+
+  tq_sql_for_analytics_retention_table_shows_most:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "cohorts and funnels in SQL"
+    q: "Your retention table shows 0% for the most recent cohort in month 2. What's wrong?"
+    a: "That month hasn't happened yet for them. Those who came in December can't be measured in February if it's January. So show only cells whose period is complete, and leave the others empty and not 0, or averages over the cohorts get dragged down. The same for the present month: it's only half over. In SQL: a condition that the start plus n months lies before today. Another trap: month 1 as a calendar month or as days 30 to 59."
+    k: ["!Period hasn't passed yet", "Empty, not zero", "Define month: calendar or days"]
+    h: ["What does it do to the average across cohorts?"]
+    fu: ["What's the difference between calendar month and 30 days?"]
+    m: "The new customers are of worse quality."
+
+  tq_sql_for_analytics_count_users_who_visited:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "cohorts and funnels in SQL"
+    q: "How do you count users who visited, signed up and paid, as a funnel in SQL?"
+    a: "Per user, the earliest time of each step: MIN(CASE WHEN event = 'visit' THEN ts END) and so on, with GROUP BY user_id. Then count: all with a visit; those whose sign-up lies after the visit; those whose payment lies after the sign-up. Decide: must the order be kept, within which time, and per user or per session? If one only counts COUNT(DISTINCT user_id) per event, people who paid without a recorded visit make the share go over 100%."
+    k: ["!Earliest time per step and user", "Check order and period", "Per user or session"]
+    h: ["What does a share of over 100% tell you?"]
+    fu: ["How do you add \"within 7 days\"?"]
+    m: "Count the rows of each event."
+
+  tq_sql_for_analytics_report_yesterday_lacks_sales:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "dates and time zones"
+    q: "Your report for \"yesterday\" lacks sales from the late evening. The timestamps are stored in UTC. What do you do?"
+    a: "In India, 23:00 is 17:30 UTC, that would still fit; but 00:30 to 05:30 local time is the day before in UTC. So the day in UTC runs from 5:30 to 5:30. Convert first, then cut off the date: (ts AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kolkata')::date in PostgreSQL. For shops in several countries: settle whose day counts. Filter on the raw column with calculated limits, so that the index helps. Countries with summer time have days of 23 and 25 hours."
+    k: ["!Convert first, then the date", "Settle whose day counts", "Limits on the raw column"]
+    h: ["At what time in UTC does 1 March begin in India?"]
+    fu: ["What about days in countries with summer time?"]
+    m: "Add one day."
+
+  tq_sql_for_analytics_between_risky_timestamps:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "dates and time zones"
+    q: "Why's BETWEEN '2026-03-01' AND '2026-03-31' risky for timestamps?"
+    a: "The upper limit means 31 March 00:00:00, so nearly the entire last day is missing. Better half open: ts >= '2026-03-01' AND ts < '2026-04-01'. That works for dates and times, for months of any length, and neighbouring periods neither overlap nor leave a gap. And no function around the column, such as MONTH(ts) = 3: it'd take March of all years and can't use an index."
+    k: ["!Last day nearly missing", "Half-open: >= and <", "No function around the column"]
+    h: ["How many hours are missing in the wrong version?"]
+    fu: ["What does MONTH(ts) = 3 also include?"]
+    m: "BETWEEN excludes both limits."
+
+  tq_sql_for_analytics_select_count_count_phone:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "window functions"
+    q: "SELECT COUNT(*), COUNT(phone), COUNT(DISTINCT phone) gives 100, 80, 75. What does this tell you?"
+    a: "100 rows; 80 have a phone number, as COUNT(column) leaves out NULL; among these there are 75 different ones, so five are repeated, such as families or double entries. AVG also ignores NULL: the average rating is over those who rated and not over all. If missing is to count as 0, COALESCE(x, 0), but that's a decision about content. NULL = NULL isn't true either, so rows without a number don't join."
+    k: ["!NULL isn't counted", "80 filled, 75 different", "Same with AVG and joins"]
+    h: ["What would AVG do with 20 missing ratings?"]
+    fu: ["How do you find the repeated numbers?"]
+    m: "The database has lost 20 rows."
+
+  tq_sql_for_analytics_find_customers_who_bought:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "CTEs"
+    q: "How do you find customers who bought in January but not in February?"
+    a: "SELECT customer_id FROM january j WHERE NOT EXISTS (SELECT 1 FROM february f WHERE f.customer_id = j.customer_id). Or LEFT JOIN and WHERE f.customer_id IS NULL. Or EXCEPT. Not NOT IN with a subquery that can contain NULL: then nothing at all comes back, as a comparison with NULL is unknown. A condition on February belongs into the ON part of the LEFT JOIN, or it turns into an inner join without your noticing."
+    k: ["!NOT EXISTS or LEFT JOIN with IS NULL", "NOT IN fails with NULL", "Condition into ON"]
+    h: ["What does NOT IN return if the list contains a NULL?"]
+    fu: ["Where does the February condition go in the LEFT JOIN?"]
+    m: "JOIN with <>."
+
+  tq_sql_for_analytics_left_join_customers_orders:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "CTEs"
+    q: "A LEFT JOIN from customers to orders with WHERE orders.status = 'paid' loses customers without orders. Why?"
+    a: "For them, orders.status is NULL, and NULL = 'paid' isn't true, so WHERE throws them out: it's become an inner join. The condition belongs to the joining: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'. Then customers without paid orders remain, with NULL. Count with COUNT(o.id), not COUNT(*), or they get 1 instead of 0. A quick check: compare the number of customers before and after the join."
+    k: ["!WHERE removes the NULL rows", "Condition into ON", "COUNT(o.id) gives 0"]
+    h: ["What does COUNT(*) give for a customer without orders?"]
+    fu: ["How do you check that nobody's been lost?"]
+    m: "LEFT JOIN only works with one condition."
+
+  tq_sql_for_analytics_turn_rows_columns_sql:
+    c: [sql_for_analytics]
+    d: easy
+    t: scenario
+    f: "window functions"
+    q: "How do you turn rows into columns in SQL, for example sales per region with one column per quarter?"
+    a: "SUM(CASE WHEN quarter = 1 THEN amount ELSE 0 END) AS q1, and the same for the others, with GROUP BY region. It works in every database; some have PIVOT or FILTER (WHERE ...). The columns must be known when writing. If they change, such as one per month, leave the data long and let the report tool do the turning. For calculating further, the long form is nearly always better."
+    k: ["!SUM(CASE WHEN ...) per column", "Columns fixed when writing", "Long form for further work"]
+    h: ["What happens without ELSE 0?"]
+    fu: ["Where would you rather do the pivoting?"]
+    m: "Swap GROUP BY and ORDER BY."
+
+  tq_sql_for_analytics_need_number_active_users:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "dates and time zones"
+    q: "You need the number of active users for each day, where active means \"did something in the last 7 days\". How do you write this?"
+    a: "A calendar of days, joined with the events: ON e.day BETWEEN c.day - 6 AND c.day, then COUNT(DISTINCT user_id) by c.day. COUNT(DISTINCT) isn't permitted as a window function in most databases, so this detour. It blows up the rows by seven, so first reduce to one row per user and day. For large amounts, store the result daily or use an estimate such as HyperLogLog, which can be joined together. Daily numbers can't be added up, as the same user counts several times."
+    k: ["!Calendar joined with a 7-day range", "First one row per user and day", "Daily values can't be added"]
+    h: ["Why can't you add up seven daily numbers?"]
+    fu: ["What does HyperLogLog give you?"]
+    m: "AVG of the daily users over 7 days."
+
+  tq_sql_for_analytics_cohort_query_says_users:
+    c: [sql_for_analytics]
+    d: hard
+    t: debugging
+    f: "cohorts and funnels in SQL"
+    q: "Your cohort query says 105% of users came back in week 1. How is this possible?"
+    a: "Numerator and denominator count different things. Perhaps users by sign-up in the denominator and all active ones in the numerator, including those who signed up earlier; or someone counted twice since they're active on several days and COUNT without DISTINCT; or two accounts per person; or the join with a table that has several rows per user. Take one cohort, write out the lists of both, and look at who's in the numerator but not in the denominator."
+    k: ["!Different populations", "DISTINCT missing or join multiplies", "List who's only in the numerator"]
+    h: ["How do you find these users in SQL?"]
+    fu: ["Which join might have multiplied the rows?"]
+    m: "Growth, that's good news."
+
+  tq_sql_for_analytics_marketing_asks_average_sign:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "cohorts and funnels in SQL"
+    q: "Marketing asks for \"the average time from sign-up to first purchase\". Which traps do you think of?"
+    a: "Many never buy: the average over the buyers alone is prettier than the truth. Recent sign-ups haven't had time yet, so take only those with at least 90 days behind them. The distribution is skewed, so median instead of mean. First purchase = MIN(order date), and it could lie before the sign-up for guests who registered later. Say: \"Of those who signed up in spring, 30% bought within 90 days, half of them within 4 days.\""
+    k: ["!Those who never buy", "Give all the same observation time", "Median, orders before sign-up"]
+    h: ["What does the average over buyers alone hide?"]
+    fu: ["How do you deal with negative times?"]
+    m: "AVG(purchase - signup) and done."
+
+  tq_sql_for_analytics_cte_subquery_view_temporary:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "CTEs"
+    q: "CTE, subquery, view or temporary table: what's the difference for an analyst?"
+    a: "Subquery: nested, for one place. CTE: named, readable, only for this query. View: stored query, always fresh, for all, calculated on each access. Temporary table: result stored for this session, useful if a dear step is used many times, and it can have an index. A materialised view stores the result for all and has to be refreshed. I begin with CTEs and change when it gets slow or when others need the same."
+    k: ["!Scope and storing differ", "CTE for readability", "Temporary or materialised for dear steps"]
+    h: ["Which one do you take if others need the same logic?"]
+    fu: ["When does a temporary table make it faster?"]
+    m: "A view stores the data twice."
+
+  tq_sql_for_analytics_report_query_million_rows:
+    c: [sql_for_analytics]
+    d: core
+    t: optimisation
+    f: "window functions"
+    q: "A report query on 500 million rows takes 10 minutes. What do you do as an analyst without administrator rights?"
+    a: "Look at the plan: is everything read? Filter by the column that the table's partitioned by, and without a function around it. Fetch only needed columns, as in column stores each costs. Aggregate first, then join. DISTINCT and ORDER BY only at the end, if needed at all. Build on an existing daily summary instead of raw events. Test on one day. If it's needed daily, ask for a prepared table instead of having it run for everybody each time."
+    k: ["!Use the partition filter", "Few columns, aggregate before joining", "Prepared daily table"]
+    h: ["How do you see how much is being read?"]
+    fu: ["Which column is your table partitioned by?"]
+    m: "Add LIMIT 100, then it's quick."
+
+  tq_sql_for_analytics_find_gaps_series_example:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "window functions"
+    q: "How do you find gaps in a series, for example days on which a machine sent nothing?"
+    a: "Per machine: LEAD(day) OVER (PARTITION BY machine ORDER BY day) gives the next day with data; where next - day > 1, there's a gap, from day + 1 to next - 1. A second way: a calendar with LEFT JOIN and IS NULL, which also shows missing days at the end. The first doesn't see it if a machine has been silent up to today, as there's no next row. So combine it with \"last message older than 1 day\"."
+    k: ["!LEAD and difference", "Calendar with LEFT JOIN", "Silence at the end needs its own check"]
+    h: ["What does LEAD give in the last row?"]
+    fu: ["How do you find machines that never sent anything?"]
+    m: "Compare COUNT(*) with 365."
+
+  tq_sql_for_analytics_group_events_sessions_new:
+    c: [sql_for_analytics]
+    d: hard
+    t: scenario
+    f: "window functions"
+    q: "How do you group events into sessions if a new one begins after 30 minutes of inactivity?"
+    a: "Three steps. LAG(ts) per user gives the previous event. A flag: 1 if the distance is over 30 minutes or there's none before, else 0. The running sum of the flag, SUM(flag) OVER (PARTITION BY user_id ORDER BY ts), is the session's number. Then group by user and number: beginning, end, count. This pattern, \"gaps and islands\", helps in many places: runs of days, unbroken subscriptions. Think of equal timestamps, so sort by a second column too."
+    k: ["!LAG, flag, running sum", "Group by user and number", "Same pattern for streaks"]
+    h: ["How would you find the longest streak of days?"]
+    fu: ["What happens at midnight?"]
+    m: "GROUP BY user_id and hour."
+
+  tq_sql_for_analytics_should_avoid_storing_dates:
+    c: [sql_for_analytics]
+    d: easy
+    t: scenario
+    f: "dates and time zones"
+    q: "Why should you avoid storing dates as text, such as '3/4/26'?"
+    a: "Nobody knows whether it's 3 April or 4 March. It sorts wrongly: '10/1' comes before '2/1'. Calculating with it, differences and months, doesn't work. Impossible days, such as 31 February, get in. So a real date type, and for exchanging the ISO form 2026-04-03, which sorts properly even as text. When cleaning old data, find out the origin of each part, and check for values over 12 in the first place, which give the order away."
+    k: ["!Ambiguous, sorts wrongly", "Date type, ISO for exchange", "Values over 12 reveal the order"]
+    h: ["How do you find out which order a file uses?"]
+    fu: ["What does ISO sorting have to offer?"]
+    m: "Text is safer, as nothing's changed."
+
+  tq_sql_for_analytics_check_new_version_query:
+    c: [sql_for_analytics]
+    d: core
+    t: practical
+    f: "cohorts and funnels in SQL"
+    q: "How do you check that a new version of a query gives the same as the old one?"
+    a: "Not only the total. Number of rows, sums per column, by month and region. Then both against each other: old EXCEPT new, and new EXCEPT old, both should be empty. If there are differences, look at five of them and explain each: a correction or a new mistake? Test special cases: customers without orders, returns, month ends. In dbt there's audit_helper for this. Only when each difference is explained is the old one switched off."
+    k: ["!Compare by groups", "EXCEPT in both directions", "Explain each difference"]
+    h: ["Why in both directions?"]
+    fu: ["What does an equal total not prove?"]
+    m: "If the total fits, it's fine."
+
+  tq_sql_for_analytics_dashboard_counts_new_customers:
+    c: [sql_for_analytics]
+    d: core
+    t: debugging
+    f: "dates and time zones"
+    q: "A dashboard counts \"new customers per month\", and past months change afterwards. How can this be, and is it bad?"
+    a: "Late data arrives, accounts are merged or deleted, returns change the status, or the definition refers to the present state, such as \"customers with status active today\". For a monthly report that's unpleasant: what was presented no longer fits. So decide: freeze the figure on a fixed day (snapshot), or accept changes and say \"as of\". Definitions by events, such as \"first payment\", are more stable than by a state that changes."
+    k: ["!Late data, merging, state-based definition", "Freeze or label with the date", "Define by events"]
+    h: ["Which definition would you choose for new customers?"]
+    fu: ["How do you show the difference to the presented figure?"]
+    m: "The database is unreliable."
+
+  tq_sql_for_analytics_better_calculation_sql_python:
+    c: [sql_for_analytics]
+    d: hard
+    t: tradeoff
+    f: "CTEs"
+    q: "When is it better to do a calculation in SQL and when in Python?"
+    a: "SQL for filtering, joining and summing: the data stays where it is, and the database is made for it, also with billions of rows. Python for statistics, models, charts, odd formats, and calling services. Fetching 50 million rows to sum them in pandas is the classic mistake. The other way round, a 300-line SQL for a regression is torture. The border: down to a manageable table in SQL, from then on Python. What others need daily belongs in the database."
+    k: ["!SQL: filter, join, sum", "Python: statistics, models, charts", "Hand over a small table"]
+    h: ["How many rows would you fetch at most?"]
+    fu: ["Where does a metric's definition belong?"]
+    m: "Python for everything, it's more flexible."
+
+  tq_sql_for_analytics_filter_clause_count_case:
+    c: [sql_for_analytics]
+    d: easy
+    t: scenario
+    f: "window functions"
+    q: "What does a FILTER clause or COUNT with CASE give you, and why's it nicer than several queries?"
+    a: "COUNT(*) FILTER (WHERE status = 'paid') AS paid, COUNT(*) FILTER (WHERE status = 'open') AS open: several figures in one pass and one row, from the same data at the same moment. With separate queries the table is read three times, and new rows may arrive in between, so the sums don't fit. Where FILTER doesn't exist: COUNT(CASE WHEN status = 'paid' THEN 1 END), without ELSE 0, as COUNT also counts zeros."
+    k: ["!Several figures in one pass", "Consistent", "CASE without ELSE 0 for COUNT"]
+    h: ["What does COUNT(CASE WHEN x THEN 1 ELSE 0 END) give?"]
+    fu: ["How do you calculate the share of paid ones from it?"]
+    m: "It makes the query faster by leaving out rows."
+
+  tq_sql_for_analytics_table_several_rows_per:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "CTEs"
+    q: "A table has several rows per customer, one for each change of address. How do you get the address valid on a given day?"
+    a: "If there are valid_from and valid_to: WHERE valid_from <= day AND (valid_to > day OR valid_to IS NULL). If there's only the time of change: rows with changed_at <= day, and of these the newest per customer by ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY changed_at DESC) = 1. Joined with orders, the order's day is used, so that old sales stay in the old region. Check that the periods don't overlap, or orders double."
+    k: ["!Valid from and to", "Or the newest before the day", "Overlaps double rows"]
+    h: ["Why do you need the old address for old orders?"]
+    fu: ["How do you find overlapping periods?"]
+    m: "Always take the newest address."
+
+  tq_data_visualisation_bar_chart_line_chart:
+    c: [data_visualisation]
+    d: intro
+    t: conceptual
+    f: "choosing a chart"
+    q: "Bar chart, line chart, scatter plot, histogram: when do you use which?"
+    a: "Bars to compare categories: sales by region. A line for a course over time. A scatter plot for the relation of two numbers. A histogram for how one number is distributed. So first ask what one should see: comparison, course, relation, distribution. If it's only two numbers, a sentence is better than a chart. Bars sorted by size, unless there's a natural order such as age groups."
+    k: ["!Comparison, course, relation, distribution", "Two numbers: a sentence", "Sort bars"]
+    h: ["Which one for customers by age?"]
+    fu: ["What's wrong with a line between regions?"]
+    m: "The one that looks nicest."
+
+  tq_data_visualisation_many_people_advise_against:
+    c: [data_visualisation]
+    d: easy
+    t: conceptual
+    f: "choosing a chart"
+    q: "Why do many people advise against pie charts, and when are they all right?"
+    a: "We compare lengths well and angles badly: whether 23 or 26% is larger can hardly be seen. With seven slices, colours and a legend, it becomes a puzzle. Sorted bars show it at a glance. All right for two or three parts of a whole, if the message is rough: \"about three quarters\". Two pies side by side for two years are nearly always wrong, as nobody can compare them. 3D makes it still worse, as the front slice looks larger."
+    k: ["!Angles are hard to compare", "Bars instead", "Fine for two or three parts"]
+    h: ["How would you show the change of shares between two years?"]
+    fu: ["What does 3D do to the slices?"]
+    m: "Pie charts are always wrong."
+
+  tq_data_visualisation_line_chart_axis_goes:
+    c: [data_visualisation]
+    d: core
+    t: debugging
+    f: "honest axes and scales"
+    q: "A line chart's axis goes from 98 to 102, and the curve looks like a crash. Is this dishonest?"
+    a: "With lines, a cut axis is permitted, since the slope carries the message, and small changes can matter, as with body temperature. But it has to be clear: label the axis and state the change in words: \"minus 2%\". It's dishonest if it suggests drama where there's none. With bars, the axis must begin at 0, as the length is the message. Test: does somebody who looks briefly get the right idea?"
+    k: ["!Lines may be cut, bars not", "Label and state the size", "What impression remains after a glance"]
+    h: ["How would you show the same data without drama?"]
+    fu: ["Why's it different with bars?"]
+    m: "Each axis must begin at zero."
+
+  tq_data_visualisation_show_development_products_three:
+    c: [data_visualisation]
+    d: core
+    t: scenario
+    f: "choosing a chart"
+    q: "How do you show the development of 12 products over three years without a tangle of lines?"
+    a: "Emphasise one or two in colour and leave the rest grey as background, if there's a message about these. Or 12 small charts with the same axis side by side (small multiples), so that each can be read and all compared. Labels directly at the lines rather than a legend. If it's about change, an index: all begin at 100. Or a table with small lines. 12 colours in one picture can't be told apart by anybody."
+    k: ["!Highlight a few, grey the rest", "Small multiples with the same axis", "Label directly"]
+    h: ["When do you choose an index?"]
+    fu: ["Why must the axes of the small charts be equal?"]
+    m: "12 colours with a large legend."
+
+  tq_data_visualisation_show_uncertainty_chart_people:
+    c: [data_visualisation]
+    d: easy
+    t: scenario
+    f: "showing uncertainty"
+    q: "How do you show uncertainty in a chart so that people see it?"
+    a: "Error bars or a band around the line, saying what they mean: 95% interval or standard deviation, as these differ by a lot. For forecasts, a fan that gets wider. For lay people, 20 dots for 20 possible outcomes are understood better than a curve. Fading instead of hard edges. If the number of cases is small, write it with the bar: n = 11. A chart without any of this claims a certainty that isn't there."
+    k: ["!Bands and bars with their meaning", "Fan for forecasts, dots for lay people", "Show the number of cases"]
+    h: ["What does an error bar without an explanation tell you?"]
+    fu: ["How would you show a forecast's uncertainty to a manager?"]
+    m: "Leave it out, it only confuses."
+
+  tq_data_visualisation_bar_chart_error_bars:
+    c: [data_visualisation]
+    d: core
+    t: debugging
+    f: "showing uncertainty"
+    q: "A bar chart with error bars shows two groups with overlapping bars. What do you need to know before interpreting it?"
+    a: "What the bars mean: standard deviation shows how widely single values scatter; the standard error or a 95% interval show how certain the mean is. With 100 values, the standard error is a tenth of the deviation. And how many cases. Overlapping deviations say nothing about whether the means differ. Overlapping 95% intervals may still hide a significant difference. So ask, or look at the text under the picture; if it's missing, the chart is worthless."
+    k: ["!Deviation, standard error or interval", "Number of cases", "Overlap isn't a test"]
+    h: ["How much smaller is the standard error with 100 values?"]
+    fu: ["What should be written under every such chart?"]
+    m: "Overlapping means that they're equal."
+
+  tq_data_visualisation_present_same_numbers_engineers:
+    c: [data_visualisation]
+    d: core
+    t: scenario
+    f: "a chart for an audience"
+    q: "You present the same numbers to engineers and to the board. What changes?"
+    a: "Board: one message as the heading, one chart, the consequence: \"Returns cost us 4 million; half come from one product.\" Engineers: how it was measured, distribution, exceptions, by component, and access to the data. Both get the same truth and the same numbers, or it comes back to bite you. Details for the board go in the appendix, for questions. Ask beforehand what they have to decide. Test the slide on someone from outside for ten seconds."
+    k: ["!Board: message and consequence", "Engineers: method and details", "Same numbers for both"]
+    h: ["What must the board decide?"]
+    fu: ["Which question will certainly come?"]
+    m: "The same slides, that's fairer."
+
+  tq_data_visualisation_makes_good_chart_title:
+    c: [data_visualisation]
+    d: easy
+    t: conceptual
+    f: "a chart for an audience"
+    q: "What makes a good chart title?"
+    a: "It says what one should see: \"Returns doubled since March\" and not \"Returns by month\". So the reader knows what to look for, and those who only skim take the message with them. Beneath it, small, what's shown exactly: unit, period, source. If I can't think of a sentence, the chart probably has no message and can go. For a dashboard that changes, a neutral title is right, as the message may be wrong tomorrow."
+    k: ["!States the message", "Unit, period, source beneath", "Neutral for dashboards"]
+    h: ["How would you retitle \"Sales by region\"?"]
+    fu: ["When is a neutral title better?"]
+    m: "As short as possible: \"Chart 1\"."
+
+  tq_data_visualisation_choose_colours_chart_colour:
+    c: [data_visualisation]
+    d: core
+    t: scenario
+    f: "choosing a chart"
+    q: "How do you choose colours for a chart, so that colour-blind people can read it too?"
+    a: "About 1 in 12 men can hardly tell red from green. So don't distinguish by colour alone: labels, line styles, light and dark. Blue and orange work for nearly everyone. For quantities, one colour from light to dark; for deviations from a middle, two colours with a neutral middle; for categories at most six or seven. The same colour for the same thing on all pages. Check with a simulator and in greyscale. Grey for everything that's only background."
+    k: ["!Not by colour alone, blue and orange", "One colour light to dark for amounts", "Few categories, consistent"]
+    h: ["What happens to your chart when printed in black and white?"]
+    fu: ["What's grey good for?"]
+    m: "Red for bad and green for good, everybody understands that."
+
+  tq_data_visualisation_chart_uses_axes_sales:
+    c: [data_visualisation]
+    d: core
+    t: debugging
+    f: "honest axes and scales"
+    q: "A chart uses two y axes, sales on the left and temperature on the right, and the curves run nicely in parallel. What do you object to?"
+    a: "Where the curves meet depends only on how the axes were chosen; one can make any two lines fit. The reader sees a connection that may not be there. Better two charts one above the other with the same time axis, or both as an index from 100. If the relation is what matters, a scatter plot of temperature against sales. Two axes at most when it's the same quantity in two units, such as Celsius and Fahrenheit."
+    k: ["!Axes chosen freely create the impression", "Two charts or a scatter plot", "Fine for units of the same quantity"]
+    h: ["How do you show whether temperature has an influence?"]
+    fu: ["What happens if you change the right axis?"]
+    m: "Two axes save space, so they're good."
+
+  tq_data_visualisation_wrong_showing_size_circles:
+    c: [data_visualisation]
+    d: easy
+    t: scenario
+    f: "honest axes and scales"
+    q: "What's wrong with showing size by circles whose radius is proportional to the value?"
+    a: "Double the value becomes four times the area, and the eye sees the area. So it exaggerates. The area must be proportional, so the radius grows with the square root: for four times the value, twice the radius. Even then we estimate areas badly, so add numbers. The same with icons made twice as high: they're four times as large. Bars don't have this problem, since only the length changes."
+    k: ["!Area counts, not radius", "Radius by square root", "Add numbers or take bars"]
+    h: ["What's the radius for nine times the value?"]
+    fu: ["Why do scaled icons mislead?"]
+    m: "Nothing, twice is twice."
+
+  tq_data_visualisation_table_chart_decide:
+    c: [data_visualisation]
+    d: core
+    t: tradeoff
+    f: "choosing a chart"
+    q: "Table or chart: how do you decide?"
+    a: "A table if people look up exact values or compare few numbers: price list, balance. A chart if it's about shape: trend, outlier, comparison of many. Often both: chart with the message, table in the appendix. In a table: right-align numbers, same number of decimals, sort by what matters, no lines everywhere, thousands separators. A light colour behind high values (heat map) joins the advantages. Three numbers need neither, but a sentence."
+    k: ["!Exact values: table", "Shape and comparison: chart", "Three numbers: a sentence"]
+    h: ["What do people do with your monthly report?"]
+    fu: ["What makes a table easy to read?"]
+    m: "Always a chart, as nobody likes tables."
+
+  tq_data_visualisation_map_india_sales_per:
+    c: [data_visualisation]
+    d: core
+    t: scenario
+    f: "a chart for an audience"
+    q: "You have a map of India with sales per state in colour. What can mislead here, and what do you do?"
+    a: "Large states catch the eye, though few people live there; small ones, such as Delhi, vanish. And total sales mostly show where many people live. So sales per head, and beside it a sorted bar chart, or circles by the amount. Choose the steps of colour deliberately, as the same data can look dramatic or calm. If the location doesn't matter for the message, no map: sorted bars are better. A map is right if neighbourhood plays a role."
+    k: ["!Area misleads", "Per head", "A map only if location matters"]
+    h: ["Which states does nobody notice on the map?"]
+    fu: ["How do the class limits change the picture?"]
+    m: "Maps are always the best for states."
+
+  tq_data_visualisation_need_show_relation_million:
+    c: [data_visualisation]
+    d: hard
+    t: scenario
+    f: "honest axes and scales"
+    q: "You need to show the relation of 1 million points, price against area of flats. A scatter plot is just a black blob. What do you do?"
+    a: "Show density: hexagonal bins with colour by the number, or strong transparency. Both axes logarithmic, since there are many small and few huge ones. Draw a random sample of 5,000. A smoothed line of the median with bands for the 10th and 90th percentile says more than any point. By city in small charts. Mark interesting exceptions by name. Ask what the reader should take away: often it's only this median line."
+    k: ["!Density bins or transparency", "Logarithmic axes, sample", "Median with bands"]
+    h: ["What would you see with logarithmic axes that you didn't before?"]
+    fu: ["Which points would you label?"]
+    m: "Smaller points."
+
+  tq_data_visualisation_prepare_chart_shown_wall:
+    c: [data_visualisation]
+    d: easy
+    t: scenario
+    f: "a chart for an audience"
+    q: "How do you prepare a chart that will be shown on a wall screen for ten seconds each?"
+    a: "One statement per page, a large number with a comparison: \"Orders today 1,240, 8% more than last Tuesday\". Font size to be read from the back: at least 1/40 of the picture's height. No legend, three colours at most, no small text. Red only if somebody has to act. Test from 5 metres' distance in daylight. Mark when the data has become old, as nobody trusts a frozen screen that shows yesterday's figures."
+    k: ["!One statement, large number with comparison", "Readable from a distance", "Show the time of the data"]
+    h: ["What should someone do after reading it?"]
+    fu: ["How do you notice that the screen's frozen?"]
+    m: "As much information as possible, as there's space."
+
+  tq_data_visualisation_chart_shows_sales_present:
+    c: [data_visualisation]
+    d: core
+    t: debugging
+    f: "choosing a chart"
+    q: "A chart shows sales of the present month falling steeply. The month is only half over. How do you show it properly?"
+    a: "Don't compare a half month with full ones. Leave it out, mark it as incomplete with a dashed line, or compare the same days: 1st to 15th against 1st to 15th of last month. Or a daily average, taking into account that weekends differ. Projections only with a label. It's one of the most frequent false alarms in reports, so build it into the template, and not only into this one chart."
+    k: ["!Incomplete period", "Mark it or compare the same days", "Into the template"]
+    h: ["What do you compare on the 3rd of a month?"]
+    fu: ["How would you mark a projection?"]
+    m: "The sales are really falling."
+
+  tq_data_visualisation_show_budget_came_down:
+    c: [data_visualisation]
+    d: core
+    t: scenario
+    f: "choosing a chart"
+    q: "How do you show how a budget of 100 came down to a profit of 12?"
+    a: "A waterfall chart: it begins at 100, then falling steps for material, wages, rent, and ends at 12. One sees which step is the largest. Order: as in the accounts, or by size. Colours: decrease, increase, totals. No more than about eight steps, the rest under \"other\". For comparing with the plan, two side by side or only the deviations. A stacked bar shows shares but not the way from one number to the other."
+    k: ["!Waterfall from start to end", "Order and few steps", "Colours for up, down, totals"]
+    h: ["Which step would you explain first?"]
+    fu: ["When's a stacked bar enough?"]
+    m: "A pie with 12 slices."
+
+  tq_data_visualisation_leave_out_make_chart:
+    c: [data_visualisation]
+    d: easy
+    t: conceptual
+    f: "a chart for an audience"
+    q: "What do you leave out to make a chart clearer?"
+    a: "Anything that carries no information: frame, thick grid lines, shadows, 3D, background picture, decimals, a legend if labels can stand at the line, doubled values at the bar and on the axis. What's left gets contrast: grey for the ordinary, colour for the message. Then go one step back: can one see it in five seconds? Don't exaggerate: axis labels, unit and source stay. Leaving out isn't an end in itself but steers the eye."
+    k: ["!Decoration, grid, 3D, double labels", "Contrast for the message", "Keep unit and source"]
+    h: ["What would you remove first from a default Excel chart?"]
+    fu: ["What must stay?"]
+    m: "Leave out the axis labels, then it's nice and clean."
+
+  tq_data_visualisation_chart_survey_answers_very:
+    c: [data_visualisation]
+    d: hard
+    t: debugging
+    f: "showing uncertainty"
+    q: "In your chart of survey answers from \"very bad\" to \"very good\", how do you show the results of ten questions so that they can be compared?"
+    a: "Horizontal bars split into five parts, with the neutral middle aligned (diverging): negative to the left, positive to the right. So one sees at once which question tips over. Sort by the share of positive ones, not in the order of the questionnaire. Two shades of one colour for each side, grey for neutral. The number of answers with it. The average of 1 to 5 alone hides whether people are split or lukewarm: both give 3.0."
+    k: ["!Diverging bars around neutral", "Sort by share", "Average hides a split"]
+    h: ["What two situations give an average of 3.0?"]
+    fu: ["Why not sort by the questionnaire?"]
+    m: "Ten pie charts."
+
+  tq_data_visualisation_stacked_area_stacked_bar:
+    c: [data_visualisation]
+    d: easy
+    t: scenario
+    f: "choosing a chart"
+    q: "When is a stacked area or stacked bar chart a good choice, and what can't one see in it?"
+    a: "Good if the total matters and a rough idea of its make-up: total sales over time, coloured by three channels. What can't be seen well: how the upper parts develop, as they don't have a straight base; if the lower one swings, all above swing with it. Put the most important one at the bottom. If the shares matter, 100% bars; if single courses matter, separate lines. More than four or five layers become a rainbow."
+    k: ["!Total and rough parts", "Upper parts hard to judge", "Most important at the bottom"]
+    h: ["Which part belongs at the bottom?"]
+    fu: ["What do you use if shares matter?"]
+    m: "Stacking makes all parts easy to compare."
+
+  tq_excel_analytics_difference_between_sum_sumif:
+    c: [excel_analytics]
+    d: intro
+    t: conceptual
+    f: "lookups and references"
+    q: "What's the difference between SUM, SUMIF and SUMIFS in Excel?"
+    a: "SUM adds up a range. SUMIF adds up only where one condition holds: =SUMIF(A:A,\"North\",C:C). SUMIFS takes several, and here the range to be summed comes first: =SUMIFS(C:C,A:A,\"North\",B:B,\">=2026-03-01\"). That different order is a frequent mistake. All ranges must be equally long. Conditions with a cell: \">=\"&F1. COUNTIFS and AVERAGEIFS work in the same way."
+    k: ["!None, one, several conditions", "Sum range first in SUMIFS", "Equal lengths"]
+    h: ["How do you write \"greater than the value in F1\"?"]
+    fu: ["What happens if the ranges have different lengths?"]
+    m: "SUMIFS is SUMIF for several sheets."
+
+  tq_excel_analytics_xlookup_better_vlookup:
+    c: [excel_analytics]
+    d: easy
+    t: conceptual
+    f: "lookups and references"
+    q: "What does XLOOKUP do better than VLOOKUP?"
+    a: "With XLOOKUP(A2, IDs, Prices, \"not found\"), it searches in one column and returns from any other, also to the left. Inserted columns don't matter, as there's no column number. It searches exactly by default, whereas VLOOKUP without FALSE searches approximately and silently gives something wrong. It has a text for \"not found\" and can search from the end. Drawback: not in Excel 2019 and older; there INDEX with MATCH does the same."
+    k: ["!Any direction, no column number", "Exact by default", "Text for not found; INDEX/MATCH in old versions"]
+    h: ["What does VLOOKUP do without the fourth argument?"]
+    fu: ["What do you use if a customer has Excel 2016?"]
+    m: "XLOOKUP is only a new name."
+
+  tq_excel_analytics_excel_tables_ctrl_should:
+    c: [excel_analytics]
+    d: easy
+    t: conceptual
+    f: "lookups and references"
+    q: "What are Excel tables (Ctrl+T), and why should you use them?"
+    a: "A range with a name and headings: it grows by itself when rows are added, formulas fill down, and references can be read: =SUM(Orders[Amount]) instead of C2:C5000. Pivot tables and charts on it grow along, so no row's forgotten at the end of the month. Filters are built in. Each column should hold one type, with no empty rows and no subtotals in between. It's the simplest measure against broken sheets."
+    k: ["!Grows by itself", "Readable references", "Pivot and charts grow along"]
+    h: ["What happens to SUM(C2:C100) when row 101 is added?"]
+    fu: ["Why no subtotals inside the table?"]
+    m: "Only for coloured rows."
+
+  tq_excel_analytics_calculate_commission_levels_above:
+    c: [excel_analytics]
+    d: core
+    t: scenario
+    f: "lookups and references"
+    q: "How would you calculate commission with levels (0 to 10,000: 2%, up to 50,000: 3%, above: 5%) in Excel?"
+    a: "Not nested IFs with numbers in them, but a small table with the lower limits and the rates: =A2*XLOOKUP(A2, Limits, Rates, , -1), where -1 takes the next smaller one; with VLOOKUP it's the approximate search on a sorted table. So the rates can be changed without touching formulas. Settle beforehand if the rate applies to the whole amount or only to the part in each level: for 60,000 that's 3,000 or 1,900."
+    k: ["!Table of levels, approximate lookup", "Rates outside the formula", "Whole amount or by part"]
+    h: ["How do you arrive at 1,900?"]
+    fu: ["What happens just above a limit in each version?"]
+    m: "A long IF(A2>50000,...) with all the numbers inside."
+
+  tq_excel_analytics_formula_shows_ref_another:
+    c: [excel_analytics]
+    d: core
+    t: debugging
+    f: "lookups and references"
+    q: "A formula shows #REF!, another #VALUE!, a third #DIV/0!. What does each mean?"
+    a: "#REF!: a cell it pointed to was deleted; undo, or repair the reference. #VALUE!: wrong type, such as a text where a number belongs, often \"1,200 \" with a space. #DIV/0!: division by zero or an empty cell. #N/A: not found. Don't wrap IFERROR(...,0) around everything, since then a real mistake looks like a zero and goes into the total. Better treat the expected case: =IF(B2=0,\"\",A2/B2)."
+    k: ["!Deleted reference, wrong type, division by zero", "IFERROR hides mistakes", "Treat the expected case"]
+    h: ["What does IFERROR(…,0) do to an average?"]
+    fu: ["How do you find the text among the numbers?"]
+    m: "All mean that Excel has to be restarted."
+
+  tq_excel_analytics_sums_sheet_too_small:
+    c: [excel_analytics]
+    d: core
+    t: debugging
+    f: "cleaning data in a sheet"
+    q: "Sums in your sheet are too small. Some numbers have a green triangle and are on the left. What's the matter?"
+    a: "They're stored as text, and SUM leaves out text silently. It happens on importing, by an apostrophe, spaces, or a comma as the decimal sign. Check: =ISNUMBER(A2), or COUNT against COUNTA. Convert: \"Convert to number\" at the triangle, Data > Text to Columns, or =VALUE(TRIM(A2)). Non-breaking spaces from websites need SUBSTITUTE(A2,CHAR(160),\"\"). Best is to set the type while importing with Power Query, so that it's right each month."
+    k: ["!Text that looks like numbers", "SUM ignores it", "Convert, or set types in Power Query"]
+    h: ["How do COUNT and COUNTA help to find it?"]
+    fu: ["Where does CHAR(160) come from?"]
+    m: "Make the column wider."
+
+  tq_excel_analytics_pivot_table_takes_long:
+    c: [excel_analytics]
+    d: easy
+    t: scenario
+    f: "pivot tables"
+    q: "What can a pivot table do that takes long with formulas, and what are its limits?"
+    a: "Sum up 50,000 rows by region and month in seconds, turn it round, filter, show shares (percent of the column total) or the difference from the previous month, and double-click on a number to see the rows behind it. Limits: it doesn't refresh by itself, so right-click and refresh; ratios need care, since an average of averages is wrong; and the layout can jump on refreshing. If the source is an Excel table, new rows are included."
+    k: ["!Summing by drag and drop, shares, drill down", "Must be refreshed", "Averages of averages"]
+    h: ["What happens if new rows come and nobody refreshes?"]
+    fu: ["How do you get a proper conversion rate in a pivot?"]
+    m: "It changes the source data."
+
+  tq_excel_analytics_need_average_order_value:
+    c: [excel_analytics]
+    d: core
+    t: scenario
+    f: "pivot tables"
+    q: "You need the average order value per region in a pivot table, but have a table with order lines. What goes wrong with \"average\"?"
+    a: "The pivot averages the lines and not the orders: an order with ten small lines counts ten times. Needed: total amount / number of different orders. In the ordinary pivot, there's no distinct count; add the data to the data model (tick when creating), then \"Distinct Count\" is available, or a measure =DIVIDE(SUM(Amount), DISTINCTCOUNT(Order)). Or first sum to one row per order with Power Query and then build the pivot."
+    k: ["!Averages lines, not orders", "Sum divided by distinct orders", "Data model or summarise first"]
+    h: ["How does the wrong figure differ from the right one?"]
+    fu: ["Where do you switch on \"Distinct Count\"?"]
+    m: "Average is average."
+
+  tq_excel_analytics_month_clean_same_export:
+    c: [excel_analytics]
+    d: core
+    t: scenario
+    f: "cleaning data in a sheet"
+    q: "Each month you clean the same export: delete columns, split names, change dates. How do you make this quicker?"
+    a: "Power Query: do the steps once (remove columns, split, set types, filter), and it records them. Next month put the new file in the folder and press refresh. It can also combine all files of a folder. Each step can be seen and changed, so others can follow it, unlike with copying by hand or a macro. The original stays unchanged. If columns are renamed, it reports an error rather than calculating wrongly; that's a good thing."
+    k: ["!Record steps once, refresh", "Combine files from a folder", "Traceable, original unchanged"]
+    h: ["What happens if the export has a new column name?"]
+    fu: ["What's better than with a macro?"]
+    m: "Write a checklist and do it by hand."
+
+  tq_excel_analytics_split_sharma_priya_mumbai:
+    c: [excel_analytics]
+    d: easy
+    t: conceptual
+    f: "cleaning data in a sheet"
+    q: "How do you split \"Sharma, Priya (Mumbai)\" into last name, first name and city?"
+    a: "Three ways. Flash Fill: type the first result, then Ctrl+E, and Excel recognises the pattern; quick, but doesn't update. Formulas: =TEXTBEFORE(A2,\",\") for the last name, =TRIM(TEXTBEFORE(TEXTAFTER(A2,\",\"),\"(\")) for the first name, =TEXTBEFORE(TEXTAFTER(A2,\"(\"),\")\") for the city. Power Query: split by separators, repeatable. Then check exceptions: rows without a city or with two commas."
+    k: ["!Flash Fill, text formulas, Power Query", "Which one updates", "Check exceptions"]
+    h: ["What happens to a name without a city?"]
+    fu: ["Which would you use for a monthly file?"]
+    m: "Text can't be split in Excel."
+
+  tq_excel_analytics_build_excel_file_estimating:
+    c: [excel_analytics]
+    d: core
+    t: scenario
+    f: "building a model someone else can read"
+    q: "How do you build an Excel file for estimating next year's costs so that a colleague can check it?"
+    a: "Separate sheets: assumptions (each with unit, source, date), calculation, result. Only the assumptions are typed in, coloured blue; no number hidden in a formula. The same formula along a whole row. Checks: do the parts add up to the total, a cell \"OK\" or \"ERROR\". A first sheet saying what it's for, who made it, and what's been changed. Named cells such as VAT. No hidden columns. Give it to someone and see where they get stuck."
+    k: ["!Assumptions, calculation, result separately", "No numbers in formulas", "Checks and a description"]
+    h: ["Which assumption changes the result the most?"]
+    fu: ["Where would your colleague get stuck?"]
+    m: "Everything on one sheet, so nobody has to search."
+
+  tq_excel_analytics_show_boss_happens_profit:
+    c: [excel_analytics]
+    d: easy
+    t: scenario
+    f: "building a model someone else can read"
+    q: "How do you show your boss what happens to profit if price and quantity change?"
+    a: "A data table (What-If Analysis): prices along the top, quantities down the side, and Excel calculates each combination with my model. A colour scale shows from where it's a loss. For few fixed cases, the scenario manager or three columns: pessimistic, expected, optimistic. Goal Seek answers the reverse: which price brings a profit of 0? Say which assumptions stay fixed: in reality, quantity falls when the price rises."
+    k: ["!Data table over two inputs", "Scenarios", "Goal Seek for the reverse"]
+    h: ["Which price gives a profit of zero?"]
+    fu: ["What does the table assume about price and quantity?"]
+    m: "Send 25 files with different numbers."
+
+  tq_excel_analytics_colleague_file_shows_different:
+    c: [excel_analytics]
+    d: core
+    t: debugging
+    f: "building a model someone else can read"
+    q: "A colleague's file shows different results on your computer, though nothing was changed. What do you check?"
+    a: "Calculation set to manual: press F9, and look under Formulas. Links to other files that I can't reach, so old values are shown. Regional settings: 1.500 is one and a half or fifteen hundred, and 03/04 is March or April. Volatile functions such as TODAY(), RAND(), OFFSET. A different Excel version without some functions. Power Query with a path on the colleague's drive. \"Edit Links\" shows what the file depends on."
+    k: ["!Manual calculation, links", "Regional settings, TODAY()", "Version and paths"]
+    h: ["How do you see which files it depends on?"]
+    fu: ["What does TODAY() do to an old report?"]
+    m: "One of the computers has a faulty processor."
+
+  tq_excel_analytics_count_many_different_customers:
+    c: [excel_analytics]
+    d: easy
+    t: conceptual
+    f: "lookups and references"
+    q: "How do you count how many different customers there are in a column with repeats?"
+    a: "COUNTA(UNIQUE(A2:A5000)) in newer versions; careful with empty cells, which count as one, so UNIQUE(FILTER(A2:A5000,A2:A5000<>\"\")). In old versions =SUMPRODUCT(1/COUNTIF(A2:A5000,A2:A5000)), which is slow with many rows. Or a pivot table with distinct count in the data model, or remove duplicates in a copy. First bring spellings into line, as \"Anna \" and \"Anna\" are two."
+    k: ["!COUNTA(UNIQUE())", "Pivot with distinct count", "Clean spellings first"]
+    h: ["What do empty cells do?"]
+    fu: ["Why is the old formula slow?"]
+    m: "COUNT(A2:A5000)."
+
+  tq_excel_analytics_manager_wants_sheet_they:
+    c: [excel_analytics]
+    d: core
+    t: scenario
+    f: "pivot tables"
+    q: "Your manager wants a sheet in which they choose a region and see its figures. How do you build it without macros?"
+    a: "A cell with data validation as a drop-down list; the entries from a table of regions. The figures with SUMIFS that refer to this cell, and \"All\" as a special case: IF(F1=\"All\",\"*\",F1) as the criterion. The chart hangs on these cells. Or simpler: a pivot table with slicers, buttons to click on, that can steer several pivots at once. The second is quickly built, the first is better if the layout's fixed."
+    k: ["!Drop-down with SUMIFS", "Or pivot with slicers", "\"All\" by wildcard"]
+    h: ["How do you handle \"All regions\"?"]
+    fu: ["How do several pivots react to one slicer?"]
+    m: "A copy of the sheet for each region."
+
+  tq_excel_analytics_sumifs_whole_year_slow:
+    c: [excel_analytics]
+    d: core
+    t: debugging
+    f: "pivot tables"
+    q: "A SUMIFS over a whole year is so slow that each entry takes ten seconds. How do you speed it up?"
+    a: "How many formulas on how many rows? 5,000 SUMIFS over 100,000 rows each are 500 million comparisons at each change. Replace by a pivot table or Power Query, which sums once. Don't refer to whole columns. Avoid volatile functions such as OFFSET and INDIRECT, as they recalculate with everything. Turn finished results into values. Set calculation to manual while entering. If it's still slow, the data belongs in a database, and Excel only shows the result."
+    k: ["!Many formulas times many rows", "Pivot or Power Query instead", "Avoid volatile functions"]
+    h: ["Which functions are volatile?"]
+    fu: ["How many comparisons does one entry cause?"]
+    m: "A faster computer is the only way."
+
+  tq_excel_analytics_most_common_problems_cleaning:
+    c: [excel_analytics]
+    d: easy
+    t: scenario
+    f: "cleaning data in a sheet"
+    q: "What are the most common problems when cleaning an address list in Excel, and in what order do you deal with them?"
+    a: "A copy of the original first. Then remove spaces and invisible characters (TRIM, CLEAN), same case (PROPER, with care at \"McDonald\" and \"iPhone\"), split into columns: street, number, postcode, city. Postcodes as text. Then find duplicates, only now, as before they'd look different. Complete missing things or mark them. At the end compare the number of rows with the beginning. Mark uncertain cases for a person instead of guessing."
+    k: ["!Copy, spaces, case, split", "Duplicates only after that", "Compare counts, mark doubtful ones"]
+    h: ["Why look for duplicates last?"]
+    fu: ["What does PROPER do to \"McDonald\"?"]
+    m: "First delete duplicates, then the rest."
+
+  tq_excel_analytics_department_runs_business_excel:
+    c: [excel_analytics]
+    d: hard
+    t: scenario
+    f: "building a model someone else can read"
+    q: "A department runs its business on a 60 MB Excel file with 40 sheets that only one person understands. What do you suggest?"
+    a: "Not throw it away at once: it contains the rules of the business. First understand: which sheets are used, what goes in, what comes out, by drawing it with this person. Back up daily, put versions in SharePoint. Then move the data out into a database or Lists, and the calculations step by step, each compared with the old file for a month. Excel remains as the surface for looking at things. In the meantime a second person learns it. The risk is this one person's holiday."
+    k: ["!Understand and secure first", "Move data out, step by step with comparison", "Second person"]
+    h: ["What happens if this person's ill for a month?"]
+    fu: ["Which part would you move first?"]
+    m: "Order a new software and switch over on 1 January."
+
+  tq_excel_analytics_difference_between_relative_absolute:
+    c: [excel_analytics]
+    d: core
+    t: conceptual
+    f: "building a model someone else can read"
+    q: "What's the difference between relative, absolute and mixed references, and where does a mixed one save work?"
+    a: "A1 moves along when copied, $A$1 stays, $A1 keeps the column, A$1 keeps the row. A multiplication table: in B2 write =$A2*B$1 and drag it across and down, and it's right everywhere: the column of the first factor and the row of the second remain. With F4 one switches through them. A wrong $ is one of the most frequent mistakes in sheets: the first row's right, and all the others are quietly wrong."
+    k: ["!Moves, stays, half stays", "$A2*B$1 for a table", "Check the last row and not only the first"]
+    h: ["What becomes of =A1*$B$1 when copied down one row?"]
+    fu: ["How do you check a copied formula quickly?"]
+    m: "$ stands for a currency format."
+
+  tq_excel_analytics_sheet_merged_cells_subtotals:
+    c: [excel_analytics]
+    d: core
+    t: practical
+    f: "cleaning data in a sheet"
+    q: "You're given a sheet with merged cells, subtotals and coloured headings, and are to analyse it. What do you do?"
+    a: "Bring it into a list: one heading row, one row per case, one column per property, nothing merged, no totals in between. Undo merging and fill empty cells downwards (Go To Special > Blanks, =cell above, Ctrl+Enter), or in Power Query \"Fill down\". Remove subtotals. Months as columns become rows with \"Unpivot\". Information in colours gets a column of its own, as no formula reads colour. Only then a pivot."
+    k: ["!One row per case, one heading", "Fill down, unpivot", "Colour into a column"]
+    h: ["What does \"Unpivot\" do?"]
+    fu: ["Why are colours a problem?"]
+    m: "Start a pivot table directly on it."
+
+  tq_excel_analytics_conditional_formatting_data_validation:
+    c: [excel_analytics]
+    d: easy
+    t: scenario
+    f: "lookups and references"
+    q: "What do conditional formatting and data validation do, and how do they prevent mistakes?"
+    a: "Validation restricts what may be entered: a list, a number between 0 and 100, a date after today, with a message of my own. So \"Dehli\" doesn't arise at all. It doesn't apply to pasted values, however. Conditional formatting colours by a rule: overdue dates red, duplicates yellow, deviations between sum and check. So one sees mistakes on entry. Use few rules, or it looks like a carnival, and with many cells it becomes slow."
+    k: ["!Restrict entries", "Colour by rule", "Pasting gets round validation"]
+    h: ["How would you mark overdue invoices?"]
+    fu: ["What happens when somebody pastes values?"]
+    m: "They only make the sheet prettier."
+
+  tq_bi_dashboards_dashboard_different_report:
+    c: [bi_dashboards]
+    d: intro
+    t: conceptual
+    f: "choosing the right chart"
+    q: "What's a dashboard, and how is it different from a report?"
+    a: "A dashboard shows at a glance whether things are all right: a few figures, always up to date, for people who look daily or weekly. A report answers a question once and in depth, with explanation. If someone needs to print the dashboard and explain it on three pages, they wanted a report. For each figure on a dashboard: who looks at it, and what do they do if it's red? If nobody does anything, it can go."
+    k: ["!Glance, up to date, few figures", "Report: once, in depth", "Each figure with an action"]
+    h: ["What do you do if the figure is red?"]
+    fu: ["Which figures on your dashboard has nobody looked at?"]
+    m: "A dashboard is a colourful report."
+
+  tq_bi_dashboards_should_figures_dashboard_arranged:
+    c: [bi_dashboards]
+    d: easy
+    t: conceptual
+    f: "choosing the right chart"
+    q: "How should the figures on a dashboard be arranged?"
+    a: "As one reads: top left the most important, with comparison: \"Sales 1.2 million, plus 5% on last year, target 1.3\". Below it the course over time, then the breakdown by region and product, then details for looking up. From coarse to fine. Things that belong together, close together. The same colour for the same meaning. Filters in one place. No more than fits on one screen, otherwise a second page. Look at how someone uses it without help."
+    k: ["!Most important top left with comparison", "Coarse to fine", "One screen"]
+    h: ["What does a number without a comparison say?"]
+    fu: ["Where do you put the filters?"]
+    m: "By the order in which they were ordered."
+
+  tq_bi_dashboards_team_asks_dashboard_everything:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "building a dashboard people use"
+    q: "A team asks for a dashboard \"with everything\". How do you proceed?"
+    a: "Ask about decisions instead of charts: \"What did you decide last week, and what were you missing?\" From this three to five questions. Sketch on paper, show it, change it, before anything's built. Then a first version with real data in a week, and watch two people use it. What's not in it goes on a list with a reason. After a month, look at usage: which pages are opened? \"Everything\" usually means that nobody has said what matters."
+    k: ["!Ask about decisions", "Sketch, quick first version", "Look at usage"]
+    h: ["Which question do they ask every Monday?"]
+    fu: ["What do you do with the wishes left over?"]
+    m: "Put in all the columns there are."
+
+  tq_bi_dashboards_star_schema_sales_example:
+    c: [bi_dashboards]
+    d: easy
+    t: conceptual
+    f: "data models in a BI tool"
+    q: "What's a star schema, using sales as an example?"
+    a: "In the middle, a fact table with one row per sale: amount, quantity, and keys. Around it, dimension tables: date, customer, product, shop, with descriptions by which one filters and groups. So a filter runs from the dimension to the facts, formulas stay simple, and the tool is quick, as it's made for this. The product's name stands only once and not in 10 million rows. The grain of the fact table is stated in one sentence."
+    k: ["!Fact table with keys and amounts", "Dimensions for filtering and grouping", "State the grain"]
+    h: ["Which dimensions would a delivery service need?"]
+    fu: ["Where does the product's category belong?"]
+    m: "A diagram in the shape of a star."
+
+  tq_bi_dashboards_power_difference_between_calculated:
+    c: [bi_dashboards]
+    d: core
+    t: conceptual
+    f: "data models in a BI tool"
+    q: "In Power BI, what's the difference between a calculated column and a measure?"
+    a: "A column is calculated for each row when refreshing and stored: it takes memory and doesn't react to filters, for example age group. A measure is calculated when displaying, for the current filters: total sales, margin in percent. For ratios always a measure: DIVIDE(SUM(Profit), SUM(Sales)). As a column, margin per row would be averaged, and that's wrong. Rule: for filtering and grouping a column, for calculating a measure."
+    k: ["!Column: per row, stored", "Measure: at display, by filter", "Ratios as a measure"]
+    h: ["Why is an average of row margins wrong?"]
+    fu: ["What does a column cost in a table with 50 million rows?"]
+    m: "A measure is a column with a format."
+
+  tq_bi_dashboards_power_measure_sales_last:
+    c: [bi_dashboards]
+    d: core
+    t: debugging
+    f: "data models in a BI tool"
+    q: "A Power BI measure for \"sales last year\" shows nothing. What do you check?"
+    a: "Is there a proper date table: without gaps, one row per day, marked as a date table, and connected with the sales? SAMEPERIODLASTYEAR needs this. Is the axis from the date table and not from the sales? Is there data for last year at all, or is a filter on the page set to 2026? With a relationship by date and time, the match fails because of the time. Test the measure in a simple table by month, where one sees more than in a chart."
+    k: ["!Date table complete, marked, connected", "Axis from the date table", "Filter and time of day"]
+    h: ["Why doesn't the date column of the sales table suffice?"]
+    fu: ["How do you test a measure on its own?"]
+    m: "Last year's data has been deleted."
+
+  tq_bi_dashboards_decide_often_dashboard_refreshed:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "refresh and performance"
+    q: "How do you decide how often a dashboard is refreshed?"
+    a: "By the decision: if someone looks at 9 and plans the day, once at 7 is enough. Stock in a warehouse perhaps hourly. Second by second only where someone reacts in minutes, such as disturbances. More often costs money and load, and makes numbers jump during a meeting. More important than frequent is reliable: show \"as of 7:05\", and an alarm if the refresh failed, or people decide on old data. Load only new data (incremental) with large tables."
+    k: ["!By how quickly someone acts", "Show the time, alarm on failure", "Incremental with large data"]
+    h: ["What happens if the refresh fails at night?"]
+    fu: ["Who really needs it by the minute?"]
+    m: "Live, as nobody wants old data."
+
+  tq_bi_dashboards_dashboard_shows_orders_shop:
+    c: [bi_dashboards]
+    d: core
+    t: debugging
+    f: "building a dashboard people use"
+    q: "A dashboard shows 1,240 orders, and the shop system 1,262. How do you find the 22?"
+    a: "Make the same definition and period: time zone, cancelled ones, test orders. Then narrow down: by day, by shop, by status, until one place has the whole difference. Take the list of order numbers from both and compare. Usual finds: the last hour not loaded yet, an inner join throws out orders without a customer, a filter on \"status = completed\", duplicates. Write down the reason in the description. If it's intended, both numbers are right and need different names."
+    k: ["!Same definition and period", "Narrow down, compare the lists", "Often joins or late data"]
+    h: ["Which join could lose orders?"]
+    fu: ["What do you do if both are right?"]
+    m: "Round to 1,250."
+
+  tq_bi_dashboards_difference_between_import_directquery:
+    c: [bi_dashboards]
+    d: easy
+    t: conceptual
+    f: "refresh and performance"
+    q: "What's the difference between import and DirectQuery in Power BI, in simple terms?"
+    a: "Import: a copy of the data is loaded into the tool, compressed; very quick to use but only as fresh as the last refresh, and limited in size. DirectQuery: each click sends a query to the database; always fresh, but as slow as the database, and many users mean many queries. Mixed: large fact table direct, small dimensions imported, and prepared sums (aggregations). I begin with import, and only change if freshness or size demands it."
+    k: ["!Copy: quick, not fresh", "Direct: fresh, depends on the database", "Start with import"]
+    h: ["What do 200 users do to the database with DirectQuery?"]
+    fu: ["How do aggregations help?"]
+    m: "DirectQuery is always better as it's live."
+
+  tq_bi_dashboards_dashboard_page_visuals_loads:
+    c: [bi_dashboards]
+    d: core
+    t: optimisation
+    f: "refresh and performance"
+    q: "A dashboard page has 25 visuals and loads slowly. What do you do?"
+    a: "Each visual sends at least one query. The performance analyser shows which takes how long. Reduce to 6 to 8, the rest on a second page or by drill-through. Then the model: star instead of one wide table, remove unused columns, above all those with many different values, such as time to the second. Rewrite dear measures, avoiding FILTER over a whole table. Slicers with 10,000 entries are dear, too. After each step measure again."
+    k: ["!Fewer visuals", "Star schema, drop columns with many values", "Analyse single measures"]
+    h: ["Which visual takes the longest?"]
+    fu: ["Why's a timestamp column so expensive?"]
+    m: "Ask users to be patient."
+
+  tq_bi_dashboards_regional_managers_should_see:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "data models in a BI tool"
+    q: "Regional managers should each see only their own region in a dashboard. How do you do this?"
+    a: "Row-level security: a role with a filter such as [Email] = USERPRINCIPALNAME() on a table that assigns people to regions, and the filter runs through the relationships to the sales. So one dashboard for all, not twelve copies. Test with \"view as\". Think of the totals: may they see the company's average for comparison? Then a separate, prepared table. Hiding a page isn't protection. Check export to Excel, and who can open the data set directly."
+    k: ["!Row-level security by user table", "One dashboard for all", "Test, watch exports and totals"]
+    h: ["What may each see of the total?"]
+    fu: ["Why is hiding a page not enough?"]
+    m: "Twelve copies with a filter each."
+
+  tq_bi_dashboards_get_people_really_dashboard:
+    c: [bi_dashboards]
+    d: easy
+    t: scenario
+    f: "building a dashboard people use"
+    q: "How do you get people to really use a dashboard?"
+    a: "Build it with them and not for them. Put it where they already work: a link in the team's chat, a picture by mail on Monday. Use it in the weekly meeting instead of slides. One figure that's wrong once destroys the trust, so test and say when something's wrong. A short explanation on hovering over each figure. Look at the usage numbers and ask those who've stopped. Take away what nobody opens: 30 dashboards are as good as none."
+    k: ["!Build together, put into routines", "Trust by correctness", "Measure usage, remove unused"]
+    h: ["In which meeting would yours be used?"]
+    fu: ["What do you do with a dashboard nobody opens?"]
+    m: "Send a mail with a reminder."
+
+  tq_bi_dashboards_chart_dashboard_line_goes:
+    c: [bi_dashboards]
+    d: core
+    t: debugging
+    f: "choosing the right chart"
+    q: "A chart on your dashboard has a line that goes to zero for the last point every morning. How do you deal with it?"
+    a: "Today has only just begun, so the value isn't zero but incomplete. Leave out the present day by a relative filter \"last 30 complete days\", or show it differently, dashed or as a separate figure \"so far today, compared with the same time yesterday\". Otherwise somebody is frightened each morning and then learns to ignore falls, including real ones. Do it in the model for all charts, not in each by hand."
+    k: ["!Unfinished day", "Show complete days or compare the same time", "Solve it centrally"]
+    h: ["What do people learn from a daily false alarm?"]
+    fu: ["How do you show today in a useful way?"]
+    m: "Refresh more often."
+
+  tq_bi_dashboards_chart_choose_dashboard_target:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "choosing the right chart"
+    q: "Which chart do you choose on a dashboard for \"are we on target\", and which one for \"which regions are behind\"?"
+    a: "On target: a large number with target and deviation, or a bar with a mark for the target (bullet chart), plus the small course of the last weeks. Not a speedometer: takes much space and shows one number. Regions: horizontal bars sorted by the deviation from the target, those behind in a striking colour. With 50 regions show only the lowest ten, with a link to all. A map only if neighbours matter."
+    k: ["!Number with target, bullet chart", "Sorted deviation bars", "No gauge"]
+    h: ["Why's a speedometer a poor choice?"]
+    fu: ["How do you show 50 regions?"]
+    m: "A speedometer for each region."
+
+  tq_bi_dashboards_five_departments_own_definition:
+    c: [bi_dashboards]
+    d: hard
+    t: scenario
+    f: "data models in a BI tool"
+    q: "Five departments each have their own definition of \"active customer\". How do you bring order into it?"
+    a: "Don't decree one: ask what each needs it for. Often there are two or three justified ones: \"bought in 90 days\" for sales, \"signed in in 30 days\" for the product. Give them different names. Write down definition, owner and formula in one place, and calculate them once in the common model, not in each report. Mark old dashboards or switch them off by a date. A change needs the owner's consent and a note to all. Management has to back it."
+    k: ["!Several justified definitions, different names", "Calculate once centrally", "Owner, date for the old ones"]
+    h: ["Which two definitions are really needed?"]
+    fu: ["What happens to old reports?"]
+    m: "Take the definition of the largest department."
+
+  tq_bi_dashboards_certified_promoted_data_set:
+    c: [bi_dashboards]
+    d: easy
+    t: conceptual
+    f: "refresh and performance"
+    q: "What does \"certified\" or \"promoted\" data set mean in a BI tool, and why's it useful?"
+    a: "A mark that this data set has been checked, has an owner and is meant for general use. In a company with 400 data sets, nobody knows which \"Sales_final_v2\" is right; the mark leads people to the right one. So they build their reports on the same model, and the numbers agree. It has to mean something: tests, description, someone who answers questions, a regular check. If everything's certified, nothing is."
+    k: ["!Checked, with an owner", "Leads people to the same source", "Sparingly and with rules"]
+    h: ["How would you decide which data sets get it?"]
+    fu: ["What does the owner have to do?"]
+    m: "It means the maker of the tool has tested it."
+
+  tq_bi_dashboards_sales_manager_wants_alarm:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "building a dashboard people use"
+    q: "A sales manager wants an alarm by mail if something's wrong. How do you design this without annoying them?"
+    a: "Which event needs action within a day? For example orders of a region 30% below the usual for this weekday, for two hours. Compare with the same weekday, not with yesterday. The mail says what, how much, where, since when, and a link. No more than one a day per topic, collected. Not on public holidays. After four weeks look: how many were useful? Adjust the threshold. An alarm that's ignored three times is worse than none."
+    k: ["!Only what needs action", "Compare with the usual for that day", "Bundle, review usefulness"]
+    h: ["What should the manager do on receiving it?"]
+    fu: ["How do you deal with a holiday?"]
+    m: "A mail for each fall in sales."
+
+  tq_bi_dashboards_after_change_source_system:
+    c: [bi_dashboards]
+    d: hard
+    t: debugging
+    f: "refresh and performance"
+    q: "After a change in the source system, a dashboard shows wrong margins for three weeks, and nobody notices. How do you prevent this?"
+    a: "Checks before the refresh: number of rows as expected, no empty cost column, margin between 10 and 60%, total equal to the accounts within 1%. If one fails, the old state remains with a note and an alarm goes to the owner. Agree with the source's team that changes are announced. Once a month somebody compares by hand. And honestly inform everyone who decided on it: what was wrong, from when to when, what's right."
+    k: ["!Automatic checks before publishing", "Keep the old state and raise an alarm", "Inform those affected"]
+    h: ["Which check would have caught it?"]
+    fu: ["Whom do you have to inform?"]
+    m: "Users will report it."
+
+  tq_bi_dashboards_power_tableau_metabase_company:
+    c: [bi_dashboards]
+    d: core
+    t: tradeoff
+    f: "choosing the right chart"
+    q: "Power BI, Tableau or Metabase for a company of 80 people: how do you compare them?"
+    a: "What's there already: with Microsoft 365, Power BI is close at hand and cheap per person; strong modelling, but DAX takes learning, and building is done on Windows. Tableau: the best for exploring visually, dearer. Metabase: simple, open source, good for people who ask questions of a database themselves, weaker in modelling. More important than the tool: a clean data model and one person who looks after it. Try with a real question for a week and three future users."
+    k: ["!Existing environment, price, learning", "Strengths of each", "Model and care count more"]
+    h: ["Who'll build and who'll only look?"]
+    fu: ["What does it cost for 80 people a year?"]
+    m: "Tableau, as it has the most beautiful charts."
+
+  tq_bi_dashboards_test_dashboard_before_handing:
+    c: [bi_dashboards]
+    d: core
+    t: practical
+    f: "building a dashboard people use"
+    q: "How do you test a dashboard before handing it over?"
+    a: "Compare three figures with a source outside the tool, for a month that's closed. Each filter alone and combined: do the parts add up to the total? Special cases: a region without sales, a new product, 29 February. With a user of each role: does everyone see only what's theirs? On a phone and on the projector. Loading time with real data. Then let someone answer three questions with it, without my help, and keep quiet while watching."
+    k: ["!Compare with an outside source", "Filters, special cases, roles", "Watch a user"]
+    h: ["Which three questions would you ask the user?"]
+    fu: ["What do you do if parts and total differ?"]
+    m: "If it opens without an error, it's done."
+
+  tq_bi_dashboards_should_dashboard_show_rate:
+    c: [bi_dashboards]
+    d: easy
+    t: conceptual
+    f: "choosing the right chart"
+    q: "When should a dashboard show a rate and when an absolute number?"
+    a: "Rates make things of different size comparable: complaints per 1,000 orders. Absolute numbers show weight: 50% more of 4 is 6. Rates alone mislead with small numbers, absolute ones alone when everything's growing: more complaints although the service improved. So the main one large and the other small beside it: \"2.1% (84 of 4,000)\". For decisions about effort, the number counts, for quality the rate."
+    k: ["!Rate for comparison", "Absolute for weight", "Show both"]
+    h: ["What does \"+50%\" mean with 4 cases?"]
+    fu: ["Which would you show for quality?"]
+    m: "Always percent, it's more professional."
+
+  tq_bi_dashboards_proper_date_table_matter:
+    c: [bi_dashboards]
+    d: easy
+    t: scenario
+    f: "data models in a BI tool"
+    q: "Why does a proper date table matter in a BI model?"
+    a: "It has one row per day, without gaps, with month, quarter, week, weekday, holiday, financial year. All facts (sales, visits, costs) connect to it, so one filter works for all, and they can be compared. Days without sales appear as 0 and don't vanish. Comparisons with last year or running totals need it. \"April\" sorts by the month's number and not the alphabet. The company's special calendar, such as a financial year from April, lives in one place."
+    k: ["!One row per day with attributes", "Common filter for all facts", "Comparisons and sorting"]
+    h: ["What happens to a day without sales if there's no date table?"]
+    fu: ["Which columns would your company need?"]
+    m: "The date column in the sales table is enough."
+
+  tq_bi_dashboards_company_moves_dashboards_tool:
+    c: [bi_dashboards]
+    d: core
+    t: scenario
+    f: "refresh and performance"
+    q: "Your company moves its dashboards from one tool to another. How do you do it without chaos?"
+    a: "First clear out: look at the usage, and usually half can go. Then by importance, beginning with one that's used often but is simple. Don't copy one to one, but ask what's still needed. Put the logic into the database or a common model and not again into the tool. Both run side by side for a month, with numbers compared. Then a date for switching the old one off, and really do it. Short training with their own data. Plan more time than it seems."
+    k: ["!Clear out by usage", "Logic into a common model", "Parallel run, then a real end"]
+    h: ["Which third would you not move at all?"]
+    fu: ["What happens if the old one stays on?"]
+    m: "Rebuild all 120 exactly as they were."

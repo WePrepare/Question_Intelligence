@@ -1,0 +1,189 @@
+# =============================================================================
+#  DEEP BANK: Analytics and statistics, end (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: analytics_verbal
+provenance: generated
+items:
+  tq_ab_testing_only_visitors_day_testing:
+    c: [ab_testing]
+    d: core
+    t: scenario
+    f: "sample size and power"
+    q: "You have only 300 visitors a day. Is A/B testing still worth it?"
+    a: "For small changes no: noticing 5% against 5.5% would take over 200 days. So test bold things, where you'd expect 5% to become 8%: that needs about 1,100 per group, a good week. Or measure something more frequent, such as \"began the form\" instead of \"bought\". Besides that, watch five people use the page, as with little traffic that finds more. And simply repair obvious mistakes without any test."
+    k: ["!Small effects take too long", "Bold changes or a more frequent metric", "Observe users"]
+    h: ["What effect could you notice within four weeks?"]
+    fu: ["Which more frequent metric comes before the purchase?"]
+    m: "Yes, one just has to let it run for three days."
+
+  tq_ab_testing_test_new_home_page:
+    c: [ab_testing]
+    d: core
+    t: debugging
+    f: "novelty and peeking"
+    q: "In a test on a new home page, results differ strongly between mobile and desktop: +8% and -6%. What do you do?"
+    a: "First: was this split planned, and are there enough in each group? If the desktop page has a fault, such as a button outside the visible part, it's a bug, so repair and test again. If it's real, release it only for mobile. The overall result of about +2% hides both. Don't go looking through twenty more groups until something fits. Check that the ratio of the groups is right on each device too."
+    k: ["!Look for a fault on desktop", "Release for mobile only", "The average hides both"]
+    h: ["What would you look at on the desktop version?"]
+    fu: ["How would you confirm it?"]
+    m: "Release it for all, as the average's positive."
+
+  tq_ab_testing_mean_choose_overall_evaluation:
+    c: [ab_testing]
+    d: core
+    t: conceptual
+    f: "reading the result"
+    q: "What does it mean to choose an \"overall evaluation criterion\" for tests, and why not simply use revenue?"
+    a: "One figure by which it's decided, which stands for lasting success and reacts within the test's duration. Revenue in two weeks can be raised by annoying things, such as more advertising, and people leave later. And it scatters a lot. So for a streaming service, perhaps \"days with use in the last two weeks\", which goes with staying. One checks with past data whether this figure really predicts what one wants. It's agreed once and not chosen anew for each test."
+    k: ["!Stands for lasting success, reacts quickly", "Short-term revenue can mislead", "Check with past data"]
+    h: ["What would it be for a learning app?"]
+    fu: ["How could someone raise it without helping users?"]
+    m: "The figure that rose in the test."
+
+  tq_ab_testing_teams_keep_small_holdout:
+    c: [ab_testing]
+    d: easy
+    t: scenario
+    f: "guardrail metrics"
+    q: "Why do teams keep a small \"holdout\" group that gets none of the new features for months?"
+    a: "Each test shows a gain, but do they add up? The holdout, for example 2% of users, stays on the old version for a quarter, and then one compares: together all releases brought 4%, not the 15% that the single tests promised. That keeps a team honest and also shows slow harm. Costs: these users miss improvements, and the old code has to be kept running. So keep it small, limited in time, and exclude important corrections."
+    k: ["!Measures all changes together", "Sum of tests exaggerates", "Small, limited in time"]
+    h: ["What do you do with a security fix for this group?"]
+    fu: ["Why don't the single gains add up?"]
+    m: "As a reserve if the new version crashes."
+
+  tq_hypothesis_testing_measure_same_machines_before:
+    c: [hypothesis_testing]
+    d: core
+    t: scenario
+    f: "null and alternative"
+    q: "You measure the same 20 machines before and after maintenance. Which test do you use, and why is it stronger than comparing two separate groups?"
+    a: "The paired t-test: per machine the difference, and then ask whether its mean differs from 0. The machines differ a lot among themselves, but this cancels out as each is compared with itself. With two separate groups, these differences would be added as noise, and one would need many more. If the differences are skewed, the Wilcoxon signed-rank test. It doesn't prove that the maintenance was the reason: maybe it was also cooler, so have some machines without maintenance beside them."
+    k: ["!Difference per machine", "Own differences cancel out", "Comparison group for the cause"]
+    h: ["What would the test calculate with if you left out the pairing?"]
+    fu: ["What else might have changed?"]
+    m: "An ordinary t-test, as there are two columns."
+
+  tq_hypothesis_testing_difference_between_significance_level:
+    c: [hypothesis_testing]
+    d: core
+    t: conceptual
+    f: "type I and type II errors"
+    q: "What's the difference between the significance level and the power, and how do they pull on each other?"
+    a: "The level (alpha, 5%) is the permitted share of false alarms if there's nothing. The power (80%) is the chance of noticing something that's there. With the same data, a stricter level means less power: fewer false alarms, more missed. Both better at once only with more data or less scatter. So for a cheap change that can be undone, one may take 10%, and for an irreversible one 1% with more users."
+    k: ["!False alarms against missed effects", "Stricter means more missed", "More data improves both"]
+    h: ["What would you choose for a change that can be undone at once?"]
+    fu: ["What happens to the number needed at 1% instead of 5%?"]
+    m: "Alpha plus power make 100%."
+
+  tq_hypothesis_testing_test_whether_new_checkout:
+    c: [hypothesis_testing]
+    d: hard
+    t: scenario
+    f: "null and alternative"
+    q: "How would you test whether a new checkout is \"not worse\" than the old one, rather than better?"
+    a: "A non-inferiority test: set beforehand how much worse would still be acceptable, for example 0.3 percentage points. Then show that the whole interval of the difference lies above -0.3. \"No significant difference\" in an ordinary test isn't enough, as this also happens with too little data. It's right when the new one has other advantages: cheaper, safer, easier to maintain. The limit must be justified by the business and be fixed before looking."
+    k: ["!Set the acceptable loss", "Interval must lie above it", "Not the same as \"no difference found\""]
+    h: ["How would you justify the 0.3?"]
+    fu: ["What does an interval from -0.5 to +0.4 tell you?"]
+    m: "A p-value above 0.05 is enough."
+
+  tq_hypothesis_testing_chi_square_test_check:
+    c: [hypothesis_testing]
+    d: easy
+    t: scenario
+    f: "choosing a test"
+    q: "What does the chi-square test check, using the example \"device and purchase\"?"
+    a: "Whether two categories go together. One compares the counts in the table with those to be expected if there were no connection. With 1,000 on mobile and 1,000 on desktop and 100 purchases, one expects 50 each. If it's 35 and 65, that's a large deviation (chi-square 9.5, p about 0.002). It says that there's a connection, not how strong or why. The expected numbers should be at least 5 in each cell, otherwise Fisher's exact test."
+    k: ["!Observed against expected counts", "Connection, not cause or strength", "At least 5 per cell"]
+    h: ["What would you state besides the p-value?"]
+    fu: ["What do you do with very small counts?"]
+    m: "It compares two means."
+
+  tq_descriptive_statis_calculate_weighted_average_forgetting:
+    c: [descriptive_statistics]
+    d: core
+    t: scenario
+    f: "percentiles"
+    q: "How do you calculate a weighted average, and when does forgetting the weights give a wrong picture?"
+    a: "Multiply each value by its weight, add up, divide by the sum of the weights. Shop A: 4% returns from 10,000 orders, shop B: 10% from 100. The simple average is 7%, the right one 4.06%: (400 + 10) / 10,100. Forgetting them lets a tiny shop count as much as a huge one. It's right to leave them out if each shop is to count equally, for example when judging managers. So say which one it is."
+    k: ["!Value times weight, divided by the weights", "Small ones count too much otherwise", "State which one is meant"]
+    h: ["When is the unweighted average the right one?"]
+    fu: ["Where does this mistake hide in pivot tables?"]
+    m: "(4 + 10) / 2 = 7%."
+
+  tq_descriptive_statis_variance_add_already_know:
+    c: [descriptive_statistics]
+    d: easy
+    t: scenario
+    f: "distributions and skew"
+    q: "What does \"variance\" add if you already know the standard deviation?"
+    a: "For describing, nothing: it's the square, in squared units, such as minutes squared, which nobody can imagine. For calculating it's better: variances of independent things add up, deviations don't. If picking takes 10 minutes give or take 3, and driving 30 give or take 4, the total is 40 give or take 5, as 9 + 16 = 25. Hence one calculates with variance and reports the standard deviation."
+    k: ["!Square, hard to imagine", "Independent variances add up", "Calculate with one, report the other"]
+    h: ["What if both steps are slow on the same rainy days?"]
+    fu: ["What would you report to a manager?"]
+    m: "The variance is always smaller."
+
+  tq_descriptive_statis_months_same_average_order:
+    c: [descriptive_statistics]
+    d: core
+    t: debugging
+    f: "outliers"
+    q: "Two months have the same average order value, but the finance team insists that something changed. What do you look at?"
+    a: "The distribution. Perhaps the middle orders have become fewer, and small and large ones more: the same mean by chance. Look at quantiles side by side (10, 25, 50, 75, 90), or both histograms one over the other. Then the make-up: new customers, products, discounts. The number of orders too. A figure that stays the same can hide two movements in opposite directions, as with \"satisfaction is stable\"."
+    k: ["!Compare quantiles, not only the mean", "Opposite movements cancel", "Make-up and number"]
+    h: ["Which quantiles would you put side by side?"]
+    fu: ["What two movements might have cancelled out?"]
+    m: "Nothing's changed, the number's the same."
+
+  tq_sql_for_analytics_union_compared_union_all:
+    c: [sql_for_analytics]
+    d: easy
+    t: conceptual
+    f: "window functions"
+    q: "What does UNION do compared with UNION ALL, and which one do you usually want?"
+    a: "Both put results one below the other. UNION also removes equal rows, for which it has to sort or compare everything, so it's slower; and two really equal sales become one, so sums get too small. UNION ALL keeps everything and is quick. For joining January and February it's nearly always UNION ALL. The columns are matched by position and not by name, so a swapped order gives rubbish without an error if the types fit."
+    k: ["!UNION removes equal rows", "UNION ALL keeps all, quicker", "Matched by position"]
+    h: ["What happens to two equal sales of 100?"]
+    fu: ["What if the columns are in a different order?"]
+    m: "UNION joins tables side by side."
+
+  tq_sql_for_analytics_find_first_last_event:
+    c: [sql_for_analytics]
+    d: core
+    t: scenario
+    f: "dates and time zones"
+    q: "How do you find the first and the last event of each user together with their details in one query?"
+    a: "Two row numbers: ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY ts) and the same with DESC; then keep the rows where one of them is 1. With MIN and MAX and GROUP BY, one gets only the times and not the page or device belonging to them. Some databases have arg_min / arg_max or DISTINCT ON in PostgreSQL. A user with a single event has both in the same row. With equal times, add the event's id to the order."
+    k: ["!ROW_NUMBER in both directions", "MIN gives only the time", "Ties by id"]
+    h: ["What happens with a user who has only one event?"]
+    fu: ["What does DISTINCT ON do?"]
+    m: "SELECT MIN(ts), page with GROUP BY user_id."
+
+  tq_exploratory_data_a_table_columns_find_out:
+    c: [exploratory_data_analysis]
+    d: core
+    t: scenario
+    f: "missing and odd values"
+    q: "You're given a table with 300 columns. How do you find out which ones matter?"
+    a: "Not 300 charts. First throw out: always the same value, nearly empty, doubles of others, technical ones. Group the rest by topic, with help from someone who knows the system. For a question with a target, such as cancellation: rank by a simple measure of relation or a quick tree model, and look at the top 20 by hand. A suspiciously strong one is often a leak. Then talk about the ten that remain. Note what was thrown out and why."
+    k: ["!Drop constant, empty, double ones", "Rank against the target, look at the top", "Suspiciously strong: leak"]
+    h: ["Which columns can go without a look?"]
+    fu: ["Who could explain the names?"]
+    m: "Look at all of them one by one."
+
+  tq_exploratory_data_a_useful_look_single_records:
+    c: [exploratory_data_analysis]
+    d: easy
+    t: scenario
+    f: "first look at a dataset"
+    q: "Why is it useful to look at single records and not only at summaries?"
+    a: "Because one then understands how the data arises. Ten customers read from beginning to end: signed up, three failed payments, a call, then cancelled. That gives ideas no average gives, and shows mistakes: a delivery before the order, a customer with 400 addresses. Choose them at random and add some extremes. It takes half an hour. Numbers say how often, single cases say why. Mind that private data stays private while doing this."
+    k: ["!Understand how it arises", "Finds mistakes and ideas", "Random and extreme cases"]
+    h: ["Which ten would you pick?"]
+    fu: ["What did a single record last teach you?"]
+    m: "Single cases prove nothing, so leave them out."
