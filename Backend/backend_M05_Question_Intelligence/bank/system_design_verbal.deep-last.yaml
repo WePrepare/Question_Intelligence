@@ -1,0 +1,153 @@
+# =============================================================================
+#  DEEP BANK: System design, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: system_design_verbal
+provenance: generated
+items:
+  tq_high_level_design_design_queue_system_hospital:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a queue system for a hospital's outpatient desk, with screens and SMS. What's the simplest design that's reliable?"
+    a: "One server in the hospital with a database holds the queues, and the screens read from it every few seconds. Tokens can still be given if the internet fails, as everything needed is inside the building; SMS wait and go out later. A second machine stands ready with a copy. For 2,000 patients a day, more would only be more to break."
+    k: ["!Works without the internet", "SMS are sent later if needed", "Keeps it as small as the load allows"]
+    h: ["Which part must go on if the internet fails?"]
+    fu: ["How do you call urgent patients first without upsetting others?"]
+    m: "A cloud system in three regions."
+
+  tq_high_level_design_design_type_stories_disappear:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a type of \"stories\" that disappear after 24 hours. What's easier and what's harder than with normal posts?"
+    a: "Storage is easier: files get an end date, and the store deletes them itself. Views are harder, since the author wants to see who watched, which is far more writes than for a post. Collect views in memory and write in batches. The check \"still valid?\" happens on reading too, as deleting may lag. Copies in the CDN need a short life."
+    k: ["!Files with an end date", "Many small writes for views, in batches", "Checks the age on reading as well"]
+    h: ["What if the deletion job is an hour late?"]
+    fu: ["How do you keep a story that someone reported?"]
+    m: "A job deletes each story exactly after 24 hours."
+
+  tq_high_level_design_photo_service_serves_million:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "back-of-envelope estimation"
+    q: "A photo service serves 1 million image views a minute, each 200 kilobytes. How much traffic is it, and what does a CDN with a 95 percent hit rate leave for you?"
+    a: "200 gigabytes a minute, about 27 gigabits a second. 5 percent of that is 1.3 gigabits a second, which a few servers can handle. At 99 percent it's a fifth of that, so the last few points of the hit rate matter more than they seem: from 95 to 99 cuts your load by 80 percent."
+    k: ["!Gets about 27 gigabits a second", "5 percent leaves about 1.3", "Sees the effect of a higher hit rate"]
+    h: ["How many bytes are viewed each second?"]
+    fu: ["What lowers the hit rate of a CDN?"]
+    m: "95 percent is as good as 99."
+
+  tq_high_level_design_design_chat_customer_support:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a chat for customer support with a bot and people. How does a talk get from the bot to a person?"
+    a: "Each talk has a state: bot, waiting, with an agent, closed. When the bot gives up or the customer asks, the talk goes to a queue by topic and language, and a service gives it to a free agent, together with the history and a short summary. While waiting, the customer sees their place. If nobody is free, it becomes a ticket by email."
+    k: ["!A state for each talk", "Queues by topic, given to free agents", "Hands over the history and has a plan if nobody is free"]
+    h: ["What does the agent need to see at once?"]
+    fu: ["How would you measure if the bot really helps?"]
+    m: "The bot answers until the customer gives up."
+
+  tq_low_level_design_design_scheduler_inside_app:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "Design a scheduler inside an app that runs tasks at given times, some repeated. Which data structure do you use?"
+    a: "A heap ordered by the next time to run, with one thread that sleeps until the earliest one is due. A new, earlier task wakes it. The task itself runs in a pool of workers, so that a long one doesn't delay the others. Repeated ones go back into the heap with a new time. Decide what happens if the last run hasn't finished yet."
+    k: ["!A heap by the next time", "Waits until the earliest and can be woken", "Runs tasks in a pool"]
+    h: ["What does the thread do between two tasks?"]
+    fu: ["What happens to tasks that were due while the app was off?"]
+    m: "A loop that checks all tasks every second."
+
+  tq_low_level_design_design_deck_cards_several:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design a deck of cards for several card games. What belongs in the shared part and what in each game?"
+    a: "Shared: Card with suit and rank, Deck with shuffle and draw, Hand. Card values belong to the game, since an ace is 1 or 11 in blackjack and highest in others. So the card doesn't know its value. Turns and the end are the game's business. Shuffling takes a source of randomness as an input, so that tests can repeat a deal."
+    k: ["!Card, deck and hand are shared", "Values belong to the game", "Passes in the randomness for tests"]
+    h: ["How much is an ace worth?"]
+    fu: ["How would you add jokers?"]
+    m: "Each card has a value field that's fixed."
+
+  tq_low_level_design_design_memory_file_system:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "How would you design an in-memory file system with folders, files and paths?"
+    a: "A Node with a name and parent, and two kinds: File with content and Folder with a map from name to node. Finding a path means walking down the maps. Size works on both: a file gives its own, a folder adds up its children. That's the composite pattern. Moving a folder into itself has to be refused."
+    k: ["!File and folder share a common type", "A map from name to child", "Refuses moving a folder into itself"]
+    h: ["How do you find /home/anna/a.txt?"]
+    fu: ["How would you add rights for each folder?"]
+    m: "One map from the full path to the content."
+
+  tq_scalability_monthly_report_job_takes:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "finding the bottleneck"
+    q: "Your monthly report job takes 20 hours and grows by 10 percent a month. When does it get critical, and what do you do?"
+    a: "It passes 24 hours in the second month: 20, 22, 24.2. So it can't run daily any more, and a failure costs a whole day. I'd split it by customer or by day so that parts run side by side, work out only what's new, and store sub-totals. Doing the same work on a faster machine buys only a few months."
+    k: ["!Works out when it passes a day", "Splits it into parts that run side by side", "Works out only what has changed"]
+    h: ["Which part of the work is the same as last month?"]
+    fu: ["How do you go on after a failure in hour 15?"]
+    m: "A machine twice as fast solves it for good."
+
+  tq_scalability_let_system_grow_server:
+    c: [scalability]
+    d: core
+    t: design
+    f: "scaling up versus out"
+    q: "How would you let a system grow from one server to a hundred in stages? Name the steps."
+    a: "First separate the database from the application. Then a cache and a CDN. Next, several stateless servers behind a balancer. Then read copies and a queue for slow work. After that, split off parts that grow differently, and at the very end shard the data. Each step comes when a measurement shows the limit, not by the calendar."
+    k: ["!Separates the database, then cache and CDN", "Stateless servers, read copies, queue", "Splits and shards last, driven by measurements"]
+    h: ["What's usually the first limit?"]
+    fu: ["Which step is the hardest to undo?"]
+    m: "Begin with sharding, as it's needed in the end."
+
+  tq_consistency_models_user_removes_colleague_access:
+    c: [consistency_models]
+    d: core
+    t: debugging
+    f: "choosing per feature"
+    q: "A user removes a colleague's access to a folder, then adds a secret file. The colleague still sees it. How can that be?"
+    a: "The two changes reached a copy in the wrong order: the file came first, the removal later. So for a moment the old rights applied to the new file. Rights and content need an order that holds everywhere, for example a version of the rights stored with the file, and the check must use rights at least that new."
+    k: ["!The copy saw the changes in the wrong order", "Rights and content must keep their order", "Checks with rights at least as new as the file"]
+    h: ["In which order did the user do it?"]
+    fu: ["Which other settings are just as sensitive?"]
+    m: "The colleague had the page open already."
+
+  tq_consistency_models_read_quorum_get_three:
+    c: [consistency_models]
+    d: core
+    t: scenario
+    f: "quorums"
+    q: "You read with a quorum and get three different versions of a value. How do you decide which one to return, and what do you do with the rest?"
+    a: "Compare the versions. If one follows from the others, it's the newest: return it and write it to the copies that are behind, which is read repair. If two were written independently, there's no newest one; return both to the application or merge them by a rule. The time on the clock is only a last resort."
+    k: ["!Compares versions, not only times", "Repairs outdated copies", "Merges or returns both if they're independent"]
+    h: ["How can you tell that one version came after another?"]
+    fu: ["What if nobody ever reads this value?"]
+    m: "Return the one that most copies have."
+
+  tq_consistency_models_team_wants_three_copies:
+    c: [consistency_models]
+    d: core
+    t: tradeoff
+    f: "quorums"
+    q: "Your team wants to go from three copies to five. What gets better and what gets worse?"
+    a: "Two copies may now fail and not only one, and reads can be shared among more. But each write needs three confirmations, so it's as slow as the third fastest, and storage grows by two thirds. It makes sense if you take machines out for updates often: then one can be missing and another may still fail."
+    k: ["!Two failures are now tolerated", "Writes wait for three, storage grows", "Useful during maintenance"]
+    h: ["How many confirmations does a majority of five need?"]
+    fu: ["Where would you place the five?"]
+    m: "Everything gets safer and faster."

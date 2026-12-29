@@ -1,0 +1,693 @@
+# =============================================================================
+#  DEEP BANK: System design, foundations (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: system_design_verbal
+provenance: generated
+items:
+  tq_consistency_models_eventual_consistency_promise_leave:
+    c: [consistency_models]
+    d: easy
+    t: conceptual
+    f: "strong versus eventual consistency"
+    q: "What does eventual consistency promise, and what does it leave open?"
+    a: "If no new writes come, all copies end up with the same value. It doesn't say when, and it doesn't say what you read until then: one copy may give the new value and another the old one. In practice it's often a few milliseconds, but under load or after a fault it can be minutes, so the application must cope with old data."
+    k: ["!All copies agree once writes stop", "Gives no time limit", "Reads in between may be old"]
+    h: ["What can two users see at the same moment?"]
+    fu: ["How would you measure how far behind the copies are?"]
+    m: "Reads are wrong at random and never get fixed."
+
+  tq_consistency_models_user_changes_profile_picture:
+    c: [consistency_models]
+    d: core
+    t: scenario
+    f: "strong versus eventual consistency"
+    q: "A user changes their profile picture, reloads the page and sees the old one. What's going on, and how do you fix it without making everything strongly consistent?"
+    a: "The write went to the leader and the reload read from a follower that hasn't caught up. The user needs to read their own writes. For a short time after a change, send that user's reads to the leader, or keep the version they wrote and only read from a copy that has it. Others may see the old picture for a second."
+    k: ["!The read came from a copy that's behind", "Names read-your-own-writes", "Sends this user's reads to the leader or checks a version"]
+    h: ["Who needs to see the new picture at once?"]
+    fu: ["What if the user looks from a second device?"]
+    m: "Clear the browser's cache, as the server is right."
+
+  tq_consistency_models_difference_between_linearizable_serializab:
+    c: [consistency_models]
+    d: hard
+    t: conceptual
+    f: "strong versus eventual consistency"
+    q: "What's the difference between linearizable and serializable?"
+    a: "Linearizable is about single values and real time: once a write is finished, every later read sees it, as if there were one copy. Serializable is about transactions on several values: the result equals running them one after another in some order, which need not be the real-time order. Having both is called strict serializability."
+    k: ["!Linearizable: one value, real-time order", "Serializable: transactions in some serial order", "Both together are strict serializability"]
+    h: ["Which one speaks about transactions?"]
+    fu: ["Can a serializable database return old data?"]
+    m: "They're two names for the strongest level."
+
+  tq_consistency_models_causal_consistency_give_example:
+    c: [consistency_models]
+    d: core
+    t: conceptual
+    f: "strong versus eventual consistency"
+    q: "What is causal consistency? Give an example from a chat."
+    a: "Writes that depend on each other are seen in that order by everyone; independent ones may be seen in different orders. In a chat, nobody should see the answer before the question. Two people who write at the same time may appear in a different order for different readers. It's weaker than strong consistency, but it can stay available when the network splits."
+    k: ["!Dependent writes are seen in order", "Independent ones may differ", "Uses an answer after its question"]
+    h: ["Which two messages must never change places?"]
+    fu: ["How does a system know that one message depends on another?"]
+    m: "All messages appear in the same order for everyone."
+
+  tq_consistency_models_counter_page_views_shows:
+    c: [consistency_models]
+    d: hard
+    t: debugging
+    f: "strong versus eventual consistency"
+    q: "A counter of page views shows 100, then 98, then 101 when you refresh. Which guarantee is missing, and how would you add it?"
+    a: "Monotonic reads: once you've seen a value, you shouldn't see an older one. The refreshes hit different copies, each a different way behind. Tie a user to one copy, for example by a hash of the user's id, or send the last version seen and skip copies that are older. If the copy fails, the guarantee has to move along."
+    k: ["!Names monotonic reads", "Explains it by different copies", "Ties the user to one copy or tracks a version"]
+    h: ["Why does the number go down at all?"]
+    fu: ["Does it matter for a view counter?"]
+    m: "The counter loses writes and must use a transaction."
+
+  tq_consistency_models_cap_theorem_say_own:
+    c: [consistency_models]
+    d: core
+    t: conceptual
+    f: "the availability trade-off under a partition"
+    q: "What does the CAP theorem say, in your own words, and what do people get wrong about it?"
+    a: "If the network splits, a system with copies has to choose: refuse some requests to stay consistent, or answer with data that may be old. People say \"pick two of three\", but you can't leave out splits, as they happen. And it says nothing about normal times, when the choice is between speed and consistency."
+    k: ["!Under a partition: consistency or availability", "Partitions can't be opted out of", "Says nothing about normal operation"]
+    h: ["What can a server do that can't reach the others?"]
+    fu: ["What does PACELC add to it?"]
+    m: "You can pick any two of the three for good."
+
+  tq_consistency_models_link_between_data_centres:
+    c: [consistency_models]
+    d: hard
+    t: scenario
+    f: "the availability trade-off under a partition"
+    q: "The link between two data centres is cut for ten minutes. Both sides accept orders for the last item in stock. What happened, and how do you deal with it?"
+    a: "Both sides stayed available and sold the same item twice. Either one side must refuse orders, giving up availability there, or you accept it and repair it: cancel one order with an apology and a voucher. Splitting the stock between the sides beforehand avoids most cases. Which one is right is a business question."
+    k: ["!Both sides stayed available and diverged", "Refuse on one side, or repair afterwards", "Splits the stock or asks the business"]
+    h: ["What did each side know during the ten minutes?"]
+    fu: ["Which choice would you make for airline seats?"]
+    m: "A better network makes this impossible."
+
+  tq_consistency_models_parts_bank_app_give:
+    c: [consistency_models]
+    d: core
+    t: tradeoff
+    f: "the availability trade-off under a partition"
+    q: "For which parts of a bank app would you give up availability, and for which not?"
+    a: "For moving money I'd rather refuse than be wrong: no transfer without the current balance. Showing past transactions can use a copy with a note such as \"as of 10:42\". Finding a branch should always work. So the choice is made for each function, not for the whole app."
+    k: ["!Refuses transfers without a current balance", "Shows older data with its time for reading", "Decides for each function"]
+    h: ["What's worse, an error message or a wrong balance?"]
+    fu: ["How do cash machines work when they're offline?"]
+    m: "Everything in a bank has to be strongly consistent."
+
+  tq_consistency_models_three_copies_people_write:
+    c: [consistency_models]
+    d: core
+    t: conceptual
+    f: "quorums"
+    q: "You have three copies. Why do people write to two and read from two?"
+    a: "Two plus two is more than three, so the copies read and the copies written share at least one. A read therefore meets the newest value and can recognise it by its version. It still works if one of the three fails. Reading or writing only one would be faster, but the overlap is gone."
+    k: ["!Read plus write is more than the number of copies", "They overlap in at least one", "One copy may fail"]
+    h: ["How many copies do the two groups share at least?"]
+    fu: ["What changes with W = 3 and R = 1?"]
+    m: "Two is enough because it's the majority of readers."
+
+  tq_consistency_models_five_copies_many_fail:
+    c: [consistency_models]
+    d: hard
+    t: scenario
+    f: "quorums"
+    q: "Five copies, W is 3 and R is 3. How many can fail for writes and reads, and does the overlap make it linearizable?"
+    a: "Two may fail for both, since three remain. The overlap alone isn't a full guarantee: a write that reached only one or two copies may show up in one read and be gone in the next, and two writes at once need an order. Repairing copies during a read and a proper order of versions close most of the gap; for a strict guarantee you use consensus."
+    k: ["!Two copies may fail", "Half-finished writes can appear and vanish", "Consensus or read repair is needed for strictness"]
+    h: ["What happens to a write that reached only two of five?"]
+    fu: ["How would you choose W and R for a system that mostly reads?"]
+    m: "Yes, R plus W above N is always linearizable."
+
+  tq_consistency_models_store_uses_sloppy_quorum:
+    c: [consistency_models]
+    d: core
+    t: debugging
+    f: "quorums"
+    q: "Your store uses a \"sloppy\" quorum with hinted handoff. After a network fault, a read misses a write that was confirmed. How can that be?"
+    a: "During the fault, the write was taken by other nodes standing in for the usual ones, and they counted towards W. The read then asked the usual nodes, which didn't have it yet. The stand-ins hand it over later. A sloppy quorum keeps writes possible, but the overlap is no longer certain."
+    k: ["!Stand-in nodes took the write", "The read asked the usual nodes", "The overlap isn't guaranteed any more"]
+    h: ["Which nodes confirmed the write?"]
+    fu: ["When would you turn sloppy quorums off?"]
+    m: "The write was lost, because the confirmation was false."
+
+  tq_consistency_models_clients_write_same_key:
+    c: [consistency_models]
+    d: hard
+    t: scenario
+    f: "quorums"
+    q: "Two clients write to the same key at the same moment on different copies. How can the system settle which value counts?"
+    a: "The easy way is that the last write wins, by timestamp, and then one is silently lost, perhaps the wrong one if clocks differ. Version vectors show that the writes were independent, and the application merges both, such as two carts. Or you use data types that merge by themselves, like counters and sets."
+    k: ["!Last write wins loses one", "Version vectors detect the conflict", "Merges in the application or with mergeable types"]
+    h: ["What's lost if the last write simply wins?"]
+    fu: ["How would you merge two shopping carts in which an item was removed in one?"]
+    m: "The database asks both clients again."
+
+  tq_consistency_models_consistency_choose_likes_post:
+    c: [consistency_models]
+    d: easy
+    t: scenario
+    f: "choosing per feature"
+    q: "Which consistency would you choose for likes on a post, and which for the number of seats left on a flight?"
+    a: "Likes can be eventually consistent; nobody minds whether it's 1,204 or 1,207. Seats need a strong check at the moment of booking, or two people get the same seat. The number shown while searching may be a little old. So even within one feature, showing and booking can differ."
+    k: ["!Eventual for likes", "Strong at the moment of booking", "Tells showing from booking"]
+    h: ["What happens if the figure is off by three?"]
+    fu: ["What would you show if the seat is gone at checkout?"]
+    m: "Strong for both, as it's safer."
+
+  tq_consistency_models_usernames_must_unique_system:
+    c: [consistency_models]
+    d: core
+    t: scenario
+    f: "choosing per feature"
+    q: "Usernames must be unique in a system with copies in three regions. How do you guarantee it?"
+    a: "All attempts to take a name must be decided in one place. That can be one leader for the names, or for each range of names, with a unique index there. Signing up is rare, so a wait of 200 milliseconds is fine. Checking a local copy first helps to say \"taken\" quickly, but it can't confirm that a name is free."
+    k: ["!One place decides on each name", "Uses a unique index there", "Accepts the wait, as sign-ups are rare"]
+    h: ["What if two people take the same name in two regions?"]
+    fu: ["What else in a system has to be unique like this?"]
+    m: "Check all three regions, then write it to your own."
+
+  tq_consistency_models_product_manager_wants_search:
+    c: [consistency_models]
+    d: core
+    t: tradeoff
+    f: "choosing per feature"
+    q: "Your product manager wants search results that show a new product within a second. The index is updated every 30 seconds. What do you discuss?"
+    a: "First, who needs it. The seller wants to see their new product at once, and buyers won't notice 30 seconds. So the seller's own list can come from the database, and search stays as it is. If it has to be a second for all, the index updates more often and costs more machines. I'd put a price on both."
+    k: ["!Asks who needs fresh results", "Serves the seller from the database", "Names the cost of a faster index"]
+    h: ["Who'd notice a delay of 30 seconds?"]
+    fu: ["How would you prove that the delay hurts sales?"]
+    m: "Make search read from the database."
+
+  tq_consistency_models_reads_strong_consistency_slow:
+    c: [consistency_models]
+    d: core
+    t: optimisation
+    f: "choosing per feature"
+    q: "Reads with strong consistency are slow in your global app. What can you do without giving it up everywhere?"
+    a: "Keep each user's data in the region where they live, so that the leader is near. Read strongly only where a decision depends on it, and take a copy with a known age elsewhere. Some databases let you ask for data no older than five seconds. Measure which reads really need it; it's often under 5 percent."
+    k: ["!Places the leader near the user", "Uses strong reads only for decisions", "Uses bounded staleness elsewhere"]
+    h: ["Where does the time go in a strong read?"]
+    fu: ["What do you do for users who travel?"]
+    m: "Add more followers, so strong reads get faster."
+
+  tq_consistency_models_node_others_failed_network:
+    c: [consistency_models]
+    d: hard
+    t: scenario
+    f: "the availability trade-off under a partition"
+    q: "A node can't tell if the others have failed or the network is cut. Why does it matter, and what does a safe system do?"
+    a: "From its side both look the same: no answer. If it assumes that the others are dead and carries on alone, two halves may both accept writes. A safe system carries on only if it can reach a majority. The smaller side stops writing, although its machines are fine. That's why you use an odd number of nodes."
+    k: ["!No answer can mean a crash or a cut", "Only the majority carries on", "Two halves can't both have a majority"]
+    h: ["How many of five nodes can carry on after a split into three and two?"]
+    fu: ["What does a client connected to the smaller side see?"]
+    m: "Wait longer; then you know which it is."
+
+  tq_database_sharding_choosing_shard_key_decision:
+    c: [database_sharding]
+    d: easy
+    t: conceptual
+    f: "choosing a shard key"
+    q: "Why is choosing the shard key the decision that's hardest to undo?"
+    a: "It sets where each row lives, so changing it means moving nearly all the data while the system runs. It also decides which queries stay on one shard. A good key spreads data and load evenly and appears in most queries, such as the customer's id in a shop."
+    k: ["!The key decides where each row lives", "Changing it moves nearly all the data", "A good key spreads load and is in most queries"]
+    h: ["What must happen to the rows if you pick another key?"]
+    fu: ["How would you test a key before you commit to it?"]
+    m: "You can change it any time with one command."
+
+  tq_database_sharding_shard_messages_chat_app:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "choosing a shard key"
+    q: "You shard messages of a chat app by the date. What will go wrong?"
+    a: "All new messages go to today's shard, so one machine takes all the writes and the others sit idle. Reading a chat also means visiting many shards. Better to shard by the conversation's id, and sort by time within it. Then load spreads and a chat lives in one place."
+    k: ["!All writes hit the newest shard", "The old shards are idle", "Uses the conversation's id and sorts by time inside"]
+    h: ["Which shard gets the message you send now?"]
+    fu: ["How would you handle a group with a million members?"]
+    m: "Nothing, since dates are spread evenly."
+
+  tq_database_sharding_shard_customer_customer_hundred:
+    c: [database_sharding]
+    d: hard
+    t: scenario
+    f: "choosing a shard key"
+    q: "You shard by customer id, and one customer is a hundred times larger than the rest. What do you do?"
+    a: "Give that customer their own shard, using a table that maps large customers to machines. If they're too large for one, split their data by a second key, such as customer and month, and accept that queries touch several shards. Watching the size and load for each key tells you about the next one early."
+    k: ["!Moves the large customer to their own shard", "Splits their data by a second part of the key", "Watches load for each key"]
+    h: ["What happens to the small customers on the same shard?"]
+    fu: ["How would you charge a customer like that?"]
+    m: "Add shards; the hash spreads the customer out."
+
+  tq_database_sharding_food_delivery_app_shard:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "choosing a shard key"
+    q: "For a food delivery app, would you shard orders by customer, restaurant or city?"
+    a: "It depends on the most common query. The customer reads their orders, the restaurant its open ones, and riders work in a city. City keeps an order and everyone involved together, but large cities get hot. I'd take the customer for the history and keep a second copy by restaurant for the kitchen's screen, filled through events."
+    k: ["!Lists the main queries", "Weighs city against hot spots", "Keeps a second copy arranged for the other query"]
+    h: ["Who asks for orders most often, and by what?"]
+    fu: ["What if the second copy is a few seconds behind?"]
+    m: "By order id, as it spreads best."
+
+  tq_database_sharding_isn_hash_modulo_number:
+    c: [database_sharding]
+    d: core
+    t: conceptual
+    f: "consistent hashing"
+    q: "Why isn't \"hash modulo the number of servers\" a good way to place keys? What's better?"
+    a: "If the number changes from 10 to 11, about 10 of 11 keys land somewhere else, and everything moves at once. With consistent hashing, servers and keys sit on a ring and a key belongs to the next server on it. A new server takes over only its part, about one eleventh."
+    k: ["!Modulo moves nearly all keys when the count changes", "Consistent hashing uses a ring", "Only about 1/n of the keys move"]
+    h: ["What happens to key 23 if you go from 10 to 11 servers?"]
+    fu: ["What are virtual nodes for?"]
+    m: "It's fine, as long as the hash is good."
+
+  tq_database_sharding_virtual_nodes_solve_consistent:
+    c: [database_sharding]
+    d: hard
+    t: conceptual
+    f: "consistent hashing"
+    q: "What do virtual nodes solve in consistent hashing?"
+    a: "With one point for each server, some arcs of the ring are far longer than others, and when a server fails, its whole load falls on one neighbour. With a hundred or more points for each server, the shares even out and a failed one's load spreads over all. A stronger machine simply gets more points."
+    k: ["!One point each gives uneven shares", "Many points even them out", "A failed server's load spreads over many"]
+    h: ["Who takes over when a server with one point fails?"]
+    fu: ["What's the price of having thousands of points?"]
+    m: "They're copies of the data for safety."
+
+  tq_database_sharding_add_shard_move_whole:
+    c: [database_sharding]
+    d: core
+    t: debugging
+    f: "rebalancing"
+    q: "You add a shard, and during the move the whole database gets slow. What went wrong, and how do you do it next time?"
+    a: "Moving the data took disk and network from the real traffic. Next time I limit the speed of the move, do it at night, and move in small pieces. Each piece is copied, then the changes since are applied, then reads switch over. I'd also start earlier, at 60 percent full, not at 95."
+    k: ["!The move competes with live traffic", "Limits the speed and moves in small pieces", "Starts well before the shards are full"]
+    h: ["What do the disks do during the move?"]
+    fu: ["How do you make sure that no write is lost while a piece moves?"]
+    m: "More shards are always slower."
+
+  tq_database_sharding_split_overloaded_shard_without:
+    c: [database_sharding]
+    d: hard
+    t: design
+    f: "rebalancing"
+    q: "How do you split one overloaded shard into two without stopping the service?"
+    a: "Copy its data to the new one while it stays in use, and send it a stream of all changes. When the new one has caught up, block writes to the moving range for a moment, switch the map of ranges, and let go. Clients with an old map get \"moved, ask again\". Delete the old half only later, once it has been checked."
+    k: ["!Copies while changes are streamed", "Switches the map in a short pause", "Handles clients with an old map"]
+    h: ["What happens to writes made during the copy?"]
+    fu: ["How do you go back if the new shard is faulty?"]
+    m: "Stop writes, copy everything and start again."
+
+  tq_database_sharding_start_shards_logical_ones:
+    c: [database_sharding]
+    d: core
+    t: tradeoff
+    f: "rebalancing"
+    q: "Would you start with 4 shards or with 256 logical ones on 4 machines?"
+    a: "256 logical ones. Moving a whole small shard to a new machine is easy, and no key has to be placed anew. With 4 large ones you have to split them each time you grow. Too many has a price as well: more connections, more files, and queries to all shards get slower. A few hundred is a common middle."
+    k: ["!Many logical shards on few machines", "Growing means moving whole shards", "Mentions the cost of too many"]
+    h: ["What do you have to do when a fifth machine arrives?"]
+    fu: ["How would you choose the number of logical shards?"]
+    m: "4, because empty shards waste money."
+
+  tq_database_sharding_data_sharded_user_boss:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "queries that cross shards"
+    q: "Data is sharded by user, and the boss wants the ten best-selling products. How do you answer that query?"
+    a: "Every shard counts its own sales for each product, and one place adds them up. It isn't enough to ask each for its top ten, as a product can be eleventh everywhere and still first in total. For a report that's asked often, I'd stream sales into a separate store arranged by product."
+    k: ["!Adds partial counts from all shards", "Explains why each shard's top ten isn't enough", "Uses a separate store for reports"]
+    h: ["Can a product win without being in any shard's top ten?"]
+    fu: ["How fresh does this figure have to be?"]
+    m: "Ask each shard for its top ten and merge the lists."
+
+  tq_database_sharding_transfer_moves_money_between:
+    c: [database_sharding]
+    d: hard
+    t: scenario
+    f: "queries that cross shards"
+    q: "A transfer moves money between two users on different shards. How do you keep it correct?"
+    a: "A normal transaction covers only one shard. Two-phase commit works, but it holds locks and blocks if the coordinator dies. Many use steps instead: record the transfer, take from A, add to B, and undo step one if step two fails for good. Each step can be repeated safely by its id. In between, the money is shown as \"on its way\"."
+    k: ["!One transaction can't span the shards", "Names two-phase commit and its blocking", "Uses steps with an undo and safe repeats"]
+    h: ["What if the machine dies between taking and adding?"]
+    fu: ["How would you prove at night that no money was lost?"]
+    m: "Update both shards at the same time."
+
+  tq_database_sharding_shard_user_must_find:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "queries that cross shards"
+    q: "You shard by user id and must find a user by email. What are the options?"
+    a: "Ask all shards, which is slow and gets worse with growth. Or keep a second table, sharded by email, that holds the user id; then it's two quick lookups. That table has to be written together with the user, so handle the case where one write fails. Unique emails can be enforced there as well."
+    k: ["!Asking all shards doesn't scale", "Keeps a lookup table sharded by email", "Handles the two writes getting out of step"]
+    h: ["How does the system know which shard has this email?"]
+    fu: ["In which order would you write the two tables?"]
+    m: "Shard by both email and id."
+
+  tq_database_sharding_not_shard_although_database:
+    c: [database_sharding]
+    d: core
+    t: tradeoff
+    f: "choosing a shard key"
+    q: "When would you not shard, although the database is getting large?"
+    a: "As long as something simpler helps: indexes, deleting or archiving old data, a larger machine, read copies, moving large files elsewhere. One machine can hold several terabytes and thousands of writes a second. Sharding makes joins, transactions and backups harder for years. I'd do it when writes or size will really outgrow one machine."
+    k: ["!Tries simpler steps first", "One machine goes far", "Names what sharding makes harder"]
+    h: ["What's the real limit, reads, writes or size?"]
+    fu: ["Which figure would tell you that it's time?"]
+    m: "Shard early, since it's harder later."
+
+  tq_database_sharding_difference_between_hash_sharding:
+    c: [database_sharding]
+    d: core
+    t: conceptual
+    f: "rebalancing"
+    q: "What's the difference between hash sharding and range sharding?"
+    a: "With ranges, neighbouring keys sit together, so \"all orders from March\" touches one or two shards, but new keys may all hit one. With a hash, keys are spread evenly, but a range query has to ask every shard. Some systems hash the first part of the key and sort by the second, which gives a bit of both."
+    k: ["!Ranges keep neighbours together but can get hot", "Hashes spread evenly but break up ranges", "Names a combination"]
+    h: ["Where do keys 1001 and 1002 end up in each case?"]
+    fu: ["Which one suits a list of measurements by time?"]
+    m: "Hashing is newer, so it's better."
+
+  tq_load_balancing_should_https_end_load:
+    c: [load_balancing]
+    d: core
+    t: tradeoff
+    f: "layer 4 versus layer 7"
+    q: "Should HTTPS end at the load balancer or go through to the servers?"
+    a: "Ending it at the balancer lets it read paths and cookies, keeps certificates in one place and saves work on the servers. But the traffic behind it is then readable inside the network. Many encrypt again between the balancer and the servers, which costs little today. For payment or health data I'd always do that."
+    k: ["!The balancer can read the request only if TLS ends there", "Certificates live in one place", "Encrypts again behind it for sensitive data"]
+    h: ["What can the balancer see while the traffic is still encrypted?"]
+    fu: ["Who else could read traffic inside the data centre?"]
+    m: "Behind the balancer it's safe, so encryption isn't needed."
+
+  tq_load_balancing_want_send_percent_users:
+    c: [load_balancing]
+    d: core
+    t: scenario
+    f: "layer 4 versus layer 7"
+    q: "You want to send 5 percent of users to a new version. Which kind of load balancer do you need, and how do you do it?"
+    a: "One at layer 7, because the choice needs a cookie or a header. Give the new version a weight of 5, and set a cookie so that a user stays with the version they got. Then compare errors and speed of both before raising the share. Layer 4 could only split connections, and a user might switch back and forth."
+    k: ["!Uses layer 7 with weights", "Keeps a user on one version by a cookie", "Compares both before going on"]
+    h: ["How do you make sure that a user doesn't switch on every click?"]
+    fu: ["What would make you go back to 0 percent?"]
+    m: "Layer 4, since it's only about percentages."
+
+  tq_load_balancing_least_connections_better_round:
+    c: [load_balancing]
+    d: core
+    t: conceptual
+    f: "balancing algorithms"
+    q: "When is \"least connections\" better than round robin?"
+    a: "When requests take very different times. Round robin gives each server the same number, so one can end up with several slow requests while another is free. Least connections sends the next one to the server with the fewest open. For short, equal requests round robin is as good and simpler."
+    k: ["!Round robin ignores how long requests take", "Least connections picks the least busy", "Equal requests don't need it"]
+    h: ["What happens if every tenth request takes ten seconds?"]
+    fu: ["How does a server that fails quickly fool least connections?"]
+    m: "Always, because it's cleverer."
+
+  tq_load_balancing_after_restart_server_empty:
+    c: [load_balancing]
+    d: hard
+    t: debugging
+    f: "balancing algorithms"
+    q: "After a restart, a server with an empty cache gets the most traffic with \"least connections\" and falls over. Why, and what helps?"
+    a: "It has no open connections, so it looks like the best choice and gets every new request, while being the slowest. Slow start helps: its weight rises from low to full over a minute or so. Filling the cache before it joins helps too. Its health check should turn green only when it's warm."
+    k: ["!It looks idle, so it gets everything", "Raises its weight slowly", "Warms the cache before it joins"]
+    h: ["How many connections does it have right after the start?"]
+    fu: ["What similar effect happens when you add a server?"]
+    m: "The server is faulty and must be replaced."
+
+  tq_load_balancing_power_choices_load_balancing:
+    c: [load_balancing]
+    d: hard
+    t: conceptual
+    f: "balancing algorithms"
+    q: "What is \"power of two choices\" in load balancing, and why does it work so well?"
+    a: "Pick two servers at random and take the less busy one. Purely random choice leaves some with far more than others; a second look removes most of that. It's also better than always taking the least busy, when many balancers have slightly old figures and would all rush to the same server."
+    k: ["!Picks two at random and takes the less busy", "Evens out the load far better than one random pick", "Avoids everyone rushing to one server"]
+    h: ["What happens if ten balancers all see the same \"emptiest\" server?"]
+    fu: ["Would three choices be much better than two?"]
+    m: "Every request is sent to two servers."
+
+  tq_load_balancing_should_health_check_test:
+    c: [load_balancing]
+    d: core
+    t: scenario
+    f: "health checks"
+    q: "What should a health check test? Discuss \"returns 200\" against \"checks the database\"."
+    a: "The simple one only shows that the process answers. The deep one takes a server out when it can't work, but if the shared database is slow, all servers fail at once and nothing is left. I'd use a light check for the load balancer, tests of things only this server has, such as its disk, and an alarm for the database."
+    k: ["!A simple check only shows that the process is up", "A deep check can take all servers out at once", "Keeps shared dependencies out of it"]
+    h: ["What happens to all servers when the database is slow?"]
+    fu: ["How often should the check run?"]
+    m: "As deep as possible, to be safe."
+
+  tq_load_balancing_users_get_errors_seconds:
+    c: [load_balancing]
+    d: core
+    t: debugging
+    f: "health checks"
+    q: "Users get errors for 30 seconds every time you deploy. The health checks are green. Where do you look?"
+    a: "At what happens to running requests. The old server is probably stopped while the balancer still sends to it. It should first report \"not ready\", wait until traffic stops, finish open requests, and only then exit. The new one must be ready before the old one leaves. A check every 10 seconds with three tries explains the 30 seconds."
+    k: ["!The old server still gets requests when it stops", "Drains: not ready, finish, then exit", "Links 30 seconds to interval times tries"]
+    h: ["How long does the balancer need to notice that a server has gone?"]
+    fu: ["How would you test this before the next deployment?"]
+    m: "Deployments always cause short errors."
+
+  tq_load_balancing_sticky_sessions_people_advise:
+    c: [load_balancing]
+    d: core
+    t: conceptual
+    f: "session affinity"
+    q: "What are sticky sessions, and why do people advise against them?"
+    a: "The balancer always sends a user to the same server, by a cookie or address, as the session lives in that server's memory. The load gets uneven, a failed server takes its sessions with it, and scaling down is hard. Better to keep the session in a shared store such as Redis, or in a signed token, so that any server can answer."
+    k: ["!A user is tied to one server", "A failure loses the sessions", "Keeps the session in a shared store or token"]
+    h: ["Where does the logged-in state live?"]
+    fu: ["When are they still useful?"]
+    m: "They make the login safer."
+
+  tq_load_balancing_game_server_keeps_state:
+    c: [load_balancing]
+    d: core
+    t: scenario
+    f: "session affinity"
+    q: "A game server keeps the state of a match in memory. Is session affinity right here?"
+    a: "Yes. All players of a match have to reach the same server, and fetching the state from elsewhere at every move would be too slow. I'd assign the match, not each player, to a server and give clients its address. For failures, save the state every few seconds, so that the match can go on elsewhere."
+    k: ["!The state must be in one place and fast", "Assigns a match to a server", "Saves the state regularly for failures"]
+    h: ["Who has to end up on the same server?"]
+    fu: ["How do you empty such a server before an update?"]
+    m: "No, sticky sessions are always wrong."
+
+  tq_load_balancing_load_balancer_itself_fail:
+    c: [load_balancing]
+    d: core
+    t: design
+    f: "layer 4 versus layer 7"
+    q: "The load balancer itself can fail. How do you design for that?"
+    a: "Run at least two. They can share one address: if the active one stops answering, the other takes over in seconds. Or DNS gives out several addresses, with a short lifetime, or the network sends one address to several places. In the cloud, the provider does it across zones. I'd test the switch on purpose, not just trust it."
+    k: ["!Uses at least two balancers", "Names a shared address, DNS or anycast", "Tests the takeover"]
+    h: ["What happens to open connections when the first one dies?"]
+    fu: ["Why isn't DNS alone quick enough?"]
+    m: "Load balancers don't fail, since they do so little."
+
+  tq_load_balancing_balance_long_lived_websocket:
+    c: [load_balancing]
+    d: core
+    t: practical
+    f: "balancing algorithms"
+    q: "How would you balance long-lived WebSocket connections?"
+    a: "Counting requests doesn't help, because a connection stays for hours. Use least connections. After adding servers, old connections stay where they are, so new servers remain empty; have clients reconnect at random times to spread them. When one server fails, thousands reconnect at once, so clients should wait a random moment."
+    k: ["!Uses least connections", "New servers fill only through reconnects", "Spreads reconnects at random after a failure"]
+    h: ["What load does a new server get in the first hour?"]
+    fu: ["How do you take a server out with 50,000 connections?"]
+    m: "Round robin, as it's always fair."
+
+  tq_load_balancing_ten_servers_gets_three:
+    c: [load_balancing]
+    d: core
+    t: debugging
+    f: "balancing algorithms"
+    q: "One of ten servers gets three times the traffic of the others. The algorithm is round robin. What could cause it?"
+    a: "Something upstream isn't sharing evenly. Large clients keep one connection open and send many requests on it, and a balancer at layer 4 spreads only connections. Or the weights differ, or the server is listed twice. Or some servers are marked as unhealthy now and then. I'd count connections and requests for each server first."
+    k: ["!Spreading connections isn't spreading requests", "Checks weights and duplicate entries", "Counts connections and requests separately"]
+    h: ["How many requests can come through one connection?"]
+    fu: ["How would you spread the requests of one gRPC connection?"]
+    m: "Chance, which evens out by tomorrow."
+
+  tq_scalability_mean_scale_scale_out:
+    c: [scalability]
+    d: easy
+    t: conceptual
+    f: "scaling up versus out"
+    q: "What does it mean to scale up and to scale out, and which would you do first?"
+    a: "Scaling up is a larger machine; scaling out is more machines. I'd start with the larger one, because nothing in the program changes. It ends at the largest machine you can buy, and it remains one point of failure. Scaling out goes further, but needs a program without local state, a load balancer and care with shared data."
+    k: ["!Up is larger, out is more", "Up is simpler but has a limit", "Out needs stateless servers and a balancer"]
+    h: ["What must change in the program for each?"]
+    fu: ["Which part of a system is hardest to scale out?"]
+    m: "Scaling out is always better."
+
+  tq_scalability_start_users_colleague_wants:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "scaling up versus out"
+    q: "Your start-up has 1,000 users, and a colleague wants to build for 10 million. What do you say?"
+    a: "Build for ten times today, not for ten thousand times, and leave the doors open: no state in the servers, clean borders in the code, simple ids. Each step for 10 million costs time that we need for finding out what users want. I'd write down at which number each part gives in, so that we act in time."
+    k: ["!Builds for about ten times the load", "Keeps later growth possible", "Knows the number at which each part gives in"]
+    h: ["Which decisions would be hard to change later?"]
+    fu: ["When would you plan for 10 million from the start?"]
+    m: "Do it properly now, as it'll be needed."
+
+  tq_scalability_makes_service_stateless_matter:
+    c: [scalability]
+    d: core
+    t: conceptual
+    f: "statelessness"
+    q: "What makes a service stateless, and why does it matter for scaling?"
+    a: "It keeps nothing between two requests that another server wouldn't have: sessions, files and counters live in shared stores. So any server can take any request, you can add and remove them freely, and a crash costs only the open requests. The state hasn't gone; it has moved to a place made for it."
+    k: ["!Nothing needed later is kept on the server", "Any server can take any request", "The state lives in shared stores"]
+    h: ["What's lost if this server is switched off now?"]
+    fu: ["Is an in-memory cache state?"]
+    m: "It has no database."
+
+  tq_scalability_after_going_server_three:
+    c: [scalability]
+    d: core
+    t: debugging
+    f: "statelessness"
+    q: "After going from one server to three, users lose their uploads now and then. Why?"
+    a: "The files are stored on the disk of the server that took the upload. Two of three requests go to servers without it. Put the files in shared storage such as S3 and keep only the address in the database. I'd look for the same mistake in other places: sessions, scheduled jobs, temporary files."
+    k: ["!The file is on only one server's disk", "Moves files to shared storage", "Looks for other local state"]
+    h: ["What's the chance that the next request reaches the same server?"]
+    fu: ["What happens to a nightly job on three servers?"]
+    m: "The load balancer drops files."
+
+  tq_scalability_find_bottleneck_system_before:
+    c: [scalability]
+    d: core
+    t: practical
+    f: "finding the bottleneck"
+    q: "How do you find the bottleneck of a system before you add machines?"
+    a: "I put load on it and watch each part: processor, memory, disk, network, connections, waiting times. The one that's full or has a queue while the others are idle is the bottleneck. Then I raise only that and measure again, as the limit moves elsewhere. Adding web servers doesn't help if the database is full."
+    k: ["!Puts load on it and watches each part", "Looks for the full one or the queue", "Measures again after each change"]
+    h: ["Which part has a queue?"]
+    fu: ["What if nothing is full, but it's slow?"]
+    m: "Add servers until it's fast."
+
+  tq_scalability_doubled_number_app_servers:
+    c: [scalability]
+    d: hard
+    t: debugging
+    f: "finding the bottleneck"
+    q: "You doubled the number of app servers, and throughput went down. How is that possible?"
+    a: "They share something. Twice the servers open twice as many database connections, and the database spends its time on locks and switching. Or they all wait for one row or one lock. Amdahl's law sets a limit, and coordination can even make it worse. I'd look at database connections and lock waits, and put a connection pool in front."
+    k: ["!A shared resource got overloaded", "Names connections or locks at the database", "Checks and limits the connections"]
+    h: ["What do all the servers have in common?"]
+    fu: ["How many connections does a database handle well?"]
+    m: "It's impossible, so the measurement is wrong."
+
+  tq_scalability_amdahl_law_adding_machines:
+    c: [scalability]
+    d: core
+    t: conceptual
+    f: "finding the bottleneck"
+    q: "What does Amdahl's law tell you about adding machines?"
+    a: "The part that can't be shared sets the limit. If 5 percent of the work has to run one after another, you never get beyond 20 times, however many machines you add. With 20 machines it's only about 10 times. So it often pays to shrink the serial part, not to add machines."
+    k: ["!The serial part sets the limit", "5 percent serial means at most 20 times", "Shrinks the serial part first"]
+    h: ["How fast does it get if everything else takes no time?"]
+    fu: ["What is the serial part in a web shop?"]
+    m: "20 machines make it 20 times as fast."
+
+  tq_scalability_reads_grow_ten_times:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "scaling reads and writes"
+    q: "Reads grow ten times faster than writes in your app. How do you scale?"
+    a: "Take reads away from the main database: a cache for what's asked most, copies for the rest, a CDN for what's the same for all. Check first for missing indexes and for pages that send 50 queries. Each layer brings data that may be old, so I decide for each page how old it may be."
+    k: ["!Uses caches, read copies and a CDN", "Checks indexes and query counts first", "Decides how old each piece may be"]
+    h: ["Which queries make up most of the reads?"]
+    fu: ["When do read copies stop helping?"]
+    m: "Shard the database, as that helps with everything."
+
+  tq_scalability_writes_become_bottleneck_before:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "scaling reads and writes"
+    q: "Writes have become the bottleneck. What can you do before sharding?"
+    a: "Write less and in larger steps: collect events and insert them in batches, drop indexes that nobody uses, and move counters and logs into other stores. A queue in front smooths out peaks. Then a faster disk or a larger machine. Copies don't help, as each of them has to do every write as well."
+    k: ["!Batches writes and removes unused indexes", "Uses a queue for peaks", "Says that read copies don't help with writes"]
+    h: ["How many indexes are changed by one insert?"]
+    fu: ["What do you lose by putting a queue in front?"]
+    m: "Add read copies."
+
+  tq_scalability_post_star_million_followers:
+    c: [scalability]
+    d: hard
+    t: design
+    f: "scaling reads and writes"
+    q: "A post by a star with 50 million followers has to appear in all feeds. How do you deal with it?"
+    a: "For normal users, write the post into each follower's feed at once, so reading is quick. For stars that would be 50 million writes, so keep their posts apart and add them when a feed is read. That mix is what large networks do. Limits: ranking, and people who follow many stars, need a cache of the stars' latest posts."
+    k: ["!Writes to feeds for normal users", "Merges stars' posts when reading", "Explains why one way alone fails"]
+    h: ["How many writes does one post cause in each way?"]
+    fu: ["Where would you draw the line between a normal user and a star?"]
+    m: "Write to all 50 million feeds, with more servers."
+
+  tq_scalability_service_handles_requests_second:
+    c: [scalability]
+    d: core
+    t: optimisation
+    f: "finding the bottleneck"
+    q: "Your service handles 200 requests a second with 100 threads. Each takes half a second, mostly waiting. What's the limit, and how do you raise it?"
+    a: "By Little's law, 100 threads over half a second is exactly 200 a second, so the threads are the limit, although the processor idles. More threads help up to the memory limit. Better to wait less, by calling other services at the same time, or to use non-blocking I/O. Then the next limit is whatever those calls reach."
+    k: ["!Threads divided by time gives 200", "The limit is waiting, not the processor", "Raises it by async I/O or shorter waits"]
+    h: ["How many requests can one thread finish in a second?"]
+    fu: ["What happens to waiting time when 250 a second come in?"]
+    m: "A faster processor doubles it."
+
+  tq_scalability_traffic_ten_times_higher:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "scaling up versus out"
+    q: "Traffic is ten times higher at 8 in the evening. How do you handle it without paying for ten times the machines all day?"
+    a: "Scale with the clock and with the load: start machines at half past seven, as starting takes minutes, and let automatic scaling do the rest. Work that can wait, such as emails and reports, goes to the night. Keep some reserve, and set a maximum, so that a fault or an attack doesn't cost a fortune."
+    k: ["!Scales ahead of a known peak", "Moves work that can wait", "Sets a maximum and keeps some reserve"]
+    h: ["How long does a new machine take until it's ready?"]
+    fu: ["Which part can't be scaled up and down like this?"]
+    m: "Automatic scaling reacts at once, so nothing to plan."
+
+  tq_scalability_better_keep_user_sessions:
+    c: [scalability]
+    d: hard
+    t: tradeoff
+    f: "statelessness"
+    q: "Is it better to keep user sessions in signed tokens or in a central store when you scale out?"
+    a: "Tokens need no lookup and work everywhere, but you can't take one back before it runs out, and they get large. A central store costs a quick lookup and has to be highly available, but you can end a session at once. A common mix is a token for 15 minutes plus a refresh that's checked centrally."
+    k: ["!Tokens need no lookup but are hard to revoke", "A store can revoke but must be available", "Names short tokens plus refresh"]
+    h: ["How do you log someone out at once with each?"]
+    fu: ["What would you choose for a bank?"]
+    m: "Tokens, because state is always bad."
+
+  tq_scalability_find_out_many_users:
+    c: [scalability]
+    d: core
+    t: practical
+    f: "finding the bottleneck"
+    q: "How would you find out how many users your system can take?"
+    a: "With a load test that acts like users: the same mix of pages, pauses, and data as in production. I raise the load step by step until answers get slower than the goal or errors appear. The point just before is the capacity. I repeat it after changes, and leave a reserve, for example planning with 60 percent."
+    k: ["!Tests with a realistic mix", "Raises the load until the goal is missed", "Plans with a reserve"]
+    h: ["What do users do besides calling the home page?"]
+    fu: ["Why isn't a test of one page enough?"]
+    m: "Multiply the users of one server by the servers."
