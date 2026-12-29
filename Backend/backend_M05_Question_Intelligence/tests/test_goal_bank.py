@@ -68,8 +68,9 @@ def test_question_types_and_metadata_are_carried():
     kinds = {q.question_type.value for q in items}
     assert {"conceptual", "debugging", "scenario", "design", "tradeoff", "practical",
             "optimisation", "behavioural"} <= kinds
-    sample = next(q for q in items if q.primary_concept == "concept:react")
-    assert sample.misconceptions and sample.strong_answer and sample.follow_ups
+    # `s` is optional in a compact file, so take a question written with it.
+    sample = next(q for q in items if q.primary_concept == "concept:react" and q.strong_answer)
+    assert sample.misconceptions and sample.follow_ups
 
 
 def test_the_coverage_route_counts_by_difficulty_and_type(client):
