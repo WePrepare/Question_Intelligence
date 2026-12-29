@@ -1,0 +1,141 @@
+# =============================================================================
+#  DEEP BANK: Data structures and algorithms, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dsa_verbal
+provenance: generated
+items:
+  tq_joins_large_files_customers_orders:
+    c: [joins]
+    d: core
+    t: scenario
+    q: "You have two large files, customers and orders, both sorted by customer number. How do you join them without loading either into memory?"
+    a: "Read both at the same time, line by line. If the numbers are equal, put out the pair; otherwise move on in the file with the smaller number. Several orders of one customer follow each other, so only that customer is kept in memory. One pass over each file. It's the merge step of merge sort, and databases call it a merge join. If they aren't sorted, sort first or use a hash table."
+    k: ["!Reads both in step", "Moves on where the number is smaller", "Needs sorted input"]
+    h: ["Which file do you move on in if one number is smaller?"]
+    fu: ["What if both files have many lines for the same number?"]
+    m: "Load one file and search it for each line."
+
+  tq_joins_hash_join_work_table:
+    c: [joins]
+    d: core
+    t: conceptual
+    q: "How does a hash join work, and which table goes into the hash table?"
+    a: "Read the smaller table and put its rows into a hash table by the join key. Then go through the larger one and look up each row. That takes about the sum of both sizes, in place of the product with nested loops. The smaller one goes in so that it fits into memory; if it doesn't, both are split by hash into pieces first. It works only for \"equal\", not for \"greater than\"."
+    k: ["!Smaller table into the hash table", "One pass over the larger one", "Only for equality"]
+    h: ["Why the smaller and not the larger one?"]
+    fu: ["What do you do for a join on a range of dates?"]
+    m: "The larger one, since it has more to find."
+
+  tq_arrays_merge_sorted_arrays_first:
+    c: [arrays]
+    d: core
+    t: scenario
+    q: "How do you merge two sorted arrays if the first has enough free room at its end?"
+    a: "From the back. Compare the last real elements of both and put the larger one at the very end of the free room, then move on to the left. So nothing is overwritten that's still needed, and no extra array is necessary. If something's left of the second, copy it; what's left of the first is in place already. Steps: the sum of both lengths."
+    k: ["!Fills from the back", "Larger one goes to the end", "No extra memory"]
+    h: ["What would happen if you began at the front?"]
+    fu: ["What do you do when the first one is used up?"]
+    m: "Append the second and sort all of it, that's the only way."
+
+  tq_arrays_place_array_need_product:
+    c: [arrays]
+    d: core
+    t: scenario
+    q: "For each place in an array, you need the product of all other numbers, without dividing. How?"
+    a: "Two passes. From the left, note at each place the product of everything before it; from the right, multiply by the product of everything after it. For 1, 2, 3, 4 that gives 24, 12, 8, 6. Dividing the total by each number would fail with a zero in the array. Beyond the result, it needs only one variable."
+    k: ["!Product from the left times product from the right", "Two passes, linear", "Zero makes dividing fail"]
+    h: ["What's the product of all before the third place?"]
+    fu: ["What do you get if there are two zeros?"]
+    m: "Two loops, each with all others."
+
+  tq_strings_compress_text_such_aaabbc:
+    c: [strings]
+    d: core
+    t: scenario
+    q: "Compress a text such as \"aaabbc\" to \"a3b2c1\". Where do people slip?"
+    a: "Walk through and count while the letter stays the same; on a change, write letter and count. People forget the last group, as no change comes after it, and the empty text. Counts over 9 have several digits, \"a12\". In languages with unchangeable texts, collect the pieces in a list. If the result is longer than the original, as with \"abc\", you'd keep the original."
+    k: ["!Counts runs and writes on change", "Last group and empty text", "May get longer"]
+    h: ["What happens after the last letter?"]
+    fu: ["How do you undo it, with counts over 9?"]
+    m: "Count how often each letter appears in the whole text."
+
+  tq_linked_lists_design_cache_holds_entries:
+    c: [linked_lists]
+    d: core
+    t: scenario
+    q: "Design a cache that holds 100 entries and throws out the longest unused, with all operations in constant time."
+    a: "A hash map from key to node, and a doubly linked list in order of use. On reading, look the node up and move it to the front. On writing, put it at the front; if there are more than 100, remove the last from the list and from the map. The node needs the key, so that the map can be cleaned. In Python, OrderedDict has both ready."
+    k: ["!Hash map plus doubly linked list", "Reading moves to the front", "Removes the last from both"]
+    h: ["Why does a singly linked list not do?"]
+    fu: ["How do you make it safe for several threads?"]
+    m: "A list sorted by time of use."
+
+  tq_dynamic_programmin_text_applepenapple_cut_words:
+    c: [dynamic_programming]
+    d: core
+    t: scenario
+    q: "Can the text \"applepenapple\" be cut into words from a list? How do you find out quickly?"
+    a: "good[i] says whether the first i letters can be cut. good[0] is true. good[i] is true if there's a j with good[j] and the piece from j to i in the list. The words go into a set. That's quadratic in the length, and less if you only try as far back as the longest word. Greedy fails: with \"cars\", \"car\" and \"sat\", \"carsat\" needs the shorter word."
+    k: ["!Table over beginnings of the text", "Set of words, limit by the longest", "Greedy can fail"]
+    h: ["What must be true for the first i letters?"]
+    fu: ["How do you print all possible cuts?"]
+    m: "Always take the longest word that fits."
+
+  tq_graph_traversal_bf_need_fewest_moves_knight:
+    c: [graph_traversal_bfs]
+    d: core
+    t: scenario
+    q: "You need the fewest moves of a knight from one corner of a chessboard to the opposite one. How do you find it?"
+    a: "Each square is a node, with up to eight moves as edges. Breadth-first from the start, marking each square when it goes into the queue, not when it comes out, or it's in there many times. The first time you reach the goal is the answer: 6 for the corner to the opposite corner on 8 by 8. At most 64 squares, so it's instant."
+    k: ["!Squares as nodes, moves as edges", "Marks when putting in", "First arrival is the shortest, 6"]
+    h: ["How many moves does a knight have from the corner?"]
+    fu: ["What would you change for an endless board?"]
+    m: "Depth-first, since it gets there faster."
+
+  tq_heaps_rearrange_text_neighbours_same:
+    c: [heaps]
+    d: core
+    t: scenario
+    q: "Rearrange a text so that no two neighbours are the same, such as \"aaabbc\". When is it impossible?"
+    a: "Impossible if one letter makes up more than half, rounded up: with 6 letters at most 3 of one kind. Otherwise always take the most frequent one that isn't the last used: a heap by count, take the top, hold it back for one round, and put it back. Result, for example, \"ababac\". The same idea spreads out tasks that need a pause between them."
+    k: ["!At most half, rounded up, of one letter", "Most frequent first, but not twice in a row", "Heap by count"]
+    h: ["Why is the most frequent one the dangerous one?"]
+    fu: ["What if there must be three others between equal ones?"]
+    m: "Sort and swap the neighbours."
+
+  tq_greedy_petrol_stations_stand_circle:
+    c: [greedy]
+    d: core
+    t: scenario
+    q: "Petrol stations stand in a circle; each gives some fuel, and each way to the next costs some. From which one can you make the round?"
+    a: "If the total of fuel is less than the total cost, from none. Otherwise there is one. Start at 0 and keep the tank; if it drops below zero at station i, then none of those from the start to i works as a start, so go on with i + 1 and an empty tank. One pass. The reason: whoever starts between has even less fuel at i than you had."
+    k: ["!Total fuel against total cost", "On failure, start after the failing station", "One pass"]
+    h: ["Why can't a station in between be the right one?"]
+    fu: ["What if you could also go the other way round?"]
+    m: "Start where there's the most fuel."
+
+  tq_combinatorics_many_ways_walk_top:
+    c: [combinatorics]
+    d: core
+    t: scenario
+    q: "In how many ways can you walk from the top left to the bottom right of a 3 by 7 grid, only right and down?"
+    a: "Six steps to the right and two down in any order: 8 steps, choose which two are down: 8 over 2 is 28. By table you get the same, each cell is above plus left. The formula fails as soon as some cells are blocked, then only the table helps. With large numbers, use whole numbers and not decimals for the formula."
+    k: ["!8 steps, of which 2 down", "28", "Table needed with blocked cells"]
+    h: ["How many steps does each way have?"]
+    fu: ["What's it for 10 by 10?"]
+    m: "3 times 7, so 21."
+
+  tq_sorting_sort_list_versions_such:
+    c: [sorting]
+    d: core
+    t: scenario
+    q: "How do you sort a list of versions such as 1.10, 1.2, 1.9 correctly?"
+    a: "As text, 1.10 comes before 1.2, as \"1\" is smaller than \"2\". So split at the dots and compare the numbers one after another: (1,2), (1,9), (1,10). Decide what 1.2 and 1.2.0 are, the same or not, and what \"1.2-beta\" means, which normally comes before 1.2. There are ready libraries for it, and I'd use one in real work."
+    k: ["!Text order is wrong", "Compares number by number", "Rules for missing parts and \"beta\""]
+    h: ["What does the computer compare in \"1.10\" and \"1.2\"?"]
+    fu: ["Where else does text order fool you, for example with file names?"]
+    m: "Sort as decimal numbers."

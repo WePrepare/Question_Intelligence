@@ -1,0 +1,614 @@
+# =============================================================================
+#  DEEP BANK: Data structures and algorithms, basics (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dsa_verbal
+provenance: generated
+items:
+  tq_arrays_find_second_largest_number:
+    c: [arrays]
+    d: easy
+    t: scenario
+    q: "How do you find the second largest number in an array in one pass?"
+    a: "Keep two values, the largest and the second. For each number: if it's larger than the largest, the old largest becomes second; otherwise, if it lies between them, it's the new second. That's n steps and no extra memory. Decide what should happen with 7, 7, 5: is the second 7 or 5? And with fewer than two numbers there's no answer."
+    k: ["!Two values in one pass", "Old largest moves to second", "Clarifies equal numbers and short arrays"]
+    h: ["What do you do when a new largest appears?"]
+    fu: ["How would you find the ten largest?"]
+    m: "Sort it and take the second to last, that's the quickest."
+
+  tq_arrays_move_all_zeros_array:
+    c: [arrays]
+    d: core
+    t: scenario
+    q: "Move all zeros of an array to the end and keep the order of the others, without a second array. How?"
+    a: "One pointer walks through, another marks where the next non-zero goes. For each non-zero, swap it to the mark and move the mark on. At the end all zeros are behind it. From 0, 3, 0, 5 you get 3, 5, 0, 0. It's n steps and constant memory. Swapping with yourself at the start does no harm."
+    k: ["!Read pointer and write pointer", "Swaps non-zeros forward", "Linear time, constant memory"]
+    h: ["What does the second pointer mark?"]
+    fu: ["How do you do it with the fewest writes?"]
+    m: "Remove each zero and add it at the end."
+
+  tq_arrays_array_holds_different_numbers:
+    c: [arrays]
+    d: core
+    t: scenario
+    q: "An array holds 99 different numbers from 1 to 100. How do you find the missing one without extra memory?"
+    a: "The sum from 1 to 100 is 5,050. Subtract the sum of the array, and what's left is missing. With very large ranges, the sum could overflow, so use XOR: combine all numbers from 1 to 100 and all in the array; pairs cancel out and the missing one remains. If two are missing, you need a second equation, such as the sum of squares."
+    k: ["!Expected sum minus actual sum", "XOR avoids overflow", "Two missing need a second equation"]
+    h: ["What's the sum from 1 to 100?"]
+    fu: ["What if a number were there twice as well?"]
+    m: "Check for each number whether it's there."
+
+  tq_arrays_kadane_algorithm_find_largest:
+    c: [arrays]
+    d: core
+    t: conceptual
+    q: "Kadane's algorithm: how do you find the largest sum of a run of neighbouring numbers?"
+    a: "Walk through and ask at each number: is it better to go on with the run so far, or to start anew here? That's max(x, current + x). Remember the best seen. For -2, 1, -3, 4, -1, 2, 1, -5, 4 it's 6, from 4 to 1. If all are negative, the answer is the largest single one, so don't start the best with zero."
+    k: ["!Continue or start anew at each number", "Remembers the best", "Correct start for only negative numbers"]
+    h: ["When is it worth dropping what came before?"]
+    fu: ["How do you also return where it starts and ends?"]
+    m: "Take all positive numbers."
+
+  tq_strings_check_word_palindrome_whole:
+    c: [strings]
+    d: easy
+    t: scenario
+    q: "How do you check if a word is a palindrome, and what about a whole sentence?"
+    a: "Two pointers, from the left and the right, compare and move towards the middle; one difference and it's over. That's half as many steps as letters. In a sentence such as \"A man, a plan, a canal: Panama\", skip anything that isn't a letter and ignore upper and lower case. Reversing the text and comparing is shorter to write but needs a copy."
+    k: ["!Two pointers from outside in", "Skips other signs, ignores case", "No copy needed"]
+    h: ["Where do the pointers stop?"]
+    fu: ["What about letters with accents?"]
+    m: "Compare the first and the last letter."
+
+  tq_strings_find_first_letter_text:
+    c: [strings]
+    d: core
+    t: scenario
+    q: "Find the first letter in a text that appears only once. How, and what does it cost?"
+    a: "Two passes: count each letter in the first, and in the second return the first with a count of one. In \"swiss\" that's w. Time grows with the length, memory with the alphabet, 26 or so, not with the text. If letters arrive one by one as a stream, keep the candidates in a queue and remove from the front those that have come twice."
+    k: ["!Counts first, then looks in order", "Linear time, small memory", "A queue for a stream"]
+    h: ["Why isn't one pass enough here?"]
+    fu: ["What does the queue hold in the stream version?"]
+    m: "Compare each letter with all others."
+
+  tq_strings_function_reverses_words_sentence:
+    c: [strings]
+    d: core
+    t: debugging
+    q: "Your function reverses the words of a sentence, but with two spaces between words it returns odd gaps. How do you do it properly?"
+    a: "Splitting at a single space gives empty words. In Python, split() without an argument takes any run of blanks as one border; elsewhere, drop the empty ones. In place: reverse the whole text, then each word, and close up the gaps with a write pointer. I ask first if the number of spaces should be kept, since the task usually doesn't say."
+    k: ["!Empty words from double spaces", "Splits at runs of blanks", "In place: reverse all, then each word"]
+    h: ["What does \"a  b\" give when split at one space?"]
+    fu: ["How do you do it without a second array?"]
+    m: "Remove all spaces first."
+
+  tq_linked_lists_find_middle_linked_list:
+    c: [linked_lists]
+    d: easy
+    t: scenario
+    q: "How do you find the middle of a linked list without counting first?"
+    a: "Two pointers start at the head; one goes one step, the other two. When the fast one is at the end, the slow one is in the middle. With an even number there are two middles, and it depends on the start and the end condition which one you get, so say which one you want. It's one pass and no extra memory."
+    k: ["!Slow and fast pointer", "Slow is in the middle when fast ends", "Clarifies the case of an even number"]
+    h: ["Where's the slow one when the fast one has gone ten steps?"]
+    fu: ["Where is this used in sorting a list?"]
+    m: "Divide the length by two, since a list knows its length."
+
+  tq_linked_lists_sorted_linked_lists_should:
+    c: [linked_lists]
+    d: core
+    t: scenario
+    q: "Two sorted linked lists should become one sorted list. How do you do that without new nodes?"
+    a: "A helper node in front makes it easy. Compare the two heads, hang the smaller one at the end of the result and move on in that list. When one is empty, hang the rest of the other on in one step. Time grows with both lengths together, memory is constant. The helper node saves the special case for the first element."
+    k: ["!Compares heads and hangs on the smaller", "The rest in one step", "A helper node avoids the special case"]
+    h: ["What do you do when one list is empty?"]
+    fu: ["How do you merge 100 lists?"]
+    m: "Put all values into an array and sort them."
+
+  tq_linked_lists_remove_fifth_node_end:
+    c: [linked_lists]
+    d: core
+    t: scenario
+    q: "Remove the fifth node from the end of a singly linked list in one pass. How?"
+    a: "One pointer goes five steps ahead. Then both move together until the first reaches the end; the second is now just before the node to remove, if you begin with a helper node in front of the head. Link past it. The helper matters if the first node itself has to go. If the list is shorter than five, say what should happen."
+    k: ["!Pointer with a lead of five", "Helper node for the head case", "Treats lists that are too short"]
+    h: ["How far apart are the two pointers?"]
+    fu: ["Where does the second pointer have to stop: at the node or before it?"]
+    m: "Count, then walk a second time, there's no other way."
+
+  tq_linked_lists_find_node_loop_linked:
+    c: [linked_lists]
+    d: core
+    t: conceptual
+    q: "How do you find the node where a loop in a linked list begins?"
+    a: "First slow and fast pointer until they meet. Then set one back to the head and move both one step at a time; where they meet again, the loop begins. The reason: when they met, the fast one had gone twice as far, so the way from the head to the start is as long as from the meeting point to the start, apart from whole rounds. A set of visited nodes does it too, with memory."
+    k: ["!Meeting point of slow and fast", "One back to the head, both step by step", "Explains why or offers the set"]
+    h: ["How much further did the fast one go?"]
+    fu: ["How do you get the length of the loop?"]
+    m: "The meeting point is always the start."
+
+  tq_stacks_work_out_stack:
+    c: [stacks]
+    d: easy
+    t: scenario
+    q: "How would you work out \"3 4 + 2 *\" with a stack?"
+    a: "Read from left to right. Numbers go on the stack; at a sign, take the top two, calculate and put the result back. 3 and 4 give 7, then 2, then 7 times 2 is 14. At the end exactly one number must be left. Watch the order with minus and division: the second one taken is the left one. This notation needs no brackets."
+    k: ["!Numbers on the stack, signs take two", "Result 14", "Order matters with minus and division"]
+    h: ["What's on the stack after the plus?"]
+    fu: ["What does it mean if two numbers are left at the end?"]
+    m: "3 plus 4 times 2 is 11."
+
+  tq_stacks_back_forward_buttons_browser:
+    c: [stacks]
+    d: core
+    t: scenario
+    q: "The \"back\" and \"forward\" buttons in a browser: which data structure, and what happens on a click on a new link?"
+    a: "Two stacks. The current page is on neither. \"Back\" puts it on the forward stack and takes the top from the back stack; \"forward\" does the opposite. On a new link, the current page goes to back, and the forward stack is emptied, as that future no longer exists. The same is behind undo and redo. A list with a position works just as well."
+    k: ["!Two stacks", "Back and forward move pages across", "A new link empties forward"]
+    h: ["Where does the current page go when you press back?"]
+    fu: ["How do you limit it to 50 pages?"]
+    m: "A queue, since it's in order of time."
+
+  tq_queues_structure_lets_add_remove:
+    c: [queues]
+    d: easy
+    t: scenario
+    q: "Which structure lets you add and remove quickly at both ends, and where is that useful?"
+    a: "A deque, a queue with two ends: adding and removing at the front and the back take constant time. It can be a stack, a queue, or hold the largest value of a moving window. In Python use collections.deque, since list.pop(0) has to move all the others. Access in the middle is slow there. Inside it's a ring or a chain of small blocks."
+    k: ["!Add and remove at both ends", "Constant time", "pop(0) of a list is slow"]
+    h: ["What does a list do when you take out the first?"]
+    fu: ["How do you use it for the last 100 log lines?"]
+    m: "A sorted queue."
+
+  tq_queues_need_largest_value_last:
+    c: [queues]
+    d: core
+    t: scenario
+    q: "You need the largest value of the last 100 measurements at any time. How do you do that quickly?"
+    a: "A deque with the values in falling order. A new value first throws out all smaller ones at the back, since they can never be the largest again. At the front, remove what's older than 100. The largest is always at the front. Each value goes in and out once, so on average constant time. Searching all 100 each time would cost a hundred times as much."
+    k: ["!Falling values in a deque", "New one removes smaller ones, old ones leave at the front", "Each goes in and out once"]
+    h: ["Can a smaller, older value ever be the largest again?"]
+    fu: ["How would you get the median of the window?"]
+    m: "Remember the largest, that's enough."
+
+  tq_hashing_find_out_list_contains:
+    c: [hashing]
+    d: easy
+    t: scenario
+    q: "How do you find out if a list contains any number twice?"
+    a: "Go through it with a set: if the number's already in there, you've found a pair, otherwise add it. That's n steps on average and up to n places in memory. Sorting first and comparing neighbours needs little memory but n log n steps. Comparing each with each is fine for 100 numbers and hopeless for a million, 500 billion comparisons."
+    k: ["!Set of the ones seen", "Sorting as an alternative", "Weighs time against memory"]
+    h: ["What do you remember while going through?"]
+    fu: ["What if the list doesn't fit into memory?"]
+    m: "Compare each number with all the others."
+
+  tq_hashing_find_length_longest_run:
+    c: [hashing]
+    d: core
+    t: scenario
+    q: "Find the length of the longest run of consecutive numbers in an unsorted array, such as 100, 4, 200, 1, 3, 2, in linear time."
+    a: "Put all in a set. For each number, check if the one before it is there; if yes, it isn't a start, so skip it. If not, count upwards from it: 1, 2, 3, 4 gives 4. As counting begins only at starts, each number is touched at most twice. Sorting would also work, with n log n. Without the check for the start, it'd get quadratic."
+    k: ["!Set for quick questions", "Counts only from starts", "Each number is touched only a few times"]
+    h: ["Which numbers can be the start of a run?"]
+    fu: ["How would you return the run itself?"]
+    m: "Sorting is the only way."
+
+  tq_hashing_bloom_filter_not:
+    c: [hashing]
+    d: core
+    t: conceptual
+    q: "What's a Bloom filter, and what can it not do?"
+    a: "A row of bits and a few hash functions. To add, set the bits that the functions name. To ask, look if all are set: if one isn't, it's certainly not there; if all are, it's probably there. With about 10 bits for each entry, it's wrong in 1 percent of cases. It can't list or delete entries. It saves looking on the disk for things that aren't there."
+    k: ["!\"Surely not\" or \"probably yes\"", "Few bits for each entry", "No deleting, no listing"]
+    h: ["Why can't it say \"no\" wrongly?"]
+    fu: ["Where do databases use it?"]
+    m: "It stores the values in compressed form."
+
+  tq_sorting_bubble_sort_work_nobody:
+    c: [sorting]
+    d: easy
+    t: scenario
+    q: "How does bubble sort work, and why does nobody use it?"
+    a: "It walks through the list and swaps neighbours in the wrong order, again and again, until nothing's left to swap. The largest rises to the end first. For n numbers, that's about n squared over 2 comparisons: with 10,000, fifty million. Merge sort needs some 130,000. It's good for showing the idea, but even for small lists insertion sort is better."
+    k: ["!Swaps neighbours until nothing changes", "Quadratic number of steps", "Insertion sort is better even for small lists"]
+    h: ["Where's the largest after the first pass?"]
+    fu: ["How many comparisons for 10,000 numbers?"]
+    m: "It's used for small lists in most libraries."
+
+  tq_sorting_need_only_best_million:
+    c: [sorting]
+    d: core
+    t: scenario
+    q: "You need only the 100 best of 10 million results. Do you sort them all?"
+    a: "No. Keep a heap of the 100 best with the worst of them on top. Each new result is compared with the top; if it's better, it replaces it. That's 10 million cheap comparisons and few changes, and only 100 in memory, so it works with a stream too. If all are in memory, quickselect finds the border in linear time. At the end, sort just the 100."
+    k: ["!Heap of size 100, worst on top", "Works with a stream", "Quickselect as an alternative"]
+    h: ["Which of the 100 do you compare with?"]
+    fu: ["Why the smallest on top if you want the largest?"]
+    m: "Sort and take the first 100."
+
+  tq_sorting_timsort_python_java_better:
+    c: [sorting]
+    d: hard
+    t: conceptual
+    q: "What does Timsort, used in Python and Java, do better than plain merge sort?"
+    a: "Real data often has pieces that are already in order. Timsort looks for such runs, turns falling ones round, extends short ones with insertion sort and merges them in a clever order. On sorted data it needs just n steps, and at worst n log n. It's stable, too. So appending ten entries to a sorted list and sorting it again is nearly free."
+    k: ["!Uses runs that are already sorted", "Linear on sorted data", "Stable"]
+    h: ["What does typical data look like?"]
+    fu: ["What does it need the extra memory for?"]
+    m: "It's quicksort with a better pivot."
+
+  tq_sorting_file_gigabytes_sorted_machine:
+    c: [sorting]
+    d: core
+    t: scenario
+    q: "A file of 100 gigabytes has to be sorted on a machine with 8 gigabytes of memory. How?"
+    a: "Read pieces of, say, 5 gigabytes, sort each in memory and write it out: 20 sorted files. Then merge all at once: a heap holds the current first line of each file, take the smallest, write it, and fetch the next from the same file. Read with large buffers, so the disk works in order. In total, each byte is read and written twice. The sort command does it that way."
+    k: ["!Sorted pieces on the disk", "Merges all with a heap", "Large buffers"]
+    h: ["How many pieces do you get?"]
+    fu: ["What does the heap contain?"]
+    m: "Not possible, you need more memory."
+
+  tq_two_pointers_heights_walls_hold_most:
+    c: [two_pointers]
+    d: core
+    t: scenario
+    q: "Given heights of walls, which two hold the most water between them? Why is it enough to look from both ends?"
+    a: "Start with the outermost. The area is the distance times the lower wall. Then move the pointer at the lower one inwards: keeping it can't give more, since the distance only gets smaller and it still limits the height. So each step safely rules out one wall. For 1, 8, 6, 2, 5, 4, 8, 3, 7 it's 49. n steps in place of n squared."
+    k: ["!Distance times the lower wall", "Moves the lower one", "Explains why nothing's missed"]
+    h: ["Which of the two walls limits the water?"]
+    fu: ["What if both are the same height?"]
+    m: "Take the two highest walls."
+
+  tq_two_pointers_find_all_sets_three:
+    c: [two_pointers]
+    d: core
+    t: scenario
+    q: "Find all sets of three numbers in an array that add up to zero, without repeats. How?"
+    a: "Sort first. Fix one number, then look for a pair with the opposite sum among those to its right, with one pointer from the left and one from the right. Skip equal neighbours, both for the fixed one and after a hit, and so nothing comes twice. That's n squared. For -1, 0, 1, 2, -1, -4 it's -1,-1,2 and -1,0,1. If the fixed one is positive, you can stop."
+    k: ["!Sorts, fixes one, two pointers for the rest", "Skips equal neighbours", "Quadratic time"]
+    h: ["What sum do the other two need to have?"]
+    fu: ["How do you avoid finding the same set twice?"]
+    m: "Three nested loops, that's as good as it gets."
+
+  tq_sliding_window_want_highest_total_days:
+    c: [sliding_window]
+    d: easy
+    t: scenario
+    q: "You want the highest total of any 7 days in a row from a year of sales. How do you avoid adding seven numbers each time?"
+    a: "Add the first seven once. Then move on by a day: plus the new day, minus the one that drops out. So each step costs two operations, no matter how wide the window is. Remember the best and where it was. For a year it hardly matters, but with a window of 10,000 in a million values it's the difference between an instant and minutes."
+    k: ["!Add the new one, subtract the old one", "Work is independent of the width", "Remembers the best"]
+    h: ["What changes when the window moves by a day?"]
+    fu: ["What goes wrong with decimal numbers over a long time?"]
+    m: "Sort by sales and take the first seven."
+
+  tq_sliding_window_row_fruit_trees_may:
+    c: [sliding_window]
+    d: core
+    t: scenario
+    q: "In a row of fruit trees you may pick only two kinds, starting anywhere and going on without a gap. How do you find the longest stretch?"
+    a: "A window with a count for each kind in it. Extend to the right; if there are three kinds, move the left end on until one kind is down to zero. The longest window seen is the answer. Each tree goes in once and out once, so linear. The same code solves it for k kinds, by changing one number."
+    k: ["!Window with counts", "Shrinks from the left at a third kind", "Generalises to k kinds"]
+    h: ["When must the left end move?"]
+    fu: ["When do you remove a kind from the table?"]
+    m: "Take the two most frequent kinds."
+
+  tq_prefix_sums_many_stretches_array_add:
+    c: [prefix_sums]
+    d: core
+    t: scenario
+    q: "How many stretches of an array add up to exactly k, even with negative numbers in it?"
+    a: "Go through with a running total. A stretch ending here has sum k if an earlier total was \"now minus k\". So keep in a table how often each total has appeared, and add that number. Start with total 0 once, for stretches from the very beginning. For 1, 1, 1 and k = 2 it's 2. A sliding window fails here, as negative numbers break its rule."
+    k: ["!Running total and a table of earlier ones", "Starts with total zero once", "Window doesn't work with negatives"]
+    h: ["Which earlier total do you look for?"]
+    fu: ["Why do you need the zero at the start?"]
+    m: "Sliding window with two pointers."
+
+  tq_prefix_sums_get_orders_kind_add:
+    c: [prefix_sums]
+    d: core
+    t: scenario
+    q: "You get 100,000 orders of the kind \"add 5 to all places from 200 to 900\" and need the array only at the end. What's the trick?"
+    a: "A difference array: note +5 at 200 and -5 at 901, and nothing else. After all orders, one running total from left to right gives the final values. So each order costs two steps and not 700. It's the prefix sum backwards. If values are needed in between, use a Fenwick tree instead."
+    k: ["!Notes only start and end", "One running total at the end", "Fenwick tree if needed in between"]
+    h: ["What changes at place 200 compared with 199?"]
+    fu: ["How would it work for rectangles in a grid?"]
+    m: "Update each place, computers are fast."
+
+  tq_binary_search_many_questions_need_most:
+    c: [binary_search]
+    d: easy
+    t: scenario
+    q: "How many questions do you need at most to guess a number between 1 and 1,000 if you're told \"higher\" or \"lower\"?"
+    a: "Ten. Each guess in the middle halves what's left, and 2 to the 10 is 1,024, which is more than 1,000. For a million it's 20, for a billion 30. So ten times as many numbers cost only three or four more questions. Guessing at random or going up one by one would take hundreds."
+    k: ["!Halves each time", "2 to the 10 is over 1,000, so 10", "Grows very slowly"]
+    h: ["How many are left after the first guess?"]
+    fu: ["How many for a billion?"]
+    m: "500, half of them."
+
+  tq_binary_search_sorted_array_many_repeats:
+    c: [binary_search]
+    d: core
+    t: scenario
+    q: "In a sorted array with many repeats, how do you count how often 7 appears without going through all the 7s?"
+    a: "Two binary searches: the first place where a value is at least 7, and the first where it's greater than 7. The difference is the number. So log n steps even if there are a million 7s. If there are none, both give the same place, and the difference is zero. In Python that's bisect_left and bisect_right."
+    k: ["!First place with at least 7", "First place greater than 7", "Difference, zero if missing"]
+    h: ["What do both searches give if there's no 7?"]
+    fu: ["How do you find the value closest to 7?"]
+    m: "Find one 7 and count left and right from it."
+
+  tq_binary_search_languages_low_high_fault:
+    c: [binary_search]
+    d: core
+    t: debugging
+    q: "In some languages, \"(low + high) / 2\" is a fault in binary search. Why, and what do you write?"
+    a: "With very large arrays, low plus high can be more than an int can hold and becomes negative; then the index is out of range. This was in Java's own library for years. Write low + (high - low) / 2, which gives the same without the large sum. In Python, whole numbers have no limit, so it's safe there. It only shows from about a billion elements."
+    k: ["!Sum can overflow", "low + (high - low)", "2", "No problem in Python"]
+    h: ["How large can low plus high get?"]
+    fu: ["Why did nobody notice for so long?"]
+    m: "Division by 2 is inexact."
+
+  tq_binary_search_array_first_rises_falls:
+    c: [binary_search]
+    d: core
+    t: scenario
+    q: "An array first rises and then falls. How do you find the peak faster than by looking at all?"
+    a: "Compare the middle with its right neighbour. If the neighbour is larger, we're still climbing, and the peak lies to the right; otherwise it's here or to the left. So half falls away each time, log n steps, though the array isn't sorted as a whole. Equal neighbours would break it, since you can't tell the side. It's enough that one comparison tells you the half."
+    k: ["!Compares with the neighbour", "Halves without full sorting", "Equal neighbours are a problem"]
+    h: ["What does it mean if the right neighbour is larger?"]
+    fu: ["How would you then search for a value in such an array?"]
+    m: "Not possible, as it isn't sorted."
+
+  tq_binary_search_on_a_ship_must_carry_packages:
+    c: [binary_search_on_answer]
+    d: core
+    t: scenario
+    q: "A ship must carry packages in the given order within 5 days. How do you find the smallest capacity?"
+    a: "Guess a capacity and check by loading day by day how many days it takes; that's one pass. If it's enough, try smaller, otherwise larger. The range goes from the heaviest package to the sum of all. More capacity never needs more days, so halving is allowed. With 50,000 packages and a sum of a billion, that's 30 checks."
+    k: ["!Guess and check in one pass", "Range from the heaviest to the total", "More capacity is never worse"]
+    h: ["What's the least the ship must be able to carry?"]
+    fu: ["How would you do it if the order were free?"]
+    m: "The total divided by five."
+
+  tq_binary_search_on_a_child_eats_bananas_heaps:
+    c: [binary_search_on_answer]
+    d: core
+    t: scenario
+    q: "A child eats bananas from heaps, one heap an hour at most, and the guard is back in 8 hours. How do you find the slowest speed that's enough?"
+    a: "For a speed k, the hours are the sum of each heap divided by k, rounded up. Faster never takes longer, so binary search over k from 1 to the largest heap. For 3, 6, 7, 11 and 8 hours the answer is 4: 1 + 2 + 2 + 3 = 8. With 3 it'd be 10. Round up with whole numbers, (heap + k - 1) // k."
+    k: ["!Hours for a speed, rounded up", "Binary search over the speed", "Checks the example: 4"]
+    h: ["How long does a heap of 7 take at speed 4?"]
+    fu: ["Why is the largest heap the upper limit?"]
+    m: "Total of bananas divided by 8."
+
+  tq_recursion_recursion_pile_nested_boxes:
+    c: [recursion]
+    d: easy
+    t: scenario
+    q: "Explain recursion with a pile of nested boxes in which a key is hidden."
+    a: "Open a box and look inside. If there's a key, done. If there's another box, do the same with that one. The task is always the same, only smaller, and it ends when a box holds nothing more. In code: the function calls itself for the inner box. While it's looking inside, the outer box waits, and that's the call stack."
+    k: ["!Same task on a smaller piece", "A clear end", "Outer calls wait on the stack"]
+    h: ["When do you stop?"]
+    fu: ["How would you do it with a list in place of recursion?"]
+    m: "A loop that never ends."
+
+  tq_recursion_towers_hanoi_discs_many:
+    c: [recursion]
+    d: core
+    t: scenario
+    q: "Towers of Hanoi with 3 discs: how many moves, and how does the recursion think?"
+    a: "To move n discs, move the upper n minus 1 to the spare peg, then the largest to the goal, and then the n minus 1 on top of it. So T(n) = 2 T(n-1) + 1, which gives 2 to the n minus 1: seven for 3 discs. With 64 discs and a move each second, it takes over 500 billion years. You trust that the smaller case works."
+    k: ["!Move n-1, the largest, then n-1 again", "2 to the n minus 1, so 7", "Trusts the smaller case"]
+    h: ["What must happen before the largest can move?"]
+    fu: ["Why can't there be a quicker way?"]
+    m: "3 times 3, so 9."
+
+  tq_recursion_tail_recursion_help_python:
+    c: [recursion]
+    d: core
+    t: conceptual
+    q: "What's tail recursion, and does it help you in Python or Java?"
+    a: "The recursive call is the very last thing, so nothing's left to do afterwards, and the compiler can reuse the same stack frame, like a loop. Scheme and Scala do that, C compilers mostly. Python and Java don't, so a depth of 100,000 crashes there even with it. There you write a loop or your own stack."
+    k: ["!Call is the last action", "Stack frame can be reused", "Python and Java don't do it"]
+    h: ["What still has to be done after \"return n * f(n-1)\"?"]
+    fu: ["How do you rewrite the factorial so that it's tail recursive?"]
+    m: "Recursion at the end of the program."
+
+  tq_time_complexity_program_needs_second_entries:
+    c: [time_complexity]
+    d: easy
+    t: scenario
+    q: "A program needs 1 second for 1,000 entries. How long for 10,000 if it's O(n), O(n log n), O(n squared)?"
+    a: "Linear: 10 seconds. n log n: a bit over 13. Quadratic: 100 seconds. So one measurement at two sizes tells you the kind: ten times the data and a hundred times the time is quadratic. This holds only for large sizes and if nothing else changes, such as the data no longer fitting into the cache or memory."
+    k: ["!10, about 13 and 100 seconds", "Two measurements reveal the kind", "Limits such as cache and memory"]
+    h: ["What does n squared become with ten times n?"]
+    fu: ["What would 2 to the n give?"]
+    m: "10 seconds in all cases, as it's ten times as much."
+
+  tq_time_complexity_running_nested_loops_inner:
+    c: [time_complexity]
+    d: core
+    t: conceptual
+    q: "What's the running time of two nested loops when the inner one runs from i to n? And when the inner one doubles its counter each time?"
+    a: "The first: n plus n minus 1 and so on down to 1, together n(n+1)/2, so still O(n squared), the half doesn't count. The second: doubling reaches n after log n steps, so n log n. Don't go by the number of loops but by how often the innermost line runs. Two pointers in nested loops can even be linear in total."
+    k: ["!Half of n squared is still quadratic", "Doubling gives log n", "Counts how often the inner line runs"]
+    h: ["How often does the inner loop run for i = n?"]
+    fu: ["Give nested loops that are linear in total?"]
+    m: "Two loops are always n squared."
+
+  tq_time_complexity_interview_may_assume_million:
+    c: [time_complexity]
+    d: core
+    t: scenario
+    q: "In an interview you may assume about 100 million simple steps a second. Which complexity do you need for n = 100,000, 5,000 and 20?"
+    a: "For 100,000: n log n, 1.7 million steps, while n squared would be 10 billion, far too slow. For 5,000: n squared is 25 million, fine. For 20: even 2 to the 20, a million, times 20, is all right. So the limits in the task tell you which solution is expected. I look at them before I think about anything else."
+    k: ["!n log n for 100,000", "n squared for 5,000", "2 to the n for 20"]
+    h: ["How many steps is n squared with 100,000?"]
+    fu: ["What does n up to 10 to the 18 suggest?"]
+    m: "The fastest one is always needed."
+
+  tq_space_complexity_place_mean_recursion_place:
+    c: [space_complexity]
+    d: easy
+    t: scenario
+    q: "What does \"in place\" mean, and is recursion in place?"
+    a: "An algorithm that needs hardly any memory besides the input, such as swapping within the array. Reversing an array with two pointers is in place; making a reversed copy isn't. Recursion uses the call stack, so quicksort takes log n at best, which most people still call in place. With a depth of n, I wouldn't. Always say if the output counts."
+    k: ["!Hardly any memory besides the input", "The call stack counts", "Example with two pointers"]
+    h: ["What do you need for swapping two values?"]
+    fu: ["Is sorting a linked list with merge sort in place?"]
+    m: "It means the program stays on one computer."
+
+  tq_space_complexity_uses_table_numbers_much:
+    c: [space_complexity]
+    d: core
+    t: scenario
+    q: "Your DP uses a table of 10,000 by 10,000 numbers. How much memory is that, and how do you get it down?"
+    a: "A hundred million entries, with 4 bytes each 400 megabytes. If each row depends only on the one before, two rows are enough: 80 kilobytes. Often even one row does, if you go through it in the right direction. What you lose is the way back: you know the best value but not how it came about. Hirschberg's method gets that back too, at double the time."
+    k: ["!400 megabytes for the full table", "Keep only two rows or one", "The path is lost"]
+    h: ["Which rows do you need for the next one?"]
+    fu: ["What do you do if you need the path as well?"]
+    m: "Use a smaller type, nothing else helps."
+
+  tq_recurrence_relatio_solve_difference_large:
+    c: [recurrence_relations]
+    d: core
+    t: conceptual
+    q: "Solve T(n) = T(n/2) + 1 and T(n) = 2 T(n/2) + 1. Why is the difference so large?"
+    a: "The first is binary search: halving log n times with a step each, so log n. In the second, both halves are worked on: on level k there are 2 to the k pieces, and the last level alone has n of them, together about 2n, so linear. Halving helps only if you throw the other half away. The second is what you get when adding up an array recursively."
+    k: ["!First: log n", "Second: n", "Throwing away half makes the difference"]
+    h: ["How many pieces are there on the last level?"]
+    fu: ["What does T(n) = 2 T(n/2) + n give?"]
+    m: "Both log n, as both halve."
+
+  tq_recurrence_relatio_karatsuba_multiply_large_numbers:
+    c: [recurrence_relations]
+    d: hard
+    t: conceptual
+    q: "How does Karatsuba multiply large numbers faster than at school, and what's its recurrence?"
+    a: "School: split both into halves, and you need four products of half the length, T(n) = 4 T(n/2) + n, quadratic. Karatsuba gets the middle part from one product of sums minus the two others, so three are enough: T(n) = 3 T(n/2) + n, about n to the 1.58. For 1,024 digits, that's 59,000 products and not a million. Python uses it for long numbers."
+    k: ["!Three products in place of four", "n to the 1.58", "Middle part from the product of sums"]
+    h: ["Which products do you need anyway?"]
+    fu: ["Why isn't it used for short numbers?"]
+    m: "It adds in place of multiplying."
+
+  tq_divide_and_conquer_compute_power_few_multiplications:
+    c: [divide_and_conquer]
+    d: core
+    t: scenario
+    q: "How do you compute x to the power 100 with few multiplications?"
+    a: "By squaring: x squared, to the 4, 8, 16, 32, 64, that's six. 100 is 64 plus 32 plus 4, so two more: eight in place of 99. As recursion: for even n, take the half and square it; for odd n, multiply once more by x. The steps grow with the number of bits. The same works for matrices, so you get large Fibonacci numbers quickly."
+    k: ["!Repeated squaring", "64 + 32 + 4, eight multiplications", "Steps grow with log n"]
+    h: ["How do you write 100 as a sum of powers of two?"]
+    fu: ["What do you do with a negative exponent?"]
+    m: "99 multiplications, there's no other way."
+
+  tq_divide_and_conquer_find_smallest_number_unsorted:
+    c: [divide_and_conquer]
+    d: core
+    t: scenario
+    q: "Find the k-th smallest number in an unsorted array without sorting it completely."
+    a: "Quickselect: choose a pivot, put smaller ones to the left and larger ones to the right. If the pivot is in place k, done; otherwise go on only in the side where k lies. On average n plus n/2 plus n/4, so 2n. With a bad pivot it's n squared, so pick it at random. For a stream, or for small k, a heap is better."
+    k: ["!Splits by a pivot, goes on in one side", "Linear on average", "Random pivot against the bad case"]
+    h: ["Which side can you throw away?"]
+    fu: ["How would you guarantee linear time?"]
+    m: "Find the smallest k times, that's fastest."
+
+  tq_backtracking_print_all_valid_arrangements:
+    c: [backtracking]
+    d: core
+    t: scenario
+    q: "How do you print all valid arrangements of 3 pairs of brackets?"
+    a: "Build the text sign by sign. An opening one is allowed while fewer than 3 are used; a closing one only if more are open than closed. So you never build a wrong one and needn't check at the end. After trying, take the sign away again. There are 5 for 3 pairs, 14 for 4: the Catalan numbers. Trying all 64 texts would be wasteful."
+    k: ["!Two rules for opening and closing", "Takes the last step back", "5 results for 3 pairs"]
+    h: ["When may you add a closing bracket?"]
+    fu: ["How many are there for 4 pairs?"]
+    m: "Make all texts and test each."
+
+  tq_backtracking_search_word_grid_letters:
+    c: [backtracking]
+    d: core
+    t: scenario
+    q: "Search a word in a grid of letters, moving up, down, left or right, without using a cell twice. How?"
+    a: "Start at each cell with the first letter and go deeper: does the neighbour have the next letter? Mark cells in use and free them on the way back, or a later path can't use them. It ends when the word is complete. The worst case grows with 3 to the length. Counting letters first helps: if the grid has too few of one, stop at once. For many words, use a trie."
+    k: ["!Depth-first from each start", "Marks and frees cells", "Early exit, trie for many words"]
+    h: ["What do you do when a path leads nowhere?"]
+    fu: ["Why 3 and not 4 directions after the first step?"]
+    m: "Look for the word in rows and columns only."
+
+  tq_greedy_jump_most_far_number:
+    c: [greedy]
+    d: core
+    t: scenario
+    q: "You can jump at most as far as the number in each cell says: 2, 3, 1, 1, 4. Can you reach the end, and how do you check it in one pass?"
+    a: "Keep the farthest place that can be reached. At each cell within reach, update it with position plus number. If you come to a cell beyond it, you're stuck. Here: from 0 up to 2, from 1 up to 4, so yes. With 3, 2, 1, 0, 4 you're stuck at the zero. No need to try the jumps one by one."
+    k: ["!Farthest reachable place", "Stops if a cell lies beyond it", "Linear in one pass"]
+    h: ["How far do you get from the second cell?"]
+    fu: ["How do you find the smallest number of jumps?"]
+    m: "Always take the largest jump."
+
+  tq_greedy_prove_least_make_plausible:
+    c: [greedy]
+    d: core
+    t: conceptual
+    q: "How do you prove, or at least make plausible, that a greedy rule is right?"
+    a: "With an exchange: take any best solution that differs from mine at the first step, and show that I can swap in my choice without making it worse. Then repeat. For talks it's: replacing the first one by the one that ends earliest never gets in the way of the rest. If I can't find such a step, I look for a counterexample with small numbers, by brute force."
+    k: ["!Exchange argument", "First step can be replaced without loss", "Looks for counterexamples by trying all small cases"]
+    h: ["What happens if you swap in your first choice?"]
+    fu: ["What's a famous greedy rule that fails?"]
+    m: "If it works on three examples, it's right."
+
+  tq_greedy_huffman_coding_give_letters:
+    c: [greedy]
+    d: core
+    t: scenario
+    q: "Huffman coding: how do you give letters short and long codes, and why is the greedy way right?"
+    a: "Take the two rarest letters again and again and join them to one with their sum. In the end there's a tree, and the path to a letter is its code. Rare ones lie deep, frequent ones near the top. No code is the start of another, so you need no separators. The two rarest can always be placed deepest without loss, which is why joining them is safe. A heap gives the two smallest."
+    k: ["!Joins the two rarest repeatedly", "Frequent letters get short codes", "No code begins another"]
+    h: ["Where in the tree do the rare letters end up?"]
+    fu: ["What does the receiver need besides the bits?"]
+    m: "Each letter gets the same number of bits."
+
+  tq_interval_schedulin_merge_overlapping_spans:
+    c: [interval_scheduling]
+    d: core
+    t: scenario
+    q: "Merge overlapping time spans: 1-3, 2-6, 8-10, 9-12. How?"
+    a: "Sort by start. Take the first; if the next starts before or at the end of the current one, extend the end to the larger of both, otherwise begin a new one. Result: 1-6 and 8-12. Sorting is the dear part, n log n. The trap is a span that lies completely inside: 1-10 and 2-3 must stay 1-10, so take the larger end and not the last."
+    k: ["!Sorts by start", "Extends to the larger end", "1-6 and 8-12"]
+    h: ["What do you compare after sorting?"]
+    fu: ["Do 1-3 and 3-5 overlap?"]
+    m: "Compare each with each and join them."
+
+  tq_interval_schedulin_many_meeting_rooms_need:
+    c: [interval_scheduling]
+    d: core
+    t: scenario
+    q: "How many meeting rooms do you need for a list of meetings with start and end?"
+    a: "As many as run at the same time at the busiest moment. Sort all starts and all ends; at a start plus one, at an end minus one, and remember the highest. If one ends at 10 and another starts at 10, count the end first. If you also want to know who gets which room, use a heap with the ends of the rooms in use. n log n in both cases."
+    k: ["!Highest number at the same time", "Ends before starts at the same moment", "Heap for assigning rooms"]
+    h: ["What happens at 10:00 if one ends and one starts?"]
+    fu: ["How do you tell each meeting its room?"]
+    m: "Number of meetings divided by eight hours."
+
+  tq_combinatorics_many_ways_climb_stairs:
+    c: [combinatorics]
+    d: easy
+    t: scenario
+    q: "How many ways are there to climb 4 stairs if you take one or two at a time?"
+    a: "Five: 1111, 112, 121, 211 and 22. For n stairs, the last step was one or two, so ways(n) = ways(n-1) + ways(n-2). That's the Fibonacci numbers: 1, 2, 3, 5, 8. In code, two variables are enough. With three at a time allowed, add the three before."
+    k: ["!Five ways", "Sum of the two before", "Two variables are enough"]
+    h: ["What was the last step?"]
+    fu: ["What's it for ten stairs?"]
+    m: "4 times 2, so 8."
+
+  tq_combinatorics_many_different_digit_pins:
+    c: [combinatorics]
+    d: core
+    t: scenario
+    q: "How many different 4-digit PINs are there, how many without a repeated digit, and how many with at least one repeat?"
+    a: "10 to the 4 is 10,000. Without repeats, 10 times 9 times 8 times 7 is 5,040. With at least one repeat, the difference: 4,960. \"At least one\" is nearly always easier to count through the opposite. So about half of all random PINs have a repeated digit, more than most people think."
+    k: ["!10,000 in total", "5,040 without repeats", "4,960 through the opposite"]
+    h: ["How many choices are left for the second digit?"]
+    fu: ["How many have exactly one pair?"]
+    m: "10 times 4 is 40."
