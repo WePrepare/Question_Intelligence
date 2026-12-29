@@ -1,0 +1,621 @@
+# =============================================================================
+#  DEEP BANK: Mobile development, cross (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: mobile_verbal
+provenance: generated
+items:
+  tq_react_native_and_f_three_trees_flutter_simple:
+    c: [react_native_and_flutter]
+    d: intro
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "What are the three trees in Flutter, in simple words?"
+    a: "Widgets are the plan: small, cheap descriptions that are thrown away and made anew at each build. Elements are the memory: they connect a widget with its place and hold the state. Render objects do the real work: measuring and drawing. On rebuilding, Flutter compares new widgets with the elements, and if the type and key are the same, it only updates. That's why building often is cheap, and why state survives though widgets are made anew."
+    k: ["!Widget: description", "Element: place and state", "Render object: size and drawing"]
+    h: ["Where does the state live when the widget is replaced?"]
+    fu: ["What decides whether an element is kept?"]
+    m: "Three apps that run at the same time."
+
+  tq_react_native_and_f_const_front_flutter_widget:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "widgets and components"
+    q: "What does const in front of a Flutter widget bring?"
+    a: "The widget is made once at build time and always reused. If the parent rebuilds, Flutter sees the same object and skips this part. So put const wherever all values are fixed: texts, icons, paddings. The linter points it out. It's a small, free gain and matters most in lists and animations. It doesn't help where the widget depends on changing data; there it helps to split into smaller widgets."
+    k: ["!Made once and reused", "Rebuild is skipped", "Only with fixed values"]
+    h: ["Why can't const be used with a user's name?"]
+    fu: ["Where in an app does it matter most?"]
+    m: "const makes the text unselectable for users."
+
+  tq_react_native_and_f_flutter_get_renderflex_overflowed:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "In Flutter you get \"RenderFlex overflowed by 42 pixels\", with yellow and black stripes. What does it mean, and how do you solve it?"
+    a: "A Row or Column is given more content than there's room for. In a Row, wrap the long text in Expanded or Flexible, with overflow: TextOverflow.ellipsis. In a Column with much content, make it scrollable with SingleChildScrollView or ListView. It often shows only on small phones, with large text, or when the keyboard opens. So test at 360 wide and 200% text. In the release version the stripes are missing, but the content is still cut off."
+    k: ["!More content than room", "Expanded, ellipsis, scrolling", "Test small screens and large text"]
+    h: ["What happens in the release version?"]
+    fu: ["When does the keyboard cause it?"]
+    m: "The phone's screen is broken."
+
+  tq_react_native_and_f_listview_inside_column_flutter:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "A ListView inside a Column in Flutter fails with \"Vertical viewport was given unbounded height\". Why?"
+    a: "The Column says to its children \"be as tall as you like\", and the ListView wants to be as tall as possible: endless. So nobody sets a limit. Wrap the list in Expanded, and it takes the rest of the space. shrinkWrap: true also works but measures all entries, so it's slow for long lists. The rule behind it: constraints go down, sizes go up, the parent sets the position."
+    k: ["!No limit on the height", "Expanded", "shrinkWrap is dear for long lists"]
+    h: ["What does \"constraints go down, sizes go up\" mean?"]
+    fu: ["Why's shrinkWrap slow with 1,000 rows?"]
+    m: "ListView isn't allowed in a Column."
+
+  tq_react_native_and_f_manage_state_flutter_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "How do you manage state in a Flutter app? When is setState enough?"
+    a: "setState is enough for things of one widget: is the panel open, which tab. If several screens need the same thing, such as cart or user, it should be outside the widgets: Riverpod, Bloc or Provider. Bloc separates events and states strictly, good for large teams; Riverpod is shorter and safe at compile time. More important than the choice: one per project, logic without widgets so that it can be tested, and only the affected part rebuilds."
+    k: ["!setState for local things", "Shared state outside the widgets", "One way per project"]
+    h: ["What does your cart need?"]
+    fu: ["How do you test the logic without a phone?"]
+    m: "setState for everything, passed through all widgets."
+
+  tq_react_native_and_f_react_native_show_web:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "Does React Native show a web page inside an app?"
+    a: "No. <View> becomes a real UIView on iOS and a real Android view, and <Text> a real text field of the system. JavaScript describes what should be there, and native views show it. So a switch looks like the system's switch. A web view would be Cordova or Capacitor, which show HTML. Styles look like CSS but are a subset: flexbox, no cascade, no media queries."
+    k: ["!Real native views", "JavaScript only describes", "Styles are only similar to CSS"]
+    h: ["What does a Switch look like on both systems?"]
+    fu: ["Which CSS things are missing?"]
+    m: "Yes, it's a browser without an address bar."
+
+  tq_react_native_and_f_react_native_app_tapping:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "how cross-platform rendering works"
+    q: "In a React Native app, tapping a button does nothing for two seconds after loading a list. What's going on?"
+    a: "The JavaScript thread is busy: parsing a large answer or drawing many rows. Taps are handled there too, so they wait. The screen may still scroll, as that runs natively. Check with the performance monitor: JS frame rate at 0. Then: smaller pages, FlashList or FlatList with memoised rows, do heavy calculation in pieces, natively or on the server. Animations with the native driver or Reanimated aren't affected by the blockage."
+    k: ["!JavaScript thread is blocked", "Scrolling goes on natively", "Less work, pieces, native animations"]
+    h: ["Why does scrolling still work?"]
+    fu: ["How do you see which thread is blocked?"]
+    m: "The phone is too old."
+
+  tq_react_native_and_f_need_fingerprint_login_react:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "You need a fingerprint login in a React Native app. How do you proceed?"
+    a: "First look for a well-kept package, such as expo-local-authentication or react-native-keychain. Check: does it support the new architecture, when was the last release, how many open problems? If there's none, write a native module: Swift and Kotlin for the function, with a typed description in TypeScript, from which Codegen makes the connection. Important in content: the fingerprint should unlock a key in secure storage and not just return true, as that can be got round."
+    k: ["!Look for a maintained package first", "Otherwise an own native module", "Unlock a key, not just \"true\""]
+    h: ["What do you check before choosing a package?"]
+    fu: ["Why isn't a returned \"true\" enough?"]
+    m: "JavaScript can read the fingerprint directly."
+
+  tq_react_native_and_f_platform_channel_flutter_watch:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "platform channels and native modules"
+    q: "What is a platform channel in Flutter, and what do you have to watch?"
+    a: "A named line between Dart and native code: Dart calls invokeMethod(\"battery\"), and Kotlin or Swift answers, always asynchronously. Data's converted in between, so only simple types, and large ones cost. Names and types aren't checked by the compiler; a typing mistake only shows while running. Pigeon generates typed code for both sides. For events from native there's EventChannel. For C libraries, dart:ffi is more direct."
+    k: ["!Named line, asynchronous", "Simple types, converted", "Pigeon for type safety"]
+    h: ["What happens if the name's misspelled?"]
+    fu: ["What would you use for constant sensor data?"]
+    m: "A television channel for apps."
+
+  tq_react_native_and_f_find_out_flutter_list:
+    c: [react_native_and_flutter]
+    d: easy
+    t: scenario
+    f: "performance on a phone"
+    q: "How do you find out why a Flutter list stutters?"
+    a: "Run in profile mode on a real, cheap phone; debug mode is misleading. In DevTools' performance view, look at the slow frames: is the building (UI thread) or the drawing (raster thread) long? Building: too much is rebuilt, or calculation in build. Drawing: large pictures without cacheWidth, shadows, Opacity, clipping in each row. ListView.builder instead of children: [...], so only the visible rows are built. At 60 pictures a second there are 16 milliseconds for all."
+    k: ["!Profile mode on a real phone", "Building or drawing thread", "builder, small pictures, few effects"]
+    h: ["What do you do if the raster thread is the slow one?"]
+    fu: ["Why isn't debug mode a fair measure?"]
+    m: "Reduce the list to ten entries."
+
+  tq_react_native_and_f_react_native_app_starts:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "Your React Native app has 60 MB and starts slowly. What do you do about it?"
+    a: "Size: an app bundle for Android, so each phone only gets its processor type and picture sizes; Hermes; remove unused packages and fonts; pictures as WebP. Start: Hermes has the JavaScript compiled beforehand, so the start needs less time; load screens on demand; start analytics after the first screen. Measure on a cheap Android phone in the release build. A bundle visualiser shows which package is the largest: often a date or icon library."
+    k: ["!App bundle, Hermes, fewer packages", "Load later", "Measure the release on a cheap phone"]
+    h: ["What does Hermes do while building?"]
+    fu: ["Which package in it is the largest?"]
+    m: "More memory for the phones."
+
+  tq_react_native_and_f_flutter_react_native_small:
+    c: [react_native_and_flutter]
+    d: core
+    t: tradeoff
+    f: "how cross-platform rendering works"
+    q: "Flutter or React Native for a small team that already builds a React web app: what do you recommend?"
+    a: "Then React Native is natural: same language, same way of thinking, some logic and types can be shared, and people can help each other. Flutter would be a new language, though quickly learned, and it gives the same look on all devices, good for much own design and animation. I'd build one hard screen in each within two days before deciding. What usually decides later isn't the frame rate but who can maintain it and whether the packages needed exist."
+    k: ["!React knowledge speaks for React Native", "Flutter: same look everywhere, new language", "Try a hard screen"]
+    h: ["Which code could you really share with the web?"]
+    fu: ["Which screen would you try?"]
+    m: "Flutter, as it's always faster."
+
+  tq_react_native_and_f_handle_differences_between_ios:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "How do you handle differences between iOS and Android in one cross-platform app?"
+    a: "Small ones by a check: Platform.select in React Native, or Theme.of(context).platform in Flutter; or files such as Button.ios.tsx. Larger ones by an interface with two versions, so the difference is in one place. What users expect differs: back gesture and back button, date pickers, how sharing looks. I don't force iOS look on Android. Both get tested each time, since \"it works on my iPhone\" says nothing about the other half."
+    k: ["!Checks or files per platform", "Large ones behind an interface", "Respect habits, test both"]
+    h: ["What do Android users expect from the back button?"]
+    fu: ["Where are your platform checks?"]
+    m: "Make it look like iOS everywhere."
+
+  tq_react_native_and_f_react_native_app_built:
+    c: [react_native_and_flutter]
+    d: core
+    t: practical
+    f: "platform channels and native modules"
+    q: "A React Native app is to be built with Expo. What does Expo give you, and is there a limit?"
+    a: "Ready modules for camera, notifications, files; building in the cloud without a Mac; and updates of the JavaScript without going through the store. With development builds and config plugins, any native module can be used today, so the old limit \"no own native code\" is gone. The React Native team recommends a framework such as Expo for new apps. Costs: the cloud build has a paid tier, and one depends on their release rhythm."
+    k: ["!Modules, cloud builds, updates over the air", "Native code possible today", "Dependence and cost"]
+    h: ["What do you need a Mac for without Expo?"]
+    fu: ["What may be changed by an over-the-air update?"]
+    m: "Expo is only for trying things out."
+
+  tq_react_native_and_f_may_change_app_air:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "May you change an app with an over-the-air update without a store review? What's allowed and what's risky?"
+    a: "JavaScript and pictures may be exchanged as long as the purpose of the app doesn't change: correcting mistakes, texts. New native code needs a new build. Risks: the update expects a native module that older versions lack, so it crashes; tie it to the runtime version. Roll out to 5% first, watch crashes, and be able to go back. A changed app by the back door, such as gambling, gets you removed from the store."
+    k: ["!JavaScript yes, native no", "Bind to the runtime version", "Small share first, way back"]
+    h: ["What happens if the update needs a missing native module?"]
+    fu: ["How do you take back a bad update?"]
+    m: "Yes, everything, that's the advantage."
+
+  tq_react_native_and_f_buildcontext_flutter_scaffold_called:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "widgets and components"
+    q: "What is BuildContext in Flutter, and why does \"Scaffold.of() called with a context that does not contain a Scaffold\" appear?"
+    a: "The context is a widget's position in the tree. With it you look upwards: for the theme, the navigator, the scaffold. If you use the context of the widget that creates the Scaffold itself, the scaffold lies below and not above, so it isn't found. Solve it by a Builder or an own widget below it. After an await, first check context.mounted, as the widget may be gone by then."
+    k: ["!Position in the tree, looks upwards", "Context lies above the Scaffold", "Check mounted after await"]
+    h: ["Why does a Builder help here?"]
+    fu: ["What can happen during an await?"]
+    m: "Context is the text that's shown."
+
+  tq_react_native_and_f_navigate_flutter_list_detail:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "How do you navigate in Flutter from a list to a detail screen and get a result back?"
+    a: "final changed = await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPage(id: 7))); and in the detail Navigator.pop(context, true). If the user goes back by gesture, the result is null, so handle this. For larger apps with links from outside, go_router with addresses such as /orders/7. Pass the id and not the entire object, so that the page can be opened from a link as well and shows fresh data."
+    k: ["!push with await, pop with a value", "null on going back", "go_router and ids for links"]
+    h: ["What comes back if the user swipes back?"]
+    fu: ["Why pass the id and not the object?"]
+    m: "Global variables for the result."
+
+  tq_react_native_and_f_ios_react_native_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "platform channels and native modules"
+    q: "On iOS your React Native app works, but on Android a request to http://192.168.1.5:3000 fails. What do you check?"
+    a: "Android has blocked unencrypted http by default since version 9; for development, allow it for this address in the network security configuration, never for everything in the release. In the emulator, \"localhost\" is the emulator itself; the computer is 10.0.2.2, or use adb reverse tcp:3000 tcp:3000. Is the phone in the same Wi-Fi, does the firewall allow it, does the server listen on 0.0.0.0? iOS has a similar rule (ATS) with an exception for local networks."
+    k: ["!http is blocked", "localhost in the emulator is itself", "Same Wi-Fi, firewall, 0.0.0.0"]
+    h: ["What's 10.0.2.2?"]
+    fu: ["What does this mean for the release?"]
+    m: "Android has no network rights."
+
+  tq_react_native_and_f_flutter_app_must_play:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "A Flutter app must play a short sound exactly when a button's tapped, but it comes late. What do you look at?"
+    a: "Load the sound beforehand and not on tapping. Use a player for short effects, such as SoLoud or a pool with low delay, not one for music. Is the main isolate blocked by other work, so the tap's handled late? Bluetooth headphones add 100 to 200 milliseconds that nobody can remove, so test without. On cheap Android phones the audio path is slower. If it has to be really exact, as in a drum app, native code."
+    k: ["!Load beforehand", "Player for short effects", "Bluetooth delay, blocked isolate"]
+    h: ["How much delay does Bluetooth bring?"]
+    fu: ["How do you measure the delay at all?"]
+    m: "Turn up the volume."
+
+  tq_react_native_and_f_kotlin_multiplatform_differ_flutter:
+    c: [react_native_and_flutter]
+    d: easy
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "What's Kotlin Multiplatform, and how does it differ from Flutter and React Native?"
+    a: "One shares the logic (data, network, rules) in Kotlin, and the surface can stay native: SwiftUI on iOS, Compose on Android. So it feels native, and the rules exist only once. With Compose Multiplatform one can share the surface too. Flutter and React Native share everything from the beginning. It suits teams with Android knowledge and an existing native app, which can move over bit by bit. The iOS developers have to go along with it."
+    k: ["!Shares logic, surface native if wanted", "Bit by bit in existing apps", "Needs Kotlin knowledge"]
+    h: ["Which part of your app would you share first?"]
+    fu: ["What do the iOS developers say to Kotlin?"]
+    m: "A new version of Flutter by Google."
+
+  tq_react_native_and_f_react_native_component_calls:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "A React Native component calls setState in a loop for each of 500 downloaded items, and the app is slow. How do you improve it?"
+    a: "Each change means calculating and comparing the list again. Collect and set once, or every 200 milliseconds a bundle. From React 18, changes within one tick are combined, but not across several awaits. The rows with React.memo and stable functions, so only new ones are drawn. For progress a single number in a small component of its own is enough. Then look with the profiler to see if it's worth more effort."
+    k: ["!Collect and set once", "Memoised rows", "Progress in its own small component"]
+    h: ["How many renders result from 500 awaits?"]
+    fu: ["What does the user need to see while loading?"]
+    m: "Use a for loop instead of forEach."
+
+  tq_react_native_and_f_flutter_look_same_every:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "Why does Flutter look the same on every phone, and what's the drawback?"
+    a: "It draws each pixel itself with its own engine (Impeller or Skia), and uses only an empty surface from the system. So there are no surprises between makers. Drawbacks: it doesn't automatically get the new look of a system update, the package is some MB larger, and things such as text selection, scrolling feel and accessibility have to be rebuilt, which Flutter does well but not always perfectly. Embedding native views, such as maps, is dearer."
+    k: ["!Draws everything itself", "Same everywhere", "New system look doesn't come by itself"]
+    h: ["What happens when iOS gets a new design?"]
+    fu: ["Why are embedded native views dearer?"]
+    m: "It uses the browser's engine."
+
+  tq_react_native_and_f_test_flutter_app_name:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "How do you test a Flutter app? Name the kinds and what each is good for."
+    a: "Unit tests for logic without widgets, thousands in seconds. Widget tests draw a widget without a phone: pumpWidget, tap, pump, expect(find.text(\"1\")). They're quick and cover most of the behaviour. Golden tests compare pictures. Integration tests run on a real device or emulator, for few main ways, with native parts too. Patrol or Maestro also operate system dialogs, such as the permission question. Most in the first two kinds."
+    k: ["!Unit, widget, golden, integration", "Widget tests are quick without a phone", "Few whole ways on devices"]
+    h: ["What does pump do in a widget test?"]
+    fu: ["Which kind finds a mistake in the native part?"]
+    m: "Trying by hand is enough."
+
+  tq_react_native_and_f_react_native_animation_panel:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "performance on a phone"
+    q: "In React Native, an animation of a panel jerks whenever data arrives. How do you fix it?"
+    a: "The animation is calculated in JavaScript, which is busy at that moment. Move it to the native side: useNativeDriver: true for opacity and transform, or Reanimated, whose worklets run on the UI thread. Height and colour don't work with the native driver of the old API; use transform: scaleY or Reanimated. Delay the processing of data until the animation's done with InteractionManager. Test on a cheap Android phone."
+    k: ["!Calculated on the busy JS thread", "Native driver or Reanimated", "Transform instead of height"]
+    h: ["Which properties can the native driver handle?"]
+    fu: ["What does a worklet mean?"]
+    m: "Longer duration, then it's not noticed."
+
+  tq_react_native_and_f_maintain_flutter_plugin_native:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "You maintain a Flutter plugin with native code. How do you keep it in order for both systems?"
+    a: "One Dart interface, with an implementation per platform behind it. Types by Pigeon, so that both sides fit. An example app that uses every function, and tests on both systems in the build. Version numbers by the rule: breaking changes raise the first one. Declare the lowest iOS and Android versions. Release native resources when the engine's detached, or things run twice after a hot restart. Say in the documentation which permissions are needed."
+    k: ["!One interface, typed", "Example app and tests on both", "Clean up and version properly"]
+    h: ["What happens to native listeners after a hot restart?"]
+    fu: ["Who tests on iOS if you only have Windows?"]
+    m: "Only write it for Android first and leave iOS out silently."
+
+  tq_react_native_and_f_customer_wants_code_ios:
+    c: [react_native_and_flutter]
+    d: hard
+    t: tradeoff
+    f: "performance on a phone"
+    q: "A customer wants \"one code for iOS, Android and web\". What do you tell them?"
+    a: "It works, but not to 100% and not equally well. Phones: 90% and more can be shared. Web is another world: addresses, search engines, mouse, large screens, quick first load. Flutter for the web suits tools behind a login and not public pages. React Native with react-native-web is closer to the web. I'd often share the logic and API and build the web page separately. Ask what the web part is for before promising anything."
+    k: ["!Phones share much", "Web has other needs", "Ask what the web part is for"]
+    h: ["Does the web page have to be found by Google?"]
+    fu: ["How large may the first load be?"]
+    m: "Yes, it all works from one code without extra work."
+
+  tq_react_native_and_f_difference_between_hot_reload:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "What's the difference between hot reload and hot restart in Flutter?"
+    a: "Hot reload puts the changed code into the running app and rebuilds the widgets, while the state remains: I stay on the same screen with the typed text. Hot restart begins anew in Dart, so the state's gone, but native code isn't rebuilt. Changes in main(), in initState, in global variables or enums often need the restart. Changed Kotlin or Swift code, or a new plugin, needs a complete build."
+    k: ["!Reload keeps the state", "Restart loses it", "Native changes need a full build"]
+    h: ["Why does a change in initState not show after a reload?"]
+    fu: ["When do you need to build completely?"]
+    m: "Hot restart restarts the phone."
+
+  tq_react_native_and_f_show_list_endless_scrolling:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "How do you show a list with endless scrolling in React Native properly?"
+    a: "FlatList or FlashList with onEndReached to load the next page, a guard against double loading, and keyExtractor with ids. Pages by a cursor and not by number, so that new entries don't cause doubles. A spinner at the bottom as ListFooterComponent, and for errors \"try again\" there. Pull to refresh begins from the top. React Query's useInfiniteQuery takes much of this off my hands. Think of the end: \"That's all\"."
+    k: ["!onEndReached with a guard", "Cursor and keys", "End, error, refresh"]
+    h: ["What happens with onEndReached if a page is still loading?"]
+    fu: ["Why do page numbers lead to doubles?"]
+    m: "Load all 10,000 at once."
+
+  tq_react_native_and_f_props_state_react_native:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "widgets and components"
+    q: "What are props and state in React Native, and does it work differently from React on the web?"
+    a: "The same: props come from the parent and aren't changed, state belongs to the component, and changing it renders. Hooks, context and effects are identical too. What differs is what's underneath: View and Text instead of div and span, no CSS files, text only inside Text, touch instead of mouse, and navigation by a library rather than addresses. A web developer is productive in days and needs weeks for the native peculiarities: permissions, builds, stores."
+    k: ["!Identical model", "Other building blocks", "Native things have to be learned"]
+    h: ["What happens with bare text inside a View?"]
+    fu: ["What surprises web developers most?"]
+    m: "In React Native there are only props."
+
+  tq_react_native_and_f_users_old_android_phones:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "Users with old Android phones report that your Flutter app crashes when opening pictures. How do you proceed?"
+    a: "Crash reports by device and memory: probably out of memory. A photo of 4,000 x 3,000 takes about 48 MB unpacked, whatever its file size. Give cacheWidth in the size shown, so it's unpacked smaller; don't hold several at once; limit the image cache. Have the server send small versions. Try on an emulator with 2 GB. Let the crash report also carry the free memory, and the guess becomes knowledge."
+    k: ["!Unpacked size counts", "cacheWidth and small versions", "Reproduce with little memory"]
+    h: ["How large is a 12-megapixel photo in memory?"]
+    fu: ["How do you get the free memory into the report?"]
+    m: "Tell the users to buy new phones."
+
+  tq_react_native_and_f_difference_between_package_plugin:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "platform channels and native modules"
+    q: "What's the difference between a package and a plugin in Flutter?"
+    a: "A package is pure Dart, such as one for dates or state; it runs on all platforms without anything else. A plugin also contains native code for Android, iOS and so on, for example for the camera. So with a plugin I check which platforms it supports, whether it's kept up, and which permissions and lowest versions it needs. After adding one, the app has to be built completely. Both are on pub.dev with points and the date of the last release."
+    k: ["!Package: only Dart", "Plugin: native code as well", "Check platforms and upkeep"]
+    h: ["Why isn't hot reload enough after adding a plugin?"]
+    fu: ["What do you look at on pub.dev?"]
+    m: "A plugin costs money, a package doesn't."
+
+  tq_react_native_and_f_after_updating_react_native:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "platform channels and native modules"
+    q: "After updating React Native by two versions, the iOS build fails with strange errors from pods. How do you go about it?"
+    a: "One version at a time with the upgrade helper, which shows the differences in the native files. Clean: delete Pods and the lock file, pod install, clear the build folder and the Metro cache. Then read the first error, not the last. Often a package doesn't yet support the version: look into its issues. Expo with prebuild generates the native folders anew and saves much of this. Keep the old state in Git so as to be able to return."
+    k: ["!One version at a time", "Clean caches and pods, read the first error", "Check packages"]
+    h: ["Which package causes it, and is there a newer one?"]
+    fu: ["What does the upgrade helper show?"]
+    m: "Install an older Xcode for ever."
+
+  tq_react_native_and_f_share_code_between_react:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "How would you share code between a React web app and a React Native app?"
+    a: "In a monorepo, a package with what has no surface: types, API client, validation, rules, hooks for data. The surfaces stay separate, as touch and mouse, sizes and navigation differ. Design values such as colours and distances as common tokens. Sharing the surface by react-native-web is possible but makes the web version heavy and is a compromise. Watch out that the common package uses no window and no native module."
+    k: ["!Types, API, rules, hooks", "Separate surfaces, common tokens", "Nothing platform-specific in the package"]
+    h: ["Which hook could both use as it is?"]
+    fu: ["What happens if the common package uses localStorage?"]
+    m: "Copy the files over each time."
+
+  tq_react_native_and_f_isolates_dart_need_flutter:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "performance on a phone"
+    q: "What are isolates in Dart, and when do you need one in Flutter?"
+    a: "Dart code runs in one isolate, a thread with its own memory. Waiting for the network with await doesn't block; calculating does. If parsing a 10 MB answer takes 300 milliseconds, 18 pictures are dropped. Then Isolate.run(() => parse(text)) does it elsewhere and returns the result. Isolates share no memory, so data is copied or handed over; for tiny jobs that costs more than it brings."
+    k: ["!Own memory, no sharing", "For calculation, not for waiting", "Copying costs"]
+    h: ["How many frames are lost in 300 milliseconds?"]
+    fu: ["Why is it useless for a network request?"]
+    m: "Each await starts a new isolate."
+
+  tq_react_native_and_f_build_form_checks_flutter:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "How do you build a form with checks in Flutter?"
+    a: "A Form with a GlobalKey and TextFormFields, each with a validator that returns a message or null. On sending: if (_formKey.currentState!.validate()) send. autovalidateMode on user interaction, so errors don't show before anything's typed. keyboardType for email and numbers, textInputAction to move to the next field. Dispose of controllers. Show errors from the server at the right field as well. The button's locked while sending."
+    k: ["!Form, key, validator", "Errors only after typing", "Dispose controllers, lock while sending"]
+    h: ["When should an error first show?"]
+    fu: ["What do you do with \"email already taken\" from the server?"]
+    m: "Check everything only on the server."
+
+  tq_react_native_and_f_flutter_screen_rebuilds_completely:
+    c: [react_native_and_flutter]
+    d: core
+    t: optimisation
+    f: "how cross-platform rendering works"
+    q: "A Flutter screen rebuilds completely with each tick of a countdown. How do you limit it?"
+    a: "Put the countdown in its own small widget with its own state, so only the text rebuilds. Or ValueListenableBuilder around the text. With Riverpod or Provider choose only the needed value: ref.watch(timer.select(...)). Pass unchanged parts as child, or make them const. In DevTools switch on \"Track widget rebuilds\" and look at the counts before and after. Splitting off a method _buildHeader() doesn't help, since it isn't a widget of its own."
+    k: ["!Own small widget", "Listen to a part only", "A helper method doesn't help"]
+    h: ["Why does a method not limit the rebuild?"]
+    fu: ["What does the child parameter of a builder do?"]
+    m: "Let the timer run only every ten seconds."
+
+  tq_react_native_and_f_react_native_app_shows:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "Your React Native app shows a native SDK's screen, a payment form, and must know when it's done. How do you connect this?"
+    a: "A native module that opens the screen and returns a promise: resolved with the result, rejected on an error, and a separate result for \"cancelled\". On Android, the result comes by the Activity Result API; on iOS by a delegate. Mind that the app can be ended while the bank's app is open: so after starting again, ask the server about the payment's state. The server's word counts, never the phone's."
+    k: ["!Module with a promise: success, error, cancelled", "App may be ended in between", "Server has the truth"]
+    h: ["What if the promise never comes back?"]
+    fu: ["Why isn't \"success\" from the phone enough?"]
+    m: "Check every second if the screen is closed."
+
+  tq_react_native_and_f_startup_app_exists_react:
+    c: [react_native_and_flutter]
+    d: hard
+    t: tradeoff
+    f: "widgets and components"
+    q: "A startup's app exists in React Native and runs badly. Someone says \"rewrite it in Flutter\". How do you respond?"
+    a: "What exactly runs badly? With measurement, one mostly finds a few causes: lists without keys, large pictures, animations in JavaScript, many needless renders. These would be faults in Flutter as well. Two weeks of repairing with numbers before and after cost a fraction of a rewrite, which would take months without new features. If a hard limit of the technology is proven, rewrite one screen natively. A change makes sense if the team can't maintain the present one."
+    k: ["!Measure what's slow", "Causes come along in a rewrite", "Repair or do one screen natively"]
+    h: ["Which three screens are slow?"]
+    fu: ["What does the business do during six months of rewriting?"]
+    m: "Yes, Flutter solves such problems by itself."
+
+  tq_react_native_and_f_build_publish_ios_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: practical
+    f: "how cross-platform rendering works"
+    q: "How do you build and publish an iOS app from a cross-platform project if your team has only Windows computers?"
+    a: "Compiling for iOS needs macOS with Xcode. So a cloud service: Codemagic, EAS Build, GitHub Actions with macOS runners. You need an Apple developer account (99 dollars a year), certificates and profiles, best managed by the service or fastlane match. For testing: TestFlight on real iPhones, at least one of them old. Without any Mac, finding native errors is laborious, so a rented one by the hour is worth it."
+    k: ["!Needs macOS: cloud build", "Account, certificates", "TestFlight on real devices"]
+    h: ["How do you see a native crash without a Mac?"]
+    fu: ["Who in the team has an iPhone?"]
+    m: "Flutter builds iOS apps on Windows too."
+
+  tq_react_native_and_f_key_flutter_need_globalkey:
+    c: [react_native_and_flutter]
+    d: easy
+    t: scenario
+    f: "widgets and components"
+    q: "What's a key in Flutter, and when do you need a GlobalKey?"
+    a: "A key says \"this is the same widget as before\", even if its position has changed. ValueKey(item.id) in lists that get sorted or shortened. UniqueKey forces a new state each time, seldom wanted. A GlobalKey is unique in the entire app and gives access to the state from outside, such as formKey.currentState, and keeps it when moved to another place. It's dearer, so only where needed. Without state in the rows, keys mostly aren't necessary."
+    k: ["!Recognise after moving", "ValueKey in lists", "GlobalKey for access from outside, sparingly"]
+    h: ["What happens to a half-filled row when sorting without keys?"]
+    fu: ["Why shouldn't every widget get a GlobalKey?"]
+    m: "A key encrypts the widget."
+
+  tq_react_native_and_f_cross_platform_app_must:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "Your cross-platform app must work in a village with a very slow network. What do you change?"
+    a: "Show stored data at once and mark how old it is. Small pictures in WebP by the size of the screen, and loaded only on tapping if the user wants. Fewer, bundled requests, compressed, and only what's changed. Actions go into a queue and are sent later. Long time limits with progress, so that people see something's moving. A small app: 15 MB rather than 80, since the download itself is a hurdle. Test with a throttled network at 100 kbit/s."
+    k: ["!Stored data first", "Small, bundled, only changes", "Queue, small app, throttled test"]
+    h: ["How long does a 2 MB photo take at 100 kbit/s?"]
+    fu: ["What can the user do with no network at all?"]
+    m: "Write \"Please use Wi-Fi\"."
+
+  tq_react_native_and_f_texts_react_native_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "how cross-platform rendering works"
+    q: "Texts in your React Native app are cut off on some phones. What are the likely causes?"
+    a: "The user has set a larger system font, which Text follows; fixed heights then cut it off. So use minHeight and padding, and let lines wrap. German is a third longer than English. Android adds its own font padding. Fonts of some makers are wider. Test at 130% and 200%, and in the longest language. Don't switch off with allowFontScaling={false}, as people need the large letters; at most a limit with maxFontSizeMultiplier in narrow places."
+    k: ["!Larger system font with fixed heights", "Longer languages", "Don't switch scaling off"]
+    h: ["What does your home screen look like at 200%?"]
+    fu: ["Where's a limit on the size acceptable?"]
+    m: "The phones have the wrong resolution."
+
+  tq_react_native_and_f_native_app_million_users:
+    c: [react_native_and_flutter]
+    d: hard
+    t: scenario
+    f: "platform channels and native modules"
+    q: "You have a native app with a million users, and new features are to be built in React Native. How do you introduce it?"
+    a: "One screen first, one that's not critical, such as settings or help, embedded in the native app. Settle beforehand: who starts the JavaScript engine and when, as it costs time and some MB; how sign-in, navigation and tracking are passed over; how both teams release. Measure start time, size, crashes against before. Only after that, decide on more. Airbnb went back after two years, mainly since maintaining three worlds cost more than it saved."
+    k: ["!One uncritical screen", "Settle engine, sign-in, navigation", "Measure and then decide"]
+    h: ["What would make you stop the experiment?"]
+    fu: ["Who maintains the bridge between both?"]
+    m: "Replace the whole app in one release."
+
+  tq_react_native_and_f_new_architecture_react_native:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "platform channels and native modules"
+    q: "What does the new architecture of React Native (JSI, Fabric, TurboModules) change in practice for you?"
+    a: "JavaScript can call native functions directly instead of sending text messages over a bridge. So native modules load only on use, which quickens the start; the layout can be read synchronously, so there's less flickering; and React's newer features work. For me it means: check that all packages support it, and use Codegen for own modules. It's been the default since 0.76. Slow JavaScript of one's own doesn't get faster by it."
+    k: ["!Direct calls instead of messages", "Modules on demand, synchronous layout", "Check packages"]
+    h: ["Which of your packages doesn't support it yet?"]
+    fu: ["What doesn't it speed up?"]
+    m: "It replaces JavaScript by C++."
+
+  tq_react_native_and_f_performance_problem_look_first:
+    c: [react_native_and_flutter]
+    d: core
+    t: behavioural
+    f: "performance on a phone"
+    q: "Tell me about a performance problem you would look for first in a cross-platform app, and how you'd prove that you fixed it."
+    a: "I'd begin with the longest list, as it's most often the trouble. Before: record on a cheap phone in the release build, note the share of slow frames while scrolling, for example 18%. Change one thing, such as smaller pictures. Measure again the same way: 4%. Then the same number from real users over a week. If I change three things at once, I don't know which one helped. I also say what I tried without success."
+    k: ["!Cheap phone, release build", "One change, same measurement", "Confirm with real users"]
+    h: ["Which number would you report?"]
+    fu: ["What did you try that didn't help?"]
+    m: "It feels smoother, so it's fixed."
+
+  tq_react_native_and_f_happens_react_native_forget:
+    c: [react_native_and_flutter]
+    d: easy
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "What happens in React Native if you forget to put text inside a Text component?"
+    a: "The app crashes or shows a red error: \"Text strings must be rendered within a <Text> component\". Typical case: {count && <Badge/>} with count at 0, as then 0 is to be shown directly inside a View. So {count > 0 && ...}. On the web it would only be an ugly 0. An empty string in the same place can also cause it. The linter has a rule for this (no-raw-text)."
+    k: ["!Bare text in a View fails", "Typical with 0 &&", "Compare with > 0"]
+    h: ["What does the web show in the same case?"]
+    fu: ["How does the linter help you?"]
+    m: "The text is shown in black."
+
+  tq_react_native_and_f_flutter_screen_meant_load:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "A Flutter screen is meant to load data once on opening. Where do you put the call?"
+    a: "In initState: _future = repo.load(), and the FutureBuilder uses _future. Not in build, since it runs again and again and each time would start a request. If it depends on a value from the parent, compare in didUpdateWidget and load anew if it's changed. With Riverpod, a FutureProvider does it, and takes care of caching and errors. Refreshing by pulling sets a new future with setState."
+    k: ["!In initState, keep the future", "Not in build", "didUpdateWidget for changed input"]
+    h: ["What happens if the parent passes another id?"]
+    fu: ["How do you reload by pulling down?"]
+    m: "In build, as it's the first to run."
+
+  tq_react_native_and_f_android_phones_flutter_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "performance on a phone"
+    q: "On Android phones with 120 Hz your Flutter app feels less smooth than others. What do you check?"
+    a: "Does it run at 120 at all? Some makers limit apps to 60 unless they ask for more; a package or a native line sets the preferred rate. At 120 there are only 8.3 milliseconds for each picture, so a build of 10, fine at 60, now drops frames. Look in profile mode at both threads. Impeller avoids the stutter caused by compiling shaders for the first time. Compare honestly with the same phone and the same content."
+    k: ["!Is 120 even active", "8.3 ms per frame", "Profile mode, Impeller"]
+    h: ["How long may building and drawing take together?"]
+    fu: ["Why did it seem fine at 60?"]
+    m: "More frames only cost battery."
+
+  tq_react_native_and_f_advise_against_cross_platform:
+    c: [react_native_and_flutter]
+    d: core
+    t: tradeoff
+    f: "performance on a phone"
+    q: "When would you advise against cross-platform and for two native apps?"
+    a: "If the app lives from the device: video editing, augmented reality, complex Bluetooth, long recording in the background, widgets and watch. If new system functions are needed on the first day. If there are already two good native teams. Or if the last bit of feel is the product itself. Costs: everything twice, and the versions drift apart. For the usual app with lists, forms and payment, cross-platform is enough, and users don't notice."
+    k: ["!Device-heavy functions", "New system features at once", "Twice the effort"]
+    h: ["Which function in your app touches the hardware the most?"]
+    fu: ["How do you prevent the two apps drifting apart?"]
+    m: "Native always, as cross-platform is for beginners."
+
+  tq_react_native_and_f_receive_constant_heart_rate:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "You receive constant heart-rate values from a Bluetooth device in Flutter. How do you bring them to the screen without overloading it?"
+    a: "An EventChannel or the plugin's stream delivers values, perhaps 50 a second. The screen doesn't need so many: throttle to a few per second for the display and store all of them in bundles, not each on its own. StreamBuilder only around the number and the chart. Cancel the subscription in dispose, or it goes on after leaving. Handle breaking off: show \"connection lost\" and try again with growing pauses."
+    k: ["!Throttle for display, store in bundles", "Cancel in dispose", "Handle lost connection"]
+    h: ["How many updates a second does a person see on a number?"]
+    fu: ["What happens to the values while the connection's gone?"]
+    m: "setState for each value at the top of the app."
+
+  tq_react_native_and_f_keep_eye_performance_cross:
+    c: [react_native_and_flutter]
+    d: core
+    t: practical
+    f: "performance on a phone"
+    q: "How do you keep an eye on the performance of a cross-platform app after its release?"
+    a: "Collect from real phones: time to the first usable screen, share of slow frames, crashes, ANRs, memory, by device class and version. Firebase Performance, Sentry or an own small measurement. Look at the bottom tenth and not at the average, since that's where the cheap phones are. A limit in the build for app size and start time. After each release compare in the first days, while it's still at 10%, and stop if it gets worse."
+    k: ["!Real phones by class and version", "Slowest tenth, not the average", "Compare during a staged release"]
+    h: ["Which phones do most of your users have?"]
+    fu: ["What would make you stop a release?"]
+    m: "Ask friends if it feels fast."

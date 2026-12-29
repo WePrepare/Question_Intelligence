@@ -1,0 +1,185 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, end (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_encapsulation_class_password_operations_offer:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "A class for a password: which operations would you offer, and which one never?"
+    a: "Offer: create from plain text, which checks the length and stores only a slow hash, and matches(text) that answers yes or no. Never a getter for the plain text, since it isn't even kept. toString prints stars, so that no log shows it. The rest of the program then can't leak what it can't get. Changing it needs the old one or a reset link."
+    k: ["!Stores only a hash", "Offers matches, no getter", "toString gives nothing away"]
+    h: ["Who ever needs to read the password again?"]
+    fu: ["How do you change to a stronger hash later?"]
+    m: "getPassword, so that you can send it to the user."
+
+  tq_encapsulation_friend_internal_cheating:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "What does \"friend\" in C++ or \"internal\" in C# do, and is it cheating?"
+    a: "Friend lets one named class or function see the private part of another; internal opens something to the whole assembly but not beyond. It isn't cheating if two things truly belong together, such as a list and its iterator. It's better than making it public for all. If you need it often, the border probably runs in the wrong place."
+    k: ["!Opens to named or nearby code only", "Fine for parts that belong together", "Frequent use points to a wrong border"]
+    h: ["Who else needs to see the list's nodes?"]
+    fu: ["How do tests in C# get at internal parts?"]
+    m: "Friend makes the class public."
+
+  tq_encapsulation_sensor_object_read_screen:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "A sensor object is read by a screen thread and written by a measuring thread. How does encapsulation help here?"
+    a: "The lock can live inside the class, together with the data. Outside there are only update(value) and latest(), and both take the lock themselves, so nobody can forget it. If value and time belong together, latest() must return both at once in one small object, or the screen shows the new value with the old time. Two separate getters would be wrong even with locks."
+    k: ["!Lock and data in one place", "Callers can't forget it", "Connected values are returned together"]
+    h: ["What could change between two getter calls?"]
+    fu: ["What if you need the last ten values?"]
+    m: "Every caller takes the lock itself."
+
+  tq_inheritance_shape_subclasses_now_should:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "You have Shape with subclasses, and now each should also be exportable to three file formats. Do you add subclasses?"
+    a: "No, that would be shapes times formats: with 5 and 3, already 15 classes. The two questions are independent: what it is, and how it's written. So an exporter is its own object that gets a shape. A shape describes itself in simple terms, such as points and curves, and the exporter writes them. New formats and new shapes then grow separately."
+    k: ["!Two independent dimensions", "Exporter as its own object", "No multiplication of classes"]
+    h: ["How many classes with 5 shapes and 3 formats?"]
+    fu: ["What does the exporter need to know of a circle?"]
+    m: "Yes, CirclePdf, CircleSvg and so on."
+
+  tq_inheritance_child_class_make_inherited:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "Can a child class make an inherited public method private?"
+    a: "Not in Java, C# or Python by rule: whoever holds the object as a parent may call it, so it can't be taken away. C++ allows it, but through a parent pointer the call still works, so it's only confusing. If you wish you could hide methods of the parent, it's the wrong parent: hold the object inside and offer what you want."
+    k: ["!Would break the parent's promise", "Java forbids it, C++ allows it with odd results", "Wish for it means: use composition"]
+    h: ["What may a caller do who only sees the parent?"]
+    fu: ["What did Java's own Stack class get wrong here?"]
+    m: "Yes, that's how you simplify a class."
+
+  tq_inheritance_subclass_calls_super_save:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "A subclass calls super.save() and then writes its own fields. If the second step fails, half is saved. What do you do?"
+    a: "Both must be one unit. The parent opens one transaction, calls a step for the children to fill in, and commits at the end. So the order and the transaction are in one place, and no child can forget it. If the parent's save() commits by itself, that's the real fault. I'd add a test in which the child's part fails, and check that nothing's there."
+    k: ["!One transaction round both", "Parent leads, child fills in a step", "Test with a failing child"]
+    h: ["Where does the transaction begin and end today?"]
+    fu: ["What if parent and child write to different systems?"]
+    m: "Call super.save() at the end, not at the start."
+
+  tq_polymorphism_give_example_polymorphism_own:
+    c: [polymorphism]
+    d: easy
+    t: scenario
+    q: "Give an example of polymorphism in your own project."
+    a: "In our reminder app, messages went by mail and by push. Both had send(user, text), and the scheduler had a list of senders and called each. When SMS came, I wrote one class and added it to the list; the scheduler stayed as it was. What I'd do differently: the texts for SMS had to be shorter, so now each sender says its longest length."
+    k: ["!Names a concrete common operation", "Shows that a new kind left the caller alone", "Says what was learnt"]
+    h: ["What did the calling code look like?"]
+    fu: ["What didn't fit into the common form?"]
+    m: "We used many classes."
+
+  tq_polymorphism_sorting_people_name_age:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "Sorting people by name, by age or by city: how do you do that with one sort function?"
+    a: "The sort gets a comparison from outside: a Comparator in Java, a key function in Python. sorted(people, key=lambda p: p.age). The sort knows nothing about people. For \"city, then name\", give both as a pair, or use thenComparing. If one order is the natural one, the class can define it itself; but only one, so the others come from outside."
+    k: ["!Comparison is passed in", "Combination of several criteria", "One natural order in the class at most"]
+    h: ["What does the sort need to know about two people?"]
+    fu: ["How do you sort names with accents correctly?"]
+    m: "Write three sort functions."
+
+  tq_polymorphism_abstract_method_force:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What's an \"abstract\" method, and what does it force?"
+    a: "A method without a body in an abstract class. It says \"each child has to answer this in its own way\", such as area() for a shape. The compiler refuses to create a class that leaves it open, so you notice the gap when compiling and not at run time. In Python, abc does this when you create the object. A method that only throws \"not implemented\" is noticed much later."
+    k: ["!No body, children must provide it", "Missing ones are found by the compiler", "Python checks when creating with abc"]
+    h: ["What would a general shape answer to area()?"]
+    fu: ["When is an empty default better than abstract?"]
+    m: "A method that's difficult to understand."
+
+  tq_polymorphism_method_equals_works_equals:
+    c: [polymorphism]
+    d: core
+    t: debugging
+    q: "A method equals works as a.equals(b) but not as b.equals(a). How does this happen, and what does it break?"
+    a: "A child extends equals: a coloured point compares colour too, while the plain point ignores it. So the plain one says \"equal\", the coloured one \"no\". Sets and lists then behave by chance, depending on who asks. Equality must be the same from both sides. Compare only within the same class, with getClass, or let the coloured point contain a point and not be one."
+    k: ["!Child compares more than the parent", "Collections behave by chance", "Same class only, or composition"]
+    h: ["What does the plain point know about colour?"]
+    fu: ["Which two other rules must equals keep?"]
+    m: "equals is always right in one direction."
+
+  tq_classes_and_object_classes_make_cinema_seat:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "Which classes would you make for a cinema's seat booking, and where's the difficulty?"
+    a: "Film, Hall with seats, Showing as film plus hall plus time, and Booking with seats for one showing. A seat isn't free or taken by itself, only for a showing, and that's the first trap. The second: two people want the same seat at the same second, so there's a short hold of some minutes, and the database allows each seat only once for a showing."
+    k: ["!A seat's state belongs to the showing", "Booking joins customer, showing, seats", "Protects against double booking"]
+    h: ["Is seat 12 taken, or only this evening?"]
+    fu: ["What happens when the hold runs out during payment?"]
+    m: "Seat with a field \"taken\"."
+
+  tq_classes_and_object_name_classes_methods:
+    c: [classes_and_objects]
+    d: core
+    t: practical
+    q: "How do you name classes and methods?"
+    a: "Classes are nouns from the users' words, Invoice, Showing; methods are verbs, cancel, addSeat. Questions read like questions: isPaid. I avoid Manager, Data and Info, as they say nothing. No short forms that only I know. If I can't find a name, I explain it to somebody, and the word usually comes up in what I say. A wrong name I change at once, before others copy it."
+    k: ["!Nouns for classes, verbs for methods", "Users' own words", "Avoids empty words such as Manager"]
+    h: ["What would the user call this?"]
+    fu: ["What do you do when the business uses two words for one thing?"]
+    m: "As short as possible."
+
+  tq_abstraction_and_in_must_support_second_payment:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "You must support a second payment provider whose way of working is different: the first answers at once, the second only later by a call back. What happens to your interface?"
+    a: "\"pay() returns success\" no longer holds. I'd change it to the harder case: pay() returns \"pending\" or \"done\" with a number, and the result can come later as an event. The first provider simply reports \"done\" at once. So the shop always handles an open state, which it should do anyway, since networks fail. It shows that an interface with one user was a guess."
+    k: ["!Interface must allow a later result", "The quick one is a special case", "Shop knows the state \"pending\""]
+    h: ["What can the first provider do that the second can't?"]
+    fu: ["What does the customer see while it's pending?"]
+    m: "Wait in pay() until the call back comes."
+
+  tq_abstraction_and_in_difference_between_library_framework:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What's the difference between a library and a framework?"
+    a: "You call a library; a framework calls you. With a library for dates, I decide when. A web framework runs the whole time and calls my function when a request comes; it sets the structure. So a library is easy to replace, a framework hardly. That's why I choose frameworks more carefully and keep my rules away from them."
+    k: ["!Library: I call it", "Framework: it calls my code", "Frameworks are harder to replace"]
+    h: ["Who decides when your function runs?"]
+    fu: ["Is React a library or a framework?"]
+    m: "A framework is a large library."
+
+  tq_solid_principles_after_splitting_class_six:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "After splitting a class into six by the book, a simple bug takes longer to find. What went wrong?"
+    a: "Maybe we split by technical steps and not by topic, so that each case still runs through all six, and none can be understood alone. A good cut lets you say \"it's in the pricing\" and open one class. I'd follow three typical changes and see how many classes each touches. If it's always the same three together, I join them again. Going back is no shame."
+    k: ["!Cut by steps, not by topics", "Counts classes for each typical change", "Joins what always changes together"]
+    h: ["How many classes did you open for the bug?"]
+    fu: ["What would a better cut be here?"]
+    m: "People need to get used to it."
+
+  tq_solid_principles_design_principles_besides_solid:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "Which design principles besides SOLID do you find useful?"
+    a: "DRY: each piece of knowledge in one place, though not each similar line. KISS: the simple way first. YAGNI: don't build what nobody needs yet. The law of Demeter: talk to your neighbours, not to their neighbours. They pull against each other at times: removing every repetition makes things complicated. So I use them as questions and decide by the case."
+    k: ["!Names at least two and explains them", "Sees that they can conflict", "Uses them as questions"]
+    h: ["Which one do you break most often?"]
+    fu: ["Give an example where DRY went too far?"]
+    m: "There are only these five."

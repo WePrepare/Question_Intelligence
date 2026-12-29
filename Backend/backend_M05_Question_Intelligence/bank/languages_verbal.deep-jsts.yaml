@@ -1,0 +1,525 @@
+# =============================================================================
+#  DEEP BANK: Programming languages, jsts (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: languages_verbal
+provenance: generated
+items:
+  tq_javascript_closure_javascript_give_small:
+    c: [javascript]
+    d: intro
+    t: conceptual
+    f: "scope closures and this"
+    q: "What's a closure in JavaScript? Give a small example."
+    a: "A function remembers the variables of the place where it was created, even after that's finished. function counter() { let n = 0; return () => ++n; } const c = counter(); c() gives 1, then 2. n can't be reached from outside, only through the function. Each call of counter() makes its own n. It's used for private state, callbacks, and functions made to measure."
+    k: ["!Remembers variables of its birthplace", "Counter example", "Each call has its own"]
+    h: ["What does a second counter begin with?"]
+    fu: ["Where have you used a closure without noticing it?"]
+    m: "A function without a name."
+
+  tq_javascript_var_settimeout_console_log:
+    c: [javascript]
+    d: easy
+    t: conceptual
+    f: "scope closures and this"
+    q: "for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)) prints 3, 3, 3. Why, and what's the shortest fix?"
+    a: "var belongs to the function and not to the block, so there's just one i, and by the time the callbacks run, it's 3. With let, each round has its own i, and it prints 0, 1, 2. That's the shortest fix. Formerly people wrapped it in a function to make a copy. In general: const where possible, let if it changes, var no more."
+    k: ["!One i for all", "let gives each round its own", "const and let in place of var"]
+    h: ["When do the callbacks run?"]
+    fu: ["What would it print with var and without setTimeout?"]
+    m: "setTimeout runs too slowly."
+
+  tq_javascript_hoisting_happens_variable_before:
+    c: [javascript]
+    d: easy
+    t: conceptual
+    f: "scope closures and this"
+    q: "What's hoisting, and what happens if you use a variable before its line?"
+    a: "Declarations are known before the code runs. A function written with \"function\" can be called further up. With var, the variable's there but undefined. With let and const, it's an error: \"Cannot access before initialization\"; the time until then is called the temporal dead zone. That's better, as the mistake shows. A function in a const isn't available earlier either."
+    k: ["!Declarations known beforehand", "var undefined, let and const give an error", "function can be called earlier"]
+    h: ["What does console.log(a); var a = 5; print?"]
+    fu: ["Why is the error better than undefined?"]
+    m: "JavaScript moves the lines to the top."
+
+  tq_javascript_mean_normal_function_arrow:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "scope closures and this"
+    q: "What does \"this\" mean in a normal function, and what in an arrow function?"
+    a: "In a normal one it depends on the call: obj.f() gives obj, f() alone gives undefined in strict mode, new f() the new object, and call or bind set it. An arrow function has none of its own and takes that of the place where it's written. So arrows suit callbacks inside a method, but not as a method of an object literal, since this isn't the object there."
+    k: ["!Normal: by the call", "Arrow: from its surroundings", "Not as an object's method"]
+    h: ["What's \"this\" when you pass obj.f as a callback?"]
+    fu: ["What does bind do?"]
+    m: "\"this\" is always the object in which the function's written."
+
+  tq_javascript_mean_object_prototype_happens:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "prototypes"
+    q: "What does it mean when an object has a prototype, and what happens on obj.x?"
+    a: "Each object has a link to another one, its prototype. With obj.x it's first looked for in the object itself, then in the prototype, and so on until null; then it's undefined. So all arrays share map and filter in Array.prototype and don't have their own. Writing obj.x = 5 always creates it in the object itself. Object.hasOwn(obj, \"x\") says if it's there itself."
+    k: ["!Search along the chain", "Shared methods", "Writing goes to the object itself"]
+    h: ["Where does the map of an array live?"]
+    fu: ["What does obj.toString give for an empty object?"]
+    m: "A copy of the class in each object."
+
+  tq_javascript_someone_adds_array_prototype:
+    c: [javascript]
+    d: core
+    t: debugging
+    f: "prototypes"
+    q: "Someone adds Array.prototype.last = ... in your project. Is it a good idea?"
+    a: "No. It affects all arrays in the whole page, also in foreign libraries. for...in over an array suddenly shows \"last\". If the language later adds its own with the same name but other behaviour, something breaks; that's happened, and it's why it's called flat() and not flatten(). A small function last(arr) does the same without side effects. Polyfills for real standards are the exception."
+    k: ["!Affects everything", "Clash with future standards", "Own function in its place"]
+    h: ["What does for...in show afterwards?"]
+    fu: ["What's the built-in way to get the last element today?"]
+    m: "Good, as all can use it."
+
+  tq_javascript_promise_states:
+    c: [javascript]
+    d: easy
+    t: conceptual
+    f: "promises and async-await"
+    q: "What's a promise, and which states does it have?"
+    a: "An object for a result that'll come later. It's pending, then fulfilled with a value or rejected with an error, and after that it never changes. .then gets the value, .catch the error, .finally always. await does the same more readably, and try/catch works with it. A promise begins its work at once when it's created, not only at await. Forgotten await gives \"[object Promise]\" on the page."
+    k: ["!pending, fulfilled, rejected, only once", "then/catch or await", "Work begins at once"]
+    h: ["What do you see if you forget await?"]
+    fu: ["What happens to a rejection nobody catches?"]
+    m: "A promise is a function that runs later."
+
+  tq_javascript_items_foreach_async_item:
+    c: [javascript]
+    d: core
+    t: debugging
+    f: "promises and async-await"
+    q: "items.forEach(async item => { await save(item) }); console.log(\"done\") prints \"done\" before anything's saved. Why?"
+    a: "forEach ignores the promises that the callback returns, so it starts all and goes on at once. Errors get lost too. One after another: for (const item of items) await save(item). At the same time: await Promise.all(items.map(save)). With thousands, in groups or with a limit. The same trap with filter: an async callback always gives a promise, and that's true."
+    k: ["!forEach doesn't wait", "for...of or Promise.all with map", "filter with async is always true"]
+    h: ["What does forEach do with the returned promise?"]
+    fu: ["Why does filter with an async function keep everything?"]
+    m: "console.log is quicker than the database."
+
+  tq_javascript_promise_all_allsettled_race:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "promises and async-await"
+    q: "Promise.all, allSettled, race and any: what's the difference?"
+    a: "all: waits for all, fails at the first error. allSettled: waits for all and reports for each if it worked. race: the first one finished counts, whether good or bad, for example against a time limit. any: the first good one, fails only if all fail. A page with five independent parts: allSettled, so one broken part doesn't empty the page. In none of them are the others stopped; for that there's AbortController."
+    k: ["!all fails at the first", "allSettled reports each", "race first, any first good one", "Others go on running"]
+    h: ["Which do you take for a dashboard with five boxes?"]
+    fu: ["What happens to the others after race?"]
+    m: "race is the fastest version of all."
+
+  tq_javascript_search_box_answer_arrives:
+    c: [javascript]
+    d: core
+    t: scenario
+    f: "promises and async-await"
+    q: "In a search box, the answer to \"ab\" arrives after that to \"abc\", and the wrong results are shown. How do you fix this?"
+    a: "Only the newest request counts. With AbortController I break off the old one when a new one starts, and ignore the AbortError. Or I count up a number and throw away answers whose number isn't the latest. Waiting 300 milliseconds after the last key (debounce) makes it rarer but doesn't solve it. Libraries such as React Query do it by themselves."
+    k: ["!Break off old requests or ignore them", "Debounce only reduces it", "Test with a slow first answer"]
+    h: ["How would you force the mistake in a test?"]
+    fu: ["What does debounce not guarantee?"]
+    m: "Send the requests one after another."
+
+  tq_javascript_order_console_log_settimeout:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "promises and async-await"
+    q: "In which order: console.log(\"A\"); setTimeout(() => log(\"B\")); Promise.resolve().then(() => log(\"C\")); log(\"D\")?"
+    a: "A, D, C, B. First the running code to its end: A and D. Then all microtasks, which includes then callbacks: C. Only then the next task from the queue: the timer B, even with zero milliseconds. If microtasks keep creating new ones, no timer and no drawing ever gets its turn. await splits a function in the same way: what comes after it is a microtask."
+    k: ["!Running code first", "Microtasks before timers", "A D C B"]
+    h: ["Where does code after an await belong?"]
+    fu: ["What happens with endless microtasks?"]
+    m: "A, B, C, D, as it's written."
+
+  tq_javascript_difference_between_null_undefined:
+    c: [javascript]
+    d: easy
+    t: conceptual
+    f: "equality and types"
+    q: "What's the difference between null and undefined, and how do you give a default value properly?"
+    a: "undefined: nothing was set, such as a missing field or parameter. null: somebody set \"nothing\" on purpose. For defaults, ?? takes the right side only for these two: count ?? 10. || takes it for 0, \"\" and false as well, so count || 10 makes a 10 out of 0. With missing parts: user?.address?.city gives undefined in place of an error."
+    k: ["!Not set against deliberately empty", "?? instead of ||", "?. for missing parts"]
+    h: ["What does 0 || 10 give, and what 0 ?? 10?"]
+    fu: ["What does JSON do with undefined?"]
+    m: "Both are the same, it's a matter of taste."
+
+  tq_javascript_sort_gives_else_know:
+    c: [javascript]
+    d: core
+    t: debugging
+    f: "equality and types"
+    q: "[10, 9, 1].sort() gives [1, 10, 9]. Why, and what else do you have to know about sort?"
+    a: "Without a comparison it sorts as text, and \"10\" comes before \"9\". Correct: sort((a, b) => a - b). sort also changes the array itself; if somebody else uses it, that's a surprise, so toSorted() or a copy with [...arr]. For names localeCompare, so that umlauts and accents land in the right place. A comparison that returns true or false, a > b, is wrong too."
+    k: ["!Sorts as text", "a - b", "Changes the original, toSorted"]
+    h: ["What's wrong with sort((a, b) => a > b)?"]
+    fu: ["How do you sort names with accents?"]
+    m: "JavaScript can't sort numbers."
+
+  tq_javascript_copy_object_user_change:
+    c: [javascript]
+    d: core
+    t: debugging
+    f: "equality and types"
+    q: "You copy an object with {...user}, change copy.address.city, and the original changes too. Why?"
+    a: "The spread copies just the first level. address is the same object in both, since only the link was copied. For a full copy there's structuredClone(user), which can also do dates and maps, but no functions. JSON.parse(JSON.stringify()) loses dates, undefined and more. If I only want to change one thing: {...user, address: {...user.address, city: \"Pune\"}}. That's what's usual in React."
+    k: ["!Only the first level is copied", "structuredClone for deep", "Rebuild the path to the change"]
+    h: ["Which parts do the two still share?"]
+    fu: ["What does JSON do with a date?"]
+    m: "{...} makes a full copy."
+
+  tq_javascript_typeof_give_null_array:
+    c: [javascript]
+    d: easy
+    t: scenario
+    f: "equality and types"
+    q: "What does typeof give for null, an array and NaN, and how do you check properly?"
+    a: "\"object\" for null, an old mistake that can't be corrected any more. \"object\" for an array, so Array.isArray(x). \"number\" for NaN, though it means \"not a number\", and NaN isn't even equal to itself, so Number.isNaN(x). For null, x === null. For data from outside I use a schema such as Zod rather than many typeof checks."
+    k: ["!null and arrays give \"object\"", "Array.isArray, Number.isNaN", "NaN isn't equal to itself"]
+    h: ["What does NaN === NaN give?"]
+    fu: ["What does isNaN(\"abc\") give, in contrast to Number.isNaN?"]
+    m: "typeof [] gives \"array\"."
+
+  tq_javascript_tree_shaking_prevents:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "modules"
+    q: "What does \"tree shaking\" do, and what prevents it?"
+    a: "The bundler leaves out what nobody imports. That works with ES modules, since import and export are fixed before running. With require it can't be sure. It's also prevented by side effects: a file that does something when loaded has to stay, unless the package says \"sideEffects\": false. import _ from \"lodash\" brings all, import debounce from \"lodash/debounce\" just the one. Then check with a bundle analyser."
+    k: ["!Unused exports are left out", "Needs ES modules", "Side effects prevent it"]
+    h: ["What does the bundler know about import that it doesn't about require?"]
+    fu: ["How do you see what's in your bundle?"]
+    m: "It deletes unused files from the project."
+
+  tq_javascript_load_module_only_needed:
+    c: [javascript]
+    d: core
+    t: scenario
+    f: "modules"
+    q: "When do you load a module only when it's needed, and how does that look?"
+    a: "For large things few people use: a chart library, an editor, the admin area. const { Chart } = await import(\"./chart.js\") returns a promise, and the bundler makes its own file of it. The first page gets smaller. The user waits at the click, so show something and perhaps fetch it when the mouse is over the button. If loading fails, for example after a new release, catch it and offer to reload."
+    k: ["!import() on demand", "Own file, smaller start", "Show waiting, handle failing"]
+    h: ["What does the user see between the click and the chart?"]
+    fu: ["Why might the file be missing after a release?"]
+    m: "Put all into one file, that's quickest."
+
+  tq_javascript_page_memory_grows_every:
+    c: [javascript]
+    d: core
+    t: debugging
+    f: "scope closures and this"
+    q: "Your page's memory grows with every change of view, though all elements are removed. What are the typical causes in JavaScript?"
+    a: "Something still points to the removed parts: listeners on window or document, setInterval that nobody stops, a global list or map, a closure in a callback that's still registered. So clean up when leaving: removeEventListener with the same function, clearInterval, or an AbortController with signal for all listeners at once. Find: take two memory snapshots in DevTools and look for \"Detached\"."
+    k: ["!Something still holds a reference", "Listeners, timers, global lists", "Compare snapshots"]
+    h: ["Why does removeEventListener with a new arrow function not work?"]
+    fu: ["What does a WeakMap help with?"]
+    m: "JavaScript has no memory leaks."
+
+  tq_javascript_write_words_debounce_works:
+    c: [javascript]
+    d: core
+    t: scenario
+    f: "scope closures and this"
+    q: "Write in words how debounce works, and how it differs from throttle."
+    a: "debounce(fn, 300) returns a function that at each call deletes the old timer and sets a new one; fn runs only when 300 milliseconds have been quiet. Good for a search box. throttle runs at most once every 300 milliseconds, even with constant calls; good for scrolling or moving the mouse. Both keep the timer in a closure. In React, the function mustn't be made anew at each render, or every one has its own timer."
+    k: ["!debounce: after a pause", "throttle: at most once per period", "Timer in a closure"]
+    h: ["How often does each run with typing for three seconds without a pause?"]
+    fu: ["Which one for saving while typing?"]
+    m: "Two names for the same thing."
+
+  tq_javascript_take_map_place_plain:
+    c: [javascript]
+    d: core
+    t: conceptual
+    f: "equality and types"
+    q: "When do you take a Map in place of a plain object, and when a Set?"
+    a: "Map: when keys aren't known beforehand, can be something other than text, or change often. It has size, keeps the order, and \"constructor\" as a key does no harm. Object: for things with fixed fields, and for JSON. Set: for \"is it in there?\" and without doubles: [...new Set(arr)]. array.includes in a loop over 10,000 is slow; with a Set it's one look each. Objects count as the same only if it's the same object."
+    k: ["!Map for free keys", "Object for fixed fields and JSON", "Set for membership and doubles"]
+    h: ["How many comparisons do includes for 10,000 in 10,000 need at worst?"]
+    fu: ["Why does new Set([{a:1},{a:1}]) have two elements?"]
+    m: "Map is only for numbers."
+
+  tq_javascript_write_function_runs_tasks:
+    c: [javascript]
+    d: hard
+    t: scenario
+    f: "promises and async-await"
+    q: "How would you write a function that runs 1,000 tasks with at most five at a time?"
+    a: "Five workers share one position: async function worker() { while (i < tasks.length) { const n = i++; results[n] = await tasks[n](); } }. Then await Promise.all of five calls of worker. That's safe since between checking and i++ nothing else runs. The tasks must be functions, not promises that are already running. Errors are caught per task, or one ends everything. The library p-limit does the same."
+    k: ["!Five workers share an index", "Tasks as functions", "Results in place, errors per task"]
+    h: ["Why must they be functions and not promises?"]
+    fu: ["Why's no lock needed here?"]
+    m: "Promise.all with 1,000, the browser limits it."
+
+  tq_javascript_class_add_javascript_didn:
+    c: [javascript]
+    d: easy
+    t: conceptual
+    f: "prototypes"
+    q: "What does class add in JavaScript that didn't exist before, and what are private fields?"
+    a: "Mostly a clearer way of writing prototypes: constructor, methods, extends, super. New is that it can't be called without new, and private fields with #: #balance can really only be read inside the class, not even by obj[\"#balance\"]. Before, one used _balance as a polite request. static belongs to the class itself. Methods passed as callbacks lose this as before, unless they're written as arrow fields."
+    k: ["!Prototypes with nicer writing", "# is really private", "this problem remains"]
+    h: ["What happens on account.#balance from outside?"]
+    fu: ["What's the difference between _x and #x?"]
+    m: "Classes work as in Java."
+
+  tq_typescript_typescript_left_program_runs:
+    c: [typescript]
+    d: intro
+    t: conceptual
+    f: "types versus interfaces"
+    q: "What does TypeScript do for you, and what's left of it when the program runs?"
+    a: "It checks types while writing and building: a wrong field name, a missing case, a possible undefined. The editor can complete and rename. When running, nothing's left: the types are removed, and it's plain JavaScript. So it doesn't check what comes from an API. \"as User\" is only a claim to the compiler. At the borders you need real checking, for example with Zod."
+    k: ["!Checks while building", "Types vanish", "Check outside data yourself"]
+    h: ["What happens if the API sends a number instead of a text?"]
+    fu: ["What does \"as User\" do at run time?"]
+    m: "TypeScript checks the types while running."
+
+  tq_typescript_difference_between_unknown:
+    c: [typescript]
+    d: easy
+    t: conceptual
+    f: "types versus interfaces"
+    q: "What's the difference between any and unknown?"
+    a: "any switches checking off: I may do everything with it, and it spreads to all that comes from it. unknown says \"I don't know what it is\", and I must check before I use it: typeof, in, or a schema. So for data from outside, or for what's caught in catch, take unknown. any is sometimes needed when moving old code, but then it's marked and counted. The setting \"strict\" forbids the silent any."
+    k: ["!any switches off", "unknown demands a check", "any spreads"]
+    h: ["What may you do with an unknown without checking?"]
+    fu: ["Where does any get into your code unnoticed?"]
+    m: "unknown is a newer word for any."
+
+  tq_typescript_type_status_open_paid:
+    c: [typescript]
+    d: easy
+    t: conceptual
+    f: "types versus interfaces"
+    q: "type Status = \"open\" | \"paid\" | \"sent\". Why is that better than string?"
+    a: "Only these three are allowed: \"payed\" is an error while writing, the editor suggests the three, and in a switch the compiler notices when one's missing. If a fourth comes, it shows all places that have to be adapted. Compared with an enum, nothing's left at run time, and the values are the same as in the JSON. From outside, the text still has to be checked before it's a Status."
+    k: ["!Typing errors are noticed", "Missing cases show", "Nothing at run time"]
+    h: ["What does the compiler say when \"refunded\" is added?"]
+    fu: ["How do you get the list of all values at run time?"]
+    m: "It's just a comment for the reader."
+
+  tq_typescript_narrowing_name_ways_doing:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "narrowing"
+    q: "What's narrowing? Name some ways of doing it."
+    a: "Within a branch, the compiler knows more exactly what something is. typeof x === \"string\"; Array.isArray(x); x instanceof Date; \"error\" in result; if (x !== null); or a common field: if (shape.kind === \"circle\") then radius is known. For own checks there's a function with \"x is User\" as its return type. The compiler believes it, so it must be right. After the if, it's as broad as before."
+    k: ["!More exact type inside a branch", "typeof, in, instanceof, common field", "Own type guards must be right"]
+    h: ["What does the compiler know in the else branch?"]
+    fu: ["What happens if your own type guard lies?"]
+    m: "Changing one type into another."
+
+  tq_typescript_make_sure_switch_all:
+    c: [typescript]
+    d: core
+    t: scenario
+    f: "narrowing"
+    q: "How do you make sure that a switch over all kinds of an event forgets none?"
+    a: "In default, I assign the value to never: const x: never = event. If all kinds are dealt with, never is left there, and it fits. If somebody adds a new kind, the compiler says at this very place that it doesn't fit. So the compiler gives me a list of what's to be done. At run time I also throw an error there, in case something unknown comes from outside. A linter rule can do the same."
+    k: ["!Assign to never in default", "New kind gives a compile error", "Error at run time too"]
+    h: ["What type does event have in default when all are dealt with?"]
+    fu: ["What if the data comes from an old client?"]
+    m: "A test for each kind."
+
+  tq_typescript_generics_good_function_fetches:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "generics"
+    q: "What are generics good for? Explain with a function that fetches data."
+    a: "async function get<T>(url: string): Promise<T>. The caller says get<User>(\"/me\") and has the type afterwards. But careful: nobody checks if it's true; that's an \"as\" in disguise. Better: get(url, schema), where T comes from the schema and it's really checked. A generic is right when input and output are connected: first<T>(list: T[]): T | undefined. If T appears only once, one mostly doesn't need it."
+    k: ["!Connects input and output", "get<User> is only a claim", "Better from a schema"]
+    h: ["How often does T appear in your function?"]
+    fu: ["What happens if the server sends something else?"]
+    m: "For functions with many parameters."
+
+  tq_typescript_extends_number_mean_keyof:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "generics"
+    q: "What does <T extends { id: number }> mean, and what's keyof for?"
+    a: "T can be anything that at least has an id with a number, so inside I may use item.id, and the caller still gets the full type back. keyof User is the list of its field names: \"id\" | \"name\". Together: function pick<T, K extends keyof T>(obj: T, key: K): T[K]. So pick(user, \"nme\") is an error, and pick(user, \"name\") gives a string. That way typing errors in field names are found."
+    k: ["!Minimum demand on T", "keyof gives the field names", "T[K] is the type of the field"]
+    h: ["What type does pick(user, \"id\") give?"]
+    fu: ["What happens without \"extends\" when you use item.id?"]
+    m: "T inherits from a class."
+
+  tq_typescript_partial_pick_omit_record:
+    c: [typescript]
+    d: easy
+    t: conceptual
+    f: "types versus interfaces"
+    q: "What do Partial, Pick, Omit and Record do?"
+    a: "They make new types from existing ones. Partial<User>: all fields optional, for changes. Pick<User, \"id\" | \"name\">: only these. Omit<User, \"password\">: all but this. Record<Status, number>: an object with a number for each status, none may be missing. So one definition is the source, and the others follow it. If it's nested several deep, nobody can read it, and an own interface is better."
+    k: ["!New types from existing ones", "Partial for changes, Omit without a field", "Don't nest too much"]
+    h: ["Which would you use for the body of a PATCH request?"]
+    fu: ["What does Record<Status, number> demand if a status is added?"]
+    m: "They remove fields from objects at run time."
+
+  tq_typescript_const_user_json_parse:
+    c: [typescript]
+    d: core
+    t: debugging
+    f: "narrowing"
+    q: "const user = JSON.parse(text) as User; and later user.name.toUpperCase() crashes, though TypeScript was happy. Why?"
+    a: "JSON.parse returns any, and \"as User\" is a claim that nobody checks. If name's missing in the text, it's undefined, and the crash comes far away from the cause. Take a schema: const user = UserSchema.parse(JSON.parse(text)), which fails right here with a clear message. The type comes from it: type User = z.infer<typeof UserSchema>. So there's one source for both."
+    k: ["!as checks nothing", "Schema at the border", "Type derived from the schema"]
+    h: ["Where would you like to notice the mistake?"]
+    fu: ["How many such borders does your app have?"]
+    m: "JSON.parse checks the type by itself."
+
+  tq_typescript_team_uses_places_get:
+    c: [typescript]
+    d: core
+    t: scenario
+    f: "typing a real codebase"
+    q: "Your team uses any in 800 places. How do you get rid of them without stopping work?"
+    a: "Count them and don't let the number rise: a rule in the build for new code. Then turn them into unknown or real types where they do most harm: at the borders, API answers, shared functions, since from there any spreads. Generate types from the OpenAPI description. For each file you touch anyway, tidy up. Libraries without types: @types or a small declaration of one's own. In dull corners a few may stay, with a reason."
+    k: ["!No new ones", "Borders and shared parts first", "Generate types from the API"]
+    h: ["From which place does any spread the most?"]
+    fu: ["How do you show the progress?"]
+    m: "Replace all with unknown on one day."
+
+  tq_typescript_strict_true_tsconfig_switch:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "typing a real codebase"
+    q: "What does \"strict\": true in tsconfig switch on, and why's strictNullChecks the most important?"
+    a: "A group of checks: no silent any, exact function parameters, fields must be set in the constructor, and strictNullChecks. Without the last, null and undefined fit into every type, and users.find(...).name passes, though find may give undefined, the most frequent crash of all. New projects always with strict. Old ones switch on one after another. noUncheckedIndexedAccess isn't included, but useful: arr[5] may be missing."
+    k: ["!Group of checks", "Without it null fits everywhere", "Always on in new projects"]
+    h: ["What type does find return with the check on?"]
+    fu: ["What does arr[100] give as a type by default?"]
+    m: "It makes the program run faster."
+
+  tq_typescript_typescript_different_interfaces_same:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "types versus interfaces"
+    q: "In TypeScript, two different interfaces with the same fields can be swapped. Why, and when's that a problem?"
+    a: "It compares by structure and not by name: what has the same fields fits. That's practical, since test objects can be written simply. It's a problem with things that look alike but mean something else: userId and orderId are both number, and swapping them isn't noticed. A trick: \"branded types\", type UserId = number & { readonly __brand: \"UserId\" }, made in only one place. It's worth it for ids and money."
+    k: ["!Structure counts, not the name", "Swapped ids aren't noticed", "Branded types"]
+    h: ["What does the compiler say if you pass an orderId as a userId?"]
+    fu: ["How does Java handle this?"]
+    m: "It's a mistake in the compiler."
+
+  tq_typescript_type_component_state_data:
+    c: [typescript]
+    d: core
+    t: scenario
+    f: "narrowing"
+    q: "How do you type a component state in which data, loading and error can't be mixed up?"
+    a: "Not three separate fields, since then \"loading and error at the same time\" is possible. Rather: type State = { status: \"loading\" } | { status: \"error\"; message: string } | { status: \"ok\"; data: User }. Only after if (state.status === \"ok\") does data exist, and the compiler enforces the check. Impossible combinations can't even be written. It's called a discriminated union, and it suits answers of APIs too."
+    k: ["!One type with cases in place of three flags", "Common field decides", "Impossible states can't be written"]
+    h: ["How many combinations do three separate fields allow?"]
+    fu: ["What does the compiler say about state.data without a check?"]
+    m: "Three booleans: isLoading, isError, isOk."
+
+  tq_typescript_interface_type_real_difference:
+    c: [typescript]
+    d: easy
+    t: conceptual
+    f: "types versus interfaces"
+    q: "interface or type: is there a real difference?"
+    a: "Little, for objects both work. interface can be extended with extends and added to later in another place; libraries use this. type can do more: \"a\" | \"b\", tuples, combinations, types computed from others. Error messages are sometimes clearer with interface. Many teams take type for everything or interface for objects; it's more important that it's the same everywhere. An accidental second interface with the same name is silently merged."
+    k: ["!Objects: both", "type also for unions and tuples", "interface merges and extends"]
+    h: ["What can't you write as an interface?"]
+    fu: ["What happens with two interfaces of the same name?"]
+    m: "interface is quicker at run time."
+
+  tq_typescript_library_types_not_find:
+    c: [typescript]
+    d: core
+    t: debugging
+    f: "typing a real codebase"
+    q: "A library has no types: \"Could not find a declaration file for module 'x'\". What do you do?"
+    a: "First see if there's a package @types/x. If not, a file x.d.ts of my own: declare module \"x\" { export function run(a: string): number }, only for what I use, with the documentation beside me. Not declare module \"x\" with nothing in it, as then all is any. Perhaps I also ask if the library's still maintained; having no types is often a sign. My own small wrapper around it keeps the uncertainty in one place."
+    k: ["!@types first", "Own small .d.ts for what's used", "Wrapper around it"]
+    h: ["What type do you get with an empty declaration?"]
+    fu: ["How do you know that your declaration is right?"]
+    m: "Write // @ts-ignore above each use."
+
+  tq_typescript_infer_conditional_type_such:
+    c: [typescript]
+    d: hard
+    t: conceptual
+    f: "generics"
+    q: "What's \"infer\" in a conditional type, such as ReturnType?"
+    a: "type ReturnType<F> = F extends (...args: any[]) => infer R ? R : never. Read: if F is a function, call its result R and give me that. So a type can be taken out of another one: the element of an array, what's inside a promise (Awaited). In everyday work I use the ready-made ones. Writing one's own is for libraries; in an application it's quickly unreadable, and then two simple types are better."
+    k: ["!Takes a part out of a type", "If it fits, name the part", "Mostly use the ready-made ones"]
+    h: ["What does ReturnType<() => string> give?"]
+    fu: ["When have you gone too far with such types?"]
+    m: "It guesses the type at run time."
+
+  tq_typescript_share_types_between_typescript:
+    c: [typescript]
+    d: core
+    t: scenario
+    f: "typing a real codebase"
+    q: "How do you share types between a TypeScript frontend and backend?"
+    a: "In one repository: a small package \"shared\" with the schemas, from which both derive their types. If the backend changes a field, the frontend no longer compiles. tRPC goes further and derives the calls. If the backend's in another language, generate the types from OpenAPI in the build. But compiled together isn't released together: old browsers still send the old form, so the server has to cope with both."
+    k: ["!Common package or generated", "Changes show while building", "Old clients still exist"]
+    h: ["What happens for users who've had the page open since yesterday?"]
+    fu: ["What if the backend is in Java?"]
+    m: "Copy the file into both."
+
+  tq_typescript_satisfies_type_annotation_doesn:
+    c: [typescript]
+    d: core
+    t: conceptual
+    f: "narrowing"
+    q: "What does \"satisfies\" do that a type annotation doesn't?"
+    a: "const colors = { red: \"#f00\", blue: [0, 0, 255] } satisfies Record<string, string | number[]>. It checks that it fits but keeps the exact type: colors.red is a string and not \"string or numbers\", and colors.green is an error. With an annotation, const colors: Record<...>, the exact knowledge would be lost. \"as\" would be the worst, since it doesn't check properly. Good for settings and tables."
+    k: ["!Checks and keeps the exact type", "Annotation widens, \"as\" claims", "For settings"]
+    h: ["What type does colors.red have with an annotation?"]
+    fu: ["Where do you have such a table?"]
+    m: "It's another way of writing \"as\"."
+
+  tq_typescript_object_keys_user_foreach:
+    c: [typescript]
+    d: core
+    t: debugging
+    f: "types versus interfaces"
+    q: "Object.keys(user).forEach(k => user[k]) gives a type error. Why does Object.keys return string[] and not the field names?"
+    a: "Because an object may have more fields at run time than its type says: a type demands a minimum. So the compiler can't promise that only \"id\" and \"name\" come. If I made the object myself and am sure, I may write (Object.keys(user) as (keyof typeof user)[]). Object.entries is often nicer, as it gives the values too. For free keys, a Map or Record is the better structure from the start."
+    k: ["!Object may have more fields than its type", "Claim only if you're sure", "entries, Map or Record"]
+    h: ["How could user have a field that isn't in the type?"]
+    fu: ["When's the \"as\" right here?"]
+    m: "A gap that someone forgot to fix."
+
+  tq_typescript_type_checking_large_project:
+    c: [typescript]
+    d: core
+    t: optimisation
+    f: "typing a real codebase"
+    q: "Type checking in your large project takes three minutes, and the editor's slow. What can you do?"
+    a: "Measure with tsc --extendedDiagnostics or --generateTrace: often it's a few very complicated types or huge generated files. incremental and project references, so that only changed parts are checked. skipLibCheck for the types of libraries. Let the bundler only strip the types and check beside it, so starting doesn't wait. Write out return types of large exported functions, so the compiler needn't work them out."
+    k: ["!Measure where the time goes", "incremental, project references, skipLibCheck", "Simplify the complicated types"]
+    h: ["What does the bundler need the types for?"]
+    fu: ["Which type in your project is the most complicated?"]
+    m: "Switch off strict."
+
+  tq_typescript_write_function_getall_items:
+    c: [typescript]
+    d: easy
+    t: scenario
+    f: "generics"
+    q: "You write function getAll(items: any[]): any[]. How do you improve this without changing what it does?"
+    a: "function getAll<T>(items: T[]): T[]. Now it still takes everything, but what goes in as User[] comes out as User[], and the caller has help from the editor. If it doesn't change the list: readonly T[] for the input, so that I promise it and can't push by mistake. If it needs a certain field, T extends { active: boolean }. That's three small steps, each of which makes a real mistake visible."
+    k: ["!T in and out", "readonly for input", "extends for needed fields"]
+    h: ["What does the caller get back with any[]?"]
+    fu: ["What does readonly prevent?"]
+    m: "Replace any by object."

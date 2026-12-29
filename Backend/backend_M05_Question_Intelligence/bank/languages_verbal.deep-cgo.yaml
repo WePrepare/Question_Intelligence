@@ -1,0 +1,837 @@
+# =============================================================================
+#  DEEP BANK: Programming languages, cgo (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: languages_verbal
+provenance: generated
+items:
+  tq_c_language_int_get:
+    c: [c_language]
+    d: intro
+    t: conceptual
+    f: "pointers and arrays"
+    q: "What does int *p = &x; do, and what do you get from p, *p and &p?"
+    a: "p is a variable that holds the address of x. Printing p gives that address, *p gives the value of x, and &p is the address of p itself, since p also lies somewhere in memory. If I write *p = 7, x becomes 7. So a function can change a variable of the caller when it's given its address. An uninitialised p points anywhere, and using it is a mistake."
+    k: ["!p is an address, *p the value there", "*p = 7 changes x", "p itself has an address"]
+    h: ["What's in x after *p = 7?"]
+    fu: ["What happens if p was never set?"]
+    m: "p is a copy of x."
+
+  tq_c_language_difference_between_char_hello:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "pointers and arrays"
+    q: "What's the difference between char *s = \"hello\" and char s[] = \"hello\"?"
+    a: "The first is a pointer to a text that the program holds in read-only memory; writing s[0] = 'J' usually crashes. The second is an array of six characters of my own, filled with a copy, so it may be changed. sizeof gives 8 for the first on a 64-bit machine, and 6 for the second, five letters plus the zero at the end. For the first I write const char *, so the compiler warns me."
+    k: ["!Pointer to fixed text", "Own array with a copy, 6 bytes", "const for the first"]
+    h: ["Why is it six and not five?"]
+    fu: ["What happens when you write into the first?"]
+    m: "Both are the same."
+
+  tq_c_language_string_need_zero_end:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "pointers and arrays"
+    q: "Why does a string in C need a zero at the end, and what happens without it?"
+    a: "A string is only an address; no length goes with it. Functions such as strlen and printf run until they meet the zero byte. If it's missing, they read on into other memory: rubbish on the screen, a crash, or someone else's data. So a buffer for \"hello\" needs six bytes. strncpy doesn't put a zero if the source is too long, a well-known trap; snprintf always does."
+    k: ["!Length isn't stored", "Without the zero it reads on", "One byte more, strncpy trap"]
+    h: ["How long does strlen take for a text of a million characters?"]
+    fu: ["How do you copy safely into a buffer of 20?"]
+    m: "C adds the zero by itself, always."
+
+  tq_c_language_function_returns_address_local:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "pointers and arrays"
+    q: "A function in C returns the address of a local array, and the caller sees garbage. Why, and what are the ways out?"
+    a: "The array lies on the stack and is gone when the function returns; the next call overwrites it. It may even look right by chance. Ways out: the caller passes a buffer and its size, which is the usual one; the function takes memory with malloc, and the caller frees it, which must be in the description; or static, but then all calls share the same one. The compiler warns with -Wall."
+    k: ["!Local memory is gone after return", "Buffer from the caller, or malloc with a clear owner", "static is shared"]
+    h: ["Who frees it in each case?"]
+    fu: ["Why does it sometimes seem to work?"]
+    m: "Arrays can't be returned because they're too large."
+
+  tq_c_language_pointer_arithmetic_mean_int:
+    c: [c_language]
+    d: core
+    t: conceptual
+    f: "pointers and arrays"
+    q: "What's pointer arithmetic: what does p + 1 mean for an int *p?"
+    a: "Not one byte further but one element, so four bytes with a usual int. p[i] is nothing other than *(p + i). The difference of two pointers into the same array is the number of elements between them. It's allowed only within the array and one place behind its end, which one may form but not read. For a void * there's no such arithmetic in the standard."
+    k: ["!Steps by elements", "p[i] is *(p + i)", "Only within the array and one behind"]
+    h: ["How many bytes further is p + 3 for a double *?"]
+    fu: ["Why may you form the address one behind the end?"]
+    m: "One byte further."
+
+  tq_c_language_memory_leak_find:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "memory allocation"
+    q: "What's a memory leak in C, and how do you find one?"
+    a: "Memory that was fetched with malloc and never freed, though nobody has its address any more. In a short program the system tidies up at the end; in a server it grows for days. Find it with Valgrind or -fsanitize=address: they say in which line it was fetched. Typical places: early return on an error, p overwritten with a second malloc, p = realloc(p, n) when realloc fails and returns NULL."
+    k: ["!Fetched, never freed, address lost", "Valgrind or sanitizer shows the line", "Error paths and realloc"]
+    h: ["What happens to the old block if realloc fails?"]
+    fu: ["How do you make sure of cleaning up on every error path?"]
+    m: "The garbage collector gets it later."
+
+  tq_c_language_difference_between_malloc_calloc:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "memory allocation"
+    q: "What's the difference between malloc, calloc and realloc?"
+    a: "malloc(n) gives n bytes with whatever is in them. calloc(count, size) gives count times size bytes set to zero, and notices if the product overflows. realloc changes the size of a block, and it may move, so I take the new address and the old is invalid. All return NULL if it doesn't work, and I check that. Each block is freed just once, with the address that came back."
+    k: ["!malloc uninitialised, calloc zeroed", "realloc may move", "Check for NULL, free once"]
+    h: ["Why should you not write p = realloc(p, n)?"]
+    fu: ["What's in memory after malloc?"]
+    m: "calloc is for arrays, malloc for numbers."
+
+  tq_c_language_free_block_later_mistake:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "memory allocation"
+    q: "You free a block and use it later by mistake. What can happen, and how do you guard against it?"
+    a: "Use after free: the memory may already belong to something else. So I read foreign data or destroy it, and the crash comes much later elsewhere. Attackers use this to take over programs. Guard: set p = NULL after free, so that it fails at once; one clear owner for each block; the address sanitizer in every test run. Setting to NULL doesn't help if a second pointer still points there."
+    k: ["!Memory may belong to someone else", "Fails later elsewhere", "NULL, one owner, sanitizer"]
+    h: ["What if there's a second pointer to it?"]
+    fu: ["What does free(NULL) do?"]
+    m: "After free, the memory is empty."
+
+  tq_c_language_put_something_stack_heap:
+    c: [c_language]
+    d: core
+    t: conceptual
+    f: "memory allocation"
+    q: "In C, when do you put something on the stack and when on the heap?"
+    a: "Stack: small, size known, needed only until the function ends. It costs nearly nothing and tidies itself up. Heap: large, size known only at run time, or it has to outlive the function. The stack is often only 8 MB on Linux, less in threads, so an array of ten million ints there crashes. The heap costs time for each malloc, and I must free it. In small devices, malloc is often forbidden altogether."
+    k: ["!Small and short-lived: stack", "Large or longer-lived: heap", "Stack limit about 8 MB"]
+    h: ["How large are ten million ints?"]
+    fu: ["Why do small devices do without malloc?"]
+    m: "The heap is always better, since it's larger."
+
+  tq_c_language_unsigned_int_never_ends:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "undefined behaviour"
+    q: "for (unsigned int i = n - 1; i >= 0; i--) never ends. Why?"
+    a: "An unsigned number is never below zero, so i >= 0 is always true. After 0 comes 4,294,967,295, and the loop reads far outside the array. Ways out: for (size_t i = n; i-- > 0; ), or a signed type if the size allows it. If n is 0, n - 1 is already the huge number. The compiler says it with -Wextra: \"comparison is always true\". So warnings on, and treat them as errors."
+    k: ["!Unsigned wraps to the largest", "Condition always true", "Count down with i-- > 0, warnings on"]
+    h: ["What's n - 1 if n is 0?"]
+    fu: ["What does comparing int with unsigned do?"]
+    m: "The compiler has a fault."
+
+  tq_c_language_wrong:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "undefined behaviour"
+    q: "What's wrong with if (a[i] != 0 && i < n) in C?"
+    a: "The order. First a[i] is read, and only then is it checked whether i is allowed. With i equal to n it reads behind the array: undefined, and often it \"works\" for years. && checks from left to right and stops at the first false, so the right way is if (i < n && a[i] != 0). The same with pointers: first p != NULL, then p->x. The address sanitizer finds it at the first test."
+    k: ["!Check bounds first", "&& stops at the first false", "Same with NULL"]
+    h: ["What does && do if the left side's false?"]
+    fu: ["Why does it seldom crash?"]
+    m: "The order doesn't matter with &&."
+
+  tq_c_language_bad_idea_whatever_result:
+    c: [c_language]
+    d: hard
+    t: conceptual
+    f: "undefined behaviour"
+    q: "Why is i = i++ + ++i a bad idea in C, whatever result you see?"
+    a: "The variable is changed several times without the standard saying in which order. That's undefined, so each compiler may do something else, and there's no \"right\" value. Exam questions asking for the result are wrong. In the same way: f(i, i++), as the order of the arguments isn't fixed. Write one change per line. The compiler warns with -Wsequence-point, which is part of -Wall."
+    k: ["!Several changes without an order", "No right result", "One change per statement"]
+    h: ["What about f(i, i++)?"]
+    fu: ["Which warning shows it?"]
+    m: "It gives i times two plus two."
+
+  tq_c_language_words_implementation_defined_unspecified:
+    c: [c_language]
+    d: core
+    t: conceptual
+    f: "undefined behaviour"
+    q: "What do the words \"implementation-defined\", \"unspecified\" and \"undefined\" mean in C?"
+    a: "Implementation-defined: the compiler chooses and says so in its manual, for example the size of int or how a negative number's shifted to the right. Unspecified: one of several ways, without having to say which, such as the order in which arguments are evaluated. Undefined: anything at all may happen, such as reading behind an array. The first two are only not portable; the third is a mistake."
+    k: ["!Chosen and documented", "One of several", "Undefined is a mistake"]
+    h: ["Which of them is sizeof(int)?"]
+    fu: ["Which of them may a program contain?"]
+    m: "Three words for the same thing."
+
+  tq_c_language_include_difference_between:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "the preprocessor"
+    q: "What does #include do, and what's the difference between <...> and \"...\"?"
+    a: "The preprocessor puts the text of the file in this place before compiling. With quotes it looks first in the folder of the source file, with angle brackets only in the system's paths. Headers contain declarations, not functions, or each file that includes them gets its own, and the linker complains about doubles. Against including twice there's a guard: #ifndef, #define, #endif, or #pragma once."
+    k: ["!Inserts text", "Quotes: own folder first", "Declarations and a guard"]
+    h: ["What happens if a header has a normal function in it?"]
+    fu: ["What does the guard do on the second include?"]
+    m: "It loads a library at run time."
+
+  tq_c_language_macro_written_define_square:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "the preprocessor"
+    q: "A macro is written as #define SQUARE(x) x * x. What does SQUARE(2 + 3) give, and how do you do better?"
+    a: "11 and not 25, since the text is replaced: 2 + 3 * 2 + 3. With brackets, ((x) * (x)), it's right. But SQUARE(i++) still raises i twice. So better a small static inline function: it checks types, evaluates once, and is just as quick. I keep macros for what functions can't do, such as the file name and line in a message, or switching code on and off."
+    k: ["!Text replacement gives 11", "Brackets, but doubled side effects", "inline function instead"]
+    h: ["What does SQUARE(i++) turn into?"]
+    fu: ["What can a macro do that a function can't?"]
+    m: "25."
+
+  tq_c_language_ifdef_become_burden:
+    c: [c_language]
+    d: core
+    t: practical
+    f: "the preprocessor"
+    q: "What do you use #ifdef for, and why can it become a burden?"
+    a: "To compile code only under certain conditions: Windows or Linux, with or without debugging output. The compiler never sees the rest. The burden: with ten switches there are 1,024 versions, and nobody tests most of them; code that isn't compiled goes stale unnoticed. So few switches, kept in one place, with a common interface behind which each platform has its own file. And the build server compiles all versions that are delivered."
+    k: ["!Compile by condition", "Number of versions explodes", "Few, in one place, all built"]
+    h: ["How many versions do ten switches give?"]
+    fu: ["What happens to code that nobody compiles?"]
+    m: "It decides at run time."
+
+  tq_c_language_someone_writes_define_max:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "the preprocessor"
+    q: "Someone writes #define MAX(a, b) ((a) > (b) ? (a) : (b)), with all the brackets. When's this still wrong?"
+    a: "When an argument does something: MAX(i++, j) raises i twice if it's the larger. MAX(read(), 0) reads twice and compares another value than it returns. The brackets help only with the order of operators. Better a function for each type, or _Generic, which chooses by type. If it must stay a macro, the capital letters warn the reader, and I never pass anything that has an effect."
+    k: ["!Argument evaluated twice", "Brackets don't help with that", "Function in place of it"]
+    h: ["What does MAX(read(), 0) do?"]
+    fu: ["Why are macros written in capital letters?"]
+    m: "With all those brackets it's always right."
+
+  tq_c_language_size_struct_char_int:
+    c: [c_language]
+    d: core
+    t: scenario
+    f: "structs and bit fields"
+    q: "Which size does struct { char a; int b; char c; } have, and why does it matter when writing to a file?"
+    a: "Mostly 12 and not six: after a come three filler bytes so that b lies at a multiple of four, and after c three more. Sorted by size it's eight. If I write the struct straight into a file, the filler goes too, and on another machine the size or order of bytes may differ. So for files and networks I write field by field, with fixed types such as uint32_t and a fixed order."
+    k: ["!12 because of filler", "Sort by size: 8", "Write field by field to files"]
+    h: ["Where are the filler bytes?"]
+    fu: ["What else can differ on another machine?"]
+    m: "Six bytes, 1 + 4 + 1."
+
+  tq_c_language_difference_between_struct_union:
+    c: [c_language]
+    d: core
+    t: conceptual
+    f: "structs and bit fields"
+    q: "What's the difference between a struct and a union in C?"
+    a: "In a struct each field has its own place, so its size is at least the sum. In a union all share the same place, so it's as large as the largest, and only one holds at a time. For example a value that's either a whole number or a decimal or a text: together with a field \"kind\" that says what's in it. If you read another than the one written, you get the bytes read in another way."
+    k: ["!Own places against a shared one", "Size of the largest", "Kind field beside it"]
+    h: ["How large is a union of int and double?"]
+    fu: ["What do you need so that you know what's in it?"]
+    m: "A union joins two structs."
+
+  tq_c_language_bit_fields_rather_masks:
+    c: [c_language]
+    d: core
+    t: conceptual
+    f: "structs and bit fields"
+    q: "What are bit fields, and when would you rather use masks?"
+    a: "In a struct, one can write unsigned ready : 1; so the field takes one bit. It's easy to read for flags. But how they're laid out in memory is up to the compiler, so not for registers of hardware or packets that must be portable. There masks are safer: flags |= 1 << 3 sets bit 3, flags & (1 << 3) tests it, flags &= ~(1 << 3) clears it. One can't take the address of a bit field."
+    k: ["!Few bits per field", "Layout depends on the compiler", "Masks for hardware and protocols"]
+    h: ["How do you clear bit 3?"]
+    fu: ["What value does 1 << 3 have?"]
+    m: "Bit fields are always portable."
+
+  tq_c_language_function_pointers_good_give:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "pointers and arrays"
+    q: "What are function pointers in C good for? Give an example."
+    a: "You can pass behaviour as a value. qsort gets the address of a comparing function: int cmp(const void *a, const void *b), and so sorts anything. Also tables: commands[3](args) instead of a long switch, and callbacks for events. The writing, int (*f)(int, int), is hard to read, so a typedef helps. The signature must be right, or it's undefined behaviour."
+    k: ["!Behaviour as a parameter, qsort", "Tables and callbacks", "typedef for readability"]
+    h: ["What does the comparing function for qsort return?"]
+    fu: ["Where have you met callbacks elsewhere?"]
+    m: "A pointer to a function's result."
+
+  tq_c_language_comparing_function_qsort_write:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "pointers and arrays"
+    q: "In a comparing function for qsort you write return *(int*)a - *(int*)b. What can go wrong?"
+    a: "With large numbers the difference overflows: 2,000,000,000 minus -2,000,000,000 doesn't fit in an int, which is undefined and mostly gives the wrong sign. So the sorting's wrong, or worse. Safe: return (x > y) - (x < y). That gives 1, 0 or -1. With small numbers such as ages the subtraction is all right, but the safe form costs nothing. For doubles, the difference would even cut off everything below one."
+    k: ["!Difference can overflow", "(x > y) - (x < y)", "Cuts off decimals too"]
+    h: ["What does the subtraction give for 0.5 and 0.2 as an int?"]
+    fu: ["What does qsort need from the result?"]
+    m: "Nothing, that's how everybody does it."
+
+  tq_c_language_scanf_name_char_name:
+    c: [c_language]
+    d: core
+    t: debugging
+    f: "memory allocation"
+    q: "scanf(\"%s\", name) with char name[20]. What's the danger, and how do you read safely?"
+    a: "If somebody types 50 characters, 30 are written past the array: they destroy other variables or the return address, a classic buffer overflow. Safe: fgets(name, sizeof name, stdin), which reads 19 at most and puts the zero, and then remove the newline. Or scanf(\"%19s\", name). gets was so dangerous that it's been removed from the standard. Also check the return value, in case nothing came."
+    k: ["!No limit on the length", "fgets with the size", "Check the result"]
+    h: ["What lies behind the array on the stack?"]
+    fu: ["What does fgets leave at the end of the text?"]
+    m: "Nobody types more than 20 characters."
+
+  tq_c_language_hide_inside_data_type:
+    c: [c_language]
+    d: core
+    t: scenario
+    f: "structs and bit fields"
+    q: "How do you hide the inside of a data type in C so that others can't reach into it?"
+    a: "An opaque type: in the header there's only typedef struct Stack Stack; and functions such as stack_new, stack_push and stack_free. What's in the struct is only in the .c file. Users have just a pointer and can't touch the fields, so I may change the inside without them compiling anew. FILE in the standard library works like that. Functions and variables only for this file are static."
+    k: ["!Only the name in the header", "Access through functions", "static for internals"]
+    h: ["What does a user of your type see?"]
+    fu: ["Why can they not create one on the stack?"]
+    m: "In C that isn't possible, only in C++."
+
+  tq_c_language_program_calls_malloc_free:
+    c: [c_language]
+    d: hard
+    t: optimisation
+    f: "memory allocation"
+    q: "A C program calls malloc and free a million times for small nodes, and that's half of its run time. What do you do?"
+    a: "Fetch many at once: a pool or arena. One large block for, say, 10,000 nodes, and each new node is just the next place, a pointer moved on. If all die together, for example after a request, the entire block is freed at once. It's faster, and neighbours lie together, which helps the cache. Price: single nodes can't be freed so easily. First measure with perf that it's really malloc."
+    k: ["!Large blocks, hand out places", "Free all together", "Better for the cache, measure first"]
+    h: ["When do your nodes die?"]
+    fu: ["What if single ones have to be freed?"]
+    m: "Use calloc."
+
+  tq_c_language_arrow_name_mean_dot:
+    c: [c_language]
+    d: easy
+    t: conceptual
+    f: "structs and bit fields"
+    q: "What does the arrow in p->name mean, and when do you use the dot?"
+    a: "p->name is short for (*p).name: p is the address of a struct, go there and take the field. The dot is for a struct itself. Structs are mostly passed to functions as pointers, since otherwise the whole is copied and changes are lost. With const struct Person *p, I promise only to read. If p is NULL, the arrow crashes, so check first if that can happen."
+    k: ["!(*p).name", "Dot for the struct itself", "Pointer avoids copying, const promises reading only"]
+    h: ["What happens if you pass the struct itself and change it?"]
+    fu: ["What does const promise here?"]
+    m: "The arrow is for private fields."
+
+  tq_go_language_goroutine_differ_thread:
+    c: [go_language]
+    d: intro
+    t: conceptual
+    f: "goroutines and channels"
+    q: "What's a goroutine, and how does it differ from a thread?"
+    a: "A function that runs beside the others, started with \"go f()\". It begins with about 2 KB of stack, which grows when needed, while a thread often reserves 1 to 8 MB. Go's own scheduler spreads many thousands of them over a few threads. If one waits for the network, another goes on. The program doesn't wait for them: when main ends, all are gone, so use a WaitGroup or a channel."
+    k: ["!Light, 2 KB stack", "Scheduler spreads them over few threads", "main doesn't wait"]
+    h: ["How much memory do 100,000 of them need at the start?"]
+    fu: ["What happens when main is finished?"]
+    m: "One goroutine is one thread."
+
+  tq_go_language_channel_difference_between_without:
+    c: [go_language]
+    d: easy
+    t: conceptual
+    f: "goroutines and channels"
+    q: "What's a channel, and what's the difference between one with and one without a buffer?"
+    a: "A pipe through which goroutines pass values. Without a buffer, sender and receiver must meet: sending waits until someone takes it. With make(chan int, 10), ten fit in before the sender waits. Without is good for \"done, now you\"; with is good for evening out short peaks. A buffer isn't a remedy against hanging; it only delays it. The sender closes it when nothing more comes."
+    k: ["!Without: both meet", "With: waits only when full", "Sender closes"]
+    h: ["What happens when sending into a full one?"]
+    fu: ["Who closes a channel, and why not the receiver?"]
+    m: "A list that several can use."
+
+  tq_go_language_range_urls_fetch_program:
+    c: [go_language]
+    d: core
+    t: debugging
+    f: "goroutines and channels"
+    q: "for _, u := range urls { go fetch(u) } and the program ends at once without output. Why?"
+    a: "main starts the goroutines and is finished, and with it the whole program. I need a sync.WaitGroup: Add(1) before each start, defer Done() inside, and Wait() at the end. Or errgroup, which also gives back the first error. With 10,000 addresses I also limit how many run at once, for instance by a channel with 20 places. A time.Sleep at the end would only be guessing."
+    k: ["!main doesn't wait", "WaitGroup or errgroup", "Limit the number"]
+    h: ["Why must Add come before \"go\"?"]
+    fu: ["How do you get the errors back?"]
+    m: "The network was too slow."
+
+  tq_go_language_select_give_example_limit:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "goroutines and channels"
+    q: "What does select do in Go? Give an example with a time limit."
+    a: "It waits for several channels and takes the one that's ready first. select { case r := <-result: use it; case <-time.After(2 * time.Second): return a time-out }. If several are ready, it picks one at random. With default it doesn't wait at all. Usually one takes <-ctx.Done() for this. The goroutine that's still working needs a place in the buffer, or it hangs for ever on sending."
+    k: ["!Waits for the first of several", "Time limit as its own case", "Loser mustn't hang"]
+    h: ["What does default do?"]
+    fu: ["What happens to the goroutine whose result nobody fetches?"]
+    m: "A switch over types."
+
+  tq_go_language_context_context_properly:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "the standard library for services"
+    q: "What's context.Context for, and how do you use it properly?"
+    a: "It carries \"stop\" and a deadline through all calls. If a user breaks off, r.Context() ends, and the database query with it, if I pass it on. It's the first parameter of each function that waits: func Load(ctx context.Context, id int). ctx, cancel := context.WithTimeout(ctx, 2*time.Second), and defer cancel(). Not in a struct, and not for ordinary parameters."
+    k: ["!Stop and deadline through all layers", "First parameter, passed on", "defer cancel"]
+    h: ["What happens to the query if the user goes away?"]
+    fu: ["What goes wrong if you forget cancel?"]
+    m: "For global variables of a request."
+
+  tq_go_language_function_returns_nil_pointer:
+    c: [go_language]
+    d: core
+    t: debugging
+    f: "interfaces"
+    q: "A function returns a nil pointer of type *MyErr as an error, and \"if err != nil\" is true. How can that be?"
+    a: "An interface value has two parts: type and value. Here the type is *MyErr and the value nil, so the interface itself isn't nil. It's only nil if both are missing. So on success return nil directly, and don't declare a variable of the concrete type and return that. The function's return type should be error, never *MyErr. go vet and linters find some of these cases."
+    k: ["!Interface is type plus value", "Type set, so not nil", "Return nil directly"]
+    h: ["What are the two parts of the interface here?"]
+    fu: ["Which return type should your function have?"]
+    m: "A bug in the compiler."
+
+  tq_go_language_accept_interfaces_return_structs:
+    c: [go_language]
+    d: core
+    t: conceptual
+    f: "interfaces"
+    q: "\"Accept interfaces, return structs.\" What does this advice mean in Go?"
+    a: "A function asks only for what it needs: io.Reader in place of *os.File, so it can also read from a text in the test or from the network. It returns a concrete type, so the caller has all the methods. The interface is defined where it's used, not where it's fulfilled, and is small. A type fulfils it without saying so. An interface with only one implementation is mostly made too early."
+    k: ["!Ask for little", "Give back something concrete", "Define it at the user's side, small"]
+    h: ["What can you pass to a function that takes an io.Reader?"]
+    fu: ["When is an interface too much?"]
+    m: "Every struct needs an interface."
+
+  tq_go_language_defer_traps:
+    c: [go_language]
+    d: easy
+    t: conceptual
+    f: "error handling"
+    q: "What does defer do, and what are its traps?"
+    a: "The call is made when the function ends, however that happens: f, err := os.Open(...); after checking err, defer f.Close(). Several run in reverse order. Traps: the arguments are evaluated at once and not at the end. In a loop over 10,000 files, all stay open until the function ends, so put the body into its own function. When writing, Close can give an error that one shouldn't ignore."
+    k: ["!Runs at the end of the function", "Arguments evaluated at once", "Not in long loops"]
+    h: ["When's a file closed that's opened in a loop?"]
+    fu: ["In which order do two defers run?"]
+    m: "At the end of the block."
+
+  tq_go_language_panic_return_error:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "error handling"
+    q: "When do you use panic in Go, and when do you return an error?"
+    a: "Return an error for all that can be expected: file missing, bad input, network down. panic only when the program itself is wrong and going on makes no sense, such as an impossible state or a missing setting at the start. A library shouldn't panic at the user. recover in a deferred function catches it; web servers do that for each request, so one faulty request doesn't take down everything. In another goroutine it isn't caught."
+    k: ["!Error for the expected", "panic for mistakes in the program", "recover only at the border, per goroutine"]
+    h: ["What happens if a goroutine you've started panics?"]
+    fu: ["What's \"expected\" for a function that parses?"]
+    m: "panic is Go's exception, for every error."
+
+  tq_go_language_difference_between_errors_errors:
+    c: [go_language]
+    d: core
+    t: conceptual
+    f: "error handling"
+    q: "What's the difference between errors.Is and errors.As?"
+    a: "Is asks if a certain error is somewhere in the chain: errors.Is(err, sql.ErrNoRows). As looks for one of a certain type and puts it into a variable, so I can read its fields: var e *MyErr; if errors.As(err, &e) { e.Code }. Both look through what was wrapped with %w. A simple err == sql.ErrNoRows fails as soon as someone has wrapped it. Comparing the text is worse still."
+    k: ["!Is: this value in the chain", "As: this type, with fields", "Works with %w"]
+    h: ["Why does == fail after wrapping?"]
+    fu: ["What's the difference between %w and %v?"]
+    m: "As converts any error into a text."
+
+  tq_go_language_write_small_web_service:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "the standard library for services"
+    q: "How do you write a small web service in Go with only the standard library?"
+    a: "http.NewServeMux, with mux.HandleFunc(\"GET /users/{id}\", handler), which has been possible with method and parameter since 1.22. The handler reads r.PathValue(\"id\"), calls the logic and writes JSON with encoding/json. An http.Server with ReadHeaderTimeout and others, since by default there's no limit. At the end Shutdown(ctx), so that running requests finish. A framework is worth it only when you need more."
+    k: ["!ServeMux with method and parameter", "Set time limits", "Orderly shutdown"]
+    h: ["What happens without a time limit if a client sends very slowly?"]
+    fu: ["What would you miss without a framework?"]
+    m: "Without a framework it isn't possible."
+
+  tq_go_language_program_prints_all_goroutines:
+    c: [go_language]
+    d: core
+    t: debugging
+    f: "goroutines and channels"
+    q: "Your Go program prints \"all goroutines are asleep - deadlock!\". What does this mean, and what do you look for?"
+    a: "Every goroutine is waiting for something, and none can wake another. Often: sending to a channel without a buffer in the same goroutine that would receive later; range over a channel that nobody closes; a WaitGroup with one Done missing; two locks in the wrong order. The output shows for each where it stands. If one still runs, such as a web server, this message doesn't come, and it hangs silently."
+    k: ["!All are waiting", "Channel without a partner, not closed, missing Done", "Message only if really all are asleep"]
+    h: ["On which line does each of them stand?"]
+    fu: ["Why does a server not report it?"]
+    m: "The computer is overloaded."
+
+  tq_go_language_channel_mutex_choose:
+    c: [go_language]
+    d: core
+    t: conceptual
+    f: "goroutines and channels"
+    q: "Channel or mutex: when do you choose which in Go?"
+    a: "Mutex if several share a state, such as a map as a cache or a counter: lock, change, unlock, simple and quick. Channel if work or ownership is passed on: jobs to workers, results back, \"stop\" to all. \"Share memory by communicating\" is good advice but not a law; a counter by channel is more complicated than two lines with a lock. For a single number there's sync/atomic."
+    k: ["!Mutex for shared state", "Channel for passing on", "atomic for one number"]
+    h: ["What's being passed on in your case?"]
+    fu: ["How do you protect a map that's mostly read?"]
+    m: "Channels always, a mutex is bad style."
+
+  tq_go_language_append_slice_function_caller:
+    c: [go_language]
+    d: core
+    t: debugging
+    f: "goroutines and channels"
+    q: "You append to a slice in a function, and the caller doesn't see the new element. Why?"
+    a: "A slice is a small header: pointer, length, capacity, and this is copied when passing. append may put it in the same array, but the caller's length stays the old one. Or it creates a new, larger array. So: return it and assign, s = add(s, x), as append itself does. Changing existing elements, s[0] = 5, the caller does see, since the array is the same."
+    k: ["!Header is copied", "append changes length or array", "Return it and assign"]
+    h: ["What does the caller see after s[0] = 5?"]
+    fu: ["When does append create a new array?"]
+    m: "Slices are copied completely."
+
+  tq_go_language_append_suddenly_happened:
+    c: [go_language]
+    d: hard
+    t: debugging
+    f: "goroutines and channels"
+    q: "b := a[:2]; b = append(b, 99), and suddenly a[2] is 99. What's happened?"
+    a: "b shares the array with a and has room for more: length two but the capacity of a. So append writes into the third place, and that belongs to a. Ways out: a[:2:2] limits the capacity to two, so append has to create a new array; or copy with slices.Clone. It's dangerous when one passes on part of a buffer. A test sees it only if a is longer than b."
+    k: ["!Common array", "Capacity left, so written into it", "Three-index slice or copy"]
+    h: ["What's the capacity of b?"]
+    fu: ["What does a[:2:2] change?"]
+    m: "append always creates a new array."
+
+  tq_go_language_write_tests_table_test:
+    c: [go_language]
+    d: easy
+    t: scenario
+    f: "the standard library for services"
+    q: "How do you write tests in Go, and what's a table test?"
+    a: "A file ending in _test.go with func TestAdd(t *testing.T), and \"go test ./...\" runs all. A table test has a list of cases with a name, input and expected result, and a loop with t.Run(c.name, ...). A new case is one line, and the output says which one failed. No library is needed: if got != want { t.Errorf(...) }. Always with -race when goroutines are involved."
+    k: ["!_test.go, go test", "List of cases with t.Run", "-race"]
+    h: ["What does a new case cost?"]
+    fu: ["What does -race find?"]
+    m: "You need a framework such as JUnit."
+
+  tq_go_language_replace_mail_service_test:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "interfaces"
+    q: "How do you replace a mail service in a test in Go, without a mocking library?"
+    a: "I define a small interface where I need it: type Mailer interface { Send(to, text string) error }. The real one fulfils it without knowing of it. For the test a struct that writes down what was sent: type fakeMailer struct { sent []string }. It's passed in when creating the service. Ten lines, readable, no magic. For HTTP there's httptest.NewServer, which starts a real small server in the test."
+    k: ["!Small interface at the user's side", "Own fake struct", "httptest for HTTP"]
+    h: ["What does the fake write down?"]
+    fu: ["How do you test what happens when sending fails?"]
+    m: "Change the function at run time."
+
+  tq_go_language_manage_dependencies_mod_sum:
+    c: [go_language]
+    d: core
+    t: conceptual
+    f: "the standard library for services"
+    q: "How does Go manage dependencies: what are go.mod and go.sum?"
+    a: "go.mod has the module's name, the Go version and the direct and indirect dependencies with versions. go.sum has hashes, so that nobody can slip in another content. Both belong in Git. Go takes the lowest version that meets all demands, and not the newest, so builds don't change by themselves. \"go mod tidy\" adds what's missing and removes what's not used. From version 2, the number's in the path: .../v2."
+    k: ["!go.mod: versions, go.sum: hashes", "Lowest that fits", "tidy, /v2 in the path"]
+    h: ["Why does the build not change when a new version comes out?"]
+    fu: ["What does go.sum protect from?"]
+    m: "go.sum can be deleted, it's only a cache."
+
+  tq_go_language_java_new_service_heavy:
+    c: [go_language]
+    d: core
+    t: tradeoff
+    f: "goroutines and channels"
+    q: "Go or Java for a new service with heavy traffic: what would you consider?"
+    a: "Go: one small file, starts in milliseconds, little memory, easy to learn, good for network services and tools. Java: the larger choice of libraries, very good peak speed after warming up, strong tools, more people for business logic with many rules. Since virtual threads, Java too can handle very many waiting requests simply. The team's knowledge often weighs more than all of that. Speed alone rarely decides between these two."
+    k: ["!Go: small, quick start", "Java: ecosystem and peak speed", "Team's knowledge"]
+    h: ["What can your team do today?"]
+    fu: ["What matters if the service runs in very many small containers?"]
+    m: "Go is always faster."
+
+  tq_go_language_service_uses_lot_processor:
+    c: [go_language]
+    d: core
+    t: optimisation
+    f: "the standard library for services"
+    q: "A Go service uses a lot of processor time in the garbage collector. How do you find the cause and reduce it?"
+    a: "pprof shows where memory is requested: go tool pprof on the allocs profile. Usually it's many short-lived objects: joining strings, converting between []byte and string, slices without a size. Remedies: make([]T, 0, n), strings.Builder, sync.Pool for buffers, fewer pointers. GOMEMLIMIT and GOGC change how often it runs, in exchange for more memory. Measure with a benchmark and -benchmem."
+    k: ["!pprof shows the places", "Reserve sizes, reuse buffers", "GOGC trades memory for time"]
+    h: ["What does -benchmem show?"]
+    fu: ["What does a higher GOGC cost?"]
+    m: "Switch off the garbage collector."
+
+  tq_go_language_without_classes_inheritance:
+    c: [go_language]
+    d: easy
+    t: conceptual
+    f: "interfaces"
+    q: "How does Go do without classes and inheritance?"
+    a: "With structs, methods on them, interfaces, and embedding. type Admin struct { User; Level int } gives Admin the fields and methods of User. That's not inheritance: an Admin can't be passed where a User's expected, and the embedded method knows nothing of Admin. Whoever needs \"any kind\" uses an interface. Large letters at the start of a name mean visible outside the package, small ones not."
+    k: ["!Structs with methods", "Embedding isn't inheritance", "Interfaces for different kinds"]
+    h: ["Can you pass an Admin to a function that takes a User?"]
+    fu: ["What does the capital letter mean?"]
+    m: "Embedding is inheritance with another name."
+
+  tq_go_language_result_err_err_nil:
+    c: [go_language]
+    d: core
+    t: debugging
+    f: "error handling"
+    q: "result, err := f(); if err != nil {...}, and inside a block err := g() again. The outer err stays nil. What's going on?"
+    a: "Shadowing: := in the inner block makes a new variable with the same name, which is gone at the end of the block. The outer one never notices. So inside, use = if the outer is meant. A frequent mistake with \"if x, err := g(); ...\" and in defer. go vet with the shadow check and linters show it. It isn't an error for the compiler, since the inner one is used."
+    k: ["!:= makes a new variable in the block", "Outer one unchanged", "= when the outer is meant"]
+    h: ["Which err does the return at the end give?"]
+    fu: ["How do you find such places?"]
+    m: "Go resets err by itself."
+
+  tq_go_language_need_process_files_most:
+    c: [go_language]
+    d: core
+    t: scenario
+    f: "goroutines and channels"
+    q: "You need to process 10,000 files with at most eight at once in Go. How do you build it?"
+    a: "A worker pool: a channel with the file names, eight goroutines that read from it with range, and a channel or slice for results. The sender closes the names channel, a WaitGroup waits for the eight, and only then is the results channel closed. Or errgroup with SetLimit(8), which is shorter and stops at the first error through the context. Eight for calculating by cores, more if it's mainly waiting."
+    k: ["!Fixed number of workers on one channel", "Close in the right order", "errgroup with a limit"]
+    h: ["Who closes the results channel, and when?"]
+    fu: ["How do you choose the number?"]
+    m: "10,000 goroutines, Go can take it."
+
+  tq_csharp_dotnet_clr_happens_source_running:
+    c: [csharp_dotnet]
+    d: intro
+    t: conceptual
+    f: "the CLR and garbage collection"
+    q: "What's the CLR, and what happens from C# source to a running program?"
+    a: "The compiler turns C# into an intermediate language, IL, in a .dll. When running, the CLR loads it, and its JIT compiler turns each method into machine code when it's first called. The CLR also looks after memory, types and exceptions. So the same .dll runs on Windows, Linux and Mac. With Native AOT, one can create machine code beforehand: a quicker start, but reflection is limited."
+    k: ["!C# to IL", "JIT to machine code while running", "CLR does memory and types"]
+    h: ["When's a method turned into machine code?"]
+    fu: ["What do you gain by Native AOT?"]
+    m: "C# runs only on Windows."
+
+  tq_csharp_dotnet_idisposable_garbage_collector:
+    c: [csharp_dotnet]
+    d: easy
+    t: conceptual
+    f: "the CLR and garbage collection"
+    q: "What are IDisposable and \"using\" for, when there's a garbage collector?"
+    a: "The collector looks after memory but at an unknown time, and it doesn't know of files, connections and sockets. These have to be given back at once: Dispose. using var conn = new SqlConnection(...) calls it at the end of the block, also with an exception. If it's forgotten, the connection pool runs dry after some time. For asynchronous things there's await using. HttpClient is an exception: don't make a new one each time."
+    k: ["!Collector only does memory", "using calls Dispose, also on errors", "Forgotten: pool runs dry"]
+    h: ["What happens to a connection that isn't closed?"]
+    fu: ["Why should HttpClient live long?"]
+    m: "Dispose frees the memory at once."
+
+  tq_csharp_dotnet_happens_boxing_matter:
+    c: [csharp_dotnet]
+    d: core
+    t: conceptual
+    f: "the CLR and garbage collection"
+    q: "What happens with boxing in C#, and why does it matter?"
+    a: "If a value type such as int is treated as an object, it's packed into an object on the heap: object o = 5. Unboxing takes it out again and needs the exact type. In a loop with a million steps this makes a million objects for the collector. Typical places: the old ArrayList, string.Format with numbers, structs through an interface. Generic lists such as List<int> avoid it."
+    k: ["!Value packed into a heap object", "Many objects for the collector", "Generics avoid it"]
+    h: ["What does (long)(object)5 do?"]
+    fu: ["Where does your code still use object?"]
+    m: "Boxing makes numbers thread-safe."
+
+  tq_csharp_dotnet_var_list_check_through:
+    c: [csharp_dotnet]
+    d: core
+    t: debugging
+    f: "LINQ"
+    q: "var q = list.Where(x => Check(x)); you go through q twice, and Check runs twice for each element. Why?"
+    a: "LINQ on lists is deferred: q is only a recipe, and each pass runs it anew. With a database, it would be two queries. If I need the result more than once, I fetch it with ToList(). It also means that changes to the list between creating and reading have an effect. And exceptions in Check come only when reading, in another place than one thinks. ToList() too early, on the other hand, loads too much."
+    k: ["!Recipe, runs at each pass", "ToList when needed several times", "Later changes have an effect"]
+    h: ["When does Check run for the first time?"]
+    fu: ["What would two passes mean for a database?"]
+    m: "LINQ keeps the results by itself."
+
+  tq_csharp_dotnet_difference_between_first_firstordefault:
+    c: [csharp_dotnet]
+    d: easy
+    t: conceptual
+    f: "LINQ"
+    q: "What's the difference between First, FirstOrDefault, Single and SingleOrDefault?"
+    a: "First takes the first and throws if there's none. FirstOrDefault gives null or 0 in that case. Single expects exactly one and throws with none or with several. SingleOrDefault allows none, but not several. So the choice says what I expect: by primary key, Single; \"the newest\", First with a sort. With FirstOrDefault the null must be dealt with, or it crashes three lines on."
+    k: ["!None: throw or default", "Single: throws with several", "Choice shows the expectation"]
+    h: ["Which would you take for a search by email?"]
+    fu: ["What does FirstOrDefault give for a list of int?"]
+    m: "Single is quicker than First."
+
+  tq_csharp_dotnet_difference_between_ienumerable_iqueryable:
+    c: [csharp_dotnet]
+    d: core
+    t: conceptual
+    f: "LINQ"
+    q: "What's the difference between IEnumerable and IQueryable?"
+    a: "IEnumerable works in memory: Where gets a function and runs through the objects. IQueryable collects the condition as a tree, which Entity Framework turns into SQL, so the database filters. If I write AsEnumerable() or return IEnumerable too early, everything after it happens in memory, and the whole table is loaded. An own C# function in the condition can't be turned into SQL, and EF throws an error."
+    k: ["!In memory against translated to SQL", "Too early in memory loads all", "Own functions can't be translated"]
+    h: ["Where does the filtering happen after AsEnumerable()?"]
+    fu: ["How do you see the SQL that comes out?"]
+    m: "Both do the same, one's newer."
+
+  tq_csharp_dotnet_async_await_await_start:
+    c: [csharp_dotnet]
+    d: easy
+    t: scenario
+    f: "async and tasks"
+    q: "What do async and await do in C#, and does await start a new thread?"
+    a: "No. At await, the method gives the thread back while something's being waited for, such as the network or disk, and goes on afterwards. So a web server serves other requests with the same thread meanwhile. No thread sits there waiting. For heavy calculating it brings nothing; Task.Run puts that on another thread, which makes sense in a desktop app. async should go through all layers, down to the database."
+    k: ["!Thread is free while waiting", "Not a new thread", "For waiting, not for calculating"]
+    h: ["Who's working while the database is answering?"]
+    fu: ["When's Task.Run right?"]
+    m: "await starts a background thread."
+
+  tq_csharp_dotnet_method_async_void_save:
+    c: [csharp_dotnet]
+    d: core
+    t: debugging
+    f: "async and tasks"
+    q: "A method \"async void Save()\" throws an exception, and the whole application ends. Why?"
+    a: "With async void there's no Task on which the exception could arrive; it comes up at the top and ends the process. The caller also can't wait for it or catch it. So async Task always, and await it. async void only for event handlers, such as a button click, with try/catch inside. Similar: starting a Task without await, whose error nobody sees. The compiler warns with CS4014."
+    k: ["!No Task for the exception", "async Task and await", "void only for event handlers with try"]
+    h: ["Who'd be able to catch this exception?"]
+    fu: ["What happens to an error in a Task nobody awaits?"]
+    m: "async void is quicker as it returns nothing."
+
+  tq_csharp_dotnet_call_three_services_taking:
+    c: [csharp_dotnet]
+    d: core
+    t: scenario
+    f: "async and tasks"
+    q: "You have to call three services in C#, each taking a second. How do you do this in one second, and what if one fails?"
+    a: "Start all three without awaiting, then await Task.WhenAll(a, b, c). Together it takes as long as the slowest. If one fails, WhenAll waits for all and throws the first exception; the others are in the tasks. If the page can live without one, I catch its error inside its own method and return empty. Limits by CancellationToken. With an EF context that doesn't work: it allows just one query at a time."
+    k: ["!Start first, then WhenAll", "Handle each one's errors by itself", "Not with one DbContext"]
+    h: ["What if you write await in front of each call?"]
+    fu: ["How do you give each a time limit?"]
+    m: "Three threads with Thread.Start."
+
+  tq_csharp_dotnet_cancellationtoken_web_api:
+    c: [csharp_dotnet]
+    d: core
+    t: scenario
+    f: "async and tasks"
+    q: "What's a CancellationToken for, and how do you use it in a web API?"
+    a: "It carries the wish to stop. ASP.NET gives one to the action, and it's triggered if the user goes away. I pass it on to every call that waits: ToListAsync(ct), GetAsync(url, ct). So the database stops as well, and an OperationCanceledException comes, which isn't an error to be reported. For my own time limits: CancellationTokenSource with CancelAfter. After a payment has begun, I don't break off any more."
+    k: ["!Wish to stop, passed on", "Triggered when the user leaves", "Not in the middle of important steps"]
+    h: ["What does the database do if nobody's waiting for the answer?"]
+    fu: ["Where would you not pass it on?"]
+    m: "It ends the thread by force."
+
+  tq_csharp_dotnet_singleton_service_asp_net:
+    c: [csharp_dotnet]
+    d: core
+    t: debugging
+    f: "ASP.NET Core services"
+    q: "A singleton service in ASP.NET Core gets a DbContext in its constructor, and after some time there are odd errors. Why?"
+    a: "The context is made for one request, scoped, and isn't safe for several threads. The singleton lives for ever and holds on to that one, so all requests use the same: \"a second operation was started\", old data, growing memory. ASP.NET reports this in development at the start. Solution: make the service scoped, or inject IServiceScopeFactory or IDbContextFactory and create a context for each task."
+    k: ["!Short-lived one held by a long-lived one", "Shared by all requests", "Scoped or factory"]
+    h: ["How long does a DbContext live normally?"]
+    fu: ["What's the usual case with background services?"]
+    m: "Make the DbContext a singleton as well."
+
+  tq_csharp_dotnet_middleware_asp_net_core:
+    c: [csharp_dotnet]
+    d: easy
+    t: conceptual
+    f: "ASP.NET Core services"
+    q: "What's middleware in ASP.NET Core, and does the order matter?"
+    a: "A chain through which each request goes: errors, HTTPS, routing, login, rights, then the endpoint, and back again. Each can stop or pass on. The order is decisive: UseAuthentication before UseAuthorization, or nobody's logged in when it's checked. Error handling comes first, so that it catches everything after it. For my own there's app.Use or a class with InvokeAsync. For single endpoints, filters suit better."
+    k: ["!Chain there and back", "Login before rights, errors first", "Can stop"]
+    h: ["What happens if rights are checked before login?"]
+    fu: ["What would you write your own middleware for?"]
+    m: "The order doesn't matter, ASP.NET sorts it."
+
+  tq_csharp_dotnet_core_page_orders_makes:
+    c: [csharp_dotnet]
+    d: core
+    t: debugging
+    f: "ASP.NET Core services"
+    q: "Your EF Core page with 50 orders makes 51 queries. What's happening, and how do you solve it?"
+    a: "One query for the orders and one for each customer, because of lazy loading or a query in the loop. Include(o => o.Customer) fetches both at once. Better for a list: Select only the needed fields into a small object, then EF makes one narrow query without tracking. With several lists in Include the rows multiply, so AsSplitQuery. I look at the log with the SQL while developing, then one sees it at once."
+    k: ["!N+1: one per order", "Include or Select", "Look at the SQL log"]
+    h: ["Where in the code is the second query made?"]
+    fu: ["What's the drawback of two lists in Include?"]
+    m: "Fetch all customers beforehand into a static list."
+
+  tq_csharp_dotnet_nullable_reference_types_bring:
+    c: [csharp_dotnet]
+    d: core
+    t: conceptual
+    f: "the CLR and garbage collection"
+    q: "What do nullable reference types in C# bring, and what don't they do?"
+    a: "With them switched on, string means \"never null\" and string? means \"may be null\". The compiler warns when I use a possible null without checking. So many crashes are found while writing. But they're only warnings: while running, null can still come, from JSON, from old libraries, or with the ! operator, with which I tell the compiler to be quiet. At the borders I still check. In old projects I switch it on file by file."
+    k: ["!string against string?", "Compiler warnings, no protection at run time", "Check at the borders"]
+    h: ["Where can a null still come from?"]
+    fu: ["What does the ! in user!.Name mean?"]
+    m: "With them, NullReferenceException can't happen any more."
+
+  tq_csharp_dotnet_class_struct_record_choose:
+    c: [csharp_dotnet]
+    d: easy
+    t: conceptual
+    f: "the CLR and garbage collection"
+    q: "class, struct or record in C#: how do you choose?"
+    a: "class for things with an identity and behaviour, such as an order. record for data that are the same if their content's the same, such as an address or an answer of the API; \"with\" makes a changed copy. struct for small values up to about 16 bytes, such as a point, which are copied and make no work for the collector. Changing structs causes confusion since one changes the copy, so make them readonly."
+    k: ["!class: identity", "record: equal by content, with \"with\"", "struct: small, copied, readonly"]
+    h: ["What does == say for two records with the same content?"]
+    fu: ["What happens if you change a struct from a list?"]
+    m: "struct is always quicker."
+
+  tq_csharp_dotnet_difference_between_addtransient_addscoped:
+    c: [csharp_dotnet]
+    d: core
+    t: conceptual
+    f: "ASP.NET Core services"
+    q: "What's the difference between AddTransient, AddScoped and AddSingleton?"
+    a: "Transient: a new one each time it's asked for. Scoped: one per request, so all in this request share it, such as the DbContext. Singleton: one for the whole program, such as a cache or a client; it must cope with several threads. Rule: a longer-lived one mustn't hold a shorter-lived one. When unsure, scoped is a good choice in a web API. Services without state don't care."
+    k: ["!New each time, per request, one for all", "Long-lived mustn't hold short-lived", "Singleton must be thread-safe"]
+    h: ["Which one would you choose for a counter over all requests?"]
+    fu: ["Why's the DbContext scoped?"]
+    m: "Transient means that it's deleted at once."
+
+  tq_csharp_dotnet_linq_get_three_best:
+    c: [csharp_dotnet]
+    d: core
+    t: scenario
+    f: "LINQ"
+    q: "Using LINQ, how do you get the three best-selling products from a list of order lines?"
+    a: "lines.GroupBy(l => l.Product).Select(g => new { g.Key, Sum = g.Sum(x => x.Quantity) }).OrderByDescending(x => x.Sum).Take(3).ToList(). Group, add up, sort, take three. On a database the same runs as SQL with GROUP BY. For equal sums I add ThenBy, so the order's always the same. If the lines are empty, an empty list comes and no error."
+    k: ["!Group and sum", "Sort descending, take three", "Clear order for equal ones"]
+    h: ["What comes out with an empty list?"]
+    fu: ["How would you do it without LINQ?"]
+    m: "A loop that finds the maximum three times."
+
+  tq_csharp_dotnet_read_settings_secrets_asp:
+    c: [csharp_dotnet]
+    d: core
+    t: scenario
+    f: "ASP.NET Core services"
+    q: "How do you read settings and secrets in ASP.NET Core?"
+    a: "Settings come from several sources, and later ones win: appsettings.json, appsettings.Production.json, environment variables, command line. A section is bound to a class with Configure<MailOptions> and injected as IOptions<MailOptions>. ValidateOnStart checks at the start if something's missing. Secrets don't go in the file but into user secrets while developing, and into environment variables or a vault such as Key Vault in production."
+    k: ["!Several sources, later wins", "Typed options, checked at the start", "Secrets outside the files"]
+    h: ["What wins: the file or the environment variable?"]
+    fu: ["What happens without a check if the mail address is missing?"]
+    m: "Passwords in appsettings.Production.json."
+
+  tq_csharp_dotnet_lock_around_await_isn:
+    c: [csharp_dotnet]
+    d: core
+    t: debugging
+    f: "async and tasks"
+    q: "A lock in C# around an await isn't allowed by the compiler. Why, and what do you use instead?"
+    a: "After await, the method may go on on another thread, but the lock belongs to the thread that took it. So it couldn't be released correctly. Instead SemaphoreSlim(1, 1): await sem.WaitAsync(); try { ... } finally { sem.Release(); }. It isn't tied to a thread. I'd first ask if I need the lock during the waiting at all; often it's enough to protect the short part before or after it."
+    k: ["!Goes on on another thread", "SemaphoreSlim with try/finally", "Or don't wait inside the lock"]
+    h: ["Which thread would release the lock?"]
+    fu: ["What happens if Release is forgotten?"]
+    m: "Use Monitor.Enter by hand, then it works."
+
+  tq_csharp_dotnet_service_creates_very_many:
+    c: [csharp_dotnet]
+    d: core
+    t: optimisation
+    f: "the CLR and garbage collection"
+    q: "A C# service creates very many strings while parsing large texts. How do you reduce the load on the garbage collector?"
+    a: "First measure with dotnet-counters or a profiler if it's really the strings. Then: ReadOnlySpan<char> or AsSpan(5, 10) looks at a part without a copy; int.Parse takes a span. StringBuilder in place of += in loops. ArrayPool lends buffers. Read the file line by line rather than as one text; objects above 85,000 bytes go on the large object heap, which is tidied up rarely. Only in the hot part, since it's harder to read."
+    k: ["!Measure first", "Span without copies, StringBuilder, ArrayPool", "Don't load large texts whole"]
+    h: ["How many copies does Substring make?"]
+    fu: ["When is it not worth the effort?"]
+    m: "Call GC.Collect() after each file."

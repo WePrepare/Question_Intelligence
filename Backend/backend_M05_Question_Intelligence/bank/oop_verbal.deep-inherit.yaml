@@ -1,0 +1,438 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, inherit (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_inheritance_child_class_get_parent:
+    c: [inheritance]
+    d: easy
+    t: conceptual
+    q: "What does a child class get from its parent, and what doesn't it get?"
+    a: "All fields and methods; it can use the public and protected ones directly. Private fields are there in memory, but it can only reach them through the parent's methods. Constructors aren't passed on: the child has its own and calls the parent's first. It may add things and replace methods, unless they're marked final."
+    k: ["!Gets fields and methods", "Private ones only through methods", "Constructors aren't inherited"]
+    h: ["How does the child set a private field of the parent?"]
+    fu: ["What happens if the parent has no constructor without arguments?"]
+    m: "Everything except the methods."
+
+  tq_inheritance_keyword_super_need:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "What does the keyword super do, and when do you need it?"
+    a: "It reaches the parent's version. In a constructor, super(name) lets the parent set up its part first. In a method that you replace, super.save() runs the parent's work before or after yours. If you forget it, things are missing: a window that no longer draws its frame. If the parent relies on you calling it, that's a trap in its design."
+    k: ["!Calls the parent's constructor", "Calls the replaced method", "Forgetting it loses the parent's work"]
+    h: ["Which part of the object does the parent set up?"]
+    fu: ["How can a parent be built so that nobody can forget it?"]
+    m: "It makes a class more important."
+
+  tq_inheritance_multiple_inheritance_java_doesn:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "Why does C++ have multiple inheritance, Java doesn't, and what's the diamond problem?"
+    a: "If B and C both inherit from A and D from both, does D have A's data once or twice, and whose version of a method counts? In C++ you decide with virtual inheritance and by naming the parent. Java's designers wanted to avoid this, so there's only one parent class but many interfaces. Python allows it and has a fixed order for the search."
+    k: ["!D reaches A by two ways", "Question of data and of which method", "Java allows only several interfaces"]
+    h: ["How many times is A's name stored in D?"]
+    fu: ["What does Java do if two interfaces have the same default method?"]
+    m: "Diamonds are the hardest classes."
+
+  tq_inheritance_shop_products_books_clothes:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "A shop has products: books, clothes and food. Would you make three subclasses?"
+    a: "Only if they behave differently, not just because they have other fields. Food has an end date and a rule on when it can't be sold: that's behaviour. Clothes have a size, which could be a property in a list. If a product can be two things at once, such as a cookbook with an apron, inheritance gets in the way. Often a product with a few parts is better."
+    k: ["!Subclasses only for different behaviour", "Different data alone isn't enough", "Things that are two at once don't fit"]
+    h: ["What does food do that a book doesn't?"]
+    fu: ["What happens when the shop adds a new kind every week?"]
+    m: "Yes, as each is a product."
+
+  tq_inheritance_bird_class_fly_now:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "A Bird class has fly(), and now a penguin is needed. What do you do?"
+    a: "A penguin that throws an error in fly() breaks everybody who relies on Bird. So flying doesn't belong in Bird. I'd keep what all birds do there and put flying in an interface that only the flying ones have. Whoever needs a flyer asks for a flyer. The example is old, but the same happens with \"a file you can't write to\"."
+    k: ["!An error in fly breaks the promise", "Flying goes into its own interface", "Code asks for what it needs"]
+    h: ["What may a user of Bird rely on?"]
+    fu: ["Where have you seen this in a real library?"]
+    m: "Let fly() do nothing for penguins."
+
+  tq_inheritance_add_method_called_close:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "You add a method called \"close\" to a base class, and suddenly a subclass behaves oddly. Why?"
+    a: "The subclass already had a method with this name, which meant something else. Now it replaces yours by accident, and the base class calls it. In Java, @Override at least shows intentions; C# requires \"new\" or \"override\" and warns. It's a reason why base classes are hard to change when you don't know who inherits from them. A less common name or composition avoids it."
+    k: ["!The subclass had the same name already", "It now overrides by accident", "Base classes are hard to change"]
+    h: ["Which close is called by the base class?"]
+    fu: ["How does C# protect you from this?"]
+    m: "The name close is reserved."
+
+  tq_inheritance_mean_mark_class_method:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "What does it mean to mark a class or method as final or sealed?"
+    a: "Final class: nobody may inherit from it, such as String in Java. Final method: subclasses can't replace it. So the class can rely on its own behaviour, which matters for safety. Sealed is in between: only the named classes may inherit, so the compiler can check that a switch covers all of them. Many advise: allow inheritance only where you planned it."
+    k: ["!Final forbids inheriting or replacing", "Sealed allows named classes only", "Protects the assumptions of the class"]
+    h: ["What could someone do with their own String that changes its content?"]
+    fu: ["What does the compiler gain from a sealed class?"]
+    m: "The object can't be changed any more."
+
+  tq_inheritance_fragile_base_class_problem:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "What's the fragile base class problem?"
+    a: "A harmless change in the parent breaks children, since they rely on how it works inside. Example: the parent's addAll calls add for each element, and the child counts in both, so it counts double. If the parent stops calling add, the count changes again. The child depends on something nobody promised. Wrapping the object and passing calls on avoids this."
+    k: ["!Children rely on the inner workings", "Example of counting twice", "Composition avoids it"]
+    h: ["What does the child assume about addAll?"]
+    fu: ["How would you document a class that's meant to be inherited from?"]
+    m: "The base class has too few tests."
+
+  tq_inheritance_game_enemy_flyingenemy_shootingenemy:
+    c: [inheritance]
+    d: hard
+    t: optimisation
+    q: "A game has Enemy, FlyingEnemy, ShootingEnemy, FlyingShootingEnemy and so on. How do you get out of this?"
+    a: "The abilities multiply: with four, that's 16 combinations. I'd give an enemy a list of abilities: a way of moving, a weapon, an armour. A new enemy is then a new mixture, in a table even, without a new class. Abilities can also change during the game: a shot wing removes flying. Many game engines work with such components."
+    k: ["!Combinations explode", "Enemy has exchangeable abilities", "New kinds are just mixtures"]
+    h: ["How many classes do four independent abilities need?"]
+    fu: ["How do the abilities talk to each other?"]
+    m: "Use multiple inheritance for all of them."
+
+  tq_inheritance_classes_percent_code_common:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "Two classes have 80 percent of their code in common. Is that a reason for a common parent?"
+    a: "Not by itself. The question is if they're the same kind of thing and will change together. If an invoice and a delivery note look alike today by chance, a shared parent ties them together, and next year it's full of \"if invoice\". Shared code can also go into a helper class that both use. If you can replace one by the other for some caller, a parent makes sense."
+    k: ["!Shared code alone isn't enough", "Will they change together?", "A helper class is an alternative"]
+    h: ["Is a delivery note a kind of invoice?"]
+    fu: ["What do you do if it turns out later to have been the wrong parent?"]
+    m: "Yes, since doubled code is always bad."
+
+  tq_inheritance_write_base_class_reports:
+    c: [inheritance]
+    d: core
+    t: design
+    q: "You write a base class for reports, which others extend. How do you make it easy and safe to use?"
+    a: "The base class holds the fixed order: load, sort, print. Subclasses fill in only named steps, such as rows() and title(), which are abstract, so nobody forgets them. The method with the order is final. I write down when each step is called and what it may do. And there's an example with ten lines. If there are more than four steps to fill in, I'd pass objects instead."
+    k: ["!Fixed order in the parent", "Few clear steps to fill in", "Rules written down, with an example"]
+    h: ["What must be the same in all reports?"]
+    fu: ["When do you switch from a base class to passing in functions?"]
+    m: "All methods public, so everyone can change them."
+
+  tq_inheritance_python_class_inherits_both:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "A Python class inherits from A and B, and both have a method save(). Which one runs, and how do you find out?"
+    a: "The one that comes first in the search order: the class itself, then A, then B, if they're written in this order. Class.__mro__ shows it. With a common parent, that one comes last, after both. super() goes along this same order and not simply to the parent, which surprises people: in A, super().save() may call B's."
+    k: ["!Order as written, from left to right", "__mro__ shows it", "super() follows this order"]
+    h: ["Which name stands first in the brackets?"]
+    fu: ["Why does everyone in the chain have to call super()?"]
+    m: "Both run, one after the other."
+
+  tq_inheritance_give_example_true_daily:
+    c: [inheritance]
+    d: easy
+    t: scenario
+    q: "Give an example where \"is a\" is true in daily language, but inheritance is still wrong."
+    a: "A manager is an employee, fine. But if the same person becomes a manager in March and stops in August, an object can't change its class. So \"manager\" is a role that a person has for a while. The same for a customer who's also a supplier. A test: can it change during its life, or be both? Then give it a role, not a class."
+    k: ["!Being something for a while is a role", "An object can't change its class", "Tests with \"can it change or be both?\""]
+    h: ["Can an object become another class?"]
+    fu: ["How would you store the history of roles?"]
+    m: "If the sentence \"is a\" is true, inheritance is right."
+
+  tq_inheritance_test_needs_class_method:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "A test needs a class with a method that sends mails. A colleague inherits from it in the test and replaces the method. Good idea?"
+    a: "Quick and useful with old code you can't change yet. But the rest of the class still runs, with its constructor and all, and the test breaks if the name changes. It also shows that sending mails doesn't belong in there. Better: pass in a sender and hand over a fake one in the test. I'd use the trick as a first step and then pull out the mail."
+    k: ["!Works for old code", "Rest of the class still runs", "Better to pass in the sender"]
+    h: ["What runs in the constructor of the parent?"]
+    fu: ["When have you done this yourself?"]
+    m: "Yes, that's what inheritance is for."
+
+  tq_inheritance_base_class_methods_most:
+    c: [inheritance]
+    d: hard
+    t: scenario
+    q: "Your base class has 40 methods, and most children use five. How do you break this up without changing 60 children in one day?"
+    a: "I group the methods by task, for example logging, storage, checks, and make a small class for each. The base class keeps its methods for now but only passes the calls on. New code uses the small classes directly. Then I change the children in groups, and remove a method when nobody calls it. A search or the compiler shows who's left. Each step can go live."
+    k: ["!Small classes by task", "The base class passes calls on for a while", "Moves children in groups, each step can go live"]
+    h: ["Which methods are used together?"]
+    fu: ["How do you stop new children from appearing meanwhile?"]
+    m: "Copy the five methods into each child."
+
+  tq_inheritance_subclass_object_also_count:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "Does a subclass object also count as an object of the parent class? What does this allow?"
+    a: "Yes. A Circle can go wherever a Shape is asked for: in a list of shapes, as an argument, as a return value. So code written for Shape works with kinds that didn't exist when it was written. The other way round needs a check, as not every shape is a circle. That's why a child mustn't promise less than the parent."
+    k: ["!Can be used wherever the parent is expected", "Old code works with new kinds", "The way back needs a check"]
+    h: ["What can you put into a list of shapes?"]
+    fu: ["Why isn't a list of circles a list of shapes in Java?"]
+    m: "No, they're two different types."
+
+  tq_inheritance_inheritance_type_field_simple:
+    c: [inheritance]
+    d: core
+    t: tradeoff
+    q: "Inheritance or a type field with an if: when is the simple \"if\" enough?"
+    a: "With two kinds, one place that differs and no new kinds in sight, an if is clearer than three classes. When the same question appears in the third place, or new kinds come every month, I move the difference into classes or into a table of functions. I count the places rather than follow a rule. Changing it later isn't expensive if there are tests."
+    k: ["!If is fine for one place and few kinds", "Classes when the question repeats", "Decides by counting"]
+    h: ["In how many places do you ask for the type?"]
+    fu: ["What about data in a table instead of classes?"]
+    m: "An if on a type is always bad."
+
+  tq_inheritance_find_class_tree_six:
+    c: [inheritance]
+    d: core
+    t: behavioural
+    q: "You find a class tree of six levels at your new job. How do you learn to work with it?"
+    a: "I take one real case and follow it with the debugger, writing down which level does what. A drawing with one line for each level is often the first documentation. I ask somebody who was there why it grew like this. For my first change, I add a test, touch the lowest level and note what surprised me. I don't suggest rebuilding in the first week."
+    k: ["!Follows one real case", "Writes down what each level does", "Small changes with tests first"]
+    h: ["Which method do you see called at which level?"]
+    fu: ["What would make you suggest a change after three months?"]
+    m: "Suggest a new version at once."
+
+  tq_inheritance_difference_between_inheriting_interface:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "What's the difference between inheriting an interface and inheriting code?"
+    a: "Interface: you promise to be able to do something, and others can use you through it. Code: you take over how the parent does it. The first makes things exchangeable, the second saves typing and ties you to the parent's inside. Java separates them as implements and extends. Most of the praise for object orientation is about the first and most of the trouble about the second."
+    k: ["!Interface: a promise of what it can do", "Code: taking over how it's done", "The second ties more closely"]
+    h: ["Which one do you need to exchange a part?"]
+    fu: ["Where do default methods in Java interfaces belong?"]
+    m: "An interface is an empty class."
+
+  tq_inheritance_serialise_list_shapes_json:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "You serialise a list of shapes to JSON and read it back, and all have become plain Shape objects without radius. Why?"
+    a: "JSON has no classes. When reading, the program only knows \"list of Shape\", so it makes Shapes and drops what it doesn't know. You have to write the kind along, such as \"type\": \"circle\", and tell the library which class belongs to it. Don't write full class names from outside data, as attackers can use that to create any class."
+    k: ["!The kind isn't in the JSON", "Adds a type field with a fixed list", "Never loads any class name from outside"]
+    h: ["What does the reader know about the first element?"]
+    fu: ["What happens when a new kind meets an old reader?"]
+    m: "The radius was too large."
+
+  tq_polymorphism_polymorphism_explained_without_technical:
+    c: [polymorphism]
+    d: easy
+    t: conceptual
+    q: "What's polymorphism, explained without technical words?"
+    a: "The same request, and each does it in its own way. You tell every animal \"make a sound\", and the dog barks while the cat meows; you needn't know which one it is. In a program: a list of shapes, each is told \"draw yourself\". A new shape can join, and the loop stays as it is. That's the gain: the caller doesn't change."
+    k: ["!Same request, different behaviour", "The caller needn't know the kind", "New kinds don't change the caller"]
+    h: ["What do you have to change for a new animal?"]
+    fu: ["Where do you use it without noticing, for example with print?"]
+    m: "An object has several names."
+
+  tq_polymorphism_virtual_function_table_virtual:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What's a virtual function table, and what does a virtual call cost?"
+    a: "Each class with virtual functions has a table with the addresses of its versions, and each object points to its class's table. A call looks up the address there and jumps, one or two more memory accesses, about a nanosecond. The real cost is that the compiler can't put the code directly in place. In a loop over millions of tiny calls it matters, elsewhere hardly."
+    k: ["!A table of addresses for each class", "The object points to it", "Main cost is losing direct insertion of code"]
+    h: ["How does the program know which draw to call?"]
+    fu: ["How can a Java machine often avoid this cost?"]
+    m: "The table is searched by name."
+
+  tq_polymorphism_generics_kind_polymorphism_different:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What are generics, and how is this kind of polymorphism different from overriding?"
+    a: "One piece of code for many types, fixed when compiling: List<String> and List<Order> use the same list code, and the compiler refuses to put an Order into the first. Overriding chooses the behaviour at run time by the object. Generics are for \"same steps, any type\", overriding for \"same request, other steps\". Both avoid copying code."
+    k: ["!Same code for many types, checked by the compiler", "Overriding chooses at run time", "Same steps versus other steps"]
+    h: ["What did a list look like before generics?"]
+    fu: ["What does Java forget about generics at run time?"]
+    m: "Generics are slower but more flexible."
+
+  tq_polymorphism_function_calculates_area_type:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "A function calculates the area with \"if type is circle ... else if type is square\". When is this better than a method area() in each class?"
+    a: "When new functions come often but new shapes hardly ever. With classes, a new shape is one new file, but a new function such as \"perimeter\" touches all. With the if, or a switch over a sealed type, it's the other way round. Modern Java checks that all cases are there. So the question is: what will grow, the kinds or the operations?"
+    k: ["!Classes: easy to add kinds", "Switch: easy to add operations", "Asks what will grow"]
+    h: ["Which will you add more often, shapes or functions?"]
+    fu: ["What's this dilemma called, the \"expression problem\"?"]
+    m: "Never, an if on a type is always wrong."
+
+  tq_polymorphism_override_equals_java_equals:
+    c: [polymorphism]
+    d: core
+    t: debugging
+    q: "You override equals in Java with equals(Person other), and the HashSet still doesn't find the person. Why?"
+    a: "That's not overriding but overloading: the inherited method takes Object, and the set calls that one. Yours is never used. With @Override above it, the compiler would have said so. And hashCode has to fit as well: equal objects need the same number, or the set looks in the wrong drawer. Let the IDE write both, or use a record."
+    k: ["!Different parameter, so a second method", "@Override would have shown it", "hashCode has to fit too"]
+    h: ["Which type does the set pass to equals?"]
+    fu: ["What does a record do for you here?"]
+    m: "HashSet doesn't use equals."
+
+  tq_polymorphism_operator_overloading_good_idea:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What's operator overloading, and when is it a good idea?"
+    a: "You define what plus or == means for your own class. For vectors, money or dates it reads naturally: total = price + tax. It's bad if the meaning surprises, such as plus for \"send\". Readers can't look it up as easily as a method's name. Java leaves it out on purpose, C++, Python and C# have it. The rule: only where maths or custom already has this sign."
+    k: ["!Own meaning for operators", "Good for vectors or money", "Bad if the meaning surprises"]
+    h: ["What would a reader expect from date1 minus date2?"]
+    fu: ["Which other methods should fit if you define ==?"]
+    m: "It makes the calculation faster."
+
+  tq_polymorphism_program_export_pdf_excel:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "A program has to export to PDF, Excel and CSV. Show how you'd build it so that a fourth format is easy."
+    a: "An interface Exporter with one method: write(report, stream). Three classes do it. A table links the name of the format to the exporter, and the button's code looks it up there. The fourth is a new class and one line in the table. The report hands over data without layout, or CSV would have to fight with page breaks."
+    k: ["!One interface, one class for each format", "A table from name to class", "Neutral data for all"]
+    h: ["What do all three have in common?"]
+    fu: ["What if one format can't show charts?"]
+    m: "A method export(format) with four ifs."
+
+  tq_polymorphism_difference_between_early_late:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What's the difference between early and late binding?"
+    a: "Early: which function runs is decided when compiling, by the declared type. That's how overloads, static and private methods work. Late: it's decided at run time by the real object, as with overridden methods. In C++ you need \"virtual\" for late binding, in Java it's the normal case. Python looks up everything only when it runs, even whether the method exists at all."
+    k: ["!Early: when compiling, by declared type", "Late: at run time, by the object", "Needs virtual in C++, normal in Java"]
+    h: ["Which type does the compiler know?"]
+    fu: ["What happens to a static method with the same name in a child?"]
+    m: "Early binding is for small programs."
+
+  tq_polymorphism_program_deletes_circle_through:
+    c: [polymorphism]
+    d: core
+    t: debugging
+    q: "A C++ program deletes a Circle through a Shape pointer, and memory is lost each time. What's missing?"
+    a: "A virtual destructor in Shape. Without it, only the part of Shape is cleaned up, and what Circle has allocated stays; strictly speaking the result is undefined. The rule: if a class has virtual functions, make its destructor virtual. Better still, use unique_ptr for ownership, though this needs the virtual destructor too. Compilers warn if you ask them to."
+    k: ["!Destructor of the base isn't virtual", "Only the base part is cleaned up", "Rule: virtual functions need a virtual destructor"]
+    h: ["Which destructor is called through the pointer?"]
+    fu: ["Why isn't it virtual by default?"]
+    m: "Delete has to be called twice."
+
+  tq_polymorphism_covariant_return_types_contravariant:
+    c: [polymorphism]
+    d: hard
+    t: conceptual
+    q: "Covariant return types and contravariant parameters: what does this mean, using an example?"
+    a: "An overriding method may promise more and demand less. If Shelter.adopt() returns an Animal, the CatShelter may return a Cat: whoever expects an animal is content. With parameters, it may accept more: a feeder for all animals can replace one for cats. The other way round breaks callers. Java allows it for return values, but a wider parameter is an overload there."
+    k: ["!Return type may be narrower", "Parameters may be wider", "Callers must not be surprised"]
+    h: ["What does a caller of adopt expect at least?"]
+    fu: ["Why can't you put a dog into a list of cats seen as a list of animals?"]
+    m: "Return type and parameters can be anything."
+
+  tq_polymorphism_python_len_works_lists:
+    c: [polymorphism]
+    d: easy
+    t: scenario
+    q: "In Python, len() works for lists, texts and your own class. How does it do this?"
+    a: "len(x) asks the object for its method __len__. Lists and texts have one, and if you write one in your class, it works there too. So a playlist can answer with its number of songs. The same idea is behind print with __str__ and \"for\" with __iter__. No common parent is needed; having the method is enough."
+    k: ["!Calls the object's __len__", "Own classes can define it", "No common parent is needed"]
+    h: ["What does len ask the object?"]
+    fu: ["What must you define so that \"for song in playlist\" works?"]
+    m: "There's a list of allowed types in Python."
+
+  tq_polymorphism_payment_system_card_upi:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "A payment system has card, UPI and cash on delivery. The refund is different for each, and cash has none. How do you model this?"
+    a: "A payment type with pay() for all. Refund isn't something all can do, so it's a second interface, Refundable, for card and UPI. For cash, the order offers another way, such as a bank transfer. So nobody calls refund on cash and gets an error at run time. The page asks \"is it refundable?\" to show the button."
+    k: ["!Common part in one interface", "Refund only for those that can", "No method that throws \"not supported\""]
+    h: ["Can all three do what the interface promises?"]
+    fu: ["What if a card can be refunded only within 90 days?"]
+    m: "Refund does nothing for cash."
+
+  tq_polymorphism_loop_calls_virtual_method:
+    c: [polymorphism]
+    d: hard
+    t: optimisation
+    q: "A loop calls a virtual method on 10 million small objects and is too slow. What could you do?"
+    a: "First measure whether it's the call or the memory. Usually the objects lie scattered, and each costs a cache miss. Sort them by type, or keep a separate array for each type: then the processor guesses right, and the data lies close together. Or give the method a whole array and let it loop inside, so there's one virtual call and not 10 million."
+    k: ["!Measures call against memory access", "Groups by type, data close together", "One call for many elements"]
+    h: ["Where do the objects lie in memory?"]
+    fu: ["What do you lose in clarity?"]
+    m: "Make the method shorter."
+
+  tq_polymorphism_duck_typing_mean_risks:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What does duck typing mean, and what are its risks?"
+    a: "\"If it walks like a duck and quacks like a duck\": it counts what an object can do, not what it's called. A function that calls read() works with a file, a network stream or a test object. The risk: a missing method shows only when that line runs, perhaps at a customer's. Type hints with Protocol in Python, or tests, catch it earlier."
+    k: ["!Counts abilities, not the class", "Flexible, good for tests", "Errors only at run time, type hints help"]
+    h: ["What does the function need from the object?"]
+    fu: ["How is this different from interfaces in Go?"]
+    m: "Everything is of the type \"duck\"."
+
+  tq_polymorphism_old_class_whose_method:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "You have an old class whose method names don't fit your interface, and you can't change it. How do you still use it?"
+    a: "I write a small class that implements my interface and holds the old object inside. Its methods translate: getAllItems() calls the old fetch(0, -1) and turns the result into my types. So the odd names and formats stay in one place. If the old class is replaced one day, only this class goes. That's the adapter pattern."
+    k: ["!Wraps the old object", "Translates calls and data", "Oddities stay in one place"]
+    h: ["Who has to know the old names?"]
+    fu: ["Where do you handle its strange errors?"]
+    m: "Copy the old code and change the names."
+
+  tq_polymorphism_java_method_overloaded_print:
+    c: [polymorphism]
+    d: core
+    t: debugging
+    q: "A Java method is overloaded: print(Object) and print(String). print(null) calls the second. Why, and what if there's a third with Integer?"
+    a: "The compiler takes the most specific that fits, and String is more specific than Object. With Integer as well, neither String nor Integer is more specific than the other, so it refuses: the call is ambiguous. You then need a cast. It's a reason to give methods with different meaning different names and not to overload freely."
+    k: ["!The most specific type wins", "Two equally specific ones are an error", "Prefers different names"]
+    h: ["Which of the two fits null better?"]
+    fu: ["What would print(5) call with these three?"]
+    m: "null always calls the first method."
+
+  tq_polymorphism_junior_removing_long_switch:
+    c: [polymorphism]
+    d: core
+    t: practical
+    q: "How do you explain to a junior why removing a long switch is worth it, and when it isn't?"
+    a: "I show the last change: a new type, and we had to touch five files and forgot one. Then I do one place together with them: each type gets its own class with the method. If there's a single switch with three cases that never change, I say: leave it, it's easy to read. The aim is fewer places to forget, not no switch."
+    k: ["!Shows a real change with several places", "Does one example together", "A single stable switch can stay"]
+    h: ["In how many files is the type asked for?"]
+    fu: ["How would you find all the switches over one type?"]
+    m: "Switch is forbidden in clean code."
+
+  tq_polymorphism_test_code_works_interface:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "How would you test code that works with an interface and five implementations?"
+    a: "One set of tests for the interface's promises, which I run against all five: what you store you get back, a missing key gives nothing, an empty name is refused. Then a few of its own for each. The users of the interface are tested with a simple fake. If one fails the common tests, it isn't a true replacement, and that's a design question."
+    k: ["!Common tests for all implementations", "Special ones for each", "Users are tested with a fake"]
+    h: ["What do all five promise?"]
+    fu: ["What if one is allowed to be slower or less exact?"]
+    m: "Test one, since the others are the same."
+
+  tq_polymorphism_single_double_dispatch_collision:
+    c: [polymorphism]
+    d: hard
+    t: conceptual
+    q: "Single and double dispatch: why does a collision between two shapes not fit a normal method call?"
+    a: "A normal call chooses by one object, the one before the dot. For circle against square, the right calculation depends on both. In a.collide(b), a's type is known at run time, but b is only a Shape. The visitor trick calls back: b.collideWithCircle(this), so both are known. Often a table with pairs of types is easier to read."
+    k: ["!Normal calls choose by one object", "Here both types matter", "Second call back or a table of pairs"]
+    h: ["Which type isn't known inside collide?"]
+    fu: ["Which languages choose by all arguments themselves?"]
+    m: "Call the method twice to be safe."

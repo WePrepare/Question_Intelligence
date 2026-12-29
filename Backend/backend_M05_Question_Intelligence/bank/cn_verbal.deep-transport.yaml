@@ -1,0 +1,680 @@
+# =============================================================================
+#  DEEP BANK: Computer networks, transport (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: cn_verbal
+provenance: generated
+items:
+  tq_https_and_tls_difference_between_symmetric_asymmetric:
+    c: [https_and_tls]
+    d: easy
+    t: conceptual
+    q: "What's the difference between symmetric and asymmetric encryption, and which one does TLS use?"
+    a: "Symmetric: the same key locks and opens; quick, but how do both get it? Asymmetric: a public and a private key; what one signs or locks, the other checks or opens; slow. TLS uses both: the asymmetric part at the start to prove who the server is and to agree on a common key, and then the quick symmetric one, such as AES, for all the data."
+    k: ["!Symmetric: one key, fast", "Asymmetric: key pair, slow", "TLS starts with one and goes on with the other"]
+    h: ["How do two strangers get a common secret?"]
+    fu: ["Why not use the asymmetric one for everything?"]
+    m: "HTTPS uses only the public key."
+
+  tq_https_and_tls_happens_tls_handshake:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What happens in a TLS 1.3 handshake?"
+    a: "The client sends which methods it knows and its half of a key exchange. The server answers with its half, the certificate, and a signature that proves it has the private key; from here on, everything's encrypted. The client checks the certificate and is done. That's one round trip, TLS 1.2 needed two. Both work out the same key from the two halves, though it was never sent."
+    k: ["!Client's half, server's half plus certificate", "Proof with a signature", "One round trip"]
+    h: ["What does the signature prove?"]
+    fu: ["What does an eavesdropper see of the key?"]
+    m: "The server sends the key to the client."
+
+  tq_https_and_tls_certificate_who_signs:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What's in a certificate, and who signs it?"
+    a: "The names it's valid for, the server's public key, the period, and the signature of an authority. Your browser has a list of about 100 authorities it trusts. They usually sign an intermediate one, which signs yours, so it's a chain. Before signing, the authority checks that you control the domain, for example by a file or DNS entry. It says nothing about whether the owner is honest."
+    k: ["!Names, public key, period, signature", "Chain to a trusted authority", "Proves control of the domain, not honesty"]
+    h: ["What does the browser compare with the address bar?"]
+    fu: ["What if an authority signs a wrong one?"]
+    m: "The server's private key."
+
+  tq_https_and_tls_site_works_browser_but:
+    c: [https_and_tls]
+    d: core
+    t: debugging
+    q: "Your site works in the browser, but a program on a server says \"unable to get local issuer certificate\". Why?"
+    a: "The server sends only its own certificate and not the intermediate one. Browsers often have that one stored or fetch it, programs don't. Fix: install the full chain on the server; with Let's Encrypt it's fullchain.pem and not cert.pem. \"openssl s_client -connect host:443 -showcerts\" shows what's sent. Never switch off the check in the program \"to make it work\"."
+    k: ["!Intermediate certificate is missing", "Browsers fill the gap, programs don't", "Install the full chain, keep the check on"]
+    h: ["Which certificates does the server send?"]
+    fu: ["What's the risk of verify=False?"]
+    m: "The browser is more modern than the program."
+
+  tq_https_and_tls_make_sure_certificate_never:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "How do you make sure that a certificate never runs out unnoticed again?"
+    a: "Let it renew by itself, with Let's Encrypt and certbot or the cloud's own service, a third before the end. Then check from outside, not trusting the renewal: a daily test that connects and warns at 20 days and again at 7. The web server must load the new one, which is often forgotten. A list of all domains with owners helps for the odd ones, such as mail and VPN."
+    k: ["!Automatic renewal", "Independent check from outside with a warning", "Server must reload it"]
+    h: ["What could go wrong though the renewal worked?"]
+    fu: ["Who gets the warning if the person has left?"]
+    m: "A note in the calendar for next year."
+
+  tq_https_and_tls_forward_secrecy_mean:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What does \"forward secrecy\" mean?"
+    a: "For each connection, both make up a new key pair that's thrown away afterwards. So if someone records the traffic today and steals the server's private key in two years, they still can't read it. In the older way, the session's key was sent encrypted with the server's key, and then everything recorded would be open. TLS 1.3 allows only the way with throw-away keys."
+    k: ["!Fresh keys for each connection", "A stolen key doesn't open old traffic", "Always so in TLS 1.3"]
+    h: ["What could someone do who recorded everything?"]
+    fu: ["What can a thief of the private key still do?"]
+    m: "Messages can't be forwarded."
+
+  tq_https_and_tls_somebody_same_caf_read:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "Can somebody in the same café Wi-Fi read what you do on your bank's page?"
+    a: "Not the content: it's encrypted between your browser and the bank. They see that you're talking to the bank's address, usually its name too, and how much. They could try a false page, but its certificate wouldn't fit, and the browser warns. The danger is clicking the warning away, or typing \"bank.com\" without https. HSTS makes the browser use https only."
+    k: ["!Content is protected", "Address and name are visible", "Never ignore the warning, HSTS helps"]
+    h: ["What does the café's router see?"]
+    fu: ["What does a VPN add here?"]
+    m: "Yes, public Wi-Fi is always open."
+
+  tq_https_and_tls_mutual_tls:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What's mutual TLS, and where would you use it?"
+    a: "Normally only the server shows a certificate. With mutual TLS the client does too, so both know who the other is, without passwords. Useful between services inside a company, for machines and for banks' interfaces. The effort lies in giving out, renewing and withdrawing certificates for each client, which is why service meshes do it automatically. For people in a browser it's too awkward."
+    k: ["!Client shows a certificate as well", "Between services and machines", "Managing certificates is the work"]
+    h: ["How does the server know who the client is otherwise?"]
+    fu: ["What do you do when a client's key is stolen?"]
+    m: "Encrypting twice."
+
+  tq_https_and_tls_https_makes_everything_slower:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "HTTPS makes everything slower, says a colleague. Is that right?"
+    a: "Hardly today. The handshake costs one round trip, and returning visitors can resume without it. The encryption itself runs in the processor's hardware at gigabytes a second. And browsers offer HTTP/2 and HTTP/3 only with HTTPS, so pages are often faster. What costs is distance: with 150 milliseconds to the server you feel each round trip, and a content network nearby helps with that."
+    k: ["!One round trip, encryption in hardware", "HTTP/2 and 3 need it", "Distance matters more"]
+    h: ["How long does a round trip take from India to the USA?"]
+    fu: ["What's session resumption?"]
+    m: "Yes, it doubles the time."
+
+  tq_https_and_tls_page_https_but_browser:
+    c: [https_and_tls]
+    d: core
+    t: debugging
+    q: "Your page is https, but the browser says \"not completely secure\" and some pictures are missing. What's the cause?"
+    a: "Mixed content: the page loads something by http, such as an old picture or script. Scripts are blocked, as someone on the way could change them; pictures are switched to https or shown with a warning. Search the page and the database for \"http://\", and set the header upgrade-insecure-requests for the time in between. If a foreign server has no https, copy the file to your own."
+    k: ["!Parts loaded over http", "Scripts are blocked", "Finds and replaces the addresses"]
+    h: ["What could someone do with a script sent by http?"]
+    fu: ["Where might old addresses be stored?"]
+    m: "The certificate is too old."
+
+  tq_https_and_tls_test_server_needs_https:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "A test server needs https, but nobody outside can reach it. How do you get a certificate?"
+    a: "Let's Encrypt with proof by DNS: you put a TXT entry in the public zone, and the server itself needn't be reachable. Or your own small authority whose root you install on the company's machines; mkcert does it for one laptop. Self-signed with a clicked-away warning teaches everybody the wrong habit. The name must belong to you, so use a subdomain of your real domain."
+    k: ["!Proof by a DNS entry", "Own authority for internal machines", "No habit of ignoring warnings"]
+    h: ["How does the authority check that you own the name?"]
+    fu: ["Who must trust your own root?"]
+    m: "Use http, since it's only a test."
+
+  tq_https_and_tls_sni_gap_privacy:
+    c: [https_and_tls]
+    d: hard
+    t: conceptual
+    q: "What's SNI, and why is it a gap in privacy?"
+    a: "Many sites share one address, so the client says in its first message which name it wants, or the server wouldn't know which certificate to show. That message isn't encrypted yet, so the provider can see the name, and some countries block by it. Encrypted Client Hello closes the gap: it encrypts the name with a key found in DNS, and it only makes sense if DNS is encrypted too."
+    k: ["!Name sent at the start for the right certificate", "Sent in the clear", "Encrypted Client Hello as the answer"]
+    h: ["How does the server choose between 100 certificates?"]
+    fu: ["What does the provider still see after that?"]
+    m: "A secret number of the server."
+
+  tq_https_and_tls_should_tls_end_load:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "Where should TLS end: at the load balancer or at each server?"
+    a: "At the balancer: certificates in one place, and it can read paths and headers. Behind it, the traffic runs open through your network. If that's not acceptable, for example with health data, the balancer opens a new TLS connection to the servers, or it passes everything through unread, and then it can only decide by name. I'd usually do the second: end it there and encrypt again."
+    k: ["!At the balancer: simple and able to route", "Open traffic behind it", "Encrypt again for sensitive data"]
+    h: ["Who could listen between the balancer and the server?"]
+    fu: ["What does the balancer lose if it passes everything through?"]
+    m: "At the database."
+
+  tq_https_and_tls_hash_signature_downloading_program:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What does \"hash\" and \"signature\" have to do with downloading a program safely?"
+    a: "The hash is a short fingerprint: if one bit changes, it's completely different. It shows damage, but if the attacker changes the file, they also change the hash on the same page. A signature is made with the maker's private key, and you check with the public one, so it can't be forged. Package managers do that by themselves. The question left is how you got the right public key."
+    k: ["!Hash shows changes", "Signature proves who made it", "Public key must come from a safe source"]
+    h: ["What can an attacker do who controls the page?"]
+    fu: ["How does your phone check an app?"]
+    m: "Both encrypt the file."
+
+  tq_tcp_reliability_tcp_packet_gets_lost:
+    c: [tcp_reliability]
+    d: easy
+    t: conceptual
+    q: "What does TCP do when a packet gets lost?"
+    a: "The receiver confirms what it's got without a gap. If the confirmation doesn't come in time, or the same one comes three times, the sender sends the missing part again. The receiver keeps later packets in the meantime and hands everything over in order. The program notices nothing except a short delay. After many failed tries, minutes later, it gives up with an error."
+    k: ["!Confirmations up to the gap", "Repeats after a timer or three equal ones", "Order is kept for the program"]
+    h: ["How does the sender know that something's missing?"]
+    fu: ["What does the program see of it?"]
+    m: "It asks the user to try again."
+
+  tq_tcp_reliability_tcp_number_bytes_not:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "Why does TCP number bytes and not packets?"
+    a: "Packets may be cut differently when they're repeated: two small ones can go together in one. With byte numbers it's always clear which part of the stream it is. The confirmation says \"I have everything up to byte 5,000, send from there\". Doubled parts are recognised and thrown away. The number starts at a random value, so that strangers can't guess it."
+    k: ["!Repeats can be cut differently", "Confirmation names the next expected byte", "Random start against guessing"]
+    h: ["What does \"ACK 5001\" mean?"]
+    fu: ["What happens when the 32-bit number runs over?"]
+    m: "Bytes are smaller, so it's more exact."
+
+  tq_tcp_reliability_tcp_know_long_wait:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "How does TCP know how long to wait before sending again?"
+    a: "It measures how long confirmations take and keeps a smoothed mean and the variation. The wait is the mean plus four times the variation, with a lower limit of 200 milliseconds on Linux. So it's short on a good line and longer on a shaky one. After each failure it doubles. Repeated packets aren't used for measuring, since you can't tell which one was confirmed."
+    k: ["!Measures round trips", "Mean plus four times the variation", "Doubles after each failure"]
+    h: ["What happens if it waits too short, and what if too long?"]
+    fu: ["Why not measure with repeated packets?"]
+    m: "Always one second."
+
+  tq_tcp_reliability_fast_retransmit_tcp_wait:
+    c: [tcp_reliability]
+    d: core
+    t: scenario
+    q: "What's a fast retransmit, and why does TCP wait for three duplicate confirmations?"
+    a: "If packet 5 is lost and 6, 7, 8 arrive, the receiver says \"still waiting for 5\" each time. After three such repeats, the sender sends 5 at once and doesn't wait for the timer. Why not after the first? Because packets can overtake each other on the way, and then nothing's lost. Three is a compromise. At the end of a transfer nothing follows, so there the timer is needed."
+    k: ["!Repeats of the same confirmation signal a gap", "Three, since packets may overtake", "Doesn't work at the end of a transfer"]
+    h: ["What does the receiver say when 6 arrives without 5?"]
+    fu: ["What do modern systems do about losses at the end?"]
+    m: "Three because of the three-way handshake."
+
+  tq_tcp_reliability_flow_control_tcp_different:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "What's flow control in TCP, and how is it different from congestion control?"
+    a: "Flow control protects the receiver: with each confirmation it says how much room is left in its buffer, and the sender never sends more. If it says zero, the sender stops and asks now and then. Congestion control protects the network in between, about which nobody tells you; the sender guesses from losses and delays. The smaller of the two limits counts."
+    k: ["!Flow: receiver's free buffer", "Congestion: capacity of the network", "Smaller limit counts"]
+    h: ["Who tells the sender about free room?"]
+    fu: ["What does a window of zero say about the program?"]
+    m: "Two words for speed limits."
+
+  tq_tcp_reliability_transfer_line_gigabit_milliseconds:
+    c: [tcp_reliability]
+    d: core
+    t: debugging
+    q: "A transfer over a line with 1 gigabit and 200 milliseconds round trip reaches only 2.6 megabits a second. What's the cause?"
+    a: "A window of 64 kilobytes: that much may be under way without confirmation, so 64 kilobytes for each 200 milliseconds, 2.6 megabits. To fill the line, 25 megabytes must be under way. Window scaling allows this; it's agreed in the handshake, but an old firewall may remove the option, or the system's buffers are too small. Several connections at the same time help as a makeshift."
+    k: ["!Window divided by round trip limits the speed", "25 megabytes needed", "Scaling or buffer limits"]
+    h: ["How much data is under way at most?"]
+    fu: ["How do you see the window in a capture?"]
+    m: "The line is overloaded."
+
+  tq_tcp_reliability_tcp_connection_closed_wait:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "How is a TCP connection closed, and what's TIME_WAIT for?"
+    a: "Each side says separately \"I've nothing more to send\" with FIN, and the other confirms. So one side can be finished and still receive. Whoever closes first stays in TIME_WAIT for a minute or so: a last confirmation may have been lost, and late packets mustn't get into a new connection with the same ports. Thousands of them on a busy client can use up the ports; reuse connections instead."
+    k: ["!FIN and confirmation in each direction", "TIME_WAIT catches latecomers", "Many of them can use up ports"]
+    h: ["Why does each direction close by itself?"]
+    fu: ["Which side has TIME_WAIT, client or server?"]
+    m: "One side switches off, that's all."
+
+  tq_tcp_reliability_other_computer_loses_power:
+    c: [tcp_reliability]
+    d: core
+    t: scenario
+    q: "The other computer loses power in the middle of a connection. When does your program notice?"
+    a: "If you're sending: after repeats without an answer, up to 15 minutes on Linux. If you're only waiting for data: never, as silence is allowed. TCP's keepalive asks after two hours by default. So a program needs its own signs of life, for example every 30 seconds, and a limit for reading. When the other comes back, it answers old packets with RST, and then you know at once."
+    k: ["!Sending: after many repeats", "Only reading: never without a sign of life", "Own heartbeat and limits"]
+    h: ["How does silence differ from a dead line?"]
+    fu: ["Where can you set the time for repeats?"]
+    m: "At once, since the connection is broken."
+
+  tq_tcp_reliability_rst_packet_mean_see:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "What does an RST packet mean, and when do you see one?"
+    a: "\"This connection doesn't exist for me, stop.\" You get it when knocking on a port where nobody's listening: \"connection refused\". Or if the program ended without reading everything, or a firewall or balancer has thrown the connection away after long quiet: \"connection reset by peer\". No answer at all is different: then a firewall drops silently, or the machine is off."
+    k: ["!Abrupt end, or nobody listening", "Seen as refused or reset", "Silence points to a dropping firewall"]
+    h: ["What do you learn from \"refused\" as opposed to a timeout?"]
+    fu: ["Who could send an RST besides the server?"]
+    m: "Restart of the computer."
+
+  tq_tcp_reliability_send_returned_without_error:
+    c: [tcp_reliability]
+    d: core
+    t: scenario
+    q: "Does \"send() returned without an error\" mean that the other side has received the data?"
+    a: "No. It only means that your system has put it into its buffer. It may still be there when the line breaks. Even a TCP confirmation only says that the other system has it, not that the program has read or stored it. If you need certainty, the other program must answer \"stored\" itself, and you must be able to repeat with the same number."
+    k: ["!Only in the local buffer", "TCP confirmation isn't the program's", "Own answer from the other program"]
+    h: ["Where are the data after send?"]
+    fu: ["What do you do if the answer doesn't come?"]
+    m: "Yes, TCP guarantees it."
+
+  tq_tcp_reliability_selective_acknowledgements_tcp:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "What are selective acknowledgements in TCP?"
+    a: "Without them the receiver can only say \"everything up to 5,000\". If two packets out of a hundred are missing, the sender learns of them one after another or sends too much again. With SACK it says \"up to 5,000, and also 6,000 to 90,000\". So the sender fills only the gaps, in one go. On lines with some loss it's clearly faster. Both sides agree on it in the handshake."
+    k: ["!Reports pieces after the gap as well", "Sender repeats only what's missing", "Agreed in the handshake"]
+    h: ["What does the sender know without SACK?"]
+    fu: ["Where can you see it in a capture?"]
+    m: "The receiver selects which data it wants."
+
+  tq_tcp_reliability_small_messages_tcp_take:
+    c: [tcp_reliability]
+    d: hard
+    t: debugging
+    q: "Small messages over TCP take 40 milliseconds longer than expected. Which two mechanisms get in each other's way?"
+    a: "Nagle's algorithm holds back a small piece while an earlier one isn't confirmed, to avoid many tiny packets. The receiver delays its confirmation by up to 40 milliseconds, hoping to send it along with an answer. Each waits for the other. Send a message in one call and not header and body apart, or set TCP_NODELAY. Most libraries for HTTP do this already."
+    k: ["!Nagle waits for a confirmation", "Receiver delays the confirmation", "One call or TCP_NODELAY"]
+    h: ["Who's waiting for whom?"]
+    fu: ["What does it cost to switch Nagle off?"]
+    m: "The line is too slow for small messages."
+
+  tq_congestion_control_everybody_just_send_fast:
+    c: [congestion_control]
+    d: easy
+    t: conceptual
+    q: "Why can't everybody just send as fast as possible?"
+    a: "A router has a limited line. If more comes in than fits, its buffer fills, and then it throws packets away. The senders repeat them, which makes it worse: lots of traffic and hardly any use, as happened in 1986. So each sender feels its way: a bit more as long as all's well, clearly less as soon as something's lost. It's like a motorway with a speed that adapts."
+    k: ["!Router's buffer overflows and drops", "Repeats make it worse", "Senders adapt to losses"]
+    h: ["What does the router do when the buffer is full?"]
+    fu: ["Who forces a program to be fair?"]
+    m: "There's enough room in the internet for all."
+
+  tq_congestion_control_congestion_window_grow_slow:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "What's the congestion window, and how does it grow in slow start and afterwards?"
+    a: "How many bytes the sender may have under way because of the network. It starts at about ten packets and doubles each round trip: 10, 20, 40, 80. That's quick in spite of the name. From a threshold on, it grows by one packet for each round trip. At a loss it's cut, to half in the classic way. So small files are often sent before the window has ever become large."
+    k: ["!Limit for data under way", "Doubles, then grows by one", "Cut after a loss"]
+    h: ["How many round trips for 100 packets?"]
+    fu: ["Why is it called slow start?"]
+    m: "Window size is fixed when connecting."
+
+  tq_congestion_control_cubic_bbr_differ:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "How do CUBIC and BBR differ?"
+    a: "CUBIC, the default on Linux, goes by losses: it grows quickly up to the last limit, carefully around it, then further. On lines with random loss, such as Wi-Fi, it backs off for no reason, and it fills the routers' buffers. BBR measures the highest rate and the shortest round trip and sends at that rate. It's better on long and lossy lines, but can push CUBIC aside in some cases."
+    k: ["!CUBIC: reacts to loss", "BBR: measures rate and delay", "Differences on lossy lines and in fairness"]
+    h: ["What does CUBIC think when a packet is lost in Wi-Fi?"]
+    fu: ["How would you test which is better for your users?"]
+    m: "BBR is newer, so it's always better."
+
+  tq_congestion_control_somebody_home_uploads_video:
+    c: [congestion_control]
+    d: core
+    t: scenario
+    q: "While somebody at home uploads a video, all games and calls lag. Why, though the line isn't \"full\" for downloads?"
+    a: "The upload fills a large buffer in the router: the packets of the game stand in line behind megabytes of video, half a second long. It's called bufferbloat. The cure is a router that keeps its queue short and lets small flows go first, such as fq_codel or CAKE, with the rate set a little below the line's. Test: ping while uploading. More speed alone helps less than you'd think."
+    k: ["!Large buffer makes a long queue", "Smart queue management", "Ping under load as a test"]
+    h: ["What does the ping show during the upload?"]
+    fu: ["Why did makers build in such large buffers?"]
+    m: "The game's server is overloaded."
+
+  tq_congestion_control_page_kilobytes_needs_three:
+    c: [congestion_control]
+    d: core
+    t: scenario
+    q: "A page of 60 kilobytes needs three round trips after connecting. How could it be shown sooner?"
+    a: "The first window holds about ten packets of 1,460 bytes, so 14 kilobytes. Then 28, then the rest. If the most important part, HTML and the styles for the visible area, fits into the first 14, the user sees something after one. Compress the text. Then the distance: a server nearby makes each round trip shorter. Reusing a connection keeps its larger window."
+    k: ["!About 14 kilobytes in the first round", "Most important part first, compressed", "Shorter way or an open connection"]
+    h: ["How much fits in the first round trip?"]
+    fu: ["What does the browser need to draw the top part?"]
+    m: "A line with more megabits."
+
+  tq_congestion_control_fair_mean_several_connections:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "What does \"fair\" mean when several connections share a line, and how can a program get around it?"
+    a: "Connections with the same round trip end up with about equal shares. Those with a longer way get less, since they grow more slowly. A program that opens eight connections gets eight shares; download managers and browsers do that. Programs on UDP without any brake take all they can. So fairness counts for each connection and not for each person."
+    k: ["!Equal shares for each connection", "Longer round trips get less", "Several connections take more"]
+    h: ["What does a user with eight connections get beside one with one?"]
+    fu: ["Who could enforce fairness for each customer?"]
+    m: "Each user gets the same speed automatically."
+
+  tq_congestion_control_ecn_explicit_congestion_notification:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "What's ECN, explicit congestion notification?"
+    a: "A router whose queue grows can mark packets and doesn't have to throw them away. The receiver tells the sender, who slows down as if there'd been a loss, but nothing needs repeating. So it reacts earlier and without gaps. All must take part: router, both ends. In data centres it's common, on the open internet more and more. For calls and games it means less stuttering."
+    k: ["!Marks in place of dropping", "Sender slows down without a loss", "All sides must support it"]
+    h: ["What does the sender learn from a lost packet?"]
+    fu: ["Why is it easier to introduce in a data centre?"]
+    m: "An encryption for busy lines."
+
+  tq_congestion_control_between_data_centres_copy:
+    c: [congestion_control]
+    d: core
+    t: debugging
+    q: "Between two data centres a copy runs at 50 megabits, though the line has 10 gigabits. There's 0.1 percent loss. What do you do?"
+    a: "With loss, classic TCP reaches roughly packet size divided by round trip times the root of the loss; at 80 milliseconds and 0.1 percent that's only about 5 megabits per connection. So first find the loss: a bad cable or port. Then several connections in parallel, or BBR, which doesn't back off for each loss. And check that buffers are large enough for 100 megabytes under way."
+    k: ["!Loss limits classic TCP strongly", "Find its cause", "Parallel connections or BBR, larger buffers"]
+    h: ["What does 0.1 percent loss do at a long round trip?"]
+    fu: ["How do you find out on which section the loss occurs?"]
+    m: "Order a line with 100 gigabits."
+
+  tq_congestion_control_program_sends_video_udp:
+    c: [congestion_control]
+    d: core
+    t: scenario
+    q: "Your program sends video over UDP. What must it do so that it doesn't harm others and still looks good?"
+    a: "Measure: the receiver reports loss and delay a few times a second. If they grow, the sender lowers the picture's quality, not only the speed of sending; if all is well, it goes up slowly. That's how WebRTC does it. Sending evenly rather than in bursts, too. Without this, the video fills the line, and its own packets are among those lost. Take a ready library."
+    k: ["!Feedback about loss and delay", "Lowers quality in time", "Even sending, ready library"]
+    h: ["What can you change to need less room?"]
+    fu: ["How quickly do you go up again?"]
+    m: "UDP may send without limits."
+
+  tq_congestion_control_drive_work_traffic_jam:
+    c: [congestion_control]
+    d: easy
+    t: scenario
+    q: "You drive to work and there's a traffic jam. Compare your behaviour with TCP's."
+    a: "If all's clear, I go a bit earlier or faster each day. If I get stuck, I leave clearly more distance next time: that's cutting the window. Nobody tells me how full the road is; I notice by delays. If everyone does it, it flows for all. The difference: TCP throws away cars that don't fit and sends copies. And someone who doesn't care, UDP without a brake, spoils it for the others."
+    k: ["!Feels its way up, backs off clearly", "No one reports the free space", "Works if most take part"]
+    h: ["How do you know that the road is full?"]
+    fu: ["What would explicit signs beside the road be?"]
+    m: "In a jam, TCP looks for another way."
+
+  tq_congestion_control_tcp_behave_after_pause:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "How does TCP behave after a pause, for example a connection that's been idle for a minute?"
+    a: "What it learnt about the network is out of date, so Linux starts again with a small window after an idle time. For a connection that's used in bursts, such as a page every minute, each burst is slow at first. You can switch that off on the server if the line is your own. HTTP/2 connections and database pools across long distances are affected."
+    k: ["!Starts small again after a pause", "Bursts are slow at the beginning", "Can be switched off"]
+    h: ["Why shouldn't it go on at the old speed?"]
+    fu: ["Which setting on Linux controls this?"]
+    m: "It remembers the speed for ever."
+
+  tq_sockets_socket_program_see:
+    c: [sockets]
+    d: easy
+    t: conceptual
+    q: "What's a socket? What does your program see of it?"
+    a: "An end point for talking over the network, which the program uses nearly like a file: write bytes in, read bytes out, close. Everything about packets, repeats and order happens in the system. A connected one belongs to a pair of address and port on both sides. There are also sockets for UDP, where you send single messages, and for programs on the same machine."
+    k: ["!End point, used like a file", "The system deals with packets", "Kinds for TCP, UDP and local"]
+    h: ["What do you read from it?"]
+    fu: ["What's the difference between a port and a socket?"]
+    m: "The place where the network cable goes in."
+
+  tq_sockets_difference_between_listening_socket:
+    c: [sockets]
+    d: core
+    t: conceptual
+    q: "What's the difference between the listening socket and the one you get from accept?"
+    a: "The listening one is like a reception desk: it only waits on port 443 and never carries data. For each client, accept returns a new one that's used for this talk. All have the same local port; the system sorts by the client's address and port. So a server can have one listening and 10,000 connected ones. Closing the listening one doesn't end the others."
+    k: ["!Listening one only takes new clients", "accept gives one per client", "Same port, told apart by the client"]
+    h: ["Which one do you read from?"]
+    fu: ["How does the system know where a packet belongs?"]
+    m: "accept changes the first one into a connected one."
+
+  tq_sockets_backlog_listen_mean_happens:
+    c: [sockets]
+    d: core
+    t: conceptual
+    q: "What does the backlog in listen() mean, and what happens if it's full?"
+    a: "The queue of connections that are ready but that the program hasn't fetched with accept. If the program is too slow and it fills up, Linux ignores new ones; the client tries again after a second, then two. Users see odd delays of exactly one or three seconds. ss -lnt shows the length. A longer queue helps with short peaks, not with a program that's too slow all the time."
+    k: ["!Queue of finished but not fetched connections", "Full: new ones are dropped, clients retry", "Only helps with peaks"]
+    h: ["Who puts connections into this queue?"]
+    fu: ["What's the system's own upper limit called on Linux?"]
+    m: "The number of clients that may be connected."
+
+  tq_sockets_server_won_start_again:
+    c: [sockets]
+    d: core
+    t: debugging
+    q: "Your server won't start again right after stopping: \"address already in use\". Why, and what's right?"
+    a: "Old connections are still in TIME_WAIT, and by default the system won't give out the port. Set SO_REUSEADDR before bind; servers do that as a rule. If it remains, the old process is still running or a second one is: ss -lptn shows who has the port. Waiting a minute works as well but not in a deployment. On Windows the option means something else and is riskier."
+    k: ["!TIME_WAIT of old connections", "SO_REUSEADDR before bind", "Or a process still holds the port"]
+    h: ["Who holds the port at the moment?"]
+    fu: ["What's SO_REUSEPORT for?"]
+    m: "The network card must be restarted."
+
+  tq_sockets_write_chat_server_people:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "You write a chat server for 5,000 people. One thread for each or an event loop?"
+    a: "5,000 threads work, but each needs memory for its stack, and most just wait. With an event loop, one thread asks the system \"who has something?\" and deals with those: Node.js, Python's asyncio, Netty. Go and Java's virtual threads look like one per client but do the same underneath, which is easiest to write. In all cases: no slow calculation in the loop, and one slow reader mustn't hold up the rest."
+    k: ["!Threads mostly wait and cost memory", "Event loop or light threads", "Slow work and slow readers kept apart"]
+    h: ["What are 4,990 of them doing at any moment?"]
+    fu: ["What do you do with a client that doesn't read?"]
+    m: "One process for each, it's safest."
+
+  tq_sockets_mean_recv_returns_bytes:
+    c: [sockets]
+    d: core
+    t: conceptual
+    q: "What does it mean when recv() returns 0 bytes?"
+    a: "The other side has closed its sending direction in an orderly way: nothing more will come. It's not \"nothing there at the moment\"; a blocking socket would wait then, and a non-blocking one reports EAGAIN. Programs that treat 0 as \"try again\" run in a loop at 100 percent. You may still send if only the other direction is finished, otherwise close it."
+    k: ["!Orderly end of the other side", "Not the same as \"no data yet\"", "Mistake leads to an endless loop"]
+    h: ["What does the call do if there's simply nothing yet?"]
+    fu: ["Can you still send afterwards?"]
+    m: "An empty message has arrived."
+
+  tq_sockets_limits_set_client_talks:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "Which time limits do you set for a client that talks to a server?"
+    a: "One for connecting, short, two seconds or so, as an existing server answers quickly. One for reading between two pieces, by how long the work normally takes. And one for the whole, since a server that sends a byte every second never triggers the second. Many libraries have none by default. When it runs out, close the connection; a late answer mustn't be taken for the next question's."
+    k: ["!For connecting, for reading, for the whole", "Defaults are often endless", "Close the connection afterwards"]
+    h: ["How long does connecting take normally?"]
+    fu: ["What happens if you use the connection again after a timeout?"]
+    m: "One limit of 60 seconds is enough for all."
+
+  tq_sockets_programs_keep_pool_open:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "Why do programs keep a pool of open connections, and what can go wrong with it?"
+    a: "Opening costs one to three round trips and work on the server. A pool lends out open ones. What can go wrong: a connection has been closed by the other side or a firewall after quiet, and the first request on it fails; so check, keep them alive, or limit their age. If one isn't returned after an error, the pool runs dry and everybody waits. Measure how long they wait for one."
+    k: ["!Saves the cost of opening", "Dead connections in the pool", "Leaks and waiting for a free one"]
+    h: ["What does opening cost over 100 milliseconds of distance?"]
+    fu: ["How large should the pool be?"]
+    m: "A pool makes the network faster."
+
+  tq_sockets_client_language_sends_number:
+    c: [sockets]
+    d: core
+    t: debugging
+    q: "A client in one language sends the number 1, and the server in another reads 16,777,216. What happened?"
+    a: "The order of the bytes. 1 as four bytes is 00 00 00 01 in network order; read the other way round, it's 01 00 00 00, that's 2 to the 24. Intel processors store the small end first, networks send the large end first. Convert with htonl and ntohl, or use a format such as JSON or Protocol Buffers that settles it. Fixed sizes for numbers are part of it, too."
+    k: ["!Byte order differs", "Network order is large end first", "Convert or use a defined format"]
+    h: ["How do the four bytes look for 1?"]
+    fu: ["Which other values look the same in both orders?"]
+    m: "The number was damaged on the way."
+
+  tq_sockets_websocket_start:
+    c: [sockets]
+    d: core
+    t: conceptual
+    q: "What's a WebSocket, and how does it start?"
+    a: "It starts as a normal HTTP request with \"Upgrade: websocket\". If the server says 101, the same TCP connection is from then on open in both directions, and both may send messages at any time, with borders between messages. Good for chat and live values. Proxies must allow it and don't like long quiet, so send a ping now and then. After a break, the client has to connect again and fetch what it missed."
+    k: ["!Begins as HTTP, then switches", "Both directions, with message borders", "Ping, reconnecting, catching up"]
+    h: ["Who can begin to send after the switch?"]
+    fu: ["How do you spread 100,000 of them over several servers?"]
+    m: "A socket that works only in the browser without a server."
+
+  tq_sockets_server_updated_without_cutting:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "A server is to be updated without cutting off connected users. How do you do that?"
+    a: "Stop accepting new ones, for example by taking it out of the balancer, and let those that are there finish: that's draining, with an upper limit such as 30 seconds. Long ones, such as WebSockets, get a message \"please connect again\", spread over a minute so that not all come at once. The new version already runs beside it. The program must react to SIGTERM for this."
+    k: ["!No new ones, let old ones finish", "Limit, and spread reconnecting", "New version runs in parallel"]
+    h: ["What happens to a request that's half done at SIGTERM?"]
+    fu: ["What if a download takes an hour?"]
+    m: "Restart at night."
+
+  tq_sockets_server_connections_database_proxy:
+    c: [sockets]
+    d: hard
+    t: debugging
+    q: "A server has 28,000 connections to one database proxy, and new ones fail with \"cannot assign requested address\". Why?"
+    a: "A connection is known by both addresses and both ports. Own address, target address and target port are fixed, so only the own port varies, and Linux uses about 28,000 of them by default. TIME_WAIT ones count too. Use a pool instead of opening one each time, widen the range, or add a second address on one of the sides. The server's incoming connections aren't affected."
+    k: ["!Only the own port differs", "About 28,000 by default", "Pool, wider range or more addresses"]
+    h: ["Which of the four values can vary here?"]
+    fu: ["Why does a web server with 100,000 clients not have this problem?"]
+    m: "The proxy allows only 28,000."
+
+  tq_routing_router_switch_doesn:
+    c: [routing]
+    d: easy
+    t: conceptual
+    q: "What does a router do that a switch doesn't?"
+    a: "It connects different networks. A switch passes frames on within one network by hardware address. A router looks at the IP target, chooses the next hop from its table, puts the packet into a new frame and lowers a counter, TTL. The box at home is several in one: router, switch, Wi-Fi, address translation, DHCP and firewall. Without a router, you only reach your own network."
+    k: ["!Connects networks by IP address", "New frame and lower TTL", "Home box combines several devices"]
+    h: ["When does your computer send a packet to the router?"]
+    fu: ["What does the TTL protect against?"]
+    m: "A router is a switch with an antenna."
+
+  tq_routing_longest_prefix_match_mean:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "What does \"longest prefix match\" mean?"
+    a: "Several lines in the table may fit a target; the most exact one wins. For 10.1.2.3, 10.0.0.0/8 and 10.1.2.0/24 both fit, and /24 counts. The default route 0.0.0.0/0 fits everything and is therefore the last resort. So you can say \"everything to the provider, but this one office through the VPN\". It's done in hardware for each packet."
+    k: ["!Most exact route wins", "Default route as the last resort", "Allows exceptions"]
+    h: ["Which of the two lines says more about the target?"]
+    fu: ["How would you send a single address another way?"]
+    m: "The first line that fits."
+
+  tq_routing_traceroute_show_work:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "What does traceroute show, and how does it work?"
+    a: "It lists the routers on the way. It sends packets with TTL 1, 2, 3 and so on; each router lowers it, and where it reaches 0, a message \"expired\" comes back with that router's address. Stars mean that a router doesn't answer, which isn't a fault by itself. If the times rise at one hop and stay high after it, the distance or the trouble begins there. The way back can be a different one."
+    k: ["!Growing TTL makes each router report", "Stars aren't necessarily a fault", "The way back isn't shown"]
+    h: ["What happens to a packet with TTL 1 at the first router?"]
+    fu: ["Why can a router in the middle show a higher time than the one after it?"]
+    m: "It measures the speed of the line."
+
+  tq_routing_distance_vector_differ_link:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "How does distance vector differ from link state?"
+    a: "Distance vector, such as RIP: each tells its neighbours \"I reach X in 3 steps\", and they believe it. Simple, but bad news spreads slowly, and they can count each other up. Link state, such as OSPF: each tells everybody about its own links, so all have the same map and work out the shortest ways themselves, with Dijkstra. Quicker after failures, but it needs more memory."
+    k: ["!Distance vector: neighbours' statements", "Link state: the whole map and Dijkstra", "Speed after failures"]
+    h: ["What does a router know in each case?"]
+    fu: ["What's \"counting to infinity\"?"]
+    m: "One measures in kilometres, the other doesn't."
+
+  tq_routing_bgp_mistake_take_whole:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "What's BGP, and why can one mistake take whole services off the internet?"
+    a: "The protocol by which providers and large companies tell each other which addresses they can be reached for. It goes by trust and rules, not by the shortest way. If someone announces a foreign range, by mistake or on purpose, traffic goes there. In 2021, Facebook withdrew its own routes by accident and was gone for hours, name servers too. Filters and RPKI, signed permissions, help."
+    k: ["!Exchange between networks", "Based on trust and rules", "False or withdrawn announcements, RPKI helps"]
+    h: ["Who checks if an announcement is true?"]
+    fu: ["Why couldn't Facebook's staff simply repair it from their desks?"]
+    m: "BGP finds the fastest way."
+
+  tq_routing_server_reach_but_answers:
+    c: [routing]
+    d: core
+    t: debugging
+    q: "Server A can reach B, but the answers never arrive. Both firewalls allow it. What could it be?"
+    a: "The way back is another one. B may have a different default route, or two network cards, and sends the answer by a way where a firewall has never seen the start of this connection and throws it away. That's asymmetric routing. I look at B's table with \"ip route get address-of-A\" and capture on both cards. The remedy is the same way for both directions, or a rule by source address."
+    k: ["!Way back differs", "Firewall doesn't know the connection", "Checks B's routes, captures on both"]
+    h: ["Which way does B take to A?"]
+    fu: ["Why does a firewall care about the start of a connection?"]
+    m: "Then A's address is wrong."
+
+  tq_routing_company_internet_lines_providers:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "A company has two internet lines from two providers. How do you use both?"
+    a: "Simplest: one is active and the other takes over, with a test that really checks the internet and not only the cable. For using both, outgoing traffic can be divided by connection; the answer comes back on the same line because of address translation. For incoming, DNS or a balancer outside, or your own addresses with BGP. Check that both lines don't lie in the same trench."
+    k: ["!Failover with a real check", "Divides connections", "Own addresses and BGP for incoming"]
+    h: ["What happens to running calls on switching?"]
+    fu: ["How do you test it without a real failure?"]
+    m: "Join them, then it's twice as fast for each download."
+
+  tq_routing_routing_table_own_laptop:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "What's a routing table on your own laptop good for? What's in it?"
+    a: "Even a laptop decides: is the target in my network or not? Two lines matter: \"192.168.1.0/24 directly by Wi-Fi\" and \"everything else to 192.168.1.1\". With a VPN come more: either the company's ranges only, or everything. If a VPN is on and the internet's gone, a look at \"ip route\" or \"route print\" often explains it. The line with the smaller metric wins if both are equally exact."
+    k: ["!Own network directly, rest to the router", "VPN adds lines", "Explains many faults"]
+    h: ["Which line counts for 8.8.8.8?"]
+    fu: ["What's split tunnelling?"]
+    m: "Laptops have none, only routers do."
+
+  tq_routing_packet_find_way_bengaluru:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "How does a packet find the way from Bengaluru to a server in Frankfurt, though no router knows the whole route?"
+    a: "Each only knows the next step. Yours sends it to the provider; there, BGP says that Frankfurt's addresses are reached through this or that large network; and so on, perhaps 15 hops, through a sea cable. In the last network, inner routing takes over. Each decides anew for each packet. It takes about 130 milliseconds there and back, mostly just light in glass."
+    k: ["!Next step only at each router", "Between networks by BGP, inside by other protocols", "Time is mostly distance"]
+    h: ["Which line does your router at home use?"]
+    fu: ["Why isn't the way always the shortest on the map?"]
+    m: "The first router works out the whole way."
+
+  tq_routing_ecmp_must_packets_connection:
+    c: [routing]
+    d: hard
+    t: conceptual
+    q: "What's ECMP, and why must packets of one connection stay on one path?"
+    a: "If several ways are equally good, the router uses all: equal cost multipath. It works out a hash from addresses and ports and picks the way by it. So a connection always takes the same one, and its packets don't overtake each other, which TCP would take for loss. The drawback: a single large transfer can't use more than one way, and two large ones may land on the same."
+    k: ["!Several equal ways, chosen by a hash", "Same connection, same way, keeps order", "Large flows can collide"]
+    h: ["What does TCP think about packets out of order?"]
+    fu: ["How do data centres deal with very large flows?"]
+    m: "Packets are dealt out in turn."
+
+  tq_routing_cloud_networks_connected_but:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "Two cloud networks are connected, but a server in one can't reach the other. Which places do you check?"
+    a: "Routes on both sides: is there a line for the other's range, and in the table that belongs to this subnet? Then the security groups and network rules in both directions, including the answers. The ranges mustn't overlap. A connection A to B and B to C doesn't make A to C: peering isn't passed on. The provider's tool for checking reachability names the place in a minute."
+    k: ["!Routes in both tables", "Security rules both ways", "No passing on through a third network"]
+    h: ["Which table does this subnet use?"]
+    fu: ["What do you use with ten networks that all need each other?"]
+    m: "Restart both servers."
+
+  tq_routing_nat_router_remember:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "What's NAT, and what does the router remember for it?"
+    a: "Many devices share one public address. On the way out, the router replaces the sender's address and port by its own and notes in a table: port 50,001 belongs to 192.168.1.7, port 40,312. The answer to 50,001 goes back there. Entries vanish after some quiet, so silent connections break. From outside nobody can start a connection, as there's no entry, unless you set up a forwarding."
+    k: ["!Replaces address and port", "Table for the way back", "Nothing from outside without an entry"]
+    h: ["How does the answer find the right laptop?"]
+    fu: ["How do two people behind such routers talk directly?"]
+    m: "It hides you from the provider."

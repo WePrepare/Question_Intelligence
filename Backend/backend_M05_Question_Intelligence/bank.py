@@ -42,6 +42,10 @@ log = logging.getLogger(__name__)
 
 BANK_DIR = Path(__file__).parent / "bank"
 
+#: The bank is megabytes of YAML, read at every boot. The C loader gives the same
+#: data about ten times faster; the Python one is for a machine without it.
+YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 #: Item ids are derived from a stable label, not minted fresh, so re-loading the
 #: seed bank does not orphan every response ever recorded against it.
 ITEM_NAMESPACE = UUID("5f1c1d3e-0000-4000-8000-000000000005")
@@ -220,7 +224,7 @@ def expand_compact(raw: dict) -> dict:
 
 
 def load_file(path: Path, *, known: set[str]) -> list[Question]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = yaml.load(path.read_text(encoding="utf-8"), Loader=YAML_LOADER) or {}  # noqa: S506
     if raw.get("format") == "compact":
         raw = expand_compact(raw)
     out = []

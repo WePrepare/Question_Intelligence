@@ -1,0 +1,909 @@
+# =============================================================================
+#  DEEP BANK: System design, designs (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: system_design_verbal
+provenance: generated
+items:
+  tq_high_level_design_interviewer_says_design_instagram:
+    c: [high_level_design]
+    d: easy
+    t: conceptual
+    f: "pinning down requirements"
+    q: "An interviewer says: \"Design Instagram.\" What do you say in the first two minutes?"
+    a: "I narrow it down. Which parts: posting photos, the feed, following? Not stories or messages for now. Then the size: how many users a day, photos a day, how many reads for each write. Then what matters: a fast feed, and photos that never get lost, while a like may arrive late. I write these down and check them with the interviewer."
+    k: ["!Agrees on a few functions", "Asks for the size and the ratio of reads to writes", "Names the qualities that matter"]
+    h: ["What would happen if you started drawing at once?"]
+    fu: ["Which function would you leave out first?"]
+    m: "Draw the load balancer, as each system needs one."
+
+  tq_high_level_design_functional_non_functional_requirements:
+    c: [high_level_design]
+    d: core
+    t: practical
+    f: "pinning down requirements"
+    q: "How do you tell functional from non-functional requirements when you design a ticket shop? Give examples."
+    a: "Functional is what it does: search events, choose seats, pay, get the ticket. Non-functional is how well: no seat sold twice, answers within half a second, holding up when 100,000 people come at ten o'clock. The second kind shapes the design more. I'd ask which of them the business can't live without."
+    k: ["!Functional: what users can do", "Non-functional: how well and how safely", "Shows that the second kind shapes the design"]
+    h: ["What must never happen in a ticket shop?"]
+    fu: ["How would the design change with only 100 visitors a day?"]
+    m: "Functional ones matter, the others come later."
+
+  tq_high_level_design_halfway_through_design_interviewer:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "pinning down requirements"
+    q: "Halfway through your design, the interviewer adds: \"It must also work offline.\" What do you do?"
+    a: "I stop and see what it changes. The phone now needs its own store and a queue of changes, and the server must merge them and settle conflicts. The rest, such as search, can stay. I'd ask what exactly has to work offline: reading, or writing too? Then I change the drawing at those places and say what gets harder."
+    k: ["!Asks what exactly must work offline", "Finds the parts that change: local store, sync, conflicts", "Leaves the rest as it is"]
+    h: ["What does the user want to do without a network?"]
+    fu: ["How would you settle two changes to the same note?"]
+    m: "Start again with a new drawing."
+
+  tq_high_level_design_minutes_system_design_question:
+    c: [high_level_design]
+    d: easy
+    t: practical
+    f: "pinning down requirements"
+    q: "How do you use 40 minutes for a system design question?"
+    a: "About 5 for the requirements, 5 for numbers and the interface, 10 for the overall drawing, 15 for one or two parts in depth, and 5 for weak points and what I'd do next. I say the plan aloud, so that the interviewer can steer. The most common mistake is to spend 25 minutes on requirements or on the database alone."
+    k: ["!Splits the time into phases", "Keeps the most for going into depth", "Tells the plan to the interviewer"]
+    h: ["Which part shows the interviewer the most?"]
+    fu: ["What do you do if you're behind after 20 minutes?"]
+    m: "Draw until the time is up."
+
+  tq_high_level_design_estimate_storage_photo_app:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "back-of-envelope estimation"
+    q: "Estimate the storage for a photo app with 10 million photos a day. What do you keep for each photo?"
+    a: "At 2 megabytes each, that's 20 terabytes a day. Smaller versions add about a quarter, and three copies multiply it by three, so 75 terabytes a day and 27 petabytes a year. The data about the photos is tiny: 500 bytes each, 5 gigabytes a day. So the images and their details belong in different stores."
+    k: ["!Multiplies photos by size", "Counts smaller versions and copies", "Separates images from their details"]
+    h: ["How large is a photo from a phone?"]
+    fu: ["How could you save on old photos?"]
+    m: "10 million times 500 bytes, 5 gigabytes in all."
+
+  tq_high_level_design_service_million_users_day:
+    c: [high_level_design]
+    d: easy
+    t: scenario
+    f: "back-of-envelope estimation"
+    q: "A service has 50 million users a day who each make 20 requests. How many requests a second is it, and what do you plan for?"
+    a: "A billion requests a day over 86,400 seconds is about 12,000 a second on average. The peak is two to three times as high, so I plan for 30,000 to 35,000. If one server handles 1,000, that's about 35, plus a reserve. In my head I use 100,000 seconds a day, which gives 10,000."
+    k: ["!Gets about 12,000 a second", "Multiplies for the peak", "Turns it into a number of servers"]
+    h: ["How many seconds does a day have, roughly?"]
+    fu: ["When would the peak be fifty times the average?"]
+    m: "50 million divided by 24 hours."
+
+  tq_high_level_design_much_bandwidth_video_service:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "back-of-envelope estimation"
+    q: "How much bandwidth does a video service need for 1 million people watching at once?"
+    a: "At 5 megabits a second for HD, that's 5 terabits a second. No single data centre can send that sensibly, so the videos must come from many places near the viewers, a CDN. If 95 percent comes from there, 250 gigabits are left for the source. This one number already decides the design."
+    k: ["!Multiplies viewers by the bit rate", "Gets 5 terabits a second", "Concludes that a CDN is needed"]
+    h: ["How much does one HD video need each second?"]
+    fu: ["What changes if most people watch on small phones?"]
+    m: "A million times 5 is 5 megabits."
+
+  tq_high_level_design_estimate_numbers_all_design:
+    c: [high_level_design]
+    d: core
+    t: practical
+    f: "back-of-envelope estimation"
+    q: "Why do you estimate numbers at all in a design interview, if they're only guesses?"
+    a: "They decide between designs. If all the data fits in the memory of one machine, sharding is pointless. If it's 100,000 writes a second, one database won't do. I only need the size, within a factor of three. After each figure I say what follows from it; a number without a conclusion is a waste of time."
+    k: ["!Numbers choose between designs", "A rough size is enough", "Draws a conclusion from each number"]
+    h: ["What does \"it fits in the memory\" change?"]
+    fu: ["Which numbers do you skip?"]
+    m: "The interviewer wants to see mental arithmetic."
+
+  tq_high_level_design_design_url_shortener_main:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a URL shortener. Explain the main parts and the path of a click."
+    a: "Creating: the service makes a short key, stores key and long address, and returns the link. Clicking: the request reaches a server, which looks in a cache and then in the store, and answers with a redirect. Clicks are far more common, about 100 for each new link, so the cache matters. Counting goes through a queue, so that the redirect isn't slowed down."
+    k: ["!Creating and redirecting as separate paths", "A cache in front of the store for clicks", "Counts clicks through a queue"]
+    h: ["Which happens more often, creating or clicking?"]
+    fu: ["Would you answer with a 301 or a 302, and why?"]
+    m: "A table with links, and that's all it takes."
+
+  tq_high_level_design_create_short_keys_url:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "How do you create the short keys for a URL shortener so that none is used twice?"
+    a: "Take a number that counts up and write it in base 62: seven characters give 3.5 trillion keys. Each server fetches a block of a thousand numbers, so they don't wait for one another. Numbers in a row can be guessed, so mix them. The other way is a random key plus a check if it's taken, which is simple as long as few are used."
+    k: ["!A counter written in base 62", "Blocks for each server", "Discusses guessing or collisions"]
+    h: ["How many characters do you need for a billion links?"]
+    fu: ["What happens to a block if its server crashes?"]
+    m: "Cut the first seven characters off the address."
+
+  tq_high_level_design_design_chat_like_whatsapp:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a chat like WhatsApp for one-to-one messages. How does a message get from A to B?"
+    a: "A keeps a connection open to a chat server and sends the message with its own id. The server stores it, confirms it, and looks up which server B is connected to. If B is online, it goes there at once; if not, a push notification wakes the phone, and the message waits in B's inbox. B confirms, and A sees the second tick. The id removes repeats."
+    k: ["!Open connections and a table of who is where", "Stores the message before confirming", "Handles B being offline and repeats"]
+    h: ["How does the server know where B is connected?"]
+    fu: ["How do you keep messages in order on several devices?"]
+    m: "A sends the message straight to B's phone."
+
+  tq_high_level_design_design_news_feed_social:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design the news feed of a social network. How do you build the list a user sees?"
+    a: "When someone posts, workers put the post's id into the feeds of their followers, kept in memory, a few hundred each. For accounts with millions of followers, I skip that and add their posts on reading. Opening the app reads the ids, fetches the posts from a cache and ranks them. A feed may be a few seconds late."
+    k: ["!Fills feeds when someone posts", "Treats very large accounts differently", "Stores ids and fetches posts from a cache"]
+    h: ["What happens in the system when I open the app?"]
+    fu: ["What do you do with feeds of people who haven't been here for a year?"]
+    m: "Collect the posts of all friends with one large query each time."
+
+  tq_high_level_design_design_service_like_uber:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a service like Uber that finds a driver nearby. What are the main parts?"
+    a: "Drivers send their position every few seconds, and it goes into an index in memory, by cells of a map. A request looks in the rider's cell and its neighbours, sorts by driving time and offers the ride to one driver at a time. A service for rides keeps the state, from requested to paid. Old positions vanish by themselves after 30 seconds."
+    k: ["!An index of positions by map cells", "Offers the ride to one driver at a time", "A clear set of states for each ride"]
+    h: ["How do you find drivers near me without checking all?"]
+    fu: ["How do you stop two riders from getting the same driver?"]
+    m: "Work out the distance to every driver in the country."
+
+  tq_high_level_design_design_video_platform_happens:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a video platform. What happens between the upload and the first view?"
+    a: "The upload goes in pieces straight to object storage, so it can go on after a break. A message starts the work: check the file, cut it into short parts, turn them into several qualities on many machines at once, and make preview pictures. Then the parts go to the CDN and the video is marked as ready. The player picks the quality to fit the network."
+    k: ["!Uploads in pieces to object storage", "A queue starts the conversion into several qualities", "Delivers through a CDN in short parts"]
+    h: ["Why do you cut a video into parts of a few seconds?"]
+    fu: ["What do you do first for a video that nobody watches?"]
+    m: "Save the file and send it whole to each viewer."
+
+  tq_high_level_design_design_system_sends_notifications:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a system that sends notifications by email, SMS and push. What has to be right?"
+    a: "Services hand in an event; the notification service checks what the user wants, fills in the template and puts one message for each channel into its own queue. Workers call the providers, repeat with growing gaps, and note the result. It needs an id, so that nobody gets it twice, a limit for each user, and urgent codes must not wait behind adverts."
+    k: ["!Own queues and workers for each channel", "Respects the user's settings and limits", "Avoids double sending and puts urgent ones first"]
+    h: ["What may wait and what may not?"]
+    fu: ["How do you react if the SMS provider fails?"]
+    m: "Call all three providers directly in the request."
+
+  tq_high_level_design_design_online_judge_runs:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design an online judge that runs code sent in by students."
+    a: "The code goes into the database and a queue. Workers take it, run it in a container without a network, with limits for time, memory and processes, against the hidden tests, and write the result, which the page picks up. Before a deadline the queue grows, so workers scale with it. The code is hostile until proven otherwise, so the isolation is the heart of it."
+    k: ["!A queue between handing in and running", "Strict isolation with limits", "Scales workers with the queue"]
+    h: ["What could a student's program try to do?"]
+    fu: ["How do you make sure that times can be compared?"]
+    m: "Run it on the web server and return the output."
+
+  tq_high_level_design_design_search_box_suggestions:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design the search box suggestions of a large site. They must appear within 100 milliseconds."
+    a: "Work out beforehand, from the last weeks' searches, the ten best completions for each beginning, and keep them in memory, as a trie or as a simple table from beginning to list. Common beginnings come from the browser's or CDN's cache. The browser waits about 150 milliseconds after a key, so it asks less often. An hourly job adds new trends and removes bad words."
+    k: ["!Prepares the best completions beforehand", "Answers from memory or a cache", "Refreshes them regularly and filters"]
+    h: ["What do you have to work out while the user types?"]
+    fu: ["How does a sudden news topic get in within minutes?"]
+    m: "Search the whole database with LIKE at each key press."
+
+  tq_high_level_design_design_shared_document_several:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a shared document that several people edit at the same time."
+    a: "Each document has one server that puts all changes in order. Clients show their own change at once and send it; the server fits it to changes that came before, by operational transformation, or you use CRDTs, which merge without a central order. Changes are kept as a log, with a full copy now and then. Cursors go over the same connection but aren't stored."
+    k: ["!One place orders the changes for each document", "Merges by OT or CRDT", "Stores a log with regular full copies"]
+    h: ["What happens if two people type at the same position?"]
+    fu: ["What do you do with someone who was offline for a day?"]
+    m: "Lock the document for everyone but one."
+
+  tq_high_level_design_design_parking_app_city:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a parking app for a city: find a free space, pay, and let wardens check. What's in your drawing?"
+    a: "Sensors or payments tell a service which spaces are taken; the map reads that from a cache, sorted by area. Paying creates a parking record with plate, zone and end time, through a payment provider. The warden's device asks by plate, and it also works for a short while offline. The hard part isn't the size but wrong sensor data and bad reception."
+    k: ["!State of the spaces apart from payments", "A parking record by plate and time", "Thinks of wardens who are offline"]
+    h: ["Who are the three kinds of users?"]
+    fu: ["What do you show if a sensor hasn't reported for an hour?"]
+    m: "It needs sharding because a city is large."
+
+  tq_high_level_design_design_online_auction_thousands:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design an online auction where thousands bid in the last seconds."
+    a: "All bids for one item go to one place in order, for example a partition by the item's id. It accepts a bid if it's higher than the current one and in time by the server's clock, saves it, and sends the new price to all viewers over open connections. The clock of the browser counts for nothing. A bid in the last minute can extend the end."
+    k: ["!Orders the bids for one item in one place", "The server's time decides", "Sends new prices to viewers"]
+    h: ["What if two people bid the same amount at the same moment?"]
+    fu: ["How do you tell 100,000 viewers the new price?"]
+    m: "Each server takes bids and they're compared at the end."
+
+  tq_high_level_design_design_system_college_records:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a system for a college that records attendance by a QR code on the lecturer's screen. How do you stop cheating?"
+    a: "The code changes every ten seconds and holds a signed value with lecture and time. The app sends it with the student's login; the server checks the time and the signature, and that the student is in the course. A photo sent to a friend is too old by the time it arrives. Rough location or the campus network helps too. 300 scans in a minute are no problem for one server."
+    k: ["!A signed code that changes every few seconds", "The server checks time and course", "Adds another sign of being there"]
+    h: ["What does a student in bed need to cheat?"]
+    fu: ["What do you do for students without a phone?"]
+    m: "A fixed code for each lecture hall."
+
+  tq_high_level_design_design_web_crawler_search:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a web crawler for a search engine. Which parts does it have and what makes it difficult?"
+    a: "A list of addresses to visit, sorted by importance; fetchers that load pages; a parser that pulls out links; a check if an address or content has been seen; and storage. It has to be polite: obey robots.txt and wait between two requests to the same site. The difficult parts are endless calendars, copies of the same page, and deciding when to come back."
+    k: ["!A list to visit, fetchers, parser, seen check", "Is polite to each site", "Handles traps and copies"]
+    h: ["How do you avoid visiting the same page twice?"]
+    fu: ["How do you decide how often to come back?"]
+    m: "Follow each link as soon as you find it."
+
+  tq_high_level_design_design_checkout_shop_cart:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design the checkout of a shop from the cart to the confirmation. What's in one transaction and what isn't?"
+    a: "In one database transaction: create the order, take the stock, and write an event to an outbox. Not in it: the payment, as it's an outside call that takes seconds. So the order is first \"waiting for payment\", with the stock reserved for 15 minutes. The provider's message sets it to \"paid\", and then email, invoice and shipping follow from events."
+    k: ["!Order and stock in one transaction", "The payment is outside, with a waiting state", "The rest follows through events"]
+    h: ["What if the customer closes the browser while paying?"]
+    fu: ["What happens to the stock if nobody pays?"]
+    m: "All of it, so that everything's right or nothing is."
+
+  tq_high_level_design_design_system_counts_clicks:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a system that counts ad clicks for billing. What matters most?"
+    a: "That each click counts exactly once and none gets lost, as money depends on it. Clicks go with an id into a durable log such as Kafka. A stream job removes repeats, sums up by advert and minute, and writes the sums. The raw clicks stay, so that a nightly job can recount and correct. Fraud, a thousand clicks from one address, is filtered separately."
+    k: ["!Writes clicks into a durable log with ids", "Counts in a stream and corrects at night", "Filters fraud"]
+    h: ["What if the counting job crashes in the middle of a minute?"]
+    fu: ["Which figure goes on the bill if the two counts differ?"]
+    m: "Add one to a number in the database at each click."
+
+  tq_high_level_design_design_file_storage_such:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a file storage such as Dropbox. How do changes get to the other devices?"
+    a: "The client cuts files into blocks of about 4 megabytes, sends only those the server doesn't have, by their hash, and then the new list of blocks. The other devices get a short \"something changed\" over an open connection and fetch the list and the missing blocks. If two devices changed the same file, both versions are kept, one with a different name."
+    k: ["!Cuts files into blocks and sends only new ones", "Tells other devices about a change", "Keeps both versions in a conflict"]
+    h: ["What has to be sent if one sentence changes in a large file?"]
+    fu: ["Can two users share the same block?"]
+    m: "Send the whole file to all devices every minute."
+
+  tq_high_level_design_design_leaderboard_game_million:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "How would you design a leaderboard for a game with 10 million players that updates live?"
+    a: "A sorted set in Redis holds the points: changing a score and reading a rank both take logarithmic time, and 10 million entries take about a gigabyte. The database keeps the truth, and the set can be rebuilt from it. The top 100 come from a cache that's one second old. Rank among friends is worked out from their scores only."
+    k: ["!A sorted set in memory for ranks", "The database holds the truth", "Caches the top list for a second"]
+    h: ["What would \"count everyone with more points\" cost in SQL?"]
+    fu: ["How do you handle a new season every month?"]
+    m: "Sort all players in the database at each request."
+
+  tq_high_level_design_design_booking_cinema_seats:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design the booking of cinema seats so that nobody gets a seat twice, even in a rush."
+    a: "Choosing a seat makes a hold with an end time, 8 minutes, through a conditional write: only if the seat is free or its hold has run out. Paying turns the hold into a booking, if it's still valid. A unique constraint on show and seat is the last guard. In a rush, a waiting room lets in only as many people as the system can serve."
+    k: ["!A hold with an end time by a conditional write", "A unique constraint as the last guard", "A waiting room for the rush"]
+    h: ["What happens if payment comes a second after the hold has ended?"]
+    fu: ["How do you show other users that a seat has just been taken?"]
+    m: "Check that it's free, then write the booking."
+
+  tq_high_level_design_store_choose_parts_shop:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "the data store"
+    q: "Which store would you choose for the parts of a shop: products, carts, orders, search, sessions? Give a reason for each."
+    a: "Orders in a relational database, for transactions. Products there too, or as documents if their fields vary a lot. Carts and sessions in Redis or another key-value store, by the user's id. Search in a search index, filled from the products. But I'd start with one relational database for all and take parts out only when there's a reason."
+    k: ["!Relational for orders because of transactions", "A fitting store for each kind of access", "Starts simple and splits when needed"]
+    h: ["Which of them must never lose data?"]
+    fu: ["What does each extra store cost you?"]
+    m: "One NoSQL database for everything, as it scales."
+
+  tq_high_level_design_must_store_readings_sensors:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "the data store"
+    q: "You must store readings from 100,000 sensors every 10 seconds. What does the data store have to be good at?"
+    a: "At taking in 10,000 small writes a second, always newest, and reading ranges of time for one sensor. A time-series database or a wide-column store with sensor and day as the key fits. Values that change little pack down to a tenth. After a month I'd keep only averages by the minute, and after a year by the hour."
+    k: ["!10,000 writes a second, always appended", "Key by sensor and time", "Thins out old data"]
+    h: ["How do people read this data?"]
+    fu: ["How many bytes does one reading take after a year of all sensors?"]
+    m: "A normal table with an index on the value."
+
+  tq_high_level_design_store_files_database_elsewhere:
+    c: [high_level_design]
+    d: core
+    t: tradeoff
+    f: "the data store"
+    q: "When would you store files in the database, and when elsewhere?"
+    a: "Nearly always elsewhere: object storage is much cheaper, delivers directly to the browser, and keeps backups of the database small. The database holds only the key and who may see the file. Small things that must fit a row exactly, such as a signature of a few kilobytes, can stay in it. Watch out for files that nobody points to any more."
+    k: ["!Files in object storage, the key in the database", "The database stays small and quick to back up", "Cleans up files that nobody points to"]
+    h: ["What happens to a backup with a terabyte of pictures in it?"]
+    fu: ["How do you let only the owner download a file?"]
+    m: "In the database, so that everything's in one place."
+
+  tq_high_level_design_design_uses_both_database:
+    c: [high_level_design]
+    d: hard
+    t: scenario
+    f: "the data store"
+    q: "Your design uses both a database and a search index. How do you keep them in step?"
+    a: "Not by writing to both in the request, because one can fail. Write to the database only, and derive the rest: read its change log, or an outbox table, and update the index from that. The index is then a second or two behind but never wrong for good. And I need a way to rebuild it from zero, for errors and new fields."
+    k: ["!Avoids writing to both directly", "Derives the index from a change log or outbox", "Can rebuild it completely"]
+    h: ["What if the second write fails?"]
+    fu: ["What does a user see who searches for a product just added?"]
+    m: "Write to both and log the errors."
+
+  tq_high_level_design_drawn_system_find_weak:
+    c: [high_level_design]
+    d: core
+    t: practical
+    f: "bottlenecks and trade-offs"
+    q: "You've drawn your system. How do you find its weak points before the interviewer does?"
+    a: "I follow one request and ask at each box: what if it's slow, gone, or gets ten times the load? Then I follow one piece of data: where could it be lost or doubled? Usually the same places turn up: the one database, a hot key, a call without a time limit. I name the two worst and what I'd do about them."
+    k: ["!Follows a request through each part", "Follows the data for loss and repeats", "Names the two worst with a remedy"]
+    h: ["Which box has no second copy?"]
+    fu: ["What would you leave as it is on purpose?"]
+    m: "Say that it's scalable and wait for questions."
+
+  tq_high_level_design_interviewer_asks_didn_microservices:
+    c: [high_level_design]
+    d: hard
+    t: tradeoff
+    f: "bottlenecks and trade-offs"
+    q: "An interviewer asks: \"Why didn't you use microservices?\" How do you answer?"
+    a: "With the size of team and load we agreed on, one well-divided application is quicker to build, test and run, and a call inside it can't fail like a network call. I've kept borders, so that search or video conversion could be moved out if it needs its own scaling. I'd split when teams wait for each other, not because it's modern."
+    k: ["!Links it to team size and load", "Knows the cost of splitting", "Says when and where he'd split"]
+    h: ["How many people are building it?"]
+    fu: ["Which part would you take out first?"]
+    m: "You're right, I'll split it into ten services."
+
+  tq_high_level_design_feed_slow_users_who:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "bottlenecks and trade-offs"
+    q: "Your feed is slow for users who follow 5,000 accounts. Where's the bottleneck, and what do you change?"
+    a: "In collecting: for each of 5,000 accounts the newest posts have to be found and merged on reading. Prepare the feed when posts are written, or for these users merge in the background every minute and keep the result. You could also take only the 500 accounts they really look at. I'd measure first how many such users there are."
+    k: ["!Reading merges from 5,000 sources", "Prepares the feed beforehand", "Measures how many users are affected"]
+    h: ["How many lists have to be read for one feed?"]
+    fu: ["What does it cost to prepare feeds that nobody opens?"]
+    m: "The network, because feeds are large."
+
+  tq_high_level_design_design_good_but_too:
+    c: [high_level_design]
+    d: core
+    t: tradeoff
+    f: "bottlenecks and trade-offs"
+    q: "Your design is good but too expensive for the customer. Where do you save first?"
+    a: "Where the money goes, so I list the costs: often it's traffic out, storage of old files, and machines that idle at night. Compress and cache more, move old files to a cheaper class, scale down at night, book fixed machines for the base load. I wouldn't save on backups. And I'd ask if 99.9 percent is enough where we planned 99.99."
+    k: ["!Lists costs before cutting", "Names traffic, old storage and idle machines", "Questions the availability goal"]
+    h: ["What's the largest item on a cloud bill in most cases?"]
+    fu: ["Which saving would you regret later?"]
+    m: "Use smaller machines everywhere."
+
+  tq_high_level_design_design_coupon_system_festival:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a coupon system for a festival sale: one million codes, each valid once."
+    a: "Create the codes beforehand, random and long enough not to be guessed. Redeeming is one conditional write: set to used by this order, only if it's unused. If the order is cancelled, it's released. Guessing is stopped by a limit for each user. If one code may be used 10,000 times, a counter becomes the hot spot, so split it into several parts."
+    k: ["!Random codes made beforehand", "Redeems with one conditional write", "Limits guessing and thinks of shared codes"]
+    h: ["What if two orders use the same code at the same moment?"]
+    fu: ["How long must a code be so that guessing is hopeless?"]
+    m: "Look if it's unused, then mark it later."
+
+  tq_high_level_design_design_logging_servers_developers:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design logging for 500 servers so that developers can search the last two weeks."
+    a: "An agent on each server reads the files and sends lines in batches to a queue, which holds them if the store is slow. Indexers write them into a search store, one index a day; an index older than 14 days is deleted as a whole. 500 servers with 5 gigabytes each are 2.5 terabytes a day, so it needs levels, sampling and no passwords in it."
+    k: ["!Agent, queue, search store", "One index a day that's deleted whole", "Estimates the amount and cuts it down"]
+    h: ["What happens to logs if the search store is down for an hour?"]
+    fu: ["Which logs would you keep for longer?"]
+    m: "Log in to each server and use grep."
+
+  tq_high_level_design_asked_design_system_hospital:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "pinning down requirements"
+    q: "You're asked to design \"a system for a hospital\". What do you ask before anything else?"
+    a: "Whose problem it solves: patients booking, nurses at the bed, or billing? Then what happens if it's down, since that decides how much safety it needs. Which systems exist already, who may see which data, and which laws apply. After three minutes I pick one part, such as booking, and say so, as nobody can design a whole hospital in 40 minutes."
+    k: ["!Asks who uses it and for what", "Asks about failure, privacy and existing systems", "Chooses one part"]
+    h: ["Who would be harmed if it's wrong?"]
+    fu: ["What would you do differently from a cinema booking?"]
+    m: "Tables for patients, doctors and rooms."
+
+  tq_high_level_design_find_out_customer_fast:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "pinning down requirements"
+    q: "How do you find out from a customer how fast a system has to be if they only say \"very fast\"?"
+    a: "I offer choices: \"Is one second fine for the search? What about five for a report?\" I ask what people do now and how long that takes. Then I agree on a number for a share of the cases: \"95 percent within 800 milliseconds\". A number can be tested; \"very fast\" ends in a quarrel at handover."
+    k: ["!Offers concrete values to react to", "Asks what happens today", "Agrees on a measurable goal"]
+    h: ["What would be too slow for them?"]
+    fu: ["Why \"95 percent\" and not \"always\"?"]
+    m: "Build it as fast as you can."
+
+  tq_high_level_design_design_who_online_feature:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a \"who's online\" feature for 20 million users. How exact must it be?"
+    a: "Each app sends a sign of life every 30 seconds, and a key in memory with an end time of 60 seconds means \"online\". Friends get it when they open the chat list, and changes only for those on the screen. A minute's delay is fine, and saying so makes it cheap: telling every friend about each change would be billions of messages."
+    k: ["!A key with an end time for each user", "Tells only people who are looking", "Accepts being a minute late"]
+    h: ["How do you notice that someone has lost the network?"]
+    fu: ["What if someone doesn't want to be seen?"]
+    m: "Write each change into the database and tell all friends."
+
+  tq_low_level_design_get_text_describes_library:
+    c: [low_level_design]
+    d: easy
+    t: conceptual
+    f: "finding the classes"
+    q: "You get a text that describes a library system. How do you find the classes?"
+    a: "I mark the nouns: book, copy, member, loan, fine. Then I ask of each: does it have its own data and its own behaviour? \"Title\" is only a field; \"copy\" is a class, as each copy is lent separately. Verbs such as lend and return become methods. The surprise is often a class for something that happens, like a loan."
+    k: ["!Marks nouns and tests them", "Tells fields from classes", "Finds an event such as a loan as a class"]
+    h: ["What do you lend, the book or a copy of it?"]
+    fu: ["Where does the due date belong?"]
+    m: "Each noun in the text becomes a class."
+
+  tq_low_level_design_design_classes_parking_garage:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design the classes for a parking garage with several floors and kinds of vehicles."
+    a: "Garage, Floor, Spot with a size and a state, Vehicle with a size, Ticket with entry time and spot, and a price rule. The garage finds a free spot that fits, through a rule for choosing that can be changed. The ticket belongs to the visit, not to the car, as the car comes back. I wouldn't make a subclass for each kind of vehicle if only the size differs."
+    k: ["!Garage, floor, spot, ticket, price rule", "The ticket stands for a visit", "Avoids subclasses that differ in only one value"]
+    h: ["What does a car and a lorry differ in here?"]
+    fu: ["How would you add spaces for charging?"]
+    m: "Car, Bike and Truck each get their own garage class."
+
+  tq_low_level_design_design_tic_tac_toe:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design tic-tac-toe so that a larger board and a computer player are easy to add."
+    a: "Board with a size and cells, that places a mark and checks for a win; Player as an interface with \"choose a move\", for a human or the computer; Game, which handles turns and the end. To check a win, keep counts for each row, column and diagonal, so each move costs the same on any size. The game never asks what kind of player it is."
+    k: ["!Board, Player as an interface, Game", "Both kinds of player offer the same method", "Checks a win with counts"]
+    h: ["What does the game need from a player?"]
+    fu: ["How would you add undoing a move?"]
+    m: "One class with an array of 9 and many ifs."
+
+  tq_low_level_design_design_vending_machine_behaviour:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "Design a vending machine. Where does the behaviour for each state live?"
+    a: "The machine is waiting, has money, or is giving out a product. Instead of an \"if state\" in every method, each state is an object with the same methods: insert money, choose, cancel. It does what's right and names the next state. Stock and money are their own classes. For three simple states an enum with one table of transitions is fine too."
+    k: ["!Names the states and events", "Uses the state pattern or a transition table", "Keeps stock and money separate"]
+    h: ["What happens if someone chooses before paying?"]
+    fu: ["What if the machine can't give change?"]
+    m: "A flag for each situation in one large method."
+
+  tq_low_level_design_design_class_records_changes:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "responsibilities and interfaces"
+    q: "Design a class that records changes in a text editor so that you can undo and redo them."
+    a: "Each change is a command object with do and undo that keeps what it needs, such as the deleted text. Two stacks: undo takes from the first, reverses it and puts it on the second; redo the other way round. A new change empties the redo stack. Quick typing should count as one step, so neighbouring letters are joined."
+    k: ["!Commands with do and undo", "Two stacks, with redo emptied by a new change", "Joins small changes into one step"]
+    h: ["What must a \"delete\" command remember?"]
+    fu: ["How do you limit the memory?"]
+    m: "Save the whole text after each key press."
+
+  tq_low_level_design_order_class_lines_also:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "You have an Order class with 1,500 lines that also sends emails and makes PDFs. How do you split it?"
+    a: "I look for reasons to change: price rules, mail texts, PDF layout and the state of an order change for different reasons. The order keeps its data and its own rules, such as \"a sent order can't be changed\". The rest goes into its own classes, which get the order. I'd do it in small steps, with tests first, starting with the PDF, which nobody depends on."
+    k: ["!Splits by reasons to change", "The order keeps its own rules", "Goes in small steps with tests"]
+    h: ["Who asks for a change to each part?"]
+    fu: ["How do you know that you've split too far?"]
+    m: "Cut it into five files of 300 lines."
+
+  tq_low_level_design_makes_good_interface_between:
+    c: [low_level_design]
+    d: core
+    t: conceptual
+    f: "responsibilities and interfaces"
+    q: "What makes a good interface between two classes?"
+    a: "It's small, named after what the caller wants, and hides how it's done. \"save(order)\" is good; \"openConnection, runInsert, close\" shows the inside. It should be hard to use wrongly, so no \"call this first\". I write the calling code first and see what I'd like to call, and then the interface comes almost by itself."
+    k: ["!Small and named for the caller's need", "Hides how it's done", "Hard to use wrongly"]
+    h: ["What does the caller have to know?"]
+    fu: ["When would you change an interface that others use already?"]
+    m: "It offers every method that might be needed."
+
+  tq_low_level_design_don_ask_mean_show:
+    c: [low_level_design]
+    d: core
+    t: conceptual
+    f: "responsibilities and interfaces"
+    q: "What does \"tell, don't ask\" mean? Show it with a bank account."
+    a: "Not: \"if account.balance is greater than 100, account.balance = balance minus 100\", but \"account.withdraw(100)\". The account checks its own rule, so it can't be forgotten somewhere. If you ask for data and decide outside, the rule spreads through the program. For reports, asking is fine, as nothing is decided there."
+    k: ["!The object decides about its own data", "The rule is in one place", "Uses withdraw instead of changing the balance"]
+    h: ["Where would the check have to be if five places withdraw money?"]
+    fu: ["When is a simple data object without behaviour all right?"]
+    m: "You shouldn't write methods that return values."
+
+  tq_low_level_design_shop_discounts_percent_fixed:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "A shop has discounts: percent, fixed amount, \"buy 2 get 1\". New ones come every month. How do you design this?"
+    a: "A Discount interface with one method that gets the cart and returns the reduction, and one class for each kind. The checkout goes through a list of them and doesn't know the kinds. A new one is a new class and a line of configuration. The hard question is which may be combined and in what order, so I'd put that rule in one place and ask the business."
+    k: ["!One interface, one class for each kind", "The checkout doesn't know the kinds", "Settles order and combining in one place"]
+    h: ["What has to be changed for a new kind of discount?"]
+    fu: ["How would you let the marketing team create them alone?"]
+    m: "A switch with a case for every discount."
+
+  tq_low_level_design_payment_provider_now_second:
+    c: [low_level_design]
+    d: core
+    t: scenario
+    f: "designing for change"
+    q: "You use one payment provider now, and a second may come. How much do you prepare?"
+    a: "An own small interface, \"charge\" and \"refund\", with my own error types, and one class behind it that talks to the provider. That costs an hour and also makes testing easy. I wouldn't build a system for choosing among providers yet, as I don't know what the second one needs. The first real case will show it."
+    k: ["!A small interface of one's own", "The provider's details in one class", "Doesn't build for unknown needs"]
+    h: ["What would you have to change if the provider's library were all over the code?"]
+    fu: ["What would the second provider probably do differently?"]
+    m: "Build a plugin system for any provider."
+
+  tq_low_level_design_design_logger_write_console:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "How do you design a logger that can write to the console, a file and a server?"
+    a: "A Logger that takes the message with a level, and a list of outputs with one method, write. Filter by level first, then format, then pass it to each output. The server output has a queue, so that the program doesn't wait, and it must never bring the program down. New outputs are added without touching the logger."
+    k: ["!Separates the logger from its outputs", "Filters by level first", "A slow output mustn't stop the program"]
+    h: ["What if the server doesn't answer?"]
+    fu: ["Would you make the logger a singleton?"]
+    m: "Three loggers, each with all the functions."
+
+  tq_low_level_design_decide_between_inheritance_passing:
+    c: [low_level_design]
+    d: core
+    t: tradeoff
+    f: "designing for change"
+    q: "How do you decide between inheritance and passing in a behaviour?"
+    a: "Inheritance if it really is a kind of the other and can stand in for it everywhere. If only one part of the behaviour differs, such as how a price is worked out, I pass that part in. Then I can combine and change it at run time. A tree of \"DiscountedExpressOrder\" classes shows that I took the wrong way."
+    k: ["!Inheritance only for a true kind of", "Passes in what varies", "Many mixed subclasses are a warning sign"]
+    h: ["Can the subclass stand in for its parent everywhere?"]
+    fu: ["How many classes do you need for 3 prices and 4 ways of shipping in each case?"]
+    m: "Inheritance, since it avoids writing code twice."
+
+  tq_low_level_design_design_thread_safe_cache:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "concurrency in the design"
+    q: "Design a thread-safe cache with a fixed size that drops what was used longest ago."
+    a: "A hash map from key to node plus a doubly linked list by last use: get moves the node to the front, put adds at the front and removes the last if it's full. Both take constant time. As a get changes the list too, a read lock isn't enough; one lock around both is simplest. For many threads, split it into 16 parts by the key's hash."
+    k: ["!A map plus a linked list", "Reading changes the order, so it needs the lock as well", "Splits into parts for many threads"]
+    h: ["Why isn't a read lock enough for get?"]
+    fu: ["What if two threads load the same missing key?"]
+    m: "A synchronised map alone does it."
+
+  tq_low_level_design_design_class_bank_account:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "concurrency in the design"
+    q: "Design a class for a bank account that two threads can use at the same time. And a transfer between two accounts?"
+    a: "Withdraw checks and takes in one step under a lock, or both threads pass the check. For a transfer you need both locks, always in the same order, for example the smaller account number first, or A to B and B to A wait for each other forever. In a real system the database does it, with row locks in a transaction."
+    k: ["!Check and withdrawal under one lock", "Locks both accounts in a fixed order", "Says that the database does it in real systems"]
+    h: ["What happens if both threads check before either one withdraws?"]
+    fu: ["What if the two accounts have the same number?"]
+    m: "Make the balance volatile."
+
+  tq_low_level_design_design_pool_database_connections:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "concurrency in the design"
+    q: "Design a pool of database connections. What has to be right?"
+    a: "A fixed number of connections in a queue that's safe for threads. Borrowing waits with a time limit and then reports an error; giving back happens for sure, for example with try-with-resources. Broken ones are checked and replaced. The usual fault is a connection that's never returned, so log who has held one for more than 30 seconds."
+    k: ["!Borrow with a time limit", "Return is guaranteed", "Checks connections and finds leaks"]
+    h: ["What does a thread do if none is free?"]
+    fu: ["How many connections would you allow?"]
+    m: "Open a new one for each request."
+
+  tq_low_level_design_design_classes_food_order:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design the classes for a food order: a menu with extras, a cart and the price."
+    a: "MenuItem with a base price and allowed extras; CartLine with an item, the chosen extras and the number; Cart with its lines; and a PriceCalculator for tax and delivery. The line copies the price at the time of ordering, as the menu changes later. A pizza with three toppings is one line with a list, not a class of its own."
+    k: ["!Item, line with extras, cart", "Copies the price when ordering", "Doesn't create a class for each combination"]
+    h: ["What happens to an old order if a price goes up?"]
+    fu: ["How do you handle \"half cheese, half mushroom\"?"]
+    m: "A PizzaWithCheeseAndMushroom class."
+
+  tq_low_level_design_design_elevator_system_building:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "finding the classes"
+    q: "Design an elevator system for a building with three lifts. Which classes, and who decides?"
+    a: "Lift with floor, direction and stops; Request with floor and direction; and a Dispatcher that gives each request to a lift by a cost, such as time to arrive. The lift works through its stops in one direction, then turns round. The rule for choosing is an interface of its own, so that you can test another one with recorded requests. Doors and weight belong to the lift."
+    k: ["!Lift, request, dispatcher", "A lift finishes one direction first", "The choosing rule can be exchanged"]
+    h: ["Who knows where all lifts are?"]
+    fu: ["How would you measure whether a new rule is better?"]
+    m: "Each lift goes to the nearest request at once."
+
+  tq_low_level_design_design_class_money:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "How would you design a class for money?"
+    a: "Amount in the smallest unit as a whole number, plus the currency, and it never changes after it's made. Adding different currencies is an error. Rounding is in one place, with a rule. When you split 100 rupees among three, the leftover paisa must go somewhere, so split is a method of its own. A double would give 0.30000000000000004 at some point."
+    k: ["!Whole numbers of the smallest unit plus currency", "Can't be changed after creation", "Handles rounding and splitting"]
+    h: ["What is 0.1 plus 0.2 in a double?"]
+    fu: ["How do you store it in the database?"]
+    m: "A double, rounded when it's shown."
+
+  tq_low_level_design_code_type_equals_car:
+    c: [low_level_design]
+    d: core
+    t: scenario
+    f: "designing for change"
+    q: "Your code has \"if type equals car, else if type equals bike\" in seven places. A third type comes. What do you do?"
+    a: "Not add an eighth place. I collect what differs between them, for example price for a day and number of wheels, and give each type an object or class that knows it. The seven places then ask the object. If it's only values, a table is enough; if behaviour differs, an interface. A forgotten place would otherwise fail silently."
+    k: ["!Gathers the differences in one place", "A table for values, an interface for behaviour", "Names the risk of a forgotten place"]
+    h: ["What exactly differs between car and bike?"]
+    fu: ["When would you leave the if as it is?"]
+    m: "Add the third case in all seven places."
+
+  tq_low_level_design_show_class_design_interview:
+    c: [low_level_design]
+    d: core
+    t: practical
+    f: "responsibilities and interfaces"
+    q: "How do you show your class design in an interview without drawing everything?"
+    a: "I name the three to five most important classes and say for each in one sentence what it's responsible for. Then I play through one case: \"A car comes in: the garage asks the floor for a spot and creates a ticket.\" That shows how they work together. Fields and types only where something depends on them."
+    k: ["!Few classes with one responsibility each", "Plays through one case", "Adds details only where they matter"]
+    h: ["What happens first when a car arrives?"]
+    fu: ["What do you leave out on purpose?"]
+    m: "Write down all fields with their types first."
+
+  tq_low_level_design_threads_call_getinstance_lazy:
+    c: [low_level_design]
+    d: core
+    t: debugging
+    f: "concurrency in the design"
+    q: "Two threads call getInstance of a lazy singleton at the same time, and you get two objects. Why, and what's the simplest cure?"
+    a: "Both see that it's null before either has created it. The simplest cure is to create it when the class is loaded, or in Java with an enum or a holder class; the language then guarantees it happens once. Double-checked locking works only with volatile. I'd ask as well if it has to be a singleton: one object passed to others is easier to test."
+    k: ["!Both threads see null", "Lets class loading create it", "Questions the need for a singleton"]
+    h: ["Between which two steps can the other thread get in?"]
+    fu: ["Why is a singleton hard to test?"]
+    m: "Singletons are always safe for threads."
+
+  tq_low_level_design_design_rate_limiter_class:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "concurrency in the design"
+    q: "Design a rate limiter class: at most 100 calls a minute for each user, used by many threads."
+    a: "A map from user to a small object with the number of tokens and the time of the last refill. A call works out how many tokens have been added since, takes one if there is one, and says yes or no, all under a lock for that user only. No background thread is needed. Unused entries must go, or the map grows forever. The clock is passed in, for testing."
+    k: ["!Tokens and last refill time for each user", "A lock for each user, not one for all", "Removes old entries and takes the clock as an input"]
+    h: ["How many tokens come back after six seconds?"]
+    fu: ["What changes with ten servers?"]
+    m: "A counter that a thread sets to zero every minute."
+
+  tq_low_level_design_design_chess_game_classes:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design a chess game: which classes do you need and where is the rule \"how does a knight move\"?"
+    a: "Board, Piece with a colour, one class for each kind that lists the squares it could reach, Move, and Game with turns and history. The knight knows its pattern. But \"is my king in check after this move\" isn't the piece's business; the game checks it, as it needs the whole board. Castling needs the history, so a move is an object."
+    k: ["!Each kind of piece knows its pattern", "The game checks rules about the whole board", "Moves are objects with a history"]
+    h: ["Which rule needs to know about past moves?"]
+    fu: ["How would you add a version with other pieces?"]
+    m: "The board has a method with all the rules."
+
+  tq_low_level_design_return_null_throw_exception:
+    c: [low_level_design]
+    d: core
+    t: tradeoff
+    f: "responsibilities and interfaces"
+    q: "Would you return null, throw an exception or return an empty optional when a user isn't found?"
+    a: "If not finding one is normal, such as a search by email, an optional says so in its type and the caller has to deal with it. If it must exist, because an order points to it, an exception is right, as something is broken. Null works but is forgotten easily. The most important thing is that the whole program does it the same way."
+    k: ["!Optional if it's a normal result", "Exception if it must exist", "One rule for the whole program"]
+    h: ["Is \"not found\" a normal case here?"]
+    fu: ["What would you return for a list without results?"]
+    m: "Null, as it's the shortest."
+
+  tq_low_level_design_design_report_comes_pdf:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "How do you design a report that comes as PDF, Excel and web page?"
+    a: "Separate what's in it from how it looks. One class collects the data into a neutral structure: title, columns, rows, totals. Three writers turn it into their format. A new format is a new writer, and a new report is new data. If the PDF needs something special, such as page breaks, it's in the PDF writer, not in the data."
+    k: ["!Separates content from format", "One writer for each format", "Special needs stay in their writer"]
+    h: ["What do all three have in common?"]
+    fu: ["What if a report has a million rows?"]
+    m: "Three reports that each read the database."
+
+  tq_low_level_design_class_sends_events_listeners:
+    c: [low_level_design]
+    d: core
+    t: scenario
+    f: "concurrency in the design"
+    q: "A class sends events to its listeners, and a listener removes itself while they're being called. What can go wrong?"
+    a: "The list changes while someone goes through it, so there's an exception, or one listener is skipped. Go through a copy, or use a list that copies on writing. Also decide what happens if a listener throws an error or is slow: one bad one mustn't stop the rest. And don't hold a lock while you call foreign code."
+    k: ["!The list changes during the loop", "Goes through a copy", "Guards against bad or slow listeners"]
+    h: ["What does the loop do when an element disappears?"]
+    fu: ["Why is it dangerous to hold a lock during the call?"]
+    m: "Nothing, since removing is a safe operation."
+
+  tq_low_level_design_design_splitwise_people_share:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design Splitwise: people share costs and want to know who owes whom."
+    a: "User, Group, Expense with who paid, the amount and shares, and a balance for each person worked out from the expenses. How it's split, equally, by percent or by amounts, is its own strategy that checks that the sum is right. To settle up, take the person who owes the most and the one who gets the most, until all are at zero."
+    k: ["!Expense with a payer and shares", "The split is a strategy that checks the sum", "Settles the largest debtor with the largest creditor"]
+    h: ["What do you store, and what do you work out?"]
+    fu: ["What happens if an old expense is changed?"]
+    m: "A table that stores who owes whom for each pair."
+
+  tq_low_level_design_design_app_tested_without:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "designing for change"
+    q: "How would you design an app so that it can be tested without the real clock, network and database?"
+    a: "Everything from outside comes in through small interfaces: Clock, MailSender, OrderStore. The logic gets them in its constructor. In tests, I pass in a clock that I can set and a store in memory. So \"send a reminder after three days\" is tested in a millisecond. The real classes are thin and get a few slower tests of their own."
+    k: ["!Outside things behind small interfaces", "Passes them in through the constructor", "Tests time-dependent logic with a fake clock"]
+    h: ["How would you test something that happens after three days?"]
+    fu: ["Which of these would you still test for real?"]
+    m: "Test it by hand before each release."
+
+  tq_low_level_design_colleague_class_parameters_constructor:
+    c: [low_level_design]
+    d: core
+    t: scenario
+    f: "responsibilities and interfaces"
+    q: "A colleague's class has 14 parameters in its constructor. What does this tell you, and what do you suggest?"
+    a: "Either it does too much or some values belong together. Street, town and postcode are an address; three switches may be a mode. If it needs seven services, it probably has several jobs, so split it. A builder makes the call easier to read, but it only hides the problem if the class is doing too much."
+    k: ["!Too many jobs or values that belong together", "Groups values into objects", "A builder can hide the real problem"]
+    h: ["Which of the values are always used together?"]
+    fu: ["How many parameters are fine for you?"]
+    m: "Use a builder, then it's solved."
+
+  tq_low_level_design_design_job_queue_inside:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "concurrency in the design"
+    q: "How do you design a job queue inside a program, with five workers and a clean shutdown?"
+    a: "A queue with a maximum length that's safe for threads, and five workers that take a job, run it and catch every error, so that one bad job doesn't kill the worker. If it's full, the sender waits or gets a refusal. To stop: accept nothing new, let the workers finish, wait at most 30 seconds, then save what's left."
+    k: ["!A bounded queue with a rule for being full", "Workers survive bad jobs", "Stops in order, with a time limit"]
+    h: ["What happens to a job that's half done when you stop?"]
+    fu: ["Why should the queue have a maximum?"]
+    m: "Start a new thread for each job."
+
+  tq_low_level_design_design_class_model_hotel:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design a class model for a hotel booking. What's the difference between a room and a room type here?"
+    a: "Guests book a type, \"double with sea view\", for some nights; the actual room is assigned on arrival. So Booking points to RoomType and dates, and Room is added later. Free capacity is the number of rooms of a type minus bookings for each night. Mixing the two leads to empty rooms that can't be sold, because every booking is tied to one room."
+    k: ["!Books a type, assigns the room later", "Counts capacity for each night", "Explains the harm of mixing the two"]
+    h: ["What does a guest really choose on the website?"]
+    fu: ["How do you allow 5 percent overbooking?"]
+    m: "Each booking has one room from the start."
+
+  tq_low_level_design_know_design_too_many:
+    c: [low_level_design]
+    d: core
+    t: tradeoff
+    f: "finding the classes"
+    q: "How do you know when a design has too many classes?"
+    a: "When you have to open eight files to understand one simple action, when classes only pass calls on, or when there are interfaces with a single implementation and no test that needs them. A class should stand for something you can name in one sentence. I'd rather start with fewer and split when a second reason to change turns up."
+    k: ["!Simple actions run through many files", "Classes that only pass things on", "Splits when there's a real reason"]
+    h: ["Can you say what each class is for in one sentence?"]
+    fu: ["Which would you fix first, too many or too few classes?"]
+    m: "There can't be too many; small classes are good."
+
+  tq_low_level_design_minutes_design_snake_game:
+    c: [low_level_design]
+    d: core
+    t: practical
+    f: "finding the classes"
+    q: "You've 30 minutes to design a snake game. How do you split it, and what do you code first?"
+    a: "Snake with its cells and direction, Food, Board with its size, and Game with one step: move, eat, check for a crash. I code the step without any graphics and test it: a snake of three cells moves right. Drawing and keys come last, since they only show the state. A deque suits the snake: add at the head, remove at the tail."
+    k: ["!Separates the logic from drawing", "Starts with one step of the game", "Uses a deque for the body"]
+    h: ["What changes in the snake with each step?"]
+    fu: ["How do you check quickly if the head hits the body?"]
+    m: "Start with the window and the colours."
+
+  tq_low_level_design_make_class_immutable_gain:
+    c: [low_level_design]
+    d: core
+    t: tradeoff
+    f: "concurrency in the design"
+    q: "Would you make a class immutable? What do you gain, and what does it cost?"
+    a: "Often yes: nobody can change it behind your back, threads can share it without locks, and it's safe as a key in a map. It costs new objects for each change, which rarely matters, and some extra code. For values such as dates, money or addresses it's nearly always right. A game board that changes 60 times a second is another matter."
+    k: ["!No hidden changes and safe between threads", "Safe as a map key", "Costs new objects, which seldom matters"]
+    h: ["What can go wrong if two parts share an object that changes?"]
+    fu: ["How do you \"change\" an immutable address?"]
+    m: "No, as objects are there to be changed."
+
+  tq_low_level_design_design_settings_come_file:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "How do you design settings that come from a file, from environment variables and from the command line?"
+    a: "One Settings object that the rest of the program uses, with types and defaults. When starting, the sources are read in a fixed order, and the later one wins: default, file, environment, command line. Everything is checked at once, and a wrong value stops the program with a clear message. Secrets are never printed."
+    k: ["!One checked object for the program", "A fixed order of sources", "Stops at the start on wrong values"]
+    h: ["When do you want to learn that a port number is wrong?"]
+    fu: ["How would you change a setting without a restart?"]
+    m: "Read the variable wherever you need it."

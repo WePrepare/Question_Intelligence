@@ -1,0 +1,33 @@
+# =============================================================================
+#  DEEP BANK: Product, design and business, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: product_verbal
+provenance: generated
+items:
+  tq_prioritisation_fra_ten_ideas_app_choose:
+    c: [prioritisation_frameworks]
+    d: intro
+    t: scenario
+    f: "impact against effort"
+    q: "You have ten ideas for an app and time for two. How do you choose with the simplest method you know?"
+    a: "Draw a square with two axes, benefit upwards and effort to the right, and place each idea in it. Top left, much benefit for little effort, comes first; top right is planned as a larger project; bottom right is dropped. The value lies in the discussion: why do you think it's so useful, and what do we know about it? Have the developers estimate the effort, not me. Then check the top two with three users before building."
+    k: ["!Benefit against effort", "High benefit, low effort first", "Estimates from those who build; check with users"]
+    h: ["Who should estimate the benefit?"]
+    fu: ["What do you do with two ideas in the same place?"]
+    m: "Take the two that the boss likes best."
+
+  tq_prioritisation_fra_scores_say_feature_comes:
+    c: [prioritisation_frameworks]
+    d: easy
+    t: debugging
+    f: "impact against effort"
+    q: "Your scores say feature A comes first, but everybody in the team feels that it's wrong. What do you do?"
+    a: "Take the feeling seriously, without simply following it. Ask what the score doesn't see: a risk, a dependency, an important customer, or an estimate that somebody pulled out of the air. Look at how sensitive it is: if A only wins because of a guess of \"80% confidence\", then test this guess first. Perhaps the table is right and the team only likes B better. In the end write down the reason for the decision. A score supports a decision, it doesn't make it."
+    k: ["!Ask what the score misses", "Test the shakiest number", "Record the reason"]
+    h: ["Which number in the score is usually the least certain?"]
+    fu: ["When would you follow the score against the feeling?"]
+    m: "The number decides, otherwise one needn't calculate."

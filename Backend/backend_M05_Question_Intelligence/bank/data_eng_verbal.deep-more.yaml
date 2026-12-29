@@ -1,0 +1,465 @@
+# =============================================================================
+#  DEEP BANK: Data engineering, more (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  tq_data_quality_and_g_difference_between_testing_pipeline:
+    c: [data_quality_and_governance]
+    d: core
+    t: conceptual
+    f: "checks that catch bad data"
+    q: "What's the difference between testing your pipeline's code and testing the data itself?"
+    a: "Code tests run before the release with invented rows and ask: does my logic do what I mean? Data tests run each day on the real delivery and ask: is what came today plausible? The code can be perfect and the data wrong, as a branch sent the amount in paise. And the data can be fine and the code wrong. So one needs both, and they fail at different times and call for different people."
+    k: ["!Code: before release, invented rows", "Data: daily, real delivery", "Different causes and people"]
+    h: ["Which of them finds a change of unit at the source?"]
+    fu: ["Who's called in each case?"]
+    m: "If the tests are green, so is the data."
+
+  tq_data_quality_and_g_belongs_description_table_data:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "lineage"
+    q: "What belongs in the description of a table in a data catalogue?"
+    a: "What one row is, in a sentence. Where it comes from and when it's refreshed. Who's responsible and where to ask. For each column its meaning with unit, such as \"amount in rupees, net\", and what the values of codes mean. What one mustn't use it for: \"doesn't contain online orders\". An example query. That's half a page. Best it's beside the code and is reviewed with it, since a separate wiki is wrong after a year."
+    k: ["!What's a row, origin, freshness", "Units and codes", "Limits and responsible person"]
+    h: ["What would a newcomer misunderstand in your most important table?"]
+    fu: ["Where should this text be stored?"]
+    m: "The column names say everything."
+
+  tq_data_quality_and_g_analyst_exports_customer_data:
+    c: [data_quality_and_governance]
+    d: core
+    t: scenario
+    f: "ownership and access"
+    q: "An analyst exports customer data to Excel and mails it to a colleague. What's the problem, and how do you respond?"
+    a: "The copy is out of control: nobody knows who has it, it's never deleted, and rights no longer apply. I ask first why: mostly the official way was too slow or didn't have what was needed. So a report or a shared query with rights, quickly. The file gets deleted by both, and depending on the content the data protection officer hears of it. Then a rule and a technical limit for exporting personal columns. No public scolding."
+    k: ["!Copy without control", "Find the need, offer a better way", "Delete, report, limit exports"]
+    h: ["What did the colleague need it for?"]
+    fu: ["How would you notice such exports?"]
+    m: "Excel files have a password, so it's fine."
+
+  tq_data_quality_and_g_check_customer_number_never:
+    c: [data_quality_and_governance]
+    d: core
+    t: debugging
+    f: "checks that catch bad data"
+    q: "A check on \"customer number is never empty\" goes red, but the source team says, \"That's intended now\". What do you do?"
+    a: "Find out what's changed: perhaps guests can now order without an account. Then the rule isn't wrong but out of date, and an empty number has a new meaning. I ask what depends on it: does the report on \"sales per customer\" lose these orders in the join? So adapt: a customer \"guest\" as its own entry, the rule becomes \"empty only if order type is guest\". And agree that such changes are announced beforehand."
+    k: ["!Meaning has changed", "Follow the effects on joins and reports", "New, more exact rule"]
+    h: ["What does an inner join do with these orders?"]
+    fu: ["How would you have liked to hear of it?"]
+    m: "Switch the check off."
+
+  tq_data_quality_and_g_company_wants_share_data:
+    c: [data_quality_and_governance]
+    d: hard
+    t: scenario
+    f: "privacy and retention"
+    q: "Your company wants to share data with a research partner. How do you decide what may go out?"
+    a: "Purpose first: what's the question, and which columns are really needed? What does the law say, and did people agree to it? Then reduce: groups in place of single persons, ages in steps, no free text, as names hide in it. Try to recognise someone: can I find myself with postcode and birth year? A contract with purpose, storage time and deletion. The transfer is recorded. Perhaps they compute with us, and only results leave."
+    k: ["!Purpose, law, consent", "Reduce and test for recognition", "Contract, or compute at our place"]
+    h: ["Could you find a colleague in this data?"]
+    fu: ["What hides in free text fields?"]
+    m: "Remove the names, then it's anonymous."
+
+  tq_data_quality_and_g_find_out_quality_checks:
+    c: [data_quality_and_governance]
+    d: core
+    t: optimisation
+    f: "checks that catch bad data"
+    q: "How do you find out which quality checks are missing without waiting for the next mistake?"
+    a: "Go through the last ten incidents: which check would've caught each? That gives the best list. Then for the most important tables ask: what would be the worst wrong number, and would we notice? And break things on purpose in a copy: double a day, set a column to empty, swap two columns, and see what goes red. Tools also suggest checks from the past distribution, but one must sort these, or there are too many alarms."
+    k: ["!Learn from past incidents", "Ask for the worst wrong number", "Break it on purpose"]
+    h: ["Which of the last three mistakes would still get through today?"]
+    fu: ["What did breaking on purpose show?"]
+    m: "Write a check for each column."
+
+  tq_data_quality_and_g_difference_between_data_owner:
+    c: [data_quality_and_governance]
+    d: core
+    t: conceptual
+    f: "ownership and access"
+    q: "What's the difference between a data owner, a data steward and a data engineer?"
+    a: "The owner's responsible in the business: decides on meaning, access and quality goals, for instance the head of sales. The steward looks after it day by day: definitions, descriptions, following up on errors, knows the details. The engineer builds and runs the pipes and says what's possible. In a small company that's one or two people, but the three tasks still exist. If the engineer decides alone what \"customer\" means, trouble comes later."
+    k: ["!Decides", "Looks after", "Builds and runs"]
+    h: ["Who does which of these with you?"]
+    fu: ["What happens if nobody decides the meaning?"]
+    m: "Three titles for the same job."
+
+  tq_data_quality_and_g_colleague_says_data_never:
+    c: [data_quality_and_governance]
+    d: easy
+    t: scenario
+    f: "checks that catch bad data"
+    q: "A colleague says, \"The data's never perfect anyway, so why check?\" What do you answer?"
+    a: "Right, it needn't be perfect, but one should know how good it is. A forecast bears one percent of gaps, an invoice doesn't bear one mistake. Without checks, users find the mistakes, and after the third time nobody believes the reports any more; getting this trust back takes months. Three simple checks cost an hour. And they show quietly when something's drifting, before it's an incident."
+    k: ["!Good enough for the purpose, but known", "Lost trust is dear", "A few simple checks"]
+    h: ["Which mistake would cost you trust?"]
+    fu: ["Which three checks would you begin with?"]
+    m: "Agree, checking is a waste of time."
+
+  tq_data_quality_and_g_sources_disagree_customer_address:
+    c: [data_quality_and_governance]
+    d: hard
+    t: scenario
+    f: "checks that catch bad data"
+    q: "Two sources disagree on a customer's address. Which one do you believe, and how do you build this into the pipeline?"
+    a: "A rule per field, decided with the department: the address from the shop, as customers maintain it there themselves; the tax number from accounting. If there's nothing, the next source. By date as a second criterion: the more recently changed. Both originals are kept, and the result notes where it came from, so it can be explained and changed. The rate of disagreement is a figure on the dashboard. Rare, important cases go to a person."
+    k: ["!Rule per field", "Keep originals and origin", "Watch the rate of disagreement"]
+    h: ["Who knows best when a customer moves?"]
+    fu: ["What do you do when the newer one is obviously wrong?"]
+    m: "Take the longer address."
+
+  tq_data_pipelines_source_delivers_dates_rows:
+    c: [data_pipelines]
+    d: easy
+    t: scenario
+    f: "handling late and bad data"
+    q: "A source delivers dates as \"12/01/2026\" in some rows and \"2026-01-12\" in others. How do you deal with it?"
+    a: "First clear up what 12/01 means: 12 January or 1 December? The source has to say, one can't guess it; days above 12 give a hint. Then read each known pattern strictly and explicitly, and put rows that fit none aside. No \"clever\" function that tries things, as it reads 12/01 one way and 13/01 the other. The result is stored as a real date type. And I ask for ISO dates from now on."
+    k: ["!Meaning from the source", "Explicit patterns, rest aside", "No guessing functions"]
+    h: ["What does a guessing function do with 13/01/2026?"]
+    fu: ["How do you check a sample?"]
+    m: "Sort by text, that works anyway."
+
+  tq_data_pipelines_micro_batches_they_sit:
+    c: [data_pipelines]
+    d: core
+    t: conceptual
+    f: "batch versus streaming"
+    q: "What are micro-batches, and how do they sit between batch and streaming?"
+    a: "Small amounts are processed every few seconds or minutes, with the same logic as a large batch. The delay is that of the interval, not milliseconds, but one keeps the simple ideas: a start, an end, a repeatable piece. Spark Structured Streaming works like this. If the processing takes longer than the interval, it piles up. For most \"nearly live\" wishes it's the cheapest way. For blocking a card in 50 milliseconds it's too slow."
+    k: ["!Small pieces at short intervals", "Simple and repeatable", "Must be faster than the interval"]
+    h: ["What happens if a piece takes longer than the interval?"]
+    fu: ["What delay does your user really notice?"]
+    m: "Batches of small files."
+
+  tq_data_pipelines_pipeline_sends_file_partner:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "idempotent and re-runnable loads"
+    q: "Your pipeline sends a file to a partner. The run fails after sending. If you repeat it, they get it twice. What do you do?"
+    a: "Sending is an effect outside that I can't undo. So make it recognisable: the same file name with day and version, and the partner replaces it. Or note \"sent\" with a hash in a table right after sending, and check before each sending. A gap between sending and noting remains, therefore agree with the partner that the same number counts once. Sending is its own last step, so that a repeat of the others doesn't trigger it."
+    k: ["!Same name, partner replaces", "Note what's sent", "Sending as its own step"]
+    h: ["What does the partner do with two identical files?"]
+    fu: ["What gap remains, in spite of the note?"]
+    m: "Don't repeat, then it's only once."
+
+  tq_data_pipelines_figures_pipeline_put_dashboard:
+    c: [data_pipelines]
+    d: core
+    t: scenario
+    f: "orchestration"
+    q: "Which figures of a pipeline would you put on a dashboard for yourself?"
+    a: "For each table: when was it last refreshed, and is that in time? Rows read, written, put aside, compared with the usual. Run time over 30 days, so creeping growth is visible. Failures and repeats. Cost per run. At the top a single question: is everything that's needed by seven o'clock there? Green pictures of \"tasks successful\" don't answer that. The colleagues who use the data see a simple version."
+    k: ["!Freshness, amounts, time, failures, cost", "Creeping changes", "Is it there by seven?"]
+    h: ["Which one shows first that something's wrong?"]
+    fu: ["What would the users want to see?"]
+    m: "Processor load of the servers."
+
+  tq_data_pipelines_pipeline_reads_json_api:
+    c: [data_pipelines]
+    d: core
+    t: debugging
+    f: "extract transform load"
+    q: "A pipeline reads JSON from an API. Since this morning the field \"price\" is missing, and the column's full of nulls without any error. What would you change?"
+    a: "Reading was too forgiving. A schema at the entrance: price is required and a number; if it's missing in more than a few, stop. Unknown new fields are reported but don't hurt. The raw answer is stored, so I can fill today's gap after the repair: perhaps it's now called \"unit_price\". Then ask the provider whether there's a version in the API. And a check on the share of nulls per column, which would've noticed it as well."
+    k: ["!Schema at the entrance", "Keep the raw answer and fill later", "Check share of nulls"]
+    h: ["What's it called now?"]
+    fu: ["How do you repair this morning's data?"]
+    m: "Set the price to 0 if it's missing."
+
+  tq_data_pipelines_often_better_load_first:
+    c: [data_pipelines]
+    d: easy
+    t: conceptual
+    f: "extract transform load"
+    q: "Why is it often better to load first and transform afterwards?"
+    a: "In the warehouse there's plenty of computing power, and SQL is known by many. The raw data are there unchanged: if a rule changes, one recalculates without asking the source again. Loading is simple and seldom breaks. The transformations are in Git and can be tested. Transforming first is right if something mustn't come in at all, such as card numbers, or if the amount is reduced a lot by filtering, which saves money."
+    k: ["!Raw data there, recalculation possible", "SQL in the warehouse", "First transform for sensitive or huge data"]
+    h: ["What must never get into the warehouse?"]
+    fu: ["What do you do when a rule changes from January on?"]
+    m: "ETL is outdated and never right."
+
+  tq_data_pipelines_deliver_data_phone_app:
+    c: [data_pipelines]
+    d: hard
+    t: scenario
+    f: "batch versus streaming"
+    q: "You're to deliver data of a phone app that's sometimes offline for days. How do you design the way into the warehouse?"
+    a: "The app collects events with their own number and time and sends them when there's a network. The server accepts quickly, puts them in a queue and answers. Doubles are recognised by the number. The clock of the phone may be wrong, so record the arrival time as well and correct the difference. Processing by event time, with the last days calculated again. Very old ones, over 30 days, aside. A version of the app in each event, as old ones send for months."
+    k: ["!Own number and time in the app", "Both times, correct the clock", "Recalculate days, app version"]
+    h: ["What if someone's phone is set to 2030?"]
+    fu: ["How long do you accept late events?"]
+    m: "The app must always be online."
+
+  tq_data_pipelines_three_pipelines_load_same:
+    c: [data_pipelines]
+    d: hard
+    t: optimisation
+    f: "orchestration"
+    q: "Three pipelines each load the same customer table from the source. What would you change, and what might speak against it?"
+    a: "Load once, use three times: less load on the source, one state for all, one place for repairs. So a common first step as a pipeline of its own, and the three depend on its table. Against it: now all three hang on one, and if it's late, all are. One of them may need it fresher or by another cut. So agree what it delivers and when, with checks and an owner. Mostly worth it, but not without that agreement."
+    k: ["!Once for all", "New common dependency", "Agree freshness and owner"]
+    h: ["Which of the three needs it earliest?"]
+    fu: ["What happens if the common one fails?"]
+    m: "Each its own, then they're independent."
+
+  tq_data_pipelines_structure_repository_team_pipelines:
+    c: [data_pipelines]
+    d: core
+    t: design
+    f: "orchestration"
+    q: "How would you structure a repository for a team's 30 pipelines?"
+    a: "By area and not by technology: sales/, finance/, each with SQL, Python and tests together. Common things in a small library with a version. One way of writing a pipeline, with a template that already has repeats, alarms and checks. Settings per environment outside the code. In the build: format, tests, does each DAG load, are descriptions there? An owner per folder through CODEOWNERS. A short README on how to try a pipeline on one's own computer."
+    k: ["!By area, with tests", "Common library and template", "Checks in the build, owner per folder"]
+    h: ["How long does someone new need for their first pipeline?"]
+    fu: ["What belongs in the template?"]
+    m: "A folder for each developer."
+
+  tq_stream_processing_someone_says_just_process:
+    c: [stream_processing]
+    d: easy
+    t: conceptual
+    f: "event time versus processing time"
+    q: "Someone says, \"We'll just process each message as it comes, that's streaming.\" What's missing in this view?"
+    a: "What's needed beyond a single message: counts over time, joining, order. For these it takes memory, and it has to survive a crash. What about late messages, doubles, a slow target? How does one recalculate after an error in the code? If each message is really independent, such as \"send a mail per order\", a simple worker on a queue is enough, and one doesn't need an engine. That's the first question."
+    k: ["!State over several messages", "Late, double, recalculate", "Independent ones: worker on a queue"]
+    h: ["Do your messages depend on one another?"]
+    fu: ["What happens after an error in the code of yesterday?"]
+    m: "There's nothing missing, that's all it is."
+
+  tq_stream_processing_calculate_average_waiting_last:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "windows and watermarks"
+    q: "How do you calculate \"average waiting time in the last 15 minutes\" live for 500 restaurants?"
+    a: "Divide by restaurant. Per restaurant keep sum and number for each minute, 15 pairs, and give out sum by sum and number by number each minute. Not average the averages of the minutes, since full minutes would count too little. By event time with a tolerance of a minute or two. If nothing comes for 15 minutes, show \"no data\" and not 0. The state is tiny: 500 times 15 pairs. For the display a table by restaurant that's overwritten."
+    k: ["!Sum and number per minute", "Not the average of averages", "Empty isn't zero"]
+    h: ["Why's the average of averages wrong here?"]
+    fu: ["What does the display show at night?"]
+    m: "Store all orders and calculate anew each time."
+
+  tq_stream_processing_state_divided_streaming_job:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "state and checkpoints"
+    q: "How is state divided when a streaming job is scaled from four to eight workers?"
+    a: "State is held by key, and keys are assigned to groups by hash, for instance 128 key groups in Flink. With four workers each has 32, with eight 16. For the change, the job takes a savepoint, stops, starts with eight, and each loads its groups. So the number of groups, the maximum parallelism, is fixed at the start and can't be raised simply. A single hot key stays with one worker, no matter how many there are."
+    k: ["!Keys in fixed groups", "Redistribute from a savepoint", "A hot key isn't divided"]
+    h: ["How many groups does each have with 16 workers?"]
+    fu: ["What if you want more workers than groups?"]
+    m: "Each worker has a copy of everything."
+
+  tq_stream_processing_streaming_job_writes_results:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "delivery guarantees"
+    q: "A streaming job writes its results to a database. How do you make sure that a restart doesn't count anything twice?"
+    a: "Make writing harmless: with the window and key as the primary key, and the value replaced: \"restaurant 7, 14:00 to 14:15 = 42\". A repetition writes the same. Bad would be \"count = count + 1\". If it has to be adding, store the position of the input in the same transaction, and ignore older ones. Then a test: kill the job in the middle, and compare with an undisturbed run."
+    k: ["!Replace by key, not add", "Position in the same transaction", "Kill it as a test"]
+    h: ["What does \"+1\" do after a restart?"]
+    fu: ["What's the key of your result?"]
+    m: "Exactly once is switched on in the engine."
+
+  tq_stream_processing_windows_job_never_closed:
+    c: [stream_processing]
+    d: core
+    t: debugging
+    f: "windows and watermarks"
+    q: "The windows of your job are never closed; there's no output though data is coming in. What do you suspect?"
+    a: "The watermark isn't moving on. One partition of the source has no data, and the smallest of all counts: set an idle time after which it's left out. Or the time field is wrong: seconds read as milliseconds, then everything lies in January 1970. Or the time isn't assigned at all. Or one event in the future has pulled it far ahead, and then everything's \"late\". I look at the present watermark in the interface."
+    k: ["!Watermark stands still: idle partition", "Wrong unit of time", "Look at the watermark"]
+    h: ["What date comes from seconds read as milliseconds?"]
+    fu: ["What does one event from the year 2030 do?"]
+    m: "The window's too large."
+
+  tq_stream_processing_team_wants_show_number:
+    c: [stream_processing]
+    d: core
+    t: tradeoff
+    f: "event time versus processing time"
+    q: "A team wants to show the number of open tickets live. Streaming, or a query every 30 seconds?"
+    a: "A query: SELECT count(*) WHERE state = 'open' on a table with an index takes milliseconds, is always right, and needs no memory in a second system. Every 30 seconds is live enough for a wall display. Streaming makes sense if there are very many events, many different sums, or a reaction within a second. With counting in a stream one must also deal with lost and double messages, or the number slowly drifts away from the truth."
+    k: ["!Simple query is right and enough", "Streaming for amounts or quick reaction", "Counting in streams can drift"]
+    h: ["How many tickets are there?"]
+    fu: ["What happens to the counter if a message is lost?"]
+    m: "Streaming, as it says \"live\"."
+
+  tq_stream_processing_months_after_going_live:
+    c: [stream_processing]
+    d: hard
+    t: debugging
+    f: "delivery guarantees"
+    q: "Two months after going live, the live dashboard shows two percent less sales than the nightly report. How do you search?"
+    a: "Take one day and compare by hour, then by order number. Typical: late events that the stream dropped, as the counter of dropped ones shows; cancellations treated differently; time zone at the borders; test orders filtered in only one; crashed messages in the side queue. Two different programs for the same rule always drift apart, so best the same logic for both. Until then the report says that live is provisional and the nightly one counts."
+    k: ["!Compare one day by order", "Dropped late ones, cancellations, borders", "Same logic for both"]
+    h: ["How many events were dropped as too late?"]
+    fu: ["Which of the two numbers is official?"]
+    m: "Two percent is normal for streaming."
+
+  tq_stream_processing_want_raise_alarm_machine:
+    c: [stream_processing]
+    d: core
+    t: scenario
+    f: "event time versus processing time"
+    q: "You want to raise an alarm when a machine hasn't sent anything for five minutes. Why's this harder than it sounds?"
+    a: "An event that doesn't come can't trigger anything. So one needs a timer per machine: with each event it's set to \"in five minutes\", and if it runs out, there's an alarm. By processing time, as without events the event time stands still. If the network of the entire hall's down, 200 alarms come at once, so group them. And if the job itself stood still, all machines would seem silent, so check the lag first."
+    k: ["!Timer per machine", "Processing time", "Group, and recognise own outage"]
+    h: ["What happens to event time if nobody sends?"]
+    fu: ["How do you tell a silent machine from a broken line?"]
+    m: "Check in the database each hour."
+
+  tq_data_warehousing_report_sales_month_shows:
+    c: [data_warehousing]
+    d: core
+    t: debugging
+    f: "facts and dimensions"
+    q: "A report on sales by month shows October far too high. In the fact table all's right. What do you suspect?"
+    a: "The join: a dimension has several rows per key, for example a product listed in two categories or a shop twice in the table since October. Then each sale is counted twice. I count: SELECT key, count(*) GROUP BY key HAVING count(*) > 1 in each dimension. Then the sum before and after each join. Dimensions get a test on uniqueness. If a product really has several categories, one needs a bridge table with shares."
+    k: ["!Join multiplies because of a double key", "Compare sums before and after", "Uniqueness test, bridge table"]
+    h: ["Which dimension changed in October?"]
+    fu: ["What does a bridge table solve?"]
+    m: "October was a good month."
+
+  tq_data_warehousing_put_fact_table_together:
+    c: [data_warehousing]
+    d: core
+    t: scenario
+    f: "facts and dimensions"
+    q: "How do you put a fact table together when one process has several steps, such as application, interview, offer, hired?"
+    a: "One row per application with a date for each step: applied, interviewed, offered, hired. It's updated as things go on. So \"how long from application to offer\" is a simple subtraction, and \"how many got as far as the interview\" is a count. Empty dates mean \"not yet\". This is called an accumulating snapshot. In addition an event table with one row per change, if one also wants to see backward steps."
+    k: ["!One row per process, a date per step", "Updated", "Event table for the exact course"]
+    h: ["How do you find the step at which most stop?"]
+    fu: ["What if someone goes through the interview twice?"]
+    m: "A table for each step."
+
+  tq_data_warehousing_zone_map_min_max:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "columnar storage and partitioning"
+    q: "What does \"zone map\" or \"min/max statistics\" mean, and how can you make use of it?"
+    a: "For each block or file, the smallest and largest value of a column is stored. With WHERE amount > 100,000, blocks whose maximum is below that are skipped without being read. It only helps if similar values lie together: if the table's sorted by date, a date filter skips nearly everything; if it's mixed, each block has everything from January to December. So load or cluster sorted by the column most often filtered."
+    k: ["!Smallest and largest per block", "Skip blocks", "Only if sorted"]
+    h: ["What's in each block if the data is mixed?"]
+    fu: ["By which column would you sort yours?"]
+    m: "A map showing where the servers are."
+
+  tq_data_warehousing_colleague_overwrites_customer_segment:
+    c: [data_warehousing]
+    d: easy
+    t: scenario
+    f: "slowly changing dimensions"
+    q: "A colleague overwrites the customer's segment in the dimension each night. In what case will this lead to a wrong answer?"
+    a: "\"How much did the gold customers buy in the last two years?\" If someone became gold only yesterday, all their old purchases count as gold. The question was perhaps about those who were gold at that time. For that the history is needed: a new row with validity. For \"what do today's gold customers buy\" overwriting is right. So ask which question's meant. If the history hasn't been stored, it can't be brought back later."
+    k: ["!Past gets today's label", "Question decides", "History can't be recovered later"]
+    h: ["What does \"gold customers\" mean in the question?"]
+    fu: ["From when on could you answer it properly?"]
+    m: "Never, the newest is always right."
+
+  tq_data_warehousing_lake_files_enough_need:
+    c: [data_warehousing]
+    d: core
+    t: tradeoff
+    f: "lake versus warehouse"
+    q: "When's a lake with files enough, and when do you need a warehouse?"
+    a: "A lake is enough if few experts work with it, on large raw data, logs or pictures, with Python or Spark, and if a query may take a minute. A warehouse if many people ask with SQL and reports, with rights by row, quick answers and clean definitions. Many have both, or a lakehouse that puts tables on top of the lake. For a small company with some gigabytes, PostgreSQL is a good warehouse. The number of users decides more than the amount."
+    k: ["!Few experts, raw data: lake", "Many users, definitions: warehouse", "Small: a normal database"]
+    h: ["Who asks questions, and with what?"]
+    fu: ["How large is your data really?"]
+    m: "Lake for the cheap, warehouse for the rich."
+
+  tq_data_warehousing_management_report_takes_seconds:
+    c: [data_warehousing]
+    d: hard
+    t: scenario
+    f: "OLTP versus OLAP"
+    q: "A management report takes 45 seconds to open, and people give up. Which steps do you take, in order?"
+    a: "See what it does: which queries, how many rows are read, how often each day. Often it's 20 small queries, one per tile. First: filter by period by default, not ten years. Second: a summary table by day, shop and product group, refreshed at night, so 200 million rows become 300,000. Third: results from the cache, if the data has only changed at night. Then measure again. More computing power is the last means. And remove tiles that nobody uses."
+    k: ["!Look at the queries", "Default period, summary table, cache", "Remove what's unused"]
+    h: ["How small does the summary table get?"]
+    fu: ["How fresh does the report have to be?"]
+    m: "Buy the next larger warehouse."
+
+  tq_data_warehousing_olap_mean_slice_dice:
+    c: [data_warehousing]
+    d: easy
+    t: conceptual
+    f: "OLTP versus OLAP"
+    q: "What does OLAP mean, and what are \"slice\", \"dice\" and \"drill down\"?"
+    a: "Online analytical processing: looking at figures from different sides. Imagine a cube with product, place and time. Slice: fix one side, only 2026. Dice: cut out a smaller cube, two products in three cities in spring. Drill down: from year to month to day, and roll up the other way. Pivot: swap rows and columns. In SQL this is WHERE and GROUP BY with other columns. In earlier times, all sums were calculated in advance, today mostly when asked."
+    k: ["!Views on a cube of figures", "Slice, dice, drill down", "In SQL: WHERE and GROUP BY"]
+    h: ["What do you do in SQL for a drill down from month to day?"]
+    fu: ["What's the difference from OLTP?"]
+    m: "A database by a company of that name."
+
+  tq_data_warehousing_sales_staff_change_regions:
+    c: [data_warehousing]
+    d: core
+    t: scenario
+    f: "slowly changing dimensions"
+    q: "Sales staff change regions during the year. The boss wants \"sales by region\". Which two versions of this number are there, and how do you store it?"
+    a: "By the region at the time of the sale: what the region earned then. Or by today's assignment: what today's team has earned altogether, for example for targets. Both are legitimate. With type 2 I have the region at that time through the key in the fact. For today's I add \"current_region\" in all rows of the person, which is overwritten. So one dimension serves both, and the columns' names say which it is."
+    k: ["!Then or now", "Both in one dimension", "Names make it clear"]
+    h: ["Which one does the boss mean when paying bonuses?"]
+    fu: ["What happens to last year's report when someone changes?"]
+    m: "There's only one right number."
+
+  tq_data_warehousing_medallion_architecture_bronze_silver:
+    c: [data_warehousing]
+    d: core
+    t: conceptual
+    f: "lake versus warehouse"
+    q: "What does the medallion architecture with bronze, silver and gold mean, and is it anything new?"
+    a: "Bronze: raw as delivered. Silver: cleaned, joined, one truth per thing. Gold: ready for reports and models. It's the old idea of layers with new names, now on files in a lakehouse. It's useful as a common language: \"is this table silver?\" Mistakes: treating it as a law and pushing everything through three layers though two would do; or letting reports read from bronze. What counts is what each layer promises."
+    k: ["!Raw, cleaned, ready", "Old idea of layers", "Promise per layer counts"]
+    h: ["What does your silver promise?"]
+    fu: ["Who may read bronze?"]
+    m: "Gold data is of better quality because it's more expensive."
+
+  tq_data_warehousing_merge_updates_rows_table:
+    c: [data_warehousing]
+    d: hard
+    t: debugging
+    f: "columnar storage and partitioning"
+    q: "A MERGE that updates 10,000 rows in a table of 5 TB runs for 40 minutes. Why, and how do you make it quick?"
+    a: "The files can't be changed, so each file with at least one hit is rewritten. If the 10,000 are spread over all files, it rewrites nearly everything. So a condition on the partition in the ON part, so that only the last days are searched; cluster by the key, so hits lie together; deletion vectors or merge-on-read, which only note changes and join them later. Smaller files help as well. In the log I see how many files were rewritten."
+    k: ["!Whole files are rewritten", "Limit by partition, cluster by key", "Deletion vectors"]
+    h: ["How many files did it touch?"]
+    fu: ["What does merge-on-read cost when reading?"]
+    m: "10,000 rows are many, that takes a while."
+
+  tq_distributed_data_p_advance_group_skewed:
+    c: [distributed_data_processing]
+    d: easy
+    t: scenario
+    f: "skewed data"
+    q: "How can you tell in advance if a group-by will be skewed?"
+    a: "Count beforehand: the ten most frequent keys and their share. If one has more than its fair share, for example five percent with 200 partitions, where 0.5 would be fair, one task gets ten times as much. On a one-percent sample that takes seconds. Suspicious: null, \"unknown\", 0, test accounts, giant customers, today's date. If it's an unavoidable giant, add up locally first, then by key; sums and counts can be done in two steps."
+    k: ["!Count the most frequent keys", "Compare with the fair share", "Sum in two steps"]
+    h: ["What's the fair share with 200 partitions?"]
+    fu: ["Which values are suspicious with you?"]
+    m: "One only sees it while it's running."
+
+  tq_distributed_data_p_sum_computed_stages_but:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "partitions and shuffles"
+    q: "Why can a sum be computed in two stages, but a median can't so simply?"
+    a: "The sum of partial sums is the sum: each machine sends just one number. Likewise count, minimum, maximum; and the average as sum and count. The median of partial medians isn't the median, so all values must come together or be sorted. For large data one takes sketches, such as t-digest, which can be joined and give a good estimate. It's worth thinking about this before promising a boss the exact median by city per minute."
+    k: ["!Sums combine, medians don't", "Average as sum and count", "Sketches for percentiles"]
+    h: ["What does each machine send for the average?"]
+    fu: ["How exact does the median have to be?"]
+    m: "Both work the same, the median is just rarer."

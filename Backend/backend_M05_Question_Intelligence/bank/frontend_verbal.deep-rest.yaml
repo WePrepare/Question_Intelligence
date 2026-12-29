@@ -1,0 +1,969 @@
+# =============================================================================
+#  DEEP BANK: Frontend engineering, rest (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: frontend_verbal
+provenance: generated
+items:
+  tq_vue_difference_between_ref_reactive:
+    c: [vue]
+    d: intro
+    t: conceptual
+    f: "the reactivity system"
+    q: "What's the difference between ref and reactive in Vue 3?"
+    a: "ref wraps any value, including numbers and strings, and you read it with .value in script; the template unwraps it for you. reactive works only on objects and arrays and needs no .value. The catch with reactive: if you destructure it or replace the whole object, the link to the page is lost. That's why many teams use ref for everything, so there's one rule to remember."
+    k: ["!ref for any value, read with .value", "reactive only for objects", "Destructuring reactive loses the link"]
+    h: ["What happens if you write const { name } = user on a reactive user?"]
+    fu: ["Why doesn't the template need .value?"]
+    m: "reactive is the new name for ref."
+
+  tq_vue_computed_property_method_vue:
+    c: [vue]
+    d: easy
+    t: conceptual
+    f: "the reactivity system"
+    q: "When do you use a computed property, and when a method, in a Vue template?"
+    a: "A computed property is for a value worked out from other values, such as a cart total. Vue remembers the result and works it out again only when one of its sources changes. A method called in the template runs on every render, even if nothing it needs has changed. So computed for derived values, methods for actions such as a click. A computed should only calculate, never save or fetch."
+    k: ["!Computed is remembered until a source changes", "Method runs on every render", "No side effects in computed"]
+    h: ["How often would a method sort 1,000 rows while the user types elsewhere?"]
+    fu: ["What should you never do inside a computed property?"]
+    m: "They're the same, it's only a matter of taste."
+
+  tq_vue_destructure_props_setup_const:
+    c: [vue]
+    d: core
+    t: debugging
+    f: "the reactivity system"
+    q: "You destructure props in setup, const { userId } = props, and a watcher on userId never fires when the parent changes it. Why?"
+    a: "In Vue versions before 3.5, destructuring copies the value once, so userId is a plain string from then on and nothing tracks it. Use watch(() => props.userId, ...) or toRefs(props), which keeps each prop linked. From 3.5, destructured props in script setup stay reactive, but you still pass a getter to watch: watch(() => userId, ...). So the first thing I check is the version in package.json."
+    k: ["!Destructuring copies the value", "Watch a getter, or use toRefs", "Behaviour changed in 3.5"]
+    h: ["What's in userId after the parent sends a new one?"]
+    fu: ["Which Vue version is the project on?"]
+    m: "Watchers don't work on props."
+
+  tq_vue_three_pages_need_same:
+    c: [vue]
+    d: core
+    t: scenario
+    f: "options and composition API"
+    q: "Three pages need the same search logic: text, loading, results. How do you share it in Vue 3?"
+    a: "A composable: a function such as useSearch() that holds the refs, does the fetching and returns { text, results, loading }. Each page that calls it gets its own copy of the state. It replaces mixins, where you couldn't see where a name came from and two mixins could clash. If the pages should share one and the same state, I'd put it in a Pinia store instead. Clean up timers with onUnmounted inside the composable."
+    k: ["!Composable function returning refs", "Own state per caller", "Clearer than mixins"]
+    h: ["What was the trouble with mixins?"]
+    fu: ["When should the state be shared rather than copied?"]
+    m: "Copy the code, as setup can't be shared."
+
+  tq_vue_child_component_vue_needs:
+    c: [vue]
+    d: easy
+    t: scenario
+    f: "components and props"
+    q: "A child component in Vue needs to change a value that belongs to its parent. How do you do that properly?"
+    a: "The child doesn't change the prop; it emits an event, and the parent changes the value: emit(\"update:modelValue\", text). On the parent's side v-model does both halves, passing the value down and listening for the update. In Vue 3.4 and later, defineModel() writes this for you. If the child changed an object prop directly it would seem to work, but nobody could see any more who changed what."
+    k: ["!Emit, don't mutate the prop", "v-model is prop plus event", "defineModel in newer versions"]
+    h: ["What does v-model turn into?"]
+    fu: ["Why's changing an object prop from the child risky even though it works?"]
+    m: "props.value = newValue in the child."
+
+  tq_vue_slots_vue_scoped_slot:
+    c: [vue]
+    d: core
+    t: conceptual
+    f: "components and props"
+    q: "What are slots in Vue, and what is a scoped slot?"
+    a: "A slot is a place in a component that the user of the component fills with their own content, so a Card can hold anything. Named slots allow several places: header, footer. A scoped slot also passes data out: a Table component loops over the rows and hands each one to the slot, so the caller decides how a cell looks while the table keeps the sorting. It's Vue's answer to render props."
+    k: ["!Place filled by the caller", "Named slots for several places", "Scoped slot hands data to the caller"]
+    h: ["How would a table let you draw one column as a coloured label?"]
+    fu: ["What's shown if the caller leaves the slot empty?"]
+    m: "Slots are for reserving space while loading."
+
+  tq_vue_show_list_key_index:
+    c: [vue]
+    d: core
+    t: debugging
+    f: "the reactivity system"
+    q: "You show a list with v-for and :key=\"index\". After deleting the second row, its half-typed text appears in the next row. What happened?"
+    a: "The key tells Vue which row is which. With the index, after deleting row 1 the old row 2 becomes row 1, so Vue keeps the existing input element, with its typed text, and only changes the data around it. Use a stable id from the data: :key=\"item.id\". If new rows have no id yet, give them one when they're created, for example with crypto.randomUUID()."
+    k: ["!Index moves when rows are removed", "Vue reuses the element with its text", "Stable id as key"]
+    h: ["What does Vue think happened when the last index disappears?"]
+    fu: ["What do you use for rows not saved yet?"]
+    m: "v-for can't be used with inputs."
+
+  tq_vue_pinia_store_look_like:
+    c: [vue]
+    d: easy
+    t: scenario
+    f: "state with Pinia"
+    q: "What does a Pinia store look like, and what belongs in it?"
+    a: "defineStore(\"cart\", ...) with state, getters for derived values, and actions for changes, including ones that fetch. Any component calls useCartStore() and gets the same store. What belongs there: things several distant parts need, such as the cart or the logged-in user. What doesn't: the open state of one menu, or form text nobody else reads. When taking state out by destructuring, use storeToRefs, or the values stop updating."
+    k: ["!State, getters, actions", "Shared by distant parts", "storeToRefs when destructuring"]
+    h: ["What stops working if you destructure the store directly?"]
+    fu: ["What in your app would you keep out of the store?"]
+    m: "Every ref belongs in a store."
+
+  tq_vue_main_lifecycle_hooks_vue:
+    c: [vue]
+    d: core
+    t: conceptual
+    f: "options and composition API"
+    q: "What are the main lifecycle hooks in Vue 3, and what do you use each for?"
+    a: "setup runs first, before there's any element on the page, and creates the state. onMounted runs when the elements exist, so it's for things like a chart library or measuring a size. onUpdated runs after the page changed and is rarely needed. onUnmounted is for cleaning up: timers, listeners on window, open connections. If something was started in onMounted, it nearly always needs its opposite in onUnmounted."
+    k: ["!onMounted when elements exist", "onUnmounted to clean up", "setup before that"]
+    h: ["Why can't you measure an element in setup?"]
+    fu: ["What happens if you forget to remove a listener on window?"]
+    m: "onMounted runs each time a value changes."
+
+  tq_vue_right_after_items_push:
+    c: [vue]
+    d: core
+    t: debugging
+    f: "the reactivity system"
+    q: "Right after this.items.push(x) you scroll the list to the bottom, but it stops one row short. Why?"
+    a: "Vue doesn't change the page at once. It collects all changes and applies them together a moment later, so when you scroll, the new row isn't there yet. Wait with await nextTick(), then scroll. The collecting is a good thing: ten changes in one function cause one update and not ten. Using setTimeout with some number of milliseconds seems to work, but it's only a guess."
+    k: ["!Page updates are collected and applied later", "await nextTick()", "setTimeout is a guess"]
+    h: ["Why does Vue wait instead of updating at once?"]
+    fu: ["What would a test need in the same situation?"]
+    m: "Vue has lost the last row."
+
+  tq_vue_difference_between_show:
+    c: [vue]
+    d: core
+    t: conceptual
+    f: "the reactivity system"
+    q: "What's the difference between v-if and v-show?"
+    a: "v-if removes the element from the page and creates it again, so its component is destroyed and loses its state. v-show leaves it there and only sets display: none. So v-show suits something switched often, such as a tab; v-if suits something rarely needed, or that shouldn't be created at all, such as a panel for admins. Neither is protection: data a user mustn't see shouldn't be sent to the browser."
+    k: ["!v-if creates and removes", "v-show hides with CSS", "Often switched: v-show"]
+    h: ["What happens to text typed in a tab that's hidden with v-if?"]
+    fu: ["Is an admin panel safe behind v-if?"]
+    m: "v-show is for lists and v-if for text."
+
+  tq_vue_load_heavy_chart_component:
+    c: [vue]
+    d: core
+    t: scenario
+    f: "components and props"
+    q: "How would you load a heavy chart component in Vue only when someone opens the statistics tab?"
+    a: "defineAsyncComponent(() => import(\"./StatsChart.vue\")). The build tool puts it in a file of its own, and the browser fetches it on first use. Together with v-if on the tab, nobody else pays for it. I give it a loading component and an error component, since on a bad network the file may not arrive. The same works for routes: component: () => import(\"./Stats.vue\") in the router."
+    k: ["!defineAsyncComponent with import()", "Own file, fetched on first use", "Loading and error display"]
+    h: ["What does the user see if the file fails to load?"]
+    fu: ["How do you check that it really became a separate file?"]
+    m: "Put it in the store."
+
+  tq_vue_vue_app_user_login:
+    c: [vue]
+    d: core
+    t: scenario
+    f: "state with Pinia"
+    q: "Your Vue app has a user's login in a Pinia store. After reloading the page, the user appears logged out. What do you do?"
+    a: "A store lives in memory and is gone after a reload. The session itself should be in an HttpOnly cookie, so at start the app asks the server \"who am I?\" and fills the store before the first page is shown, for example in the router's beforeEach. Keeping the user's name in localStorage for a quicker first view is all right; keeping the token there means any injected script can take it."
+    k: ["!Store is only in memory", "Ask the server at start", "No token in localStorage"]
+    h: ["What does the user see until the server has answered?"]
+    fu: ["Why isn't the token safe in localStorage?"]
+    m: "Pinia is meant to survive reloads, so it's a bug."
+
+  tq_vue_team_large_vue_app:
+    c: [vue]
+    d: hard
+    t: tradeoff
+    f: "options and composition API"
+    q: "A team has a large Vue 3 app written with the Options API. Should they move it all to the Composition API?"
+    a: "Not all at once. Both work side by side, and the Options API isn't being removed. The gain is in large components, where one topic is scattered over data, computed, methods and watch, and in sharing logic by composables. So: write new components with script setup, and convert an old one when it's being changed anyway and is hard to read. Rewriting 300 small working components brings risk and nothing for users."
+    k: ["!Both work side by side", "Convert when touching large ones", "Rewriting for its own sake brings risk"]
+    h: ["Which of your components would gain the most?"]
+    fu: ["What does a user notice of the change?"]
+    m: "Yes, the Options API stops working soon."
+
+  tq_vue_vue_page_table_rows:
+    c: [vue]
+    d: core
+    t: optimisation
+    f: "the reactivity system"
+    q: "A Vue page with a table of 20,000 rows takes seconds to appear. What can you do inside Vue, and what matters more?"
+    a: "What matters most is not putting 20,000 rows on the page: pages, or a virtual list that only draws what's visible. Inside Vue: shallowRef for the data, so Vue doesn't watch every field of every row; Object.freeze for data that never changes; v-memo for rows that rarely change; and no method calls in cells. First I'd ask if anyone reads 20,000 rows, or if a search would serve them better."
+    k: ["!Draw only visible rows", "shallowRef for big data", "Question the need"]
+    h: ["How many rows fit on the screen at once?"]
+    fu: ["What does making 20,000 objects reactive cost?"]
+    m: "Vue can't show long tables."
+
+  tq_vue_vue_changed_nested_property:
+    c: [vue]
+    d: hard
+    t: conceptual
+    f: "the reactivity system"
+    q: "How does Vue 3 notice that you changed a nested property, and why couldn't Vue 2 notice new properties?"
+    a: "Vue 3 wraps objects in a Proxy, which catches every read and write, also for properties added later and for array positions. When a component reads a value while rendering, Vue notes that it depends on it, and a write then wakes those components. Vue 2 replaced each existing property with a getter and setter, so a property added afterwards had none, and you needed Vue.set. That's a common trap when reading old code."
+    k: ["!Proxy catches all reads and writes", "Reads are noted while rendering", "Vue 2 only knew existing properties"]
+    h: ["What did Vue.set do in Vue 2?"]
+    fu: ["When exactly does Vue note a dependency?"]
+    m: "It compares the whole object every second."
+
+  tq_angular_standalone_component_angular_did:
+    c: [angular]
+    d: intro
+    t: conceptual
+    f: "components and modules"
+    q: "What's a standalone component in Angular, and what did it replace?"
+    a: "A component that lists what it needs itself, imports: [RouterLink, DatePipe], instead of being declared in an NgModule. Before, each component belonged to a module, and to see where a tag came from you had to look there. Since Angular 17 it's the default for new projects, and since 19 you don't even write standalone: true. Old apps with modules keep working, and both can be mixed, so you can move bit by bit."
+    k: ["!Component lists its own imports", "No NgModule needed", "Both can be mixed"]
+    h: ["Where do you look now to see what a component uses?"]
+    fu: ["How would you move an old app?"]
+    m: "A component that works without Angular."
+
+  tq_angular_angular_decide_update_page:
+    c: [angular]
+    d: easy
+    t: conceptual
+    f: "change detection"
+    q: "How does Angular decide when to update the page, and what do signals change?"
+    a: "With zone.js, Angular is told after every event, timer or finished request, and then checks the bindings of components from top to bottom. That's simple, but checks a lot for nothing. A signal is a value that knows who reads it: count.set(5) marks exactly the components that use it. So less is checked, and apps can run without zone.js. OnPush sits between the two: check only if inputs changed or something was marked."
+    k: ["!zone.js triggers a check after every event", "Signals know their readers", "OnPush reduces the checks"]
+    h: ["How many components are checked when you click one button?"]
+    fu: ["What does computed() do with signals?"]
+    m: "Angular updates only every 100 milliseconds."
+
+  tq_angular_search_box_angular_sends:
+    c: [angular]
+    d: core
+    t: debugging
+    f: "RxJS and observables"
+    q: "A search box in Angular sends a request per letter, and an older answer sometimes replaces the newer one. How do you fix this with RxJS?"
+    a: "valueChanges.pipe(debounceTime(300), distinctUntilChanged(), switchMap(text => this.api.search(text))). debounceTime waits until typing pauses, distinctUntilChanged skips an unchanged text, and switchMap cancels the previous request as soon as a new one starts, so an old answer can't come late. mergeMap in its place would let all answers through in any order. Put catchError inside the switchMap, or one failed request ends the whole stream."
+    k: ["!debounceTime waits for a pause", "switchMap cancels the old request", "catchError on the inside"]
+    h: ["What happens with mergeMap here?"]
+    fu: ["Why does the place of catchError matter?"]
+    m: "Lock the box until the answer comes."
+
+  tq_angular_save_form_clicks_switchmap:
+    c: [angular]
+    d: core
+    t: scenario
+    f: "RxJS and observables"
+    q: "Which would you use to save form clicks: switchMap, concatMap, mergeMap or exhaustMap, and why?"
+    a: "exhaustMap for a save button: while one save is running, further clicks are ignored, so a double click doesn't create two orders. concatMap if each one counts and the order matters, for example changes to a document: one after another. mergeMap if they're independent and may run side by side, such as uploading files. switchMap is wrong for saving, since it cancels the listening to the first request, though the server may have carried it out."
+    k: ["!exhaustMap ignores clicks while running", "concatMap in order", "switchMap wrong for writing"]
+    h: ["What does the server do when the browser cancels a save?"]
+    fu: ["Which one suits uploading ten files?"]
+    m: "switchMap for everything, it's the most common."
+
+  tq_angular_memory_angular_app_grows:
+    c: [angular]
+    d: core
+    t: debugging
+    f: "RxJS and observables"
+    q: "Memory in an Angular app grows as users move between pages. You find subscribe() in many components. What's the problem?"
+    a: "A subscription to something long-lived, such as a service's subject or an interval, keeps the component alive after it has left the page, and its callback still runs. Best: no manual subscribing, but the async pipe or toSignal, which clean up themselves. Otherwise takeUntilDestroyed(). HTTP requests end by themselves after one answer, so they're less critical. In the browser's memory snapshots I'd look for components that should be gone."
+    k: ["!Long-lived subscription keeps the component", "async pipe, toSignal, takeUntilDestroyed", "HTTP ends by itself"]
+    h: ["How do you see in a memory snapshot that a component wasn't freed?"]
+    fu: ["Which subscriptions end by themselves?"]
+    m: "Angular never frees memory."
+
+  tq_angular_send_login_token_every:
+    c: [angular]
+    d: easy
+    t: scenario
+    f: "dependency injection"
+    q: "How would you send a login token with every request in Angular without repeating it in each service?"
+    a: "An HTTP interceptor: a function that sees every request, clones it with the header and passes it on, registered with provideHttpClient(withInterceptors([authInterceptor])). It's also the place to handle a 401 once: go to the login page. Take care to add the token only for your own API address, or it's sent to other servers too. If the session is in an HttpOnly cookie, no token is needed in the script at all."
+    k: ["!Interceptor adds the header", "Only for the own API", "401 handled in one place"]
+    h: ["What happens if you call a foreign map service with this interceptor?"]
+    fu: ["Why must the request be cloned?"]
+    m: "Write it into index.html."
+
+  tq_angular_difference_between_template_driven:
+    c: [angular]
+    d: easy
+    t: conceptual
+    f: "routing and forms"
+    q: "What's the difference between template-driven and reactive forms in Angular?"
+    a: "Template-driven: the form is described in the HTML with ngModel, quick for a simple login. Reactive: the form is an object in the class, new FormGroup({ email: new FormControl(\"\", Validators.required) }), and the template only links to it. Then rules between fields, fields added while running, and tests without a page are easy. So reactive for anything with more than a few fields. Mixing both in one form is confusing and not supported."
+    k: ["!Described in HTML or in the class", "Reactive for complex and testable", "Don't mix"]
+    h: ["How would you check that two passwords match?"]
+    fu: ["Which one can you test without rendering?"]
+    m: "Reactive forms are the ones that look good on phones."
+
+  tq_angular_only_logged_users_may:
+    c: [angular]
+    d: core
+    t: practical
+    f: "routing and forms"
+    q: "Only logged-in users may open /orders in Angular, and its code should load only when needed. How do you set that up?"
+    a: "In the routes: { path: \"orders\", loadComponent: () => import(\"./orders.component\").then(m => m.OrdersComponent), canActivate: [authGuard] }. The guard is a function that injects the auth service and returns true or a UrlTree to /login, so the user can come back afterwards. loadComponent puts the code in a file of its own. The guard only improves the experience; the server must check every request anyway."
+    k: ["!canActivate with a guard returning true or a redirect", "loadComponent for a separate file", "Server still checks"]
+    h: ["How does the user get back to /orders after logging in?"]
+    fu: ["What does someone see who calls the API directly?"]
+    m: "Hide the menu entry with *ngIf."
+
+  tq_angular_test_angular_component_don:
+    c: [angular]
+    d: core
+    t: scenario
+    f: "dependency injection"
+    q: "In a test for an Angular component you don't want real requests. How does dependency injection help?"
+    a: "The component asks for OrderService and doesn't create it, so in the test I provide another one: providers: [{ provide: OrderService, useValue: { list: () => of([order]) } }]. The component doesn't notice. For testing the service itself there's provideHttpClientTesting and HttpTestingController, with which I check the address and hand over an answer. If the class called new OrderService() itself, none of this would be possible."
+    k: ["!Provide a replacement in the test", "Component doesn't create it", "HttpTestingController for the service"]
+    h: ["What would new OrderService() in the class prevent?"]
+    fu: ["How do you test the case in which the server fails?"]
+    m: "Start the backend for each test."
+
+  tq_angular_happens_provide_service_component:
+    c: [angular]
+    d: core
+    t: conceptual
+    f: "dependency injection"
+    q: "What happens if you provide a service in a component's providers instead of providedIn: \"root\"?"
+    a: "Each instance of that component gets its own service, shared with its children, and it's destroyed along with the component. That's useful for state that belongs to one page, such as an editor open twice side by side. With providedIn: \"root\" there's one for the entire app, and it's only in the bundle if someone uses it. A typical mistake: adding it by accident and wondering why two components see different data."
+    k: ["!Own instance per component", "root: one for the app", "Accidental double gives different data"]
+    h: ["When do you want two instances?"]
+    fu: ["How would you notice an accidental second instance?"]
+    m: "It makes no difference where it's provided."
+
+  tq_angular_get_expressionchangedafterithasbeencheckederror_mean_:
+    c: [angular]
+    d: core
+    t: debugging
+    f: "change detection"
+    q: "You get ExpressionChangedAfterItHasBeenCheckedError. What does it mean, and how do you fix it?"
+    a: "In development Angular checks each binding twice, and this value was different the second time: something changed it during the check, often a child setting a parent's value in ngAfterViewInit, or a getter that returns a new date each time. The page could show an old value. Fix the flow: calculate it earlier, in ngOnInit, or pass data downwards only, or use a signal. setTimeout only hides it by moving the change to the next round."
+    k: ["!Value changed during the check", "Often a child changing the parent", "Fix the flow, not setTimeout"]
+    h: ["What in your component changes a value after the view is ready?"]
+    fu: ["Why does it not appear in production?"]
+    m: "Angular's bug, it can be ignored."
+
+  tq_angular_parent_child_component_exchange:
+    c: [angular]
+    d: core
+    t: scenario
+    f: "components and modules"
+    q: "How do a parent and a child component exchange data in Angular?"
+    a: "Down with an input: user = input.required<User>(), or @Input() in older code. Up with an output: saved = output<User>(), and the parent writes (saved)=\"reload()\". For both directions there's model(), used as [(value)]. Between components far apart, a service holding a signal or a subject. The child shouldn't inject its parent and call its methods, as then it can't be used anywhere else."
+    k: ["!Input down, output up", "model() for both", "Service for distant ones"]
+    h: ["What does (saved)=\"reload()\" mean in the template?"]
+    fu: ["Why shouldn't the child know its parent?"]
+    m: "By global variables."
+
+  tq_angular_page_subscribes_twice_same:
+    c: [angular]
+    d: core
+    t: debugging
+    f: "RxJS and observables"
+    q: "A page subscribes twice to the same HTTP observable, once for the list and once for the count, and you see two requests. Why?"
+    a: "An HTTP observable is cold: nothing happens until somebody subscribes, and each subscriber starts its own request. Two async pipes in the template are two subscribers. Either take it once, @if (orders$ | async; as orders), and use orders twice, or share it with shareReplay({ bufferSize: 1, refCount: true }), or turn it into a signal with toSignal. The same trap: calling a method and wondering why nothing's sent, as nobody subscribed."
+    k: ["!Each subscriber starts a request", "Take it once, or shareReplay", "No subscription, no request"]
+    h: ["What happens if nobody subscribes at all?"]
+    fu: ["What does refCount do here?"]
+    m: "Angular sends everything twice for safety."
+
+  tq_angular_recommend_angular_new_project:
+    c: [angular]
+    d: core
+    t: tradeoff
+    f: "components and modules"
+    q: "When would you recommend Angular for a new project, and when rather React or Vue?"
+    a: "Angular if many developers work on one large business app for years: routing, forms, HTTP, tests and structure come from one source, and projects look alike, so people can switch between teams. React or Vue for smaller or more individual apps, or if the team knows them; there one picks the parts oneself, which gives freedom and more decisions. What the team knows usually outweighs the technical differences."
+    k: ["!Everything included, one structure for large teams", "Others: more freedom and choices", "Team's knowledge weighs most"]
+    h: ["What does the team already know?"]
+    fu: ["Who has to look after it in five years?"]
+    m: "Angular is outdated, never."
+
+  tq_angular_angular_list_rows_becomes:
+    c: [angular]
+    d: core
+    t: optimisation
+    f: "change detection"
+    q: "An Angular list of 3,000 rows becomes sluggish on every click. What do you change?"
+    a: "See with Angular DevTools what's checked at a click. Then: ChangeDetectionStrategy.OnPush for the rows, so untouched ones are skipped; track item.id in @for, so rows are moved and not rebuilt; no method calls in the template, since each runs for every row at every check, so 3,000 times; use a pure pipe or computed. And show only what's visible with the CDK's virtual scroll. The last one helps the most."
+    k: ["!OnPush and track", "No method calls in rows", "Virtual scroll"]
+    h: ["How often does {{ price(row) }} run per click?"]
+    fu: ["What does track save?"]
+    m: "Switch change detection off for good."
+
+  tq_angular_bring_five_year_old:
+    c: [angular]
+    d: hard
+    t: scenario
+    f: "components and modules"
+    q: "You have to bring a five-year-old Angular 11 app to the current version. How do you go about it?"
+    a: "One major version at a time with ng update, following the official update guide, as each step carries automatic code changes for just that jump. After each: build, tests, a short manual run, commit. First check which third-party packages have no successor, as they often hold things up more than Angular does. Only afterwards the modern things: standalone, new control flow, signals, for which there are automatic conversions too. Don't mix upgrade and redesign."
+    k: ["!One major version at a time with ng update", "Check packages first", "Modernise afterwards"]
+    h: ["Which package in it is no longer maintained?"]
+    fu: ["How do you know after each step that it still works?"]
+    m: "Straight to the newest version and repair what breaks."
+
+  tq_web_performance_lcp_inp_cls_measure:
+    c: [web_performance]
+    d: intro
+    t: conceptual
+    f: "measuring with web vitals"
+    q: "What do LCP, INP and CLS measure, and what are good values?"
+    a: "LCP: when the largest piece in view, mostly a picture or headline, is there; good is up to 2.5 seconds. INP: how long the page takes to react visibly to a click or key; good is up to 200 milliseconds. CLS: how much things jump about while loading; good is up to 0.1. They're judged at the 75th percentile of real visits, so three out of four visits have to be that good, not just the average."
+    k: ["!Largest piece, reaction, jumping", "2.5 s, 200 ms, 0.1", "75th percentile of real visits"]
+    h: ["Which of the three do you notice most on your phone?"]
+    fu: ["Why not take the average?"]
+    m: "They're scores for how nice a page looks."
+
+  tq_web_performance_lighthouse_gives_page_but:
+    c: [web_performance]
+    d: easy
+    t: conceptual
+    f: "measuring with web vitals"
+    q: "Lighthouse gives your page 98, but users complain that it's slow. How can that be?"
+    a: "Lighthouse loads the page once, on your fast computer, with a simulated network, empty cache, not logged in, and it doesn't click anything. Real users have cheap phones, bad networks, cookie banners, big accounts and extensions. So measure in the field: the web-vitals library sends real values to your server, or look at the Chrome UX Report. Then break it down by page, country and device. The lab is for finding causes, the field for the truth."
+    k: ["!Lab is one artificial visit", "Measure real users", "Break down by device and page"]
+    h: ["What does your test not have that your users have?"]
+    fu: ["Which users would you look at first?"]
+    m: "The users have a wrong impression."
+
+  tq_web_performance_inp_product_list_after:
+    c: [web_performance]
+    d: core
+    t: debugging
+    f: "measuring with web vitals"
+    q: "INP is 600 ms on your product list: after clicking a filter nothing happens for a while. How do you find and fix the cause?"
+    a: "Record it in the Performance panel with the processor slowed down 4 times. The click is followed by a long task; look at what's in it: sorting, drawing 2,000 cards, a tracking script. Then: show something at once, such as the pressed button, and do the heavy part after the next frame; break up long loops, yielding in between; draw fewer cards; move calculation to a worker. Then measure real users again."
+    k: ["!Record with a slowed processor", "Show a reaction first, work afterwards", "Less or divided work"]
+    h: ["What should be visible within the first 100 milliseconds?"]
+    fu: ["Which script in the long task isn't yours?"]
+    m: "The server needs to be faster."
+
+  tq_web_performance_find_out_javascript_bundle:
+    c: [web_performance]
+    d: easy
+    t: scenario
+    f: "loading less"
+    q: "How do you find out what's in a 2 MB JavaScript bundle, and what do you do with it?"
+    a: "A bundle analyser, such as rollup-plugin-visualizer, shows each package as an area. Usual finds: a date library with all languages, a whole icon package, a chart library on a page without charts, two versions of the same thing. Then: import single functions, load rare parts with import(), replace or remove packages. Coverage in DevTools shows how much ran at all on this page. Set a limit in the build so that it doesn't grow back."
+    k: ["!Bundle analyser", "Split, replace, remove", "Limit in the build"]
+    h: ["Which package surprises you by its size?"]
+    fu: ["How much of the code ran on the start page?"]
+    m: "Compress it, then it's gone."
+
+  tq_web_performance_images_page_should_load:
+    c: [web_performance]
+    d: core
+    t: scenario
+    f: "loading less"
+    q: "Which images on a page should load late, and which never?"
+    a: "loading=\"lazy\" for everything that lies below the first view: the browser fetches it when it comes near. Never for the main picture at the top, since the browser then finds it later and LCP gets worse; it gets fetchpriority=\"high\" instead. All get width and height, so nothing jumps. The right size by srcset, and AVIF or WebP. A photo 4,000 pixels wide shown at 400 costs up to a hundred times the pixels."
+    k: ["!Lazy below the fold", "Never the main picture, that gets priority", "Dimensions and right size"]
+    h: ["What happens to LCP if the main picture is lazy?"]
+    fu: ["How do you find the largest pictures on your page?"]
+    m: "Lazy for all of them, it always helps."
+
+  tq_web_performance_preload_prefetch_preconnect:
+    c: [web_performance]
+    d: core
+    t: conceptual
+    f: "loading less"
+    q: "What do preload, prefetch and preconnect do?"
+    a: "preload: fetch this now, it's needed on this page, though the browser would find it only later; for example a font named in the CSS. prefetch: fetch it with low priority, as it'll probably be needed on the next page. preconnect: only open the connection to another server ahead of time, which saves about 100 to 300 milliseconds. Use sparingly: ten preloads compete with what's really important, and a preload that isn't used is wasted."
+    k: ["!preload for this page", "prefetch for the next", "preconnect opens the connection only"]
+    h: ["What on your page is found too late?"]
+    fu: ["What happens if you preload everything?"]
+    m: "They store files for ever."
+
+  tq_web_performance_scrolling_page_stutters_performance:
+    c: [web_performance]
+    d: core
+    t: debugging
+    f: "rendering faster"
+    q: "While scrolling, the page stutters. In the performance recording you see many purple \"Layout\" blocks. What's going on?"
+    a: "Something makes the browser recalculate positions constantly. Typical: a scroll handler that reads offsetTop and then writes a style, for each element in turn; every read forces the calculation at once. Read everything first and then write, or better leave it to CSS: position: sticky, or IntersectionObserver in place of scroll events. Animate only transform and opacity. content-visibility: auto lets the browser skip parts that aren't visible."
+    k: ["!Reading and writing alternately forces layout", "Collect reads, then write", "sticky, IntersectionObserver, transform"]
+    h: ["Which line in your handler reads a position?"]
+    fu: ["What could CSS do here without a script?"]
+    m: "Add more memory to the computer."
+
+  tq_web_performance_set_caching_index_html:
+    c: [web_performance]
+    d: core
+    t: scenario
+    f: "caching on the client"
+    q: "How do you set caching for index.html, app.3f9a.js and /api/prices?"
+    a: "app.3f9a.js: Cache-Control: public, max-age=31536000, immutable, since a change gives it a new name. index.html: no-cache, which means store but ask each time, so that new file names are found at once. /api/prices: short, such as max-age=30, or private if it depends on the user. The usual accident is index.html with a long time: then people keep the old version, and its files may no longer exist."
+    k: ["!Hashed files for a year", "HTML always checked", "API short or private"]
+    h: ["What happens if index.html is kept for a day?"]
+    fu: ["What does no-cache really mean?"]
+    m: "no-cache for everything, to be safe."
+
+  tq_web_performance_page_fast_own_but:
+    c: [web_performance]
+    d: core
+    t: debugging
+    f: "loading less"
+    q: "Your page is fast on its own, but slow with the chat widget, two analytics scripts and an ad. What can you do?"
+    a: "Measure what each costs: block one after another in DevTools and compare. Then ask who needs it; often one script is left from an old campaign. Load the rest late: async or defer, the chat only when its button is clicked, a picture of a button until then. Ads get a fixed space so nothing jumps. Agree on a budget with marketing, with numbers, since each new script otherwise comes without anyone deciding."
+    k: ["!Measure each one", "Remove, load late, on click", "Agree on a budget"]
+    h: ["Who in the company asked for each script?"]
+    fu: ["What does the user lose if the chat loads on click?"]
+    m: "Third-party scripts don't count."
+
+  tq_web_performance_debounce_throttle:
+    c: [web_performance]
+    d: core
+    t: conceptual
+    f: "rendering faster"
+    q: "What does debounce do, what does throttle do, and where do you use each?"
+    a: "Debounce waits until nothing has happened for a while, then runs once: a search after 300 milliseconds without typing. Throttle runs at most once in a period while it continues: saving the scroll position every 200 milliseconds. With debounce on scrolling, nothing would happen until the user stops. For drawing, requestAnimationFrame is the natural throttle, once per frame. The delay mustn't feel like slowness: above 300 milliseconds it's noticeable."
+    k: ["!Debounce after a pause", "Throttle at most once per period", "Search against scroll"]
+    h: ["Which would you take for resizing the window?"]
+    fu: ["What does a user feel at one second of debounce?"]
+    m: "They're two words for the same thing."
+
+  tq_web_performance_load_fonts_text_appears:
+    c: [web_performance]
+    d: core
+    t: scenario
+    f: "loading less"
+    q: "How do you load fonts so that text appears quickly and doesn't jump?"
+    a: "One or two weights in WOFF2, cut down to the letters needed, from your own server. font-display: swap shows the text at once in a system font and exchanges it later. To avoid a jump, adjust the substitute with size-adjust so both take the same space. Preload the most important one. With font-display: optional the browser leaves out the font if it's late, so there's no jump at all. A variable font replaces several files."
+    k: ["!Few, small, own server", "font-display: swap", "Matching substitute against the jump"]
+    h: ["How many font files does your page load?"]
+    fu: ["What do you see with a font that never arrives?"]
+    m: "Put the text into pictures."
+
+  tq_web_performance_after_release_real_users:
+    c: [web_performance]
+    d: hard
+    t: debugging
+    f: "measuring with web vitals"
+    q: "After a release, real users' LCP went from 2.1 to 3.4 seconds, but your lab test shows nothing. How do you proceed?"
+    a: "Split LCP by its parts from the field data: first byte, waiting until the picture is requested, loading it, drawing it. Then by page, device, country, and logged in or not, as an average often hides one group. Compare with what was released: an A/B script that hides the page, a picture now set by JavaScript, a changed CDN rule. Try it with a slow phone profile and an empty cache. If in doubt, take back the release and see if it falls."
+    k: ["!Split LCP into its parts", "By group", "Compare with the release, take back if in doubt"]
+    h: ["Which part of LCP grew?"]
+    fu: ["What do users have that your lab test lacks?"]
+    m: "Wait until the numbers settle."
+
+  tq_web_performance_someone_returns_web_app:
+    c: [web_performance]
+    d: core
+    t: optimisation
+    f: "caching on the client"
+    q: "Someone returns to your web app every morning, and it takes 4 seconds each time. What makes the second visit fast?"
+    a: "Files with a hash in the name, stored for a year, so only index.html is asked for. A service worker can show the frame of the app straight away from its store. Show yesterday's data from IndexedDB, marked with its time, and refresh in the background. Split the code so a small change doesn't invalidate one huge file: libraries in a file of their own. Check in the network tab what's still loaded on the second visit."
+    k: ["!Long cache for hashed files", "Frame and old data at once", "Separate files for libraries"]
+    h: ["What's still downloaded on the second visit?"]
+    fu: ["What does showing yesterday's data risk?"]
+    m: "The first visit is what counts."
+
+  tq_web_performance_single_large_bundle_better:
+    c: [web_performance]
+    d: core
+    t: tradeoff
+    f: "loading less"
+    q: "When is a single large bundle better than many small files, and what's the middle way?"
+    a: "With HTTP/2 many files can travel over one connection, but each still needs a request, compresses worse on its own, and if file A only then asks for B and B for C, it becomes a chain of waiting. One large bundle avoids that but loads things that aren't needed, and each change invalidates everything. Middle way: one file per route, one for libraries that seldom change, and preload hints for what's known. Build tools do that by default."
+    k: ["!Many: chains and poor compression", "One: useless code and invalid cache", "Per route plus libraries"]
+    h: ["How many requests run one after the other on your page?"]
+    fu: ["What changes in your files with every release?"]
+    m: "One file per component is always the best."
+
+  tq_web_performance_stop_web_app_slowly:
+    c: [web_performance]
+    d: core
+    t: practical
+    f: "measuring with web vitals"
+    q: "How would you stop a web app from slowly getting slower over a year?"
+    a: "Set limits and let the build check them: JavaScript for the start page up to 170 KB compressed, LCP in the lab under 2.5 seconds, with Lighthouse CI or size-limit on every pull request. If it's over, someone has to decide deliberately. In addition a chart with real users' values per week, looked at regularly, and an alarm for jumps. Each new package gets the question \"how large, and could we do without it?\""
+    k: ["!Limits checked in the build", "Real values over time", "Question each package"]
+    h: ["Who decides if a pull request exceeds the limit?"]
+    fu: ["What limit would you set for your start page?"]
+    m: "A big clean-up once a year."
+
+  tq_web_performance_need_filter_rows_browser:
+    c: [web_performance]
+    d: core
+    t: scenario
+    f: "rendering faster"
+    q: "You need to filter 100,000 rows in the browser while someone types. How do you keep the page responsive?"
+    a: "Take the calculation off the main thread: a Web Worker holds the data, gets the text and returns the hits, so typing stays smooth. Prepare an index once instead of searching all texts each time. Draw only the 30 visible rows. Ignore old answers by a number. Copying data to the worker costs time, so send it once and not at every letter. Or ask whether the server's database should do it."
+    k: ["!Worker for the calculation", "Draw only what's visible", "Send data once, prepare an index"]
+    h: ["What does sending 100,000 rows at each letter cost?"]
+    fu: ["When would you rather search on the server?"]
+    m: "setTimeout around the filter."
+
+  tq_web_storage_and_co_difference_between_localstorage_sessionsto:
+    c: [web_storage_and_cookies]
+    d: intro
+    t: conceptual
+    f: "local and session storage"
+    q: "What's the difference between localStorage, sessionStorage and IndexedDB?"
+    a: "localStorage: text by key, about 5 MB, stays until deleted, shared by all tabs of the site. sessionStorage: the same, but per tab, and gone when it's closed. IndexedDB: a real little database with objects, files and searching, much larger, and it works in the background, whereas the other two block the page while reading. So settings in localStorage, a half-filled form in sessionStorage, offline data in IndexedDB. All of it can be cleared by the user or the browser."
+    k: ["!localStorage stays, shared by tabs", "sessionStorage per tab", "IndexedDB large and in the background"]
+    h: ["Where would you put a form that's been half filled in?"]
+    fu: ["What happens to localStorage in private mode?"]
+    m: "localStorage is encrypted."
+
+  tq_web_storage_and_co_cookie_flags_httponly_secure:
+    c: [web_storage_and_cookies]
+    d: easy
+    t: conceptual
+    f: "cookies and their flags"
+    q: "What do the cookie flags HttpOnly, Secure and SameSite do?"
+    a: "HttpOnly: JavaScript can't read it, so an injected script can't steal the session. Secure: it's sent only over HTTPS. SameSite: whether it goes along when another site triggers the request. Lax: only when following a link; Strict: never from outside; None: always, but only with Secure, for embedded things. Browsers mostly treat a missing value as Lax. For a session: HttpOnly, Secure, SameSite=Lax, a Path and a limited life."
+    k: ["!HttpOnly: not readable by script", "Secure: only HTTPS", "SameSite: not from foreign sites"]
+    h: ["What does someone see who follows a mail link to your site with Strict?"]
+    fu: ["What does HttpOnly not protect from?"]
+    m: "HttpOnly means the cookie works only without HTTPS."
+
+  tq_web_storage_and_co_login_works_but_next:
+    c: [web_storage_and_cookies]
+    d: core
+    t: debugging
+    f: "cookies and their flags"
+    q: "A login works, but on the next request the cookie isn't sent. The front end is on localhost:3000 and the API on api.example.com. What do you check?"
+    a: "In the network tab: did the answer contain Set-Cookie, and does the browser show a warning triangle beside it with a reason? These are different sites, so it needs SameSite=None; Secure. The request needs credentials: \"include\", and the server Access-Control-Allow-Credentials: true with the exact origin, not a star. Browsers may still block such third-party cookies. Simplest in development: a proxy, so that everything comes from localhost:3000."
+    k: ["!SameSite=None and Secure between sites", "credentials on both sides", "Proxy in development"]
+    h: ["What does the browser say beside the cookie?"]
+    fu: ["How would you avoid this in production?"]
+    m: "Cookies never work with an API."
+
+  tq_web_storage_and_co_preflight_request_browser_send:
+    c: [web_storage_and_cookies]
+    d: easy
+    t: scenario
+    f: "same-origin policy and CORS"
+    q: "What's a preflight request, and when does the browser send one?"
+    a: "An OPTIONS request in which the browser first asks the other server if the real one is permitted: which method, which headers. It comes for everything beyond a simple form: PUT, DELETE, JSON as the content type, an own header such as Authorization. The server answers with Access-Control-Allow-Methods and -Headers, and Max-Age says how long the answer may be remembered. If the server demands a login for OPTIONS too, it fails, as no token is sent with it."
+    k: ["!Browser asks first with OPTIONS", "For JSON, PUT, own headers", "OPTIONS must work without a login"]
+    h: ["Why does a GET without special headers not need one?"]
+    fu: ["What does Max-Age save?"]
+    m: "It's a double request due to a bug in fetch."
+
+  tq_web_storage_and_co_cors_protect_api_strangers:
+    c: [web_storage_and_cookies]
+    d: core
+    t: conceptual
+    f: "same-origin policy and CORS"
+    q: "Does CORS protect my API from strangers?"
+    a: "No. CORS is a rule in the browser: a page from another origin may not read the answer unless the server allows it. curl, a script or an app don't care about it. And simple requests are carried out, only the answer is withheld. What it protects is the user: a foreign page can't read their mailbox with their cookies. For the API you need login, rights and limits. \"Access-Control-Allow-Origin: *\" is fine for public data without a login."
+    k: ["!Browser rule, not server protection", "Protects users' data from foreign pages", "API needs its own checks"]
+    h: ["What does curl do with CORS headers?"]
+    fu: ["Is the request carried out even though the answer is blocked?"]
+    m: "Yes, only my website can call the API."
+
+  tq_web_storage_and_co_app_throws_quotaexceedederror_saving:
+    c: [web_storage_and_cookies]
+    d: core
+    t: debugging
+    f: "local and session storage"
+    q: "Your app throws QuotaExceededError when saving to localStorage. What's behind it, and what do you do?"
+    a: "The limit is about 5 MB per site, and strings may take two bytes per character. Usually it's something that only grows: a log, a cache without clearing out, whole lists of products. Put try/catch around saving so the app goes on. Delete old entries by age, store less, and move large data to IndexedDB. In some private modes the limit is very small or storage is switched off, so the app mustn't depend on it."
+    k: ["!About 5 MB per site", "Something grows without limit", "Catch it, clear out, IndexedDB"]
+    h: ["Which key is the largest at the moment?"]
+    fu: ["How does your app behave without any storage?"]
+    m: "Ask the user to buy more memory."
+
+  tq_web_storage_and_co_user_shop_open_tabs:
+    c: [web_storage_and_cookies]
+    d: core
+    t: scenario
+    f: "local and session storage"
+    q: "A user has your shop open in two tabs and logs out in one. How do you make the other one notice?"
+    a: "The storage event: if one tab writes to localStorage, all the others of the same site get an event, not the one that wrote. So on logging out write \"logout\" with the time, and the others go to the login page. BroadcastChannel is the cleaner way for messages between tabs. The server has ended the session in any case, so each request there gives 401, which must also lead to the login. The cart can be kept in step the same way."
+    k: ["!storage event in the other tabs", "BroadcastChannel", "401 must lead to login too"]
+    h: ["Which tab doesn't receive the event?"]
+    fu: ["What if the other tab was asleep at the time?"]
+    m: "Check localStorage every second."
+
+  tq_web_storage_and_co_add_cookie_banner_shop:
+    c: [web_storage_and_cookies]
+    d: core
+    t: scenario
+    f: "cookies and their flags"
+    q: "You're to add a cookie banner for a shop with European customers. What does it have to do technically?"
+    a: "Before consent, nothing beyond what's necessary may be stored or loaded: so analytics and advertising scripts are only added after a yes, not just \"switched off\". Necessary ones, such as cart and login, need no consent. \"Reject\" must be as easy as \"accept\". Remember the choice with a date and allow changing it later. It isn't only about cookies but also localStorage and fingerprinting. What's legally required is for someone with legal knowledge to say."
+    k: ["!Nothing unnecessary before consent", "Rejecting as easy", "Also localStorage and trackers"]
+    h: ["Which scripts run on your page before a click?"]
+    fu: ["Where can a user change their mind?"]
+    m: "Show a notice with OK and load everything anyway."
+
+  tq_web_storage_and_co_origin_https_shop_com:
+    c: [web_storage_and_cookies]
+    d: easy
+    t: conceptual
+    f: "same-origin policy and CORS"
+    q: "What's an \"origin\", and are https://shop.com and https://api.shop.com the same?"
+    a: "Origin is scheme, host and port together. So https://shop.com, http://shop.com, https://api.shop.com and https://shop.com:8080 are four different ones. Scripts may only read answers and storage of their own origin. \"Site\" is broader: shop.com and api.shop.com are the same site, which counts for SameSite cookies. So the cookie goes along between them, but reading the answer still needs CORS. Mixing up the two words causes many wrong searches."
+    k: ["!Scheme, host and port", "Different origins, but the same site", "CORS by origin, SameSite by site"]
+    h: ["What changes if only the port differs?"]
+    fu: ["Does the cookie travel from shop.com to api.shop.com?"]
+    m: "Same company, so the same origin."
+
+  tq_web_storage_and_co_after_release_users_see:
+    c: [web_storage_and_cookies]
+    d: core
+    t: debugging
+    f: "local and session storage"
+    q: "After a release, some users see an error because of old data in localStorage. How could you have prevented this?"
+    a: "Treat stored data like input from strangers: read with try/catch, check its shape, and fall back to defaults. Store a version with it: { v: 2, data }. On an older version, convert or throw away. Keys with a prefix, so that two apps on the same domain don't collide. Test with the data of the last release, not only with an empty browser, as developers always have the newest state. As a first aid now: catch and delete the broken key."
+    k: ["!Check when reading", "Version and conversion", "Test with old data"]
+    h: ["What's in the storage of someone who last came in the spring?"]
+    fu: ["What does your app do with invalid JSON?"]
+    m: "Clear localStorage on each release for everyone."
+
+  tq_web_storage_and_co_should_remember_login_last:
+    c: [web_storage_and_cookies]
+    d: core
+    t: scenario
+    f: "cookies and their flags"
+    q: "Should a \"remember me\" login last 30 days in one cookie, or how would you build it?"
+    a: "A short session, say hours, plus a second long-lived cookie that can only fetch a new session. Both HttpOnly, Secure, SameSite. The long one is exchanged each time it's used; if an old one turns up again, somebody copied it, so end all sessions of that user. The server keeps a list so that the user can see and end devices. For sensitive things such as changing the password, ask for it again even when remembered."
+    k: ["!Short session plus long renewal cookie", "Exchange on use, detect copies", "Ask again for sensitive things"]
+    h: ["How does a user log out a lost phone?"]
+    fu: ["What tells you that a cookie was copied?"]
+    m: "Store the password in localStorage."
+
+  tq_web_storage_and_co_keep_long_form_safe:
+    c: [web_storage_and_cookies]
+    d: core
+    t: practical
+    f: "local and session storage"
+    q: "How would you keep a long form safe from being lost if the tab is closed by accident?"
+    a: "Save a draft a second after the last change, under a key with user and form, in localStorage or on the server if it should be available on other devices. On opening: \"You have a draft from 14:20. Continue or discard?\" Delete it after sending. No passwords or card numbers in it. On a shared computer it's better on the server and not in the browser. The beforeunload warning can help as well but is unreliable on phones."
+    k: ["!Save drafts after a pause", "Offer them on return, delete after sending", "Nothing sensitive"]
+    h: ["Who else uses this computer?"]
+    fu: ["What if the form was changed in a new release?"]
+    m: "Warn only, saving is the user's job."
+
+  tq_web_storage_and_co_large_may_cookies_shouldn:
+    c: [web_storage_and_cookies]
+    d: core
+    t: conceptual
+    f: "cookies and their flags"
+    q: "How large may cookies be, and why shouldn't you keep much in them?"
+    a: "About 4 KB each, and roughly 50 or more per site depending on the browser. More important: they're sent with every request to this domain, also for each picture. 3 KB of cookies and 80 requests are 240 KB of upload, on a phone with a weak connection quite a lot. If the headers get too large, the server refuses with 431 or 400, and the user can't get in any more. So only an id in the cookie and the rest on the server."
+    k: ["!About 4 KB", "Sent with every request", "Only an id"]
+    h: ["What does the user see if the headers get too large?"]
+    fu: ["Why put pictures on another domain?"]
+    m: "As much as you like, they're only text."
+
+  tq_web_storage_and_co_embed_payment_page_another:
+    c: [web_storage_and_cookies]
+    d: hard
+    t: scenario
+    f: "same-origin policy and CORS"
+    q: "You embed a payment page of another company in an iframe. How do your page and theirs talk to each other safely?"
+    a: "They're different origins, so neither can reach into the other. They use postMessage: send with the exact target origin, not \"*\", and on receiving check event.origin first and then the shape of the data. Take no decision on it alone: \"paid\" from the iframe only shows a message, and the server learns the truth from the payment provider directly. The sandbox and allow attributes limit what the frame may do."
+    k: ["!postMessage with exact origin", "Check event.origin", "Server confirms the payment"]
+    h: ["Who else could send your page a message?"]
+    fu: ["What happens if you believe \"paid\" from the browser?"]
+    m: "Read the iframe's fields with JavaScript."
+
+  tq_web_storage_and_co_fetch_another_domain_fails:
+    c: [web_storage_and_cookies]
+    d: core
+    t: debugging
+    f: "same-origin policy and CORS"
+    q: "fetch to another domain fails with \"blocked by CORS policy\", but the same address works in Postman. A colleague adds mode: \"no-cors\". Does this help?"
+    a: "No. no-cors only means \"don't show me the error\": the answer is then opaque, and you can't read status or content. Postman works as it's not a browser and doesn't know the rule. It has to be solved at the server: Access-Control-Allow-Origin with your origin. If it isn't yours, call it from your own server. Also look at whether the real error is a 500 whose answer simply lacks the CORS headers."
+    k: ["!no-cors hides the answer", "Allow it at the server, or go through your own", "May be a hidden 500"]
+    h: ["What can you read from an opaque answer?"]
+    fu: ["What does the server's log say?"]
+    m: "Yes, no-cors switches CORS off."
+
+  tq_web_storage_and_co_offline_notes_web_app:
+    c: [web_storage_and_cookies]
+    d: core
+    t: tradeoff
+    f: "local and session storage"
+    q: "Offline notes in a web app: how would you store them, and what do you have to think about when the network is back?"
+    a: "IndexedDB, with a small library such as Dexie, as notes can grow large and contain pictures. Each note gets an id made in the browser, a changed time and \"not yet sent\". When the network's back, send those and mark them. Conflict: also changed on another device, so either keep both or merge, but never silently lose one. The browser may clear the storage when space is short; navigator.storage.persist() asks for it to be kept."
+    k: ["!IndexedDB with ids made in the browser", "Mark unsent, send later", "Rule for conflicts"]
+    h: ["What happens if both devices changed the same note?"]
+    fu: ["What if the browser clears the storage?"]
+    m: "localStorage with one large JSON."
+
+  tq_frontend_testing_kinds_front_end_tests:
+    c: [frontend_testing]
+    d: intro
+    t: conceptual
+    f: "component tests"
+    q: "What kinds of front-end tests are there, and how many of each would you write?"
+    a: "Unit tests for pure functions such as price calculation: quick, many. Component tests: draw a component, operate it, look at the result; the largest part for most apps. End-to-end tests in a real browser for the few ways that must never break: sign in, buy. Types and a linter come before all of these and find much for free. The higher up, the more it proves and the slower and shakier it is, so few of those."
+    k: ["!Functions, components, whole ways", "Few end-to-end, for what's critical", "Types and linter first"]
+    h: ["Which three ways through your app must never break?"]
+    fu: ["Which kind has found the most bugs for you?"]
+    m: "Only end-to-end, as they test everything."
+
+  tq_frontend_testing_test_looks_button_btn:
+    c: [frontend_testing]
+    d: easy
+    t: conceptual
+    f: "testing behaviour not implementation"
+    q: "A test looks for a button with .btn-primary:nth-child(2). What's wrong with that, and what would you use?"
+    a: "It hangs on the look and the order. If someone adds a button or changes the design, it breaks though nothing's wrong. Search as a person would: getByRole(\"button\", { name: \"Save\" }), getByLabelText(\"Email\"). That also fails if a button has no readable name, which is a real mistake for people with screen readers. Only if nothing fits, data-testid. The rule: a test should break when the user would notice, and not otherwise."
+    k: ["!Hangs on look and order", "Role and name", "testid as the last way"]
+    h: ["When would this test fail without a reason?"]
+    fu: ["What if two buttons are called \"Save\"?"]
+    m: "Use the XPath, it's more precise."
+
+  tq_frontend_testing_end_end_test_passes:
+    c: [frontend_testing]
+    d: core
+    t: debugging
+    f: "end-to-end tests"
+    q: "An end-to-end test passes on your computer and fails in the build every fifth time. How do you proceed?"
+    a: "Look at the evidence: Playwright's trace shows each step with a picture and the network. Mostly it's timing: something's clicked before it's ready, or a fixed wait of 500 milliseconds isn't enough there. Wait for something visible, such as expect(row).toBeVisible(). Other causes: tests share the same data, animations, a real outside service, time zones. Repeat it 50 times to be sure it's fixed. Retrying automatically hides real faults."
+    k: ["!Look at the trace", "Wait for something visible, not a time", "Own data for each test"]
+    h: ["What's different on the build machine?"]
+    fu: ["How do you prove that it's fixed?"]
+    m: "Set retries to 5."
+
+  tq_frontend_testing_test_component_loads_data:
+    c: [frontend_testing]
+    d: core
+    t: scenario
+    f: "mocking the network"
+    q: "How do you test a component that loads data, without a real server?"
+    a: "With Mock Service Worker: it catches the requests at network level and answers as I say. So the real fetch code runs, and I can test success, empty, a 500, and a slow answer. That's better than replacing the fetch function or a module, as such tests know too much of the inside. The danger: the made-up answers drift away from the real ones. So take the types from the API's description, and have a few tests against the real server."
+    k: ["!Answer at the network level", "Success, empty, error, slow", "Keep the answers in step with the real API"]
+    h: ["What do you test besides the success case?"]
+    fu: ["How do you notice that the API has changed?"]
+    m: "Start the real backend for each unit test."
+
+  tq_frontend_testing_write_words_component_test:
+    c: [frontend_testing]
+    d: easy
+    t: scenario
+    f: "component tests"
+    q: "Write in words a component test for a form in which the email is checked."
+    a: "Draw the form with a fake onSubmit. Type \"anna\" into the field labelled \"Email\" and click \"Send\". Expect: the message \"Please enter a valid email\" can be seen, it's linked with the field, and onSubmit wasn't called. Then type a right address, send again: the message is gone, and onSubmit was called once with this address. So I look at both sides: what the user sees, and what goes out."
+    k: ["!Operate by label and button", "Error visible and nothing sent", "Correct value sent once"]
+    h: ["How would you check that a screen reader hears the message?"]
+    fu: ["What about sending twice in a row?"]
+    m: "Check that state.error is true."
+
+  tq_frontend_testing_snapshot_tests_teams_often:
+    c: [frontend_testing]
+    d: core
+    t: conceptual
+    f: "testing behaviour not implementation"
+    q: "What are snapshot tests, and why do teams often regret them?"
+    a: "They store the drawn HTML and complain at each difference. Easily written, but with every change of a class name fifty go red, and people press \"update all\" without reading. Then they prove nothing. Useful in small: the output of a function, a short error message. For the look, comparing pictures is better, since one sees what's changed. If a snapshot has 300 lines, nobody can say what it's supposed to check."
+    k: ["!Stores output, reports each difference", "Updated without reading", "Only small, or pictures"]
+    h: ["When did someone last read a changed snapshot?"]
+    fu: ["What would the test be called if you wrote it by hand?"]
+    m: "They're the safest kind of tests."
+
+  tq_frontend_testing_few_end_end_tests:
+    c: [frontend_testing]
+    d: core
+    t: scenario
+    f: "end-to-end tests"
+    q: "Which few end-to-end tests would you write for an online shop, and how do you keep them quick and reliable?"
+    a: "Find a product and buy it with the payment provider's test card; sign in; reset the password; return an order. Perhaps five to ten in all. Each creates its own user and data through the API and doesn't click through the sign-up; the login state is saved and reused. They run side by side. No waiting for fixed times. Everything else, such as each error message in a form, belongs in component tests, which are a hundred times quicker."
+    k: ["!A few critical ways", "Own data by API, reuse login", "Details in component tests"]
+    h: ["What would hurt the shop most if it broke at night?"]
+    fu: ["How long may the whole run take?"]
+    m: "One test for each button."
+
+  tq_frontend_testing_test_something_depends_such:
+    c: [frontend_testing]
+    d: core
+    t: scenario
+    f: "component tests"
+    q: "How do you test something that depends on time, such as \"the message disappears after 5 seconds\"?"
+    a: "Fake timers: vi.useFakeTimers(), show the message, vi.advanceTimersByTime(5000), expect it to be gone. So the test takes milliseconds. For today's date, vi.setSystemTime(new Date(\"2026-02-28\")), to check month ends as well. Afterwards back to real ones, or other tests hang. With user-event one has to tell it to advance the fake clock, or clicks wait for ever: a frequent stumbling block."
+    k: ["!Fake timers and moving the clock", "Set the date", "Restore them, mind user-event"]
+    h: ["Which dates would you try?"]
+    fu: ["Why does the click hang with fake timers?"]
+    m: "Wait five real seconds."
+
+  tq_frontend_testing_all_tests_green_but:
+    c: [frontend_testing]
+    d: core
+    t: debugging
+    f: "testing behaviour not implementation"
+    q: "All tests are green, but the feature is broken in the browser. How can that happen?"
+    a: "The tests have replaced too much: the API is made up and the real one answers differently, or the router and store are fake. Or jsdom isn't a browser: it knows no layout, so a button hidden behind another one counts as clickable. Or nobody tests that the parts are connected. Then: at least one test in a real browser against a real server for the main way, answers from the real description, and for each such bug first a test that shows it."
+    k: ["!Too much replaced", "jsdom has no layout", "One real way in a real browser"]
+    h: ["What in your test is made up?"]
+    fu: ["Can jsdom see that a button is covered?"]
+    m: "Then more unit tests are needed."
+
+  tq_frontend_testing_test_automatically_page_keyboard:
+    c: [frontend_testing]
+    d: core
+    t: practical
+    f: "end-to-end tests"
+    q: "How do you test automatically that a page can be used with a keyboard and a screen reader?"
+    a: "axe in component or Playwright tests finds perhaps a third to a half of the mistakes: missing labels, poor contrast, wrong roles. For the keyboard, a test that presses Tab and Enter: does it reach the button, does the focus go into the dialog and back after Escape? getByRole tests the names in passing. What a machine can't tell: whether the text makes sense. So listen to the main ways with a screen reader now and then."
+    k: ["!axe for a part of it", "Keyboard with Tab, Enter, Escape", "People must still try it"]
+    h: ["What does axe not find?"]
+    fu: ["Where's the focus after closing the dialog?"]
+    m: "A green axe means it's accessible."
+
+  tq_frontend_testing_test_coverage_sensible_goal:
+    c: [frontend_testing]
+    d: core
+    t: conceptual
+    f: "testing behaviour not implementation"
+    q: "Is 100% test coverage a sensible goal for a front end?"
+    a: "No. It says which lines ran, not whether anything was checked: a test without an expectation brings coverage too. The last 20% are often things like simple passing on, which cost effort and break on every rebuild. Useful the other way round: look at what's not covered, and ask if something important is among it, such as the error path of the payment. For changed lines a limit can make sense. Better question: would a test fail if I broke this?"
+    k: ["!Says what ran, not what was checked", "Look at the gaps that matter", "Would a test fail if I broke it?"]
+    h: ["What does coverage say about a test without an expectation?"]
+    fu: ["Which uncovered place would worry you?"]
+    m: "Yes, then there are no more bugs."
+
+  tq_frontend_testing_difference_between_mock_stub:
+    c: [frontend_testing]
+    d: easy
+    t: scenario
+    f: "mocking the network"
+    q: "What's the difference between a mock, a stub and a spy? Give a front-end example of each."
+    a: "A stub gives fixed answers: getUser always returns Anna. A spy watches the real function or a replacement: was onSave called, how often, with what? A mock is a replacement with expectations built in; in everyday speech people use the word for all three, and vi.fn() can do each. Replace at the borders: network, time, chance, payment. If you replace your own functions one by one, the test only checks that the code is written as it's written."
+    k: ["!Stub answers, spy watches, mock expects", "Replace at the borders", "Not your own inside"]
+    h: ["What's at the border of your component?"]
+    fu: ["What does a test prove in which everything's replaced?"]
+    m: "A mock is a test that fails."
+
+  tq_frontend_testing_playwright_cypress_choose_new:
+    c: [frontend_testing]
+    d: core
+    t: scenario
+    f: "end-to-end tests"
+    q: "Playwright or Cypress: how would you choose for a new project?"
+    a: "Both are good. Playwright: Chrome, Firefox and WebKit, so Safari's engine as well, several tabs and domains, running in parallel for free, and the trace viewer for finding faults. Cypress: a very pleasant window for writing and watching, but it runs inside the page, which makes several tabs and other domains awkward, and parallel running is easiest with its paid service. For new things I'd mostly take Playwright. An existing working Cypress suite isn't a reason to change."
+    k: ["!Playwright: engines, tabs, parallel", "Cypress: comfortable, limits with tabs", "Don't switch without need"]
+    h: ["Do your customers use Safari?"]
+    fu: ["How long does the existing suite take?"]
+    m: "Selenium, as it's the oldest."
+
+  tq_frontend_testing_test_passes_alone_but:
+    c: [frontend_testing]
+    d: core
+    t: debugging
+    f: "mocking the network"
+    q: "A test passes alone but fails when run along with the others. What do you look for?"
+    a: "Something's left over from another test: a changed store that lives in the module, localStorage, a faked clock not put back, handlers in Mock Service Worker, a cache of the query library. Each test should build its own state: new store, new QueryClient, clean up in afterEach. Run in random order, and it shows up sooner. To find the culprit, halve the list until two tests are left that don't get on."
+    k: ["!Leftover state", "Fresh store and cache per test, clean up", "Halve to find the culprit"]
+    h: ["What in your app lives at module level?"]
+    fu: ["How do you find the other test?"]
+    m: "Always run it alone."
+
+  tq_frontend_testing_designer_often_finds_shifted:
+    c: [frontend_testing]
+    d: core
+    t: tradeoff
+    f: "component tests"
+    q: "A designer often finds shifted layouts after a release. Would picture comparison tests help, and what do they cost?"
+    a: "Yes: Playwright's toHaveScreenshot or Chromatic compares pictures of components and pages with approved ones. They find what no other test sees: an overlapping text, a wrong colour. Costs: fonts and rendering differ between computers, so always make them in the same container; dates, animations and ads must be fixed or covered; and somebody must look at each difference. So for shared components and a few main pages, and not for everything."
+    k: ["!Finds what others don't see", "Same environment, fixed contents", "Someone has to judge the differences"]
+    h: ["Who approves a changed picture?"]
+    fu: ["What on the page looks different every day?"]
+    m: "Pixel comparison of all pages in all browsers."
+
+  tq_frontend_testing_take_front_end_tests:
+    c: [frontend_testing]
+    d: hard
+    t: scenario
+    f: "testing behaviour not implementation"
+    q: "You take over a front end with no tests, and you're to change it soon. Where do you begin?"
+    a: "Not with coverage for everything. First two or three end-to-end tests over the ways that earn money; they need no rebuilding of the code and catch the worst. Then a test at the place I'm about to change, describing the present behaviour, even if it's odd. For each bug found, first a test that shows it. Pull out calculations into functions and test those. So the net grows where work is being done, and nobody needs a \"testing month\"."
+    k: ["!A few whole ways first", "Test at the place of change", "A test for each bug"]
+    h: ["Which way through the app would hurt the most?"]
+    fu: ["How do you test code that can't be tested as it is?"]
+    m: "First reach 80% coverage, then change something."

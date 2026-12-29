@@ -1,0 +1,45 @@
+# =============================================================================
+#  DEEP BANK: DevOps and cloud, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: devops_verbal
+provenance: generated
+items:
+  tq_infrastructure_as_first_terraform_change_add:
+    c: [infrastructure_as_code]
+    d: easy
+    t: scenario
+    f: "reviewing an infrastructure change"
+    q: "Your first Terraform change is to add a storage bucket. Which commands do you run, and what does each tell you?"
+    a: "terraform init fetches the providers and connects to the state. fmt brings it into the usual form, validate finds wrong names and types without asking the cloud. plan compares the code, the state and reality, and says \"1 to add, 0 to change, 0 to destroy\"; this line I read every time. apply shows it again and carries it out after \"yes\". If it says something other than what I expected, I don't go on but look for the reason."
+    k: ["!init, fmt, validate, plan, apply", "Read the last line of the plan", "Stop at surprises"]
+    h: ["What would \"1 to destroy\" mean here?"]
+    fu: ["What does validate not find?"]
+    m: "apply is enough, the others are optional."
+
+  tq_infrastructure_as_module_yours_teams_find:
+    c: [infrastructure_as_code]
+    d: hard
+    t: scenario
+    f: "modules and environments"
+    q: "A module of yours is used by 25 teams, and you find a security gap in it. How do you get the repair to all of them?"
+    a: "A new version with the repair, as small as possible, so that taking it over is simple: no other changes in it. Then I find out who uses which version; a search over the repositories or the registry shows it. An automatic pull request to each with the plan as proof that nothing gets destroyed. A date by which it's to be in, and a policy that refuses the old version after that. I talk to those who can't. In the meantime a rule over all accounts can close the gap."
+    k: ["!Small repair as its own version", "Find users, pull requests with plan", "Deadline and policy"]
+    h: ["How do you know who's still on the old version?"]
+    fu: ["What if the repair replaces a resource?"]
+    m: "Change the module directly, then all have it."
+
+  tq_infrastructure_as_teams_nobody_ever_changes:
+    c: [infrastructure_as_code]
+    d: core
+    t: conceptual
+    f: "declaring infrastructure"
+    q: "In some teams nobody ever changes a running server; it's only replaced. What's behind this, and what must be true for it to work?"
+    a: "A running server is never changed. For an update I build a new image, start new servers from it and throw the old ones away. So all are the same, and what I tested is what's running; there are no servers that somebody mended by hand two years ago. Going back means starting the old image. Conditions: nothing important lies on the server, logs and data are outside, and starting is quick. With containers this is normal."
+    k: ["!Replace in place of changing", "All the same, easy return", "Data and logs outside"]
+    h: ["What's lying on your servers that you'd miss?"]
+    fu: ["How does a security update reach a running server then?"]
+    m: "Servers that nobody may switch off."

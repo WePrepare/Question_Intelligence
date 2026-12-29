@@ -1,0 +1,691 @@
+# =============================================================================
+#  DEEP BANK: Databases (DBMS and SQL), core (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dbms_verbal
+provenance: generated
+items:
+  tq_indexing_table_million_customers_put:
+    c: [indexing]
+    d: easy
+    t: conceptual
+    q: "A table has 10 million customers. Would you put an index on a column \"gender\"?"
+    a: "Hardly. If a condition fits half of the rows, the database reads the table from start to end anyway, as jumping to 5 million places is dearer. The index would only cost space and slow down writing. An index is good where few rows match, such as an email. An exception: a rare value, such as \"deleted = true\" for 0.1 percent; then a partial index on just those helps."
+    k: ["!Useless when many rows match", "Costs space and writing time", "Partial index for rare values"]
+    h: ["How many rows does the condition leave?"]
+    fu: ["At what share of rows does the database stop using an index?"]
+    m: "Yes, each column in a WHERE needs an index."
+
+  tq_indexing_covering_index:
+    c: [indexing]
+    d: core
+    t: conceptual
+    q: "What's a covering index?"
+    a: "It contains all columns that a query needs, so the database never looks at the table itself. For \"sum of amounts of customer 7\", an index on (customer_id, amount) is enough. That saves one jump per row, often ten times faster. PostgreSQL can add columns with INCLUDE that aren't searched. The price is a larger index and more work when writing, so only for frequent queries."
+    k: ["!All needed columns are in the index", "Table isn't touched", "Larger and dearer to maintain"]
+    h: ["Where does the database get the amount otherwise?"]
+    fu: ["What does SELECT * do to this idea?"]
+    m: "An index over all columns of the table."
+
+  tq_indexing_choose_order_columns_index:
+    c: [indexing]
+    d: core
+    t: scenario
+    q: "How do you choose the order of columns in an index for \"WHERE shop = 5 AND day > '2026-01-01' ORDER BY day\"?"
+    a: "(shop, day). First the column with \"equals\", then the one with the range. Then all rows of shop 5 lie together and are already sorted by day, so neither searching nor sorting costs much. With (day, shop) it'd have to go through all shops since January. The rule: equal ones first, then range or sorting. Further columns after a range can't narrow the search any more."
+    k: ["!Equality before range", "Sorting comes for free", "(day, shop) reads all shops"]
+    h: ["What lies next to what in the index (shop, day)?"]
+    fu: ["What if there's a second query only by day?"]
+    m: "The column with the most different values always first."
+
+  tq_indexing_hash_index_differ_tree:
+    c: [indexing]
+    d: core
+    t: conceptual
+    q: "How does a hash index differ from a B-tree index?"
+    a: "It works out a place from the value, so it's good for \"equals\" and for nothing else: no ranges, no sorting, no beginnings of words. A B-tree is sorted and can do all that, and it needs only three or four steps even with millions of rows. So the gain of a hash is small, and B-tree is the default. Hash indexes are more often found in memory and in caches."
+    k: ["!Hash: only equality", "B-tree: also ranges and sorting", "B-tree is the usual choice"]
+    h: ["Which rows lie next to each other in a hash index?"]
+    fu: ["What's a good use for a hash index in PostgreSQL?"]
+    m: "Hash is newer and always faster."
+
+  tq_indexing_add_index_but_query:
+    c: [indexing]
+    d: core
+    t: debugging
+    q: "You add an index, but the query is as slow as before. What do you check?"
+    a: "First EXPLAIN: is it used at all? Reasons why not: a function around the column, another type in the comparison, a leading percent sign, too many matching rows, old statistics, or the wrong order of columns. Or it's used, and the time goes somewhere else, such as sorting or a join. If the table is tiny, reading it whole is right. Then I remove the index if it isn't needed."
+    k: ["!Looks at EXPLAIN", "Knows reasons for not using it", "Time may be lost elsewhere"]
+    h: ["Is the index named in the plan?"]
+    fu: ["How do you check how old the statistics are?"]
+    m: "Restart the database so that it's loaded."
+
+  tq_indexing_create_index_table_million:
+    c: [indexing]
+    d: core
+    t: scenario
+    q: "How do you create an index on a table with 200 million rows without stopping the shop?"
+    a: "In PostgreSQL with CREATE INDEX CONCURRENTLY, which doesn't block writing but takes longer and can leave an invalid one behind if it fails. MySQL does it online in most cases. At a quiet time, with room on the disk, and I watch the replicas, as they fall behind. Before that I try it on a copy to see if the query really gets faster."
+    k: ["!Build without blocking writes", "Quiet time, disk space, replicas", "Tries it on a copy first"]
+    h: ["What happens to orders during a normal CREATE INDEX?"]
+    fu: ["How do you recognise an invalid index and get rid of it?"]
+    m: "Close the shop for an hour."
+
+  tq_indexing_mean_index_unique_isn:
+    c: [indexing]
+    d: core
+    t: conceptual
+    q: "What does it mean that an index is unique, and why isn't a check in the program enough?"
+    a: "The database refuses a second row with the same value. If the program first asks \"is this email there?\" and then inserts, two requests at the same time both hear \"no\" and both insert. Only the index decides that in one step. The program should still catch the error and show a friendly message. Several NULLs are allowed in most systems, which surprises people."
+    k: ["!Database refuses doubles", "A check in the program has a gap", "Catches the error for the user"]
+    h: ["What can happen between asking and inserting?"]
+    fu: ["How do you treat upper and lower case in emails?"]
+    m: "The check in the program is enough if it's fast."
+
+  tq_indexing_signs_table_too_many:
+    c: [indexing]
+    d: hard
+    t: conceptual
+    q: "What are the signs that a table has too many indexes, and how do you clean up safely?"
+    a: "Writes are slow, the indexes are larger than the table, and the statistics show some that have never been used. Also doubles: (a) is covered by (a, b). I look at usage over at least a month, as a report may run only at the end of it, and on the replicas too. Unique ones stay, since they protect data. MySQL can make one invisible first; then drop it and keep the command to rebuild it."
+    k: ["!Unused and doubled indexes", "Watches over a full month and on replicas", "Tries it reversibly first"]
+    h: ["Which queries run only once a month?"]
+    fu: ["Why does each extra index slow down an UPDATE?"]
+    m: "Indexes don't do any harm."
+
+  tq_indexing_search_box_should_find:
+    c: [indexing]
+    d: core
+    t: scenario
+    q: "A search box should find products by words in their description. Is a normal index enough?"
+    a: "No, a B-tree finds only beginnings. A full-text index cuts the text into words, reduces them to their stem and notes for each word which rows contain it. PostgreSQL and MySQL have it built in, and it does for a small shop. For typing mistakes, synonyms and a good order of results, take a search engine such as Elasticsearch, but then you must keep two systems in step."
+    k: ["!Full-text index with words to rows", "Built-in version is enough for small needs", "Search engine for typos and ranking"]
+    h: ["How would a book's index at the back do it?"]
+    fu: ["How do you keep the search engine up to date?"]
+    m: "LIKE with percent signs on both sides."
+
+  tq_query_optimisation_statistics_database_they:
+    c: [query_optimisation]
+    d: easy
+    t: conceptual
+    q: "What are statistics in a database, and what are they for?"
+    a: "Notes about the data: how many rows, how many different values, which are the most frequent, how they're spread. The planner uses them to guess how many rows a step gives and chooses the way by that. If they're old, for example after loading a million rows, it guesses wrongly and takes a bad plan. ANALYZE brings them up to date; usually the system does this by itself."
+    k: ["!Counts and spread of the values", "Basis for the plan", "Old ones lead to bad plans"]
+    h: ["How does the planner know how many rows match?"]
+    fu: ["What happens right after a large import?"]
+    m: "Reports about how the database is used."
+
+  tq_query_optimisation_nested_loop_hash_join:
+    c: [query_optimisation]
+    d: core
+    t: conceptual
+    q: "Nested loop, hash join, merge join: when does a database choose which?"
+    a: "Nested loop: few rows on one side and an index on the other, each looked up directly. Hash join: two large sets with \"equal\", the smaller goes into a table in memory. Merge join: both are already sorted by the key, for example by index. If the planner takes a nested loop for a million rows, it probably thought there'd be only ten. So I compare guess and reality in the plan."
+    k: ["!Nested loop with few rows and an index", "Hash join for large sets", "Merge join for sorted ones"]
+    h: ["How many rows does it expect, and how many come?"]
+    fu: ["Why can't a hash join do \"less than\"?"]
+    m: "Always the hash join, it's the most modern."
+
+  tq_query_optimisation_analyze_shows_rows_expected:
+    c: [query_optimisation]
+    d: core
+    t: debugging
+    q: "EXPLAIN ANALYZE shows \"rows=1\" expected and 800,000 real. What does this mean for the query, and what can you do?"
+    a: "The plan was built on a wrong guess, so it probably loops 800,000 times over something meant for one. Update the statistics first. If two columns depend on each other, such as city and postcode, the planner multiplies both chances; PostgreSQL can be given extended statistics for that. An expression in WHERE can't be guessed well either. If all fails, divide the query and store a part in between."
+    k: ["!Wrong guess leads to a wrong join", "Update statistics, consider dependent columns", "Divide the query as a last way"]
+    h: ["Which step suffers first from the wrong number?"]
+    fu: ["Why does the planner believe city and postcode are independent?"]
+    m: "The query returned wrong data."
+
+  tq_query_optimisation_query_fast_test_rows:
+    c: [query_optimisation]
+    d: core
+    t: scenario
+    q: "A query is fast in the test with 1,000 rows and takes 40 seconds in production. How do you go about it?"
+    a: "I need the plan from production or from a copy with real amounts, as with 1,000 rows everything's fast. I look for the step where most time goes: a full scan, a sort on disk, a loop. Then one change at a time: an index, another way of writing it, less data. I measure cold and warm. And the test gets more data, so that next time it shows earlier."
+    k: ["!Plan with real amounts of data", "Finds the dearest step", "One change at a time"]
+    h: ["What's different apart from the number of rows?"]
+    fu: ["How do you get real data without private details?"]
+    m: "Production needs a stronger server."
+
+  tq_query_optimisation_subquery_runs_row_often:
+    c: [query_optimisation]
+    d: core
+    t: conceptual
+    q: "Why is a subquery that runs for each row often slow, and what do you write instead?"
+    a: "\"SELECT name, (SELECT COUNT(*) FROM orders WHERE customer_id = c.id)\" asks once for each customer: with 100,000 customers, 100,000 small queries. Counting all orders by customer once and joining that needs one pass. Some databases rewrite it themselves. With an index and only 20 customers on the page, the first form is fine, even better. So it depends on how many rows come out."
+    k: ["!Runs once for each row", "Group once and join", "Fine for few rows with an index"]
+    h: ["How often does the inner query run?"]
+    fu: ["What does a lateral join do here?"]
+    m: "Subqueries are forbidden in SQL."
+
+  tq_query_optimisation_report_three_years_takes:
+    c: [query_optimisation]
+    d: core
+    t: scenario
+    q: "A report over three years takes 5 minutes, and 30 people open it each morning. What do you do besides tuning the query?"
+    a: "Work it out once. At night, store the sums per day in a small table and let the report read that; the three years are then 1,000 rows and not 100 million. Only today is added live. Or a materialised view that's refreshed hourly. I ask how fresh it must be. Heavy reports should also run on a replica, so that they don't slow down the shop."
+    k: ["!Sums prepared in advance", "Asks how fresh it must be", "Replica for reports"]
+    h: ["Which part of the data still changes?"]
+    fu: ["What do you do if an old order is corrected later?"]
+    m: "Allow only one person at a time."
+
+  tq_query_optimisation_prepared_statement_advantages_disadvantage:
+    c: [query_optimisation]
+    d: core
+    t: conceptual
+    q: "What's a prepared statement, and what are its advantages and one disadvantage?"
+    a: "You send the SQL with gaps once and later only the values. The database can reuse the plan, and values can't be mistaken for commands, so it protects against SQL injection. The disadvantage: one plan for all values. If shop 1 has a million rows and shop 2 has ten, one of the two gets a bad plan. PostgreSQL therefore tries custom plans first and then compares."
+    k: ["!Plan is reused", "Protects against injection", "One plan may not suit all values"]
+    h: ["What does the database do with the text of a query first?"]
+    fu: ["Why can't you use a gap for a table's name?"]
+    m: "It stores the result of the query."
+
+  tq_query_optimisation_must_speed_page_runs:
+    c: [query_optimisation]
+    d: hard
+    t: scenario
+    q: "You must speed up a page that runs twelve queries. How do you decide where to start?"
+    a: "I measure how long each takes and which wait for others. Two at 300 milliseconds are worth more than ten at 5. Then: can some be left out, joined, cached or run at the same time? Often the same query runs several times on one page. After that comes the single query with its plan. The goal is a number for the whole page, for example under 300 milliseconds for 95 percent."
+    k: ["!Measures each and what waits", "Leaves out, joins, runs in parallel", "A goal for the whole page"]
+    h: ["Which of the twelve costs the most?"]
+    fu: ["How do you see the number of queries for a page?"]
+    m: "Put all twelve into one large join."
+
+  tq_query_optimisation_query_order_created_limit:
+    c: [query_optimisation]
+    d: core
+    t: debugging
+    q: "A query with \"ORDER BY created_at LIMIT 10\" uses the index on created_at and still takes a minute. How can that be?"
+    a: "There's a condition too, such as \"WHERE customer_id = 7\". The planner goes through the index from the newest, hoping to find ten soon. But customer 7 has only old orders, so it reads millions before it has ten. An index on (customer_id, created_at) solves both at once. The planner assumed that the customer's rows are spread evenly, which they aren't."
+    k: ["!Goes through the date index looking for matching rows", "Matching ones are far away", "Index on both columns"]
+    h: ["How many rows does it have to look at until it has ten?"]
+    fu: ["Why did the planner think that it'd be quick?"]
+    m: "LIMIT is applied before WHERE."
+
+  tq_transactions_acid_begin_commit_rollback:
+    c: [transactions_acid]
+    d: easy
+    t: conceptual
+    q: "What do BEGIN, COMMIT and ROLLBACK do?"
+    a: "BEGIN starts a unit of work, COMMIT makes all of it valid at once, and ROLLBACK undoes everything since BEGIN. Until the commit, others normally don't see the changes. If the program crashes in between, the database rolls back by itself. Without BEGIN, each statement is its own transaction in most systems, so two updates that belong together may be torn apart."
+    k: ["!All or nothing", "Others see it after the commit", "A crash rolls back"]
+    h: ["What happens to half a transfer in a crash?"]
+    fu: ["What does \"autocommit\" mean?"]
+    m: "COMMIT saves the database to a backup."
+
+  tq_transactions_acid_database_make_sure_committed:
+    c: [transactions_acid]
+    d: core
+    t: conceptual
+    q: "How does a database make sure that a committed change survives a power cut?"
+    a: "Before saying \"done\", it writes the change to a log at the end of a file and forces it to the disk. The tables themselves are changed in memory and written later. After a crash it reads the log and repeats what's missing. Appending to one file is quick, writing to many places isn't. That's write-ahead logging, and the same log also feeds the replicas."
+    k: ["!Log is on the disk before the answer", "Tables follow later", "Repeats from the log after a crash"]
+    h: ["What has to be on the disk at the moment of \"done\"?"]
+    fu: ["What does the checkpoint do?"]
+    m: "It writes the whole table at each commit."
+
+  tq_transactions_acid_program_opens_transaction_calls:
+    c: [transactions_acid]
+    d: core
+    t: scenario
+    q: "A program opens a transaction, calls a payment service that takes 10 seconds, and then commits. What's wrong with this?"
+    a: "For ten seconds it holds locks and a connection. With a pool of 20, twenty slow payments stop the whole shop. If the commit fails after paying, the money's gone without an order. Better: save the order as \"payment pending\" and commit, call the service without a transaction, then a second short transaction with the result. And a job checks those that stay pending."
+    k: ["!Locks and connection held too long", "Paid but not saved is possible", "Two short transactions with a state between"]
+    h: ["What are the others waiting for in these ten seconds?"]
+    fu: ["What does the job do with old pending orders?"]
+    m: "Nothing, as it all belongs together."
+
+  tq_transactions_acid_savepoint:
+    c: [transactions_acid]
+    d: core
+    t: conceptual
+    q: "What's a savepoint?"
+    a: "A mark within a transaction to which you can go back without losing the rest. When importing 1,000 rows, you set one before each; if row 312 fails, you go back to it, note the error and go on. In PostgreSQL that's needed, since after an error the transaction accepts nothing more until you roll back. Thousands of them cost time, so I'd rather check the data beforehand."
+    k: ["!Partial rollback in a transaction", "Useful in imports", "Many of them slow things down"]
+    h: ["What happens to the first 311 rows without a savepoint?"]
+    fu: ["How do frameworks use them for nested transactions?"]
+    m: "A backup of the database at a point in time."
+
+  tq_transactions_acid_user_clicks_order_twice:
+    c: [transactions_acid]
+    d: core
+    t: scenario
+    q: "A user clicks \"order\" twice quickly, and two orders arise. Doesn't a transaction prevent that?"
+    a: "No: each click is its own complete transaction, and both are correct in themselves. The database can't know that they mean the same. The page sends a unique number created when the form is opened, and a unique index on it refuses the second. The answer to the second click is the first order and not an error. Blocking the button helps too but isn't enough."
+    k: ["!Both transactions are valid", "Unique key per intended order", "Second click returns the first order"]
+    h: ["How could the server see that both mean the same?"]
+    fu: ["What if the customer really wants two?"]
+    m: "Yes, that's what the I in ACID is for."
+
+  tq_transactions_acid_acid_mean_who_responsible:
+    c: [transactions_acid]
+    d: core
+    t: conceptual
+    q: "What does the C in ACID mean, and who's responsible for it?"
+    a: "Consistency: each transaction leads from one valid state to another. The database guards the rules it knows: types, foreign keys, unique, checks. Rules that only the program knows, such as \"at most three open loans\", it can't protect; the program must do that, within a transaction. It has nothing to do with the C in CAP, which is about replicas showing the same."
+    k: ["!From one valid state to the next", "Database guards declared rules, the program the others", "Not the C in CAP"]
+    h: ["Which rules does your database know?"]
+    fu: ["How would you teach it \"stock never below zero\"?"]
+    m: "All servers have the same data."
+
+  tq_transactions_acid_need_change_data_databases:
+    c: [transactions_acid]
+    d: core
+    t: scenario
+    q: "You need to change data in two databases together. What are your options?"
+    a: "Two-phase commit: both say \"ready\", then both commit; it's safe but blocks if the coordinator fails, and many systems don't support it. More common: one database first, together with a note about what's still to be done, and a worker carries it out in the second and repeats until it works. If the second refuses for good, you undo the first with a counter-booking. Best is avoiding it by keeping both in one database."
+    k: ["!Two-phase commit and its weakness", "Note plus repeating worker", "Undo by a counter-booking"]
+    h: ["What happens if the second fails after the first has committed?"]
+    fu: ["Which state do users see in between?"]
+    m: "Start both transactions at the same time."
+
+  tq_transactions_acid_after_crash_database_takes:
+    c: [transactions_acid]
+    d: hard
+    t: debugging
+    q: "After a crash, a database takes 20 minutes to start. What's it doing, and how would you shorten this?"
+    a: "It reads the log since the last checkpoint and repeats all changes that hadn't reached the tables, then undoes unfinished ones. The more was written since the checkpoint, the longer it takes. More frequent checkpoints shorten it but cause more writing in normal use. For a quick return, a replica that takes over is better than a fast restart. I'd measure how long we can afford to be away."
+    k: ["!Repeats the log since the checkpoint", "More checkpoints: shorter start, more writing", "A replica takes over sooner"]
+    h: ["Where does it begin to read in the log?"]
+    fu: ["How long may your shop be away?"]
+    m: "It checks the disk for errors."
+
+  tq_isolation_levels_people_look_same_account:
+    c: [isolation_levels]
+    d: easy
+    t: conceptual
+    q: "Two people look at the same account at the same time, and one is just withdrawing money. What should the other see?"
+    a: "Either the state before or the state after, but nothing in between, such as money gone from one account and not yet on the other. That's what isolation promises. How strictly it holds can be set: weaker levels are quicker and allow small oddities. For a balance shown on a screen it's fine; for a decision, such as \"may I pay out?\", you must be stricter."
+    k: ["!Before or after, never half", "Levels trade strictness for speed", "Decisions need more than displays"]
+    h: ["Would it matter if the shown number is a second old?"]
+    fu: ["What does the bank do for a payout?"]
+    m: "The other must wait until it's finished in any case."
+
+  tq_isolation_levels_write_skew_give_example:
+    c: [isolation_levels]
+    d: core
+    t: conceptual
+    q: "What's write skew? Give the example with two doctors on duty."
+    a: "At least one doctor must stay on duty. Two are on, and both sign off at the same time. Each transaction checks \"are there two?\", sees yes, and removes itself. They change different rows, so there's no conflict, and in the end nobody's on duty. Snapshot isolation doesn't notice. Serializable does and stops one; or you lock the rows you've read with FOR UPDATE."
+    k: ["!Both decide on the same old state", "Change different rows, so no conflict", "Serializable or locking what's read"]
+    h: ["Which rows does each of them change?"]
+    fu: ["Where might this happen in a booking system?"]
+    m: "One simply overwrites the other's row."
+
+  tq_isolation_levels_try_out_practice_database:
+    c: [isolation_levels]
+    d: core
+    t: scenario
+    q: "How do you try out in practice what your database allows at a certain isolation level?"
+    a: "Two terminals side by side, each with BEGIN. In the first I read a row; in the second I change it and commit; in the first I read again. If I see the new value, it was read committed; the old one means repeatable read. Then the same with counting rows and inserting. It takes ten minutes and is better than any table, as systems use the same names for different behaviour."
+    k: ["!Two sessions with interleaved steps", "Reads again after the other's commit", "Same names differ between systems"]
+    h: ["In which order do you type the commands?"]
+    fu: ["How would you turn that into an automatic test?"]
+    m: "Read the standard, all databases follow it."
+
+  tq_isolation_levels_snapshot_isolation_mean:
+    c: [isolation_levels]
+    d: core
+    t: conceptual
+    q: "What does snapshot isolation mean?"
+    a: "Each transaction works with a picture of the data from its start. What others commit afterwards it doesn't see. So reading never waits for writing, and a long report is consistent in itself. If two change the same row, the second gets an error or waits. It doesn't protect against decisions based on something another has just changed elsewhere; that needs serializable."
+    k: ["!Picture from the start", "Readers don't block writers", "Conflict only on the same row"]
+    h: ["What does a report see that began before midnight?"]
+    fu: ["What do old versions cost the database?"]
+    m: "A backup of the disk."
+
+  tq_isolation_levels_serializable_program_now_gets:
+    c: [isolation_levels]
+    d: core
+    t: scenario
+    q: "At serializable, your program now and then gets the error \"could not serialize access\". What does it have to do?"
+    a: "Roll back and run the whole transaction again, including the reading, since the decision was based on old values. A few tries with short random pauses. So the code must be built in such a way that a repeat does no harm: no mails sent inside the transaction. If it happens often, make transactions shorter or let fewer touch the same rows. It isn't a fault but part of the agreement."
+    k: ["!Repeat everything from the start", "No outside effects within the transaction", "Shorter ones lower the number"]
+    h: ["Why isn't it enough to repeat the last statement?"]
+    fu: ["How often would you try before giving up?"]
+    m: "Switch to a lower level, then it's gone."
+
+  tq_isolation_levels_program_reads_stock_subtracts:
+    c: [isolation_levels]
+    d: core
+    t: debugging
+    q: "A program reads the stock, 5, subtracts 1 and writes 4. Two buyers at once, and the stock is 4 in place of 3. Which level or which way of writing prevents this?"
+    a: "Write it as one step: UPDATE ... SET stock = stock - 1 WHERE id = 7 AND stock > 0, and look at how many rows changed. That works at read committed. Or lock the row when reading, with FOR UPDATE. With repeatable read, PostgreSQL gives the second an error, while MySQL lets it pass if the program writes a fixed number. So don't rely on the name of the level."
+    k: ["!Calculation within the UPDATE", "Or FOR UPDATE when reading", "Behaviour differs between databases"]
+    h: ["Where's the number between reading and writing?"]
+    fu: ["What does \"0 rows changed\" tell you?"]
+    m: "Read committed prevents this by itself."
+
+  tq_isolation_levels_read_committed_default_many:
+    c: [isolation_levels]
+    d: core
+    t: conceptual
+    q: "Why is read committed the default in many databases, though it allows oddities?"
+    a: "It's a good middle: nobody sees unfinished work, there are few conflicts, and programs needn't repeat transactions. Most requests are short and touch one thing, so the oddities hardly occur. For the few places where a decision depends on several reads, you lock on purpose or raise the level just for this transaction. The danger is that many developers don't know which oddities remain."
+    k: ["!Few conflicts and no repeats", "Stricter only where needed", "Many don't know the gaps"]
+    h: ["Which of your transactions reads the same thing twice?"]
+    fu: ["How do you set the level for a single transaction?"]
+    m: "Because it's the safest level."
+
+  tq_concurrency_contro_lock_database_difference_between:
+    c: [concurrency_control]
+    d: easy
+    t: conceptual
+    q: "What's a lock in a database, and what's the difference between a shared and an exclusive one?"
+    a: "A sign on a row or table: \"I'm using this\". Shared: several may read at the same time, but nobody changes it. Exclusive: only one, who's changing it, and the others wait. Locks are held until the end of the transaction, which is why short ones are good. In databases with several versions, normal reading takes none at all."
+    k: ["!Shared for reading, exclusive for changing", "Held until the end of the transaction", "Short transactions keep waiting low"]
+    h: ["Who waits for whom if two want to read?"]
+    fu: ["What does \"SELECT ... FOR UPDATE\" take?"]
+    m: "A password for a table."
+
+  tq_concurrency_contro_phase_locking_mean_letting:
+    c: [concurrency_control]
+    d: core
+    t: conceptual
+    q: "What does two-phase locking mean, and why is letting go early a problem?"
+    a: "In the first phase a transaction only takes locks, in the second it only lets go. If it released one and then took another, someone could slip in between and see a mixture. In practice, all are kept until the commit. That gives results as if they'd run one after another, at the price of waiting and possible deadlocks. It has nothing to do with two-phase commit."
+    k: ["!First only take, then only release", "Gives an order as if one after another", "Not the same as two-phase commit"]
+    h: ["What could happen in between if you release early?"]
+    fu: ["Why can deadlocks still occur?"]
+    m: "Lock twice to be safe."
+
+  tq_concurrency_contro_form_open_ten_minutes:
+    c: [concurrency_control]
+    d: core
+    t: scenario
+    q: "A form is open for ten minutes while someone edits a customer. How do you prevent two people from overwriting each other, without holding a lock for ten minutes?"
+    a: "A version number in the row. It's read along with the form, and saving says \"UPDATE ... WHERE id = 7 AND version = 12\", plus one. If no row changes, someone was faster: show both versions and let the person decide. A lock for ten minutes would be bad, since people go to lunch. For rarely changed things you can show a hint, \"Asha is editing this\"."
+    k: ["!Version checked when saving", "Shows the conflict to the person", "No long lock"]
+    h: ["What does \"0 rows changed\" mean here?"]
+    fu: ["What if they changed different fields?"]
+    m: "Lock the row when the form opens."
+
+  tq_concurrency_contro_suddenly_all_requests_table:
+    c: [concurrency_control]
+    d: core
+    t: debugging
+    q: "Suddenly all requests to one table hang. In PostgreSQL, how do you find who's to blame?"
+    a: "pg_stat_activity shows who's waiting and for what, and pg_blocking_pids() says who's in the way. Often it's a session \"idle in transaction\": someone opened one by hand and went away, or the program forgot the commit. Or an ALTER TABLE waits for a long query, and everything else queues behind it. End the session, and later set a time limit for idle transactions and for waiting for locks."
+    k: ["!Looks for waiting sessions and their blocker", "\"Idle in transaction\" and ALTER TABLE as suspects", "Time limits for the future"]
+    h: ["Who's at the front of the queue?"]
+    fu: ["Why does a waiting ALTER TABLE block even readers?"]
+    m: "Restart the server and go on."
+
+  tq_concurrency_contro_lock_escalation_databases:
+    c: [concurrency_control]
+    d: core
+    t: conceptual
+    q: "What's lock escalation, and which databases do it?"
+    a: "If a transaction holds very many row locks, thousands, SQL Server turns them into one lock on the whole table to save memory. Then suddenly everybody waits, though only a part is being changed. So change in portions of, say, 2,000 rows. PostgreSQL and InnoDB don't do it, as they note row locks in a more compact way, in the row or as bits for each page."
+    k: ["!Many row locks become a table lock", "Suddenly blocks everyone", "SQL Server yes, PostgreSQL and InnoDB no"]
+    h: ["How many rows does your job change at once?"]
+    fu: ["How do you find a good size for the portions?"]
+    m: "Locks get longer the longer they're held."
+
+  tq_concurrency_contro_thousands_people_click_like:
+    c: [concurrency_control]
+    d: core
+    t: scenario
+    q: "Thousands of people click \"like\" on the same post. Each click updates one counter row, and it becomes a queue. What do you do?"
+    a: "All wait for the same row. Write each like as its own row and count them, or collect them in memory, such as in Redis, and write the sum every few seconds. Or divide the counter into 20 rows, choose one at random and add them up when reading. For likes, a value that's a few seconds old is fine. For money I'd choose rows for each booking."
+    k: ["!One hot row makes everyone wait", "Insert rows, collect or divide the counter", "A slightly old value is fine here"]
+    h: ["How long is the row locked for each click?"]
+    fu: ["How do you make sure that each person likes only once?"]
+    m: "A stronger server for the database."
+
+  tq_concurrency_contro_job_queue_database_read:
+    c: [concurrency_control]
+    d: hard
+    t: optimisation
+    q: "Your job queue in the database is read by 50 workers with SELECT ... FOR UPDATE, and they queue up behind each other. Which small change helps?"
+    a: "SKIP LOCKED: each takes the next row that isn't locked and doesn't wait. So \"SELECT ... WHERE state = 'open' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED\". A partial index on the open ones keeps it quick, as millions of finished ones don't get in the way. Take ten at a time if jobs are tiny. If a worker dies, its lock goes, and the job is free again."
+    k: ["!SKIP LOCKED passes over taken rows", "Index on open jobs", "A dead worker frees its job"]
+    h: ["What are the workers waiting for at the moment?"]
+    fu: ["What if a job runs for an hour?"]
+    m: "Only one worker, then nobody waits."
+
+  tq_normalisation_first_normal_form_demand:
+    c: [normalisation]
+    d: easy
+    t: conceptual
+    q: "What does the first normal form demand?"
+    a: "One value in each cell, no lists. A column \"phone numbers\" with \"123, 456\" breaks it: you can't search well, can't add one without rewriting the text, and nobody checks the parts. So a table of its own with one row for each number. Columns phone1, phone2, phone3 are the same mistake in other clothes: what about the fourth, and where do you search?"
+    k: ["!One value in each cell", "Lists become rows of their own table", "phone1, phone2 is no better"]
+    h: ["How do you find who has the number 456?"]
+    fu: ["Is a JSON column a break of this rule?"]
+    m: "Each table needs a number as its key."
+
+  tq_normalisation_second_third_normal_form:
+    c: [normalisation]
+    d: core
+    t: conceptual
+    q: "Explain the second and third normal form with a table of order lines."
+    a: "Key: order and product. The product's name depends only on the product, so on part of the key: that breaks the second form and goes into a product table. The customer's city depends on the customer, and that on the order: a detour, which breaks the third; it belongs with the customer. In short: every column tells something about the key, the whole key and nothing but the key."
+    k: ["!Second: depends on the whole key", "Third: no detour over another column", "Example with product and customer"]
+    h: ["What do you need to know to name the product?"]
+    fu: ["Why does the price at the time of ordering stay in the line?"]
+    m: "Second form: two tables, third form: three tables."
+
+  tq_normalisation_wrong_price_both_product:
+    c: [normalisation]
+    d: core
+    t: scenario
+    q: "Is it wrong that the price is both in the product table and in the order line?"
+    a: "No, they're two different facts: today's price, and the price at which it was sold. If you kept only one, old invoices would change with each new price. The same goes for the delivery address and the tax rate. It looks like repetition, but it isn't. The test: if one changes, must the other change too? If not, both have a right to be there."
+    k: ["!Two different facts", "Old invoices must not change", "Test: must both change together?"]
+    h: ["What would happen to last year's invoice?"]
+    fu: ["Which other values do you copy at the time of ordering?"]
+    m: "Yes, that breaks the third normal form."
+
+  tq_normalisation_bcnf_table_third_normal:
+    c: [normalisation]
+    d: core
+    t: conceptual
+    q: "What's BCNF, and when does a table in third normal form still have a problem?"
+    a: "Every column that decides others must be a key by itself. Example: student, subject, teacher, where each teacher gives only one subject. Teacher decides subject, but teacher isn't a key. So \"teacher X gives maths\" is repeated for each student. You divide it into teacher-subject and student-teacher. The price: the rule \"one teacher per subject for each student\" can no longer be checked in one table."
+    k: ["!Every deciding column must be a key", "Example with teacher and subject", "Dividing may lose a rule"]
+    h: ["What do you know if you know the teacher?"]
+    fu: ["Would you always go that far in practice?"]
+    m: "A fourth normal form with another name."
+
+  tq_normalisation_colleague_stores_total_order:
+    c: [normalisation]
+    d: core
+    t: scenario
+    q: "A colleague stores the total of an order as well as the lines. For or against it?"
+    a: "Both are possible. For: lists and reports are quick, and discounts or rounding are fixed as they were at the time. Against: the sum can differ from the lines after a change. If stored, then it's written only in the same transaction as the lines, in one place in the code, and a nightly check reports differences. For small shops, working it out each time is enough."
+    k: ["!Faster and fixed against possible differences", "Same transaction and one place", "Regular check"]
+    h: ["What happens when a line is changed later?"]
+    fu: ["How do you find out which of the two is right?"]
+    m: "Never store what you can work out."
+
+  tq_normalisation_customer_moves_new_address:
+    c: [normalisation]
+    d: core
+    t: debugging
+    q: "A customer moves, and the new address appears in some orders but not in others. What's the cause in the design?"
+    a: "The address is stored in each order and was changed only in some of them: an update anomaly. It isn't clear if it's meant as \"where it was sent\" or \"where they live\". Both are needed: the current one with the customer, and a copy in the order when it's sent, which never changes afterwards. Then open orders use the new one, and delivered ones keep the old one."
+    k: ["!Same fact in many rows", "Two meanings mixed up", "Current one with the customer, a copy when sending"]
+    h: ["Which address should a delivered order show?"]
+    fu: ["How do you clean up the existing data?"]
+    m: "A missing index on the address."
+
+  tq_normalisation_deliberately_not_normalise:
+    c: [normalisation]
+    d: core
+    t: tradeoff
+    q: "When would you deliberately not normalise?"
+    a: "When reading is far more frequent than writing and the join hurts measurably; in a data warehouse, where data is loaded once and read a thousand times; for a finished document such as an invoice. I start normalised, measure, and then copy single columns with a clear rule about who keeps them in step. Doing it the other way round, I'd have the same fact in five places and wouldn't know which is right."
+    k: ["!Much reading, measured costs", "Warehouse and finished documents", "Starts normalised, copies with a plan"]
+    h: ["How do you know the join is the problem?"]
+    fu: ["Who updates the copy?"]
+    m: "Always, since joins are slow."
+
+  tq_relational_model_difference_between_natural_key:
+    c: [relational_model]
+    d: easy
+    t: conceptual
+    q: "What's the difference between a natural key and an artificial one?"
+    a: "Natural: something that exists in the world, such as an email or a car's number plate. Artificial: a number or UUID that only the database knows. Natural ones change: people get a new email, and then all tables that refer to it must follow. So I mostly take an artificial one as the primary key and add a unique rule to the natural one, so that nobody's in there twice."
+    k: ["!Natural from the real world, artificial made up", "Natural ones can change", "Artificial key plus a unique rule"]
+    h: ["What happens if a customer changes their email?"]
+    fu: ["Is a passport number a good key?"]
+    m: "Artificial keys are for test data."
+
+  tq_relational_model_composite_key_give_example:
+    c: [relational_model]
+    d: core
+    t: conceptual
+    q: "What's a composite key? Give an example and one drawback."
+    a: "A key of several columns: in enrolments, student and course together, since a student can take many courses and a course has many students, but each pair exists once. It's natural and prevents doubles. The drawback: other tables that refer to it must carry both columns, and that gets long. Then you add an artificial number and keep the pair as unique."
+    k: ["!Several columns together are unique", "Fits link tables", "References get longer"]
+    h: ["Is the student alone enough as a key?"]
+    fu: ["In which order would you put the two columns?"]
+    m: "A table with two primary keys."
+
+  tq_relational_model_customer_deleted_who_still:
+    c: [relational_model]
+    d: core
+    t: scenario
+    q: "What can you do when a customer is deleted who still has orders? Name the ways and choose one."
+    a: "RESTRICT refuses it, CASCADE deletes the orders too, SET NULL leaves orders without a customer. For orders I'd refuse, since invoices must be kept for years by law. For a request to delete personal data, I make the customer anonymous: name and email go, the number and the orders stay. CASCADE fits real parts, such as the lines of an order."
+    k: ["!Restrict, cascade, set null", "Orders must not vanish", "Anonymise instead of deleting"]
+    h: ["What does the tax office want to see?"]
+    fu: ["Where would CASCADE be right?"]
+    m: "CASCADE everywhere, so that it stays tidy."
+
+  tq_relational_model_check_constraint_put_such:
+    c: [relational_model]
+    d: core
+    t: conceptual
+    q: "What's a CHECK constraint, and why put such rules into the database when the program checks them too?"
+    a: "A rule on a row, such as price >= 0 or end > start. The program isn't the only one that writes: imports, scripts, other services and colleagues by hand. The database is the last gate they all pass. It's also documentation that can't get old. More complicated rules over several tables belong in the program. If one is added later, the old rows must first be put right."
+    k: ["!Rule for each row", "All ways of writing pass it", "Complex rules stay in the program"]
+    h: ["Who else writes into your table?"]
+    fu: ["How do you add one to a table that already has wrong rows?"]
+    m: "It checks the speed of the queries."
+
+  tq_relational_model_table_database_column_type:
+    c: [relational_model]
+    d: core
+    t: scenario
+    q: "Each table in your database has a column \"type\" and a column \"ref_id\" that points to different tables depending on the type. What's the disadvantage?"
+    a: "The database can't have a foreign key on it, so references can point to nothing, and nobody notices. Joins need a case for each type. Better: a column for each target, with a rule that exactly one is filled, or a link table for each kind. For comments on posts and pictures, a common parent table \"item\" also works. I'd accept it for logs at most."
+    k: ["!No foreign key possible", "Dangling references", "Separate columns or link tables"]
+    h: ["What happens if the picture is deleted?"]
+    fu: ["How do you check for dangling references today?"]
+    m: "None, it's flexible."
+
+  tq_relational_model_null_mean_result_null:
+    c: [relational_model]
+    d: core
+    t: conceptual
+    q: "What does NULL mean, and what's the result of 5 + NULL, NULL = NULL and NULL OR TRUE?"
+    a: "NULL means unknown or not there; it isn't zero and not an empty text. 5 + NULL is NULL, as you can't add something unknown. NULL = NULL is also unknown, not true, so you ask with IS NULL. NULL OR TRUE is true, as the result is certain whatever the unknown one is. So conditions have three values, and WHERE lets only \"true\" through."
+    k: ["!Unknown, not zero", "Calculations give NULL", "Three values in logic"]
+    h: ["Is an unknown number equal to another unknown one?"]
+    fu: ["What's NULL AND FALSE?"]
+    m: "0, true and false."
+
+  tq_relational_model_store_relation_example_user:
+    c: [relational_model]
+    d: core
+    t: scenario
+    q: "How do you store a one-to-one relation, for example a user and their settings? One table or two?"
+    a: "One table is simplest and mostly right. Two make sense if the second part is rare, large, or needs other rights, such as medical data, or if a different team is responsible. Then the user's number is primary key and foreign key at the same time in the second one, so there can't be two rows. The price is a join. I wouldn't divide only because a table has 30 columns."
+    k: ["!Usually one table", "Two if rare, large or protected", "Shared key ensures one to one"]
+    h: ["How many users have settings at all?"]
+    fu: ["How do you prevent two rows of settings for a user?"]
+    m: "Always two, that's cleaner."
+
+  tq_relational_model_text_says_author_writes:
+    c: [relational_model]
+    d: easy
+    t: scenario
+    q: "A text says: \"An author writes books. A book can have several authors.\" Which tables do you make?"
+    a: "Three: authors, books, and book_author with one row for each pair. A column author_id in books would allow only one author. The link table can carry more, such as the order of the names on the cover. Its key is the pair of both numbers. To list a book with all authors, you join over it. An index beginning with the author helps for the other direction."
+    k: ["!Link table for many to many", "Key from both numbers", "May carry its own data"]
+    h: ["How would you store three authors in one book row?"]
+    fu: ["How do you show all books of one author?"]
+    m: "Two tables with a list of numbers in one column."
+
+  tq_functional_depende_postcode_determines_city_mean:
+    c: [functional_dependencies]
+    d: easy
+    t: scenario
+    q: "What does \"postcode determines city\" mean, and is it always true?"
+    a: "If two rows have the same postcode, they have the same city. So the city needn't be stored with every address. But is it true? In many countries some postcodes cover several places, and a city has many postcodes; the other direction is false anyway. You can't read a dependency off the data, only disprove it. The people who know the subject must confirm it."
+    k: ["!Same left side means same right side", "Direction matters", "Data can only disprove it"]
+    h: ["Does the city determine the postcode?"]
+    fu: ["What would you do with exceptions?"]
+    m: "Every postcode appears only once."
+
+  tq_functional_depende_key_normal_form_violated:
+    c: [functional_dependencies]
+    d: core
+    t: scenario
+    q: "R(A, B, C) with A to B and B to C. What's the key, which normal form is violated, and how do you split it?"
+    a: "A determines B and through it C, so A is the key. C depends on A only by the detour over B: the third normal form is broken. Split into (A, B) and (B, C). Joining both over B gives exactly the original again, since B is the key of the second. Example: employee, department, city of the department."
+    k: ["!Key A", "Third normal form broken by the detour", "(A,B) and (B,C) without loss"]
+    h: ["What do you get if you know A?"]
+    fu: ["What would be lost by splitting into (A,B) and (A,C)?"]
+    m: "Key is ABC, as all three are needed."
+
+  tq_functional_depende_closure_set_attributes:
+    c: [functional_dependencies]
+    d: core
+    t: conceptual
+    q: "What's the closure of a set of attributes, and what do you use it for?"
+    a: "All attributes you can get from it by applying the rules again and again. With A to B and B to C, the closure of A is A, B, C. If it contains all columns, the set is a key, at least a super key. If no smaller part does it as well, it's a candidate key. So you check by hand, and programs do, whether a rule follows from others."
+    k: ["!Everything derivable from the set", "Contains all columns: it's a key", "Minimal ones are candidate keys"]
+    h: ["What does the closure of A begin with?"]
+    fu: ["How many keys can a table have?"]
+    m: "The attributes that end a row."
+
+  tq_functional_depende_relation_course_teacher_room:
+    c: [functional_dependencies]
+    d: core
+    t: scenario
+    q: "Relation (course, teacher, room, time): each course has one teacher, and a room is used by one course at a time. Which rules and keys do you find?"
+    a: "Course to teacher. Room and time to course. So room and time determine everything: that's a key. If a course is in only one room at a time, then course and time to room, a second key. Teacher depends only on the course, which is a part of that second key, so the table should be split: (course, teacher) and (room, time, course). I'd ask whether a teacher can be in two rooms at once; that's another rule."
+    k: ["!Writes down the rules", "Finds room and time, and course and time as keys", "Splits off course and teacher"]
+    h: ["What do you know if you know the room and time?"]
+    fu: ["Which rule is missing about the teacher?"]
+    m: "All four together, there's no smaller key."
+
+  tq_functional_depende_lossless_mean_split_table:
+    c: [functional_dependencies]
+    d: core
+    t: conceptual
+    q: "What does \"lossless\" mean when you split a table, and how do you check it?"
+    a: "Joining the parts gives exactly the old rows, no more and no fewer. It holds if the common column is a key in at least one of the parts. If you split (student, course, mark) into (student, course) and (course, mark), the join gives each student all marks of the course: too many rows. \"Loss\" means losing knowledge, though there are more rows."
+    k: ["!Join gives back the original", "Common column is a key of one part", "Loss shows as extra rows"]
+    h: ["What do both parts have in common?"]
+    fu: ["What's the other goal besides lossless?"]
+    m: "No row is deleted when splitting."
+
+  tq_functional_depende_functional_dependencies_help_find:
+    c: [functional_dependencies]
+    d: core
+    t: scenario
+    q: "How do functional dependencies help you to find mistakes in imported data?"
+    a: "Each rule is a test: group by the left side and look for more than one value on the right. SELECT postcode FROM addresses GROUP BY postcode HAVING COUNT(DISTINCT city) > 1 lists all contradictions. \"Bangalore\" and \"Bengaluru\" show up at once. With the list I go to whoever knows the data. After that, a table with postcode as its key stops new contradictions."
+    k: ["!Groups by the left side", "More than one value shows a contradiction", "A key prevents new ones"]
+    h: ["How would two spellings of a city show?"]
+    fu: ["What if the rule turns out to be wrong?"]
+    m: "Look at the first 100 rows."
+
+  tq_functional_depende_trivial_dependency_partial:
+    c: [functional_dependencies]
+    d: core
+    t: conceptual
+    q: "What's a trivial dependency, and what's a partial one?"
+    a: "Trivial: the right side is already in the left, such as (name, city) to city; always true and tells you nothing. Partial: something depends on only a part of a composite key; with key (order, product), the product's name depends on product alone. The second is what the second normal form removes. A table with a key of a single column can't have a partial one."
+    k: ["!Trivial: right side is contained in the left", "Partial: depends on part of the key", "Only with composite keys"]
+    h: ["Which part of the key does the product's name need?"]
+    fu: ["Give a dependency that's neither?"]
+    m: "Trivial means unimportant for the user."

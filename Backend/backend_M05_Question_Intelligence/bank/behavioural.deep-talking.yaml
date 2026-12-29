@@ -1,0 +1,658 @@
+# =============================================================================
+#  DEEP BANK: HR and behavioural, talking (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: behavioural
+provenance: generated
+items:
+  tq_answer_structuring_star_pattern_stand_part:
+    c: [answer_structuring]
+    d: easy
+    t: scenario
+    q: "What does the STAR pattern stand for, and which part do most people make too long?"
+    a: "Situation, task, action, result. The situation usually gets too long: two minutes about the college and the team before anything happens. One or two sentences do. Most of the time, about 60 percent, belongs to the action: what I did, step by step. The result needs its own sentence, best with a number. It's a pattern to help with sorting and shouldn't sound recited."
+    k: ["!Situation, task, action, result", "Situation too long", "Most time for own action"]
+    h: ["How many sentences does your situation need?"]
+    fu: ["What do you do if there's no good result?"]
+    m: "All four parts are the same length."
+
+  tq_answer_structuring_middle_answer_lost_thread:
+    c: [answer_structuring]
+    d: core
+    t: scenario
+    q: "In the middle of an answer you notice that you've lost the thread. How do you get out of it?"
+    a: "I stop, take a breath and say it: \"Let me put that in order.\" Then one sentence with the main point and at most two reasons. Nobody minds that; what's bad is talking on in the hope that the end will turn up. If I've forgotten the question, I ask for it. When practising, I begin with the main point at once, so that even a broken-off answer has said the most important thing."
+    k: ["!Stop and say so", "Main point in one sentence", "Main point first next time"]
+    h: ["What was the question?"]
+    fu: ["What's the first sentence of your answer now?"]
+    m: "Keep talking so that no pause arises."
+
+  tq_answer_structuring_asked_project_scalable_begin:
+    c: [answer_structuring]
+    d: core
+    t: scenario
+    q: "You're asked, \"Is your project scalable?\" Do you begin with yes or no, or with the background?"
+    a: "With the answer: \"Up to about 500 users at once, yes; beyond that the database would be the limit.\" Then the reason and how I know, perhaps a measurement. Then what I'd do. Whoever starts with the background makes the other wait and guess. If I don't know, the first sentence is that: \"I haven't measured it; I'd expect ...\". Details come when they ask."
+    k: ["!Answer first", "Reason and evidence next", "Details on request"]
+    h: ["What's your answer in one sentence?"]
+    fu: ["What if it's neither yes nor no?"]
+    m: "First explain how the project came about."
+
+  tq_answer_structuring_prepare_stories_they_fit:
+    c: [answer_structuring]
+    d: core
+    t: behavioural
+    q: "How do you prepare stories so that they fit different questions?"
+    a: "A good answer names a method: five or six real experiences noted in key words, each with what happened, what I did, what came of it. For each, which questions it could answer: conflict, failure, time pressure. They're told aloud and not learned by heart. In the interview the person listens first and then picks, and puts the weight where the question lies. If a story doesn't fit, better a small one that does."
+    k: ["!A few real stories in key words", "Marked with possible questions", "Weight changes with the question"]
+    h: ["Which of your stories fits three questions?"]
+    fu: ["How do you notice that a story doesn't fit?"]
+    m: "Learn 50 answers by heart."
+
+  tq_clarifying_questio_interview_asked_design_system:
+    c: [clarifying_questions]
+    d: easy
+    t: scenario
+    q: "In the interview you're asked, \"Design a system for bookings.\" What do you ask first?"
+    a: "Bookings of what, and who books: guests, or staff on the phone? How many a day? What must never happen, such as two people in one seat? What should I leave out today? Three or four questions, then I say what I assume and begin. Each question should be one whose answer changes my design. If the interviewer says \"you decide\", I decide aloud and give the reason."
+    k: ["!What, who, how many, what mustn't happen", "Only questions that change the design", "Then assume and begin"]
+    h: ["Which answer would change your design the most?"]
+    fu: ["What do you do if they say, \"Up to you\"?"]
+    m: "Begin drawing at once, or they'll think I'm slow."
+
+  tq_clarifying_questio_ask_question_without_looking:
+    c: [clarifying_questions]
+    d: core
+    t: scenario
+    q: "How do you ask a question without looking as if you hadn't listened?"
+    a: "I first say what I've understood and then ask about the gap: \"I've got that it's for teachers and has to be quick. What I'm missing: do they use it on the phone?\" So the other sees that I was listening and has only one thing to answer. I collect questions and don't ask one every minute. An honest \"I didn't catch the last part\" is always better than guessing."
+    k: ["!Say what's understood, then ask for the gap", "Bundle questions", "Rather ask than guess"]
+    h: ["What have you understood for sure?"]
+    fu: ["What if you've already asked twice?"]
+    m: "Say nothing and look it up later."
+
+  tq_clarifying_questio_manager_answer_question_makes:
+    c: [clarifying_questions]
+    d: core
+    t: scenario
+    q: "Your manager's answer to your question makes things even less clear. What do you do?"
+    a: "I try it with an example or a sketch: \"So if a student is ill, their name should be red here, like this?\" It's easier to say yes or no to that than to explain it in general. If it's still not clear, I offer two versions: \"A or B?\" At the end I summarise in two lines in writing. Perhaps my manager doesn't know exactly either, and then the example helps both of us."
+    k: ["!Concrete example or sketch", "Two versions to choose from", "Short summary in writing"]
+    h: ["Which example would show the difference?"]
+    fu: ["What if your manager doesn't know either?"]
+    m: "Nod and begin with something."
+
+  tq_clarifying_questio_question_didn_ask_cost:
+    c: [clarifying_questions]
+    d: hard
+    t: behavioural
+    q: "Tell me about a question you didn't ask, and what it cost."
+    a: "A good answer names the moment: \"I noticed that I didn't know which year was meant, and said nothing\". Why not: shyness, hurry, everybody else seemed to know? Then the cost, in days or in annoyance. And what the person does now, for example \"I ask within the first hour, as it's still cheap then\". Best if it's become a fixed habit and not a good intention."
+    k: ["!The moment and why they kept quiet", "Cost in time or trust", "What they do now"]
+    h: ["Why didn't you ask?"]
+    fu: ["At what point does a question get dear?"]
+    m: "I always ask everything."
+
+  tq_saying_i_dont_know_say_don_know_interview:
+    c: [saying_i_dont_know]
+    d: easy
+    t: scenario
+    q: "How do you say \"I don't know\" in an interview so that it isn't the end of the answer?"
+    a: "Short and without an excuse, and then what I do know: \"I haven't used Kafka. I know queues from RabbitMQ and I'd expect that ... I'd check how it handles order.\" So one hears where my knowledge ends and how I think. Guessing and selling it as knowledge is worse, as the next question brings it out. With a pure question of fact, \"I don't know\" alone is fine."
+    k: ["!Say it plainly", "Next to it what I do know", "Mark the guess as a guess"]
+    h: ["What do you know that's nearby?"]
+    fu: ["What do you do if it's the third time in a row?"]
+    m: "Talk around it until they go on."
+
+  tq_saying_i_dont_know_just_wrong_answer_questions:
+    c: [saying_i_dont_know]
+    d: core
+    t: scenario
+    q: "You've just given a wrong answer and notice it two questions later. Do you go back?"
+    a: "Yes, briefly: \"One moment, I said earlier that a stable sort is always slower; that's wrong, merge sort is stable.\" One sentence, and on we go. It shows that I check myself, and usually leaves a better impression than the right answer at once. I don't apologise three times. If I'm not sure whether it was wrong, I say that too, and how I'd find out."
+    k: ["!Correct it briefly", "No long apology", "Self-checking counts"]
+    h: ["How do you put that into one sentence?"]
+    fu: ["What if you only notice it on the way home?"]
+    m: "Hope that nobody noticed."
+
+  tq_saying_i_dont_know_customer_asks_something_meeting:
+    c: [saying_i_dont_know]
+    d: core
+    t: scenario
+    q: "A customer asks you something in a meeting that your colleague should've known. You don't know either. What do you say?"
+    a: "\"I don't want to give you a wrong figure. I'll find out and write to you by four this afternoon.\" I note it visibly and keep to the time, even if I only have an interim answer by then. I don't expose my colleague, nor say \"that's not my area\". If the customer needs an order of magnitude, I may give one, clearly marked as an estimate."
+    k: ["!No guess", "Time for the answer, and keep it", "Don't expose the colleague"]
+    h: ["What do you do at four if you still don't have it?"]
+    fu: ["When is an estimate all right?"]
+    m: "Name a figure that sounds right."
+
+  tq_saying_i_dont_know_did_help_admit_didn:
+    c: [saying_i_dont_know]
+    d: core
+    t: behavioural
+    q: "When did it help you to admit that you didn't know something?"
+    a: "A good answer shows a benefit: someone explained it in five minutes, or it turned out that nobody in the room knew it, or a wrong assumption came to light. It describes the short moment of overcoming oneself. Then what came of it, for the person and for the others. It's strong if the person makes it easier for others since then, for example by asking the \"stupid\" question first."
+    k: ["!Concrete benefit", "Overcoming it admitted", "Makes it easier for others since"]
+    h: ["What would've happened if you'd nodded?"]
+    fu: ["Who else in the room didn't know?"]
+    m: "It never helped, it's embarrassing."
+
+  tq_thinking_aloud_interviewers_want_think_aloud:
+    c: [thinking_aloud]
+    d: easy
+    t: scenario
+    q: "Why do interviewers want you to think aloud, and what don't they want to hear?"
+    a: "They want to see how I get to a solution, and can help if I'm on the wrong track. If I'm silent for five minutes, they only see that nothing's happening. What they don't need: every half thought and every letter I type. Useful are the steps: what I'm trying, why, what speaks against it, what I'm deciding. Short pauses for thinking are fine if I announce them."
+    k: ["!Shows the way, allows hints", "Steps and decisions, not every word", "Announce pauses"]
+    h: ["What does your listener see if you're silent?"]
+    fu: ["How long may a pause be?"]
+    m: "You should read out the code while typing."
+
+  tq_thinking_aloud_think_best_silence_handle:
+    c: [thinking_aloud]
+    d: core
+    t: scenario
+    q: "You think best in silence. How do you handle a round in which you're to think aloud?"
+    a: "I say it at the start: \"I'll think for a minute and then tell you what I've got.\" Then I really do that. I speak at the turning points: before I begin, when I choose between two ways, and when I'm stuck. A few key words on the board help me and them. At home I practise it by explaining tasks to someone or recording myself, as it's a skill that can be learned."
+    k: ["!Announce the silence", "Speak at turning points", "Practise it aloud"]
+    h: ["At which points does the other need to hear you?"]
+    fu: ["How would you practise that?"]
+    m: "Solve it silently and present it at the end."
+
+  tq_thinking_aloud_thinking_aloud_approach_wrong:
+    c: [thinking_aloud]
+    d: core
+    t: scenario
+    q: "While thinking aloud, you notice that your approach is wrong. What do you say?"
+    a: "Exactly that: \"This doesn't work, because with negative numbers the window can't be moved. So I need something else.\" That isn't a weakness but the most interesting moment for the interviewer. I say why it doesn't work, what of it can still be used, and what I'll try next. I don't rub everything out in panic. If I have no idea, I name what I'd need, and often a hint comes."
+    k: ["!Say openly why it doesn't work", "What can still be used", "Next step"]
+    h: ["What did you learn from the wrong way?"]
+    fu: ["What do you say if you have no other idea?"]
+    m: "Quickly change the subject."
+
+  tq_thinking_aloud_thoughts_someone_who_isn:
+    c: [thinking_aloud]
+    d: core
+    t: behavioural
+    q: "How do you explain your thoughts to someone who isn't from your field while you're working on something?"
+    a: "A good answer has an example: explained to the shop owner while repairing the till, or to a parent on the phone. The person said what they were looking at and what it meant for the other: \"I'm checking whether the network's there; if so, it's the program\". No technical words, or one that's explained. They watched whether the other could follow. It should also give the other the feeling of being involved, not lectured."
+    k: ["!Real example", "Says what it means for the other", "Checks if they can follow"]
+    h: ["Which word did you have to replace?"]
+    fu: ["How did you notice that they weren't following?"]
+    m: "I tell them that it's too complicated."
+
+  tq_explaining_tradeof_asked_chose_mongodb_project:
+    c: [explaining_tradeoffs]
+    d: easy
+    t: scenario
+    q: "You're asked why you chose MongoDB for your project. The true answer is \"I knew it\". What do you say?"
+    a: "Just that, and then honestly think further: \"I knew it, and we had three weeks. For our data with clear relations, PostgreSQL would've suited better; we had to build joins in code. Today I'd choose differently.\" Knowing something is a valid reason if time's short. Inventing a technical reason afterwards falls apart at the next question. And weighing it up now shows what they want to see."
+    k: ["!Honest reason", "Weighs up now", "Says what they'd do today"]
+    h: ["What did this choice make harder?"]
+    fu: ["When's \"I know it\" a good reason?"]
+    m: "Because NoSQL scales better."
+
+  tq_explaining_tradeof_manager_without_technical_knowledge:
+    c: [explaining_tradeoffs]
+    d: core
+    t: scenario
+    q: "How do you explain to a manager without technical knowledge that a quick solution will cost more later?"
+    a: "In their units: time, money, risk. \"The quick way: finished on Friday, but every change after that takes three days and not one. The clean way: finished in two weeks. If we change it more than five times, the clean one is cheaper.\" Then I ask how often it'll be changed, since that decides it, and my manager knows this better than I do. I give a recommendation and don't say only \"it depends\"."
+    k: ["!In time and money", "The point at which it tips", "Recommendation with a question"]
+    h: ["How often will it be changed?"]
+    fu: ["What if the manager still wants the quick way?"]
+    m: "Explain the architecture until they understand it."
+
+  tq_explaining_tradeof_every_asked_choice_answer:
+    c: [explaining_tradeoffs]
+    d: core
+    t: scenario
+    q: "Every time you're asked for a choice, you answer, \"It depends.\" How do you make a good answer of it?"
+    a: "I say on what, and then decide for the usual case: \"It depends on whether you read more or write more. For a normal web shop you read far more, so an index.\" So there's a dividing line and an answer. At most two conditions, or it gets confusing. If I know the case, I ask for the one missing thing. \"It depends\" without what follows sounds like dodging."
+    k: ["!Say on what", "Decide for the usual case", "At most two conditions"]
+    h: ["On which one thing does it depend most?"]
+    fu: ["What would you choose if you couldn't ask?"]
+    m: "That's the best answer, since it's always right."
+
+  tq_explaining_tradeof_choice_every_option_had:
+    c: [explaining_tradeoffs]
+    d: hard
+    t: behavioural
+    q: "Tell me about a choice where every option had a serious drawback."
+    a: "A good answer has at least two real options with their drawbacks, not one good and one silly. It says what was decisive, for example \"we could live with slow but not with lost data\". And what they did to soften the drawback they'd chosen. Then how it turned out, including what was worse than expected. Whoever says the decision had no drawback hasn't understood the question."
+    k: ["!Two real options with drawbacks", "What was decisive", "Softened the drawback"]
+    h: ["What did you deliberately accept?"]
+    fu: ["Who suffered from the drawback?"]
+    m: "I found a solution without drawbacks."
+
+  tq_summarising_concis_summarise_hour_meeting_someone:
+    c: [summarising_concisely]
+    d: easy
+    t: scenario
+    q: "Summarise a one-hour meeting for someone who wasn't there. What goes in?"
+    a: "What was decided, who does what by when, and what's still open. Three to five lines, the most important first. Not who said what, nor how long we argued about it. If something concerns the person themselves, that's right at the top: \"You're to send the figures by Thursday.\" I send it on the same day. Anybody who wants the course of it can ask."
+    k: ["!Decisions, tasks, open points", "What concerns the reader first", "Three to five lines"]
+    h: ["What does the person have to do because of the meeting?"]
+    fu: ["What do you do if nothing was decided?"]
+    m: "Everything in the order it was said."
+
+  tq_summarising_concis_seconds_lift_head_department:
+    c: [summarising_concisely]
+    d: core
+    t: scenario
+    q: "You have 30 seconds in the lift with your head of department, who asks, \"How's the project going?\" What do you say?"
+    a: "State, one point, one request or outlook: \"We're on schedule, the trial starts on Monday. One thing's open: we don't have the data from the finance team yet. It'd help if you put in a word.\" No history and no technology. If all's well, one sentence with a result is enough: \"The first ten users save an hour a day.\" If they want to know more, they'll ask."
+    k: ["!State first", "One open point", "One request, if any"]
+    h: ["What's the one thing they should remember?"]
+    fu: ["What do you say if it's going badly?"]
+    m: "Tell them everything from the beginning, quickly."
+
+  tq_summarising_concis_answers_interviews_last_four:
+    c: [summarising_concisely]
+    d: core
+    t: scenario
+    q: "Your answers in interviews last four minutes. How do you get them to 90 seconds?"
+    a: "I record one and listen: mostly the preface is too long, and there are three examples where one would do. I write the main point in one sentence and one example with a result. What's left out I keep for follow-up questions. Then I tell it to someone and ask what they remember. After 90 seconds I stop and may ask, \"Shall I say more about it?\" That gives the other the choice."
+    k: ["!Record it", "One point, one example", "Stop and offer more"]
+    h: ["What could you leave out without anybody missing it?"]
+    fu: ["How do you notice in the interview that it's getting long?"]
+    m: "Speak faster."
+
+  tq_summarising_concis_long_text_had_turn:
+    c: [summarising_concisely]
+    d: core
+    t: behavioural
+    q: "Tell me about a long text that you had to turn into something short. What did you leave out?"
+    a: "A good answer names the text, the reader and the length: a report of 40 pages for a head with five minutes. It says by what they chose: what does the reader have to decide? They left out method and history but kept a doubt that mattered. And they tested it, for example by letting someone read it who didn't know the long one. Leaving out is the achievement here, and the reason for it is what counts."
+    k: ["!Reader and purpose", "By what they chose", "Kept an important doubt"]
+    h: ["What was hard to leave out?"]
+    fu: ["How did you check that nothing was twisted?"]
+    m: "I took one sentence from each page."
+
+  tq_pace_and_pausing_long_may_pause_before:
+    c: [pace_and_pausing]
+    d: easy
+    t: scenario
+    q: "How long may a pause be before you answer, and what do you do in it?"
+    a: "Three to five seconds feel endless to me, but normal to the listener. I breathe, look for the first sentence and only then begin. For hard questions I say, \"I'll think about it for a moment\", and then ten or twenty seconds are fine. A pause seems calmer than \"uh, so, basically\". What I practise is just the start, as the rest comes more easily once the first sentence is right."
+    k: ["!Seems longer than it is", "Find the first sentence", "Announce longer ones"]
+    h: ["What's your first sentence?"]
+    fu: ["How do you practise pauses?"]
+    m: "Begin at once, or they'll think I don't know."
+
+  tq_pace_and_pausing_online_interview_sound_comes:
+    c: [pace_and_pausing]
+    d: core
+    t: scenario
+    q: "In an online interview the sound comes with a delay, and you keep talking over each other. What do you do?"
+    a: "I speak in shorter sections and wait a full second after each question before I answer. At the end of an answer I make it clear: \"That was my example.\" If we collide, I stop and say, \"Please, go on.\" I mention the delay once in a friendly way, so that nobody takes it for rudeness. With a bad line, I suggest turning off the video or using the phone."
+    k: ["!Shorter sections, wait a second", "Clear end of the answer", "Mention it once, offer another way"]
+    h: ["How does the other know that you're finished?"]
+    fu: ["When do you suggest another connection?"]
+    m: "Speak louder."
+
+  tq_pace_and_pausing_explaining_something_difficult_see:
+    c: [pace_and_pausing]
+    d: core
+    t: scenario
+    q: "You're explaining something difficult and see that the other person can't keep up. What do you change?"
+    a: "I stop and don't go on in the same way more slowly. \"I'll take an example\", and then something with small numbers or a picture. After each step a short pause in which a question fits. I ask, \"Which part should I take again?\" and not \"Did you understand?\", as nearly everybody says yes to that. Perhaps I began too deep, and then I go one level higher."
+    k: ["!Another way, not just slower", "Pauses after each step", "Ask which part"]
+    h: ["Which example would make it clear?"]
+    fu: ["What signs show that someone's lost?"]
+    m: "Repeat the same sentence more loudly."
+
+  tq_pace_and_pausing_ten_minutes_before_interview:
+    c: [pace_and_pausing]
+    d: easy
+    t: behavioural
+    q: "What do you do in the ten minutes before an interview so that you speak calmly?"
+    a: "A good answer has something that's been tried: walk about, breathe out slowly, say the first two sentences aloud, drink water, switch everything else off. Not learning something new at the last moment. It says how the person notices that they're nervous, and that a little of it is normal. If they've got no habit yet, a sensible suggestion is fine, but honest: \"I haven't tried it, I'd do ...\"."
+    k: ["!A habit that's been tried", "First sentences aloud", "Nervousness is normal"]
+    h: ["How do you notice that you're nervous?"]
+    fu: ["What makes it worse?"]
+    m: "I quickly read through all my notes again."
+
+  tq_filler_reduction_say_like_they_always:
+    c: [filler_reduction]
+    d: easy
+    t: scenario
+    q: "Why do we say \"uh\" and \"like\", and are they always bad?"
+    a: "They fill the time while the brain looks for the next word, and signal, \"I'm not finished yet\". A few are normal and make speech human. They disturb when they come in every sentence, as the listener starts counting. So the aim isn't zero but few. The best remedy goes to the cause: a silent pause at the end of a sentence and knowing what comes next."
+    k: ["!Fill time to think", "A few are normal", "Silent pause in their place"]
+    h: ["When do you use them most?"]
+    fu: ["What would happen if you were simply silent?"]
+    m: "Whoever says \"uh\" isn't competent."
+
+  tq_filler_reduction_listened_recording_yourself_counted:
+    c: [filler_reduction]
+    d: core
+    t: scenario
+    q: "You've listened to a recording of yourself and counted 25 \"basically\" in three minutes. How do you go about it?"
+    a: "Only this one word, not all at once. I look where it occurs: probably at the start of sentences. So I practise starting with the subject. Each day one minute on any topic, recorded, and count. With a friend it's quicker: they raise a finger each time. From 25 to ten in two weeks is realistic. In the interview itself I don't think about it, since otherwise I listen to myself and lose the content."
+    k: ["!One word at a time", "See where it occurs", "Short daily practice, not in the interview"]
+    h: ["How many a minute is that?"]
+    fu: ["What do you say in its place?"]
+    m: "Resolve firmly not to say it any more."
+
+  tq_filler_reduction_friend_says_know_after:
+    c: [filler_reduction]
+    d: core
+    t: scenario
+    q: "A friend says \"you know?\" after every sentence and has an interview tomorrow. Do you tell them?"
+    a: "One day before, only if I can offer something useful, as otherwise I'm just making them nervous. A habit doesn't go away overnight. I'd rather help with what still works: practise the first answers together, short sentences, a pause at the end. If they ask me directly, I'm honest and kind. The day after the interview I offer to practise it over two weeks, with recordings."
+    k: ["!Useful the day before?", "Help with what still works", "Honest if asked, practise later"]
+    h: ["What can still be changed by tomorrow?"]
+    fu: ["How would you want to be told?"]
+    m: "Yes, at once and in front of everyone."
+
+  tq_filler_reduction_most_annoying_habit_speaking:
+    c: [filler_reduction]
+    d: core
+    t: behavioural
+    q: "What was your most annoying habit when speaking, and how did you find out about it?"
+    a: "A good answer names one: speaking too fast, ending every sentence as a question, \"so, yeah\" at the end. It was noticed by a recording or by somebody saying so, and that was uncomfortable. Then what they did about it and where they are today, best with a comparison. It may still not be perfect. \"I have none\" shows that they've never listened to themselves."
+    k: ["!One concrete habit", "How they noticed", "What's got better"]
+    h: ["Who told you?"]
+    fu: ["How is it today?"]
+    m: "I've no annoying habits."
+
+  tq_active_listening_someone_really_listening:
+    c: [active_listening]
+    d: easy
+    t: scenario
+    q: "How does someone notice that you're really listening?"
+    a: "By my picking up what they said: a question about it, or a short summary in my own words. By my letting them finish and leaving a pause. I put the phone away and don't type. Nodding alone isn't enough, one can do that while thinking of something else. The best sign comes later: that I remember it next week. And that I don't come straight away with my own story."
+    k: ["!Takes up what was said", "Lets them finish", "Remembers it later"]
+    h: ["What do you do with your phone meanwhile?"]
+    fu: ["How do you notice that someone isn't listening to you?"]
+    m: "By my nodding a lot."
+
+  tq_active_listening_interviewer_question_three_parts:
+    c: [active_listening]
+    d: core
+    t: scenario
+    q: "The interviewer's question has three parts. How do you make sure that you answer all of them?"
+    a: "I note a word for each while they speak. Then I say, \"That's three points: why, how, and what I'd do differently.\" So they can correct me. I go through them in order and announce each. If I've forgotten one, I ask, \"What was your third point?\" That's far better than leaving it out. If one part needs longer, I say that I'll come to it last."
+    k: ["!Note a word for each", "Repeat the parts", "Ask if one's missing"]
+    h: ["What are the three words on your paper?"]
+    fu: ["What do you do if you can only answer two?"]
+    m: "Answer the easiest one well."
+
+  tq_active_listening_colleague_telling_problem_after:
+    c: [active_listening]
+    d: core
+    t: scenario
+    q: "A colleague's telling you about a problem, and after two sentences you have the solution. Do you say it?"
+    a: "Not yet. I let them finish, since the actual problem often comes only at the end. Then I ask what they've tried and what they need: a solution, or someone who listens? My quick solution may well be one they've already ruled out. If it still fits, I offer it as a question: \"Would it help if ...?\" It costs two minutes and spares us both a wrong track."
+    k: ["!Let them finish", "Ask what's been tried and what's needed", "Offer it as a question"]
+    h: ["What might come after the second sentence?"]
+    fu: ["How do you know if someone wants advice?"]
+    m: "Yes, that saves time for both."
+
+  tq_active_listening_heard_something_between_lines:
+    c: [active_listening]
+    d: hard
+    t: behavioural
+    q: "Tell me about a time when you heard something between the lines."
+    a: "A good answer has a small sign: a \"fine\" that came too quickly, someone who's usually lively and was silent. The person asked about it carefully and alone, not in front of everyone. It came out that something was wrong, such as too much work. They didn't make a certainty of their guess. And it had a result, even a small one. An example where they were mistaken and it was still good to ask is fine too."
+    k: ["!Small sign noticed", "Asked carefully and in private", "Guess stayed a guess"]
+    h: ["What made you suspicious?"]
+    fu: ["What if you'd been wrong?"]
+    m: "I always know at once what people think."
+
+  tq_handling_interrupt_presenting_someone_asks_something:
+    c: [handling_interruptions]
+    d: easy
+    t: scenario
+    q: "You're presenting, and someone asks something that'll come three slides later. Do you jump ahead?"
+    a: "If the answer's one sentence, I give it at once and say that details will follow. If it's longer: \"That comes in two minutes; I'll come back to you\", and then I really do, by name. If it's the most senior person and the question sounds important, I jump, as they may be gone by then. I don't get annoyed; the question shows that someone's following."
+    k: ["!Short answer at once", "Come back to it by name", "Jump if it's important"]
+    h: ["How long is the answer?"]
+    fu: ["What do you do if there are ten such questions?"]
+    m: "Please keep questions for the end."
+
+  tq_handling_interrupt_interrupted_answering_afterwards_don:
+    c: [handling_interruptions]
+    d: core
+    t: scenario
+    q: "You're interrupted while answering and afterwards don't know where you were. What do you say?"
+    a: "\"Where was I? Right, I wanted to come to the result\", and if I don't know, I ask: \"What would you like to hear more about?\" It may well be that the interruption shows that the other has heard enough of this part. Then I don't go back, but finish with one sentence. A key word on paper beforehand helps. Laughing briefly is allowed; it happens to everybody."
+    k: ["!Say so and pick it up, or ask", "Perhaps they've heard enough", "Key word on paper"]
+    h: ["What was the most important thing you still wanted to say?"]
+    fu: ["What does the interruption tell you?"]
+    m: "Start again from the beginning."
+
+  tq_handling_interrupt_meeting_colleague_keeps_being:
+    c: [handling_interruptions]
+    d: core
+    t: scenario
+    q: "In a meeting a colleague keeps being cut off, and nobody says anything. What can you do?"
+    a: "Give them the word back, without attacking anyone: \"I'd like to hear Meera's point to the end.\" That mostly works, and nobody loses face. If it's always the same one who interrupts, I talk to them privately; many don't notice. For the group, a round in which each speaks briefly helps. I also watch myself, as when I'm keen I interrupt too."
+    k: ["!Give the word back in a friendly way", "Speak privately to the one who interrupts", "Watch oneself"]
+    h: ["How do you put that in one sentence?"]
+    fu: ["What if the one who interrupts is your boss?"]
+    m: "That's the colleague's own business."
+
+  tq_quantifying_impact_project_had_real_users:
+    c: [quantifying_impact]
+    d: easy
+    t: scenario
+    q: "Your project had no real users. How can you still speak about its effect in numbers?"
+    a: "With what I can measure: answers in 200 instead of 900 milliseconds, 85 percent of 300 test pictures recognised, 40 tests, three friends set it up in ten minutes without help. I say how I measured it. An honest \"tried by five people, four managed it\" is stronger than \"could help millions\". I don't invent users. And I say what I'd measure if it went live."
+    k: ["!Measured things without users", "Say how it was measured", "No invented reach"]
+    h: ["What could you measure this evening?"]
+    fu: ["How many people have tried it?"]
+    m: "Say that it could reach a million users."
+
+  tq_quantifying_impact_made_page_percent_faster:
+    c: [quantifying_impact]
+    d: core
+    t: scenario
+    q: "\"I made the page 50 percent faster.\" What will a good interviewer ask, and are you ready for it?"
+    a: "Fifty percent of what: from four seconds to two, or from 40 milliseconds to 20? Measured where, how often, average or the slow ones? What did it bring the user? And what was my part? I should have the start value, the end value and the way of measuring ready. If I don't remember exactly, I say \"about\", and what I'm sure of. A number that I can't explain is worse than none."
+    k: ["!Start and end value", "How it was measured", "Own part and benefit"]
+    h: ["What was it before, in seconds?"]
+    fu: ["What did the user notice of it?"]
+    m: "They'll be impressed and go on."
+
+  tq_quantifying_impact_teammate_suggests_writing_increased:
+    c: [quantifying_impact]
+    d: core
+    t: scenario
+    q: "A teammate suggests writing \"increased sales by 30 percent\" in the résumé, though nobody measured it. What do you do?"
+    a: "I leave it out, or write what's true: \"built the ordering page through which 120 orders came in the first month\". A made-up number is a lie in an application, and one follow-up question brings it down. I look for something that can be counted: orders, users, hours saved, requests. If I estimate, I say so: \"saves about two hours a week by the staff's estimate\". That's enough."
+    k: ["!No invented numbers", "Something true that can be counted", "Mark estimates"]
+    h: ["What can you count that really happened?"]
+    fu: ["What would you say if someone asked how you'd measured it?"]
+    m: "Everyone rounds up a bit."
+
+  tq_quantifying_impact_number_showed_work_had:
+    c: [quantifying_impact]
+    d: hard
+    t: behavioural
+    q: "Tell me about a time when a number showed that your work had had less effect than you'd thought."
+    a: "A good answer is honest about the disappointment: 200 people signed up, but only nine came back. The person had looked, although they needn't have. They didn't explain the number away but asked why: watched users or asked them. Then something was changed or stopped. In the end they know something they wouldn't have known otherwise. It's a sign of maturity to tell it without gloss."
+    k: ["!Looked and took it seriously", "Asked why", "Changed or stopped something"]
+    h: ["What had you expected?"]
+    fu: ["What did you do the next day?"]
+    m: "The number was measured wrongly."
+
+  tq_project_storytelli_someone_asks_project_minutes:
+    c: [project_storytelling]
+    d: easy
+    t: scenario
+    q: "Someone asks about your project, and you have two minutes. In which order do you tell it?"
+    a: "Whom does it help and with what, in one sentence. Then what it does, from the user's view. Then the one hard point and how I solved it. Then the result and what I'd do differently. The list of technologies comes in passing or when asked. If it was a team, I say early what my part was. \"It's a web app with React, Node and MongoDB\" tells nobody why it exists."
+    k: ["!Who and what for first", "One hard point", "Result, own part"]
+    h: ["What's the first sentence, without a technical word?"]
+    fu: ["Which hard point would you choose?"]
+    m: "Start with the technologies used."
+
+  tq_project_storytelli_project_very_common_app:
+    c: [project_storytelling]
+    d: core
+    t: scenario
+    q: "Your project is a very common one, a to-do app. How do you still tell it in an interesting way?"
+    a: "I don't pretend it's new. I pick what was really mine: \"I wanted it to work without a network, and that's where it got difficult: what happens if I tick something on two devices?\" Then how I solved it and what I learned. One real difficulty in depth beats ten features. I may say, \"The idea's ordinary; I wanted to learn how syncing works.\" That's believable and gives good questions."
+    k: ["!Doesn't pretend", "One real difficulty in depth", "Says what they wanted to learn"]
+    h: ["What was harder than you'd thought?"]
+    fu: ["What would you never have learned from a tutorial?"]
+    m: "Say that it's completely new."
+
+  tq_project_storytelli_did_only_small_part:
+    c: [project_storytelling]
+    d: core
+    t: scenario
+    q: "You did only a small part in a large team project. How do you tell it without making it larger or smaller?"
+    a: "One sentence on the whole, then clearly: \"Of that, I did the login and its tests.\" After that I go deep into this: decisions, difficulties, what became of it. I say \"I\" for my things and \"we\" for common ones. For parts of others I know how they fit together, but I say who did them. A small part that I know inside out is worth more than a large one I can't answer questions about."
+    k: ["!Whole in one sentence, then own part", "\"I\" and \"we\" used exactly", "Depth in own part"]
+    h: ["What exactly is from you?"]
+    fu: ["What do you say if you're asked about another's part?"]
+    m: "Always say \"we\", then nobody asks."
+
+  tq_project_storytelli_middle_story_interviewer_looks:
+    c: [project_storytelling]
+    d: hard
+    t: scenario
+    q: "In the middle of your story the interviewer looks bored. What do you do?"
+    a: "I cut it short: \"The main thing was: we lost data on the first evening, and I had to find out why.\" The conflict or the turning point first, as that's what's interesting. Or I ask: \"Shall I go into the technology or into how we worked together?\" I don't get insecure over it; perhaps they're just taking notes. For next time I put the interesting thing at the beginning."
+    k: ["!Jump to the turning point", "Offer a choice", "Don't be thrown by it"]
+    h: ["What's the most exciting moment in your story?"]
+    fu: ["How could you begin with it?"]
+    m: "Go through all of it, I've practised it that way."
+
+  tq_receiving_feedback_someone_says_talk_confusing:
+    c: [receiving_feedback]
+    d: easy
+    t: scenario
+    q: "Someone says your talk was \"confusing\". That doesn't help you. How do you get something useful out of it?"
+    a: "I say thanks and ask for one place: \"Where did you lose the thread?\" Or, \"What did you take away from it?\" If that isn't what I'd meant, I know where it went wrong. I don't defend myself or explain what I'd meant, since then nothing more comes. I ask a second person, too, whether they felt the same. From that I take one thing for the next time."
+    k: ["!Thanks, and ask for the place", "No defending", "Ask a second person"]
+    h: ["What should they have taken away?"]
+    fu: ["What do you do if the second one found it clear?"]
+    m: "Explain what they hadn't understood."
+
+  tq_receiving_feedback_get_ten_comments_work:
+    c: [receiving_feedback]
+    d: core
+    t: scenario
+    q: "You get ten comments on your work, and you find half of them wrong. How do you go about it?"
+    a: "I let it lie for an hour if they annoy me. Then I sort them: clearly right, I do at once; matter of taste, I do it if it costs nothing; I think it's wrong, I ask about it: \"I did this because of X; do you see something I'm missing?\" Each one gets an answer. Perhaps two of the five turn out to be right after all. For the rest we agree, or whoever's responsible decides."
+    k: ["!Pause, then sort", "Give reasons and ask in place of refusing", "Answer each one"]
+    h: ["Which of the five might be right after all?"]
+    fu: ["What if you still don't agree?"]
+    m: "Do all ten so that there's peace."
+
+  tq_receiving_feedback_never_get_feedback_manager:
+    c: [receiving_feedback]
+    d: core
+    t: scenario
+    q: "You never get any feedback from your manager. What do you do?"
+    a: "I ask for it, small and concrete: \"What's one thing I should've done differently in Tuesday's talk?\" It's easier to answer that than \"How am I doing?\" I ask soon after the event, and other people too: colleagues, customers. When something comes, I show later what I made of it, then more comes. If the silence means \"all's well\", I'd like to hear that as well, and I say so."
+    k: ["!Concrete question on one event", "Ask others too", "Show what became of it"]
+    h: ["About which piece of work would you ask first?"]
+    fu: ["Why is a general \"how am I doing\" harder to answer?"]
+    m: "No feedback is good feedback."
+
+  tq_receiving_feedback_praise_taught_more_criticism:
+    c: [receiving_feedback]
+    d: hard
+    t: behavioural
+    q: "Tell me about praise that taught you more than criticism."
+    a: "A good answer takes a specific praise: \"You said early that it would be late, and that's why we could plan.\" By it the person noticed something they'd thought was natural and now do on purpose. It shows that they can take praise without waving it away, and can tell it from flattery. Perhaps they themselves now praise more exactly. \"Well done\" alone doesn't teach anything, and that may be said."
+    k: ["!Specific praise", "Does it on purpose since", "Accepts it without waving it away"]
+    h: ["What exactly was praised?"]
+    fu: ["Whom did you last praise, and what for?"]
+    m: "I don't need praise."
+
+  tq_disagreeing_respec_say_think_wrong_conversation:
+    c: [disagreeing_respectfully]
+    d: easy
+    t: scenario
+    q: "How do you say, \"I think that's wrong\", so that the conversation goes on?"
+    a: "First what I see the same way, and I mean it. Then my point with a reason, and as something that can be checked: \"I'm worried about the time: last year the same thing took six weeks. How do you see that?\" No \"but you always\". A question at the end leaves the other room. I speak of the matter and stay at one point, not five. If I'm wrong, I say so just as clearly."
+    k: ["!Common ground honestly", "One point with a reason", "Question at the end"]
+    h: ["What do you agree on?"]
+    fu: ["How do you react if they stay with their opinion?"]
+    m: "Say nothing, so as not to be impolite."
+
+  tq_disagreeing_respec_whole_team_plan_only:
+    c: [disagreeing_respectfully]
+    d: core
+    t: scenario
+    q: "Your whole team is for a plan, and you're the only one against it. When do you speak up, and when do you let it go?"
+    a: "I speak up when the harm would be large or hard to undo, or when I know something the others don't. I say it once, clearly, with a reason and with what would convince me. I ask that it's noted if it's important. If it's a matter of taste, I let it go. When the decision's made, I go along and don't say \"I told you so\" later. Silence and grumbling afterwards is the worst way."
+    k: ["!Speak up with large or lasting harm", "Once, clearly, with reasons", "Then go along"]
+    h: ["What do you know that the others don't?"]
+    fu: ["What if it does go wrong?"]
+    m: "The majority is right."
+
+  tq_disagreeing_respec_more_experienced_colleague_dismisses:
+    c: [disagreeing_respectfully]
+    d: core
+    t: scenario
+    q: "A more experienced colleague dismisses your objection with, \"You'll understand that one day.\" What do you do?"
+    a: "I stay friendly and ask for the reason: \"I'd like to understand it now. What am I overlooking?\" Mostly an explanation comes, and either I learn something or it becomes clear that there isn't one. I bring an example or a figure if I have one. Not in front of the whole group if I notice that they're annoyed. If it's important and I get nowhere, I ask a third person for their view, openly."
+    k: ["!Ask for the reason", "Example or figure", "Third view, openly"]
+    h: ["What might the colleague know that you don't?"]
+    fu: ["How do you ask without sounding defiant?"]
+    m: "Prove in front of everyone that they're wrong."
+
+  tq_disagreeing_respec_changed_mind_argument:
+    c: [disagreeing_respectfully]
+    d: hard
+    t: behavioural
+    q: "Tell me about a time when you changed your mind during an argument."
+    a: "A good answer shows what tipped it: a figure, an example, a view they hadn't thought of. They said it aloud: \"You're right, I hadn't seen that\", rather than quietly changing sides. It wasn't a trifle. And the relationship didn't suffer; rather the opposite. Whoever has no example either argues only over things they're sure of, or doesn't listen. Both would be interesting."
+    k: ["!What tipped it", "Said it aloud", "Not a trifle"]
+    h: ["What had you believed before?"]
+    fu: ["How did the other person react?"]
+    m: "I only argue when I'm right."
+
+  tq_closing_questions_questions_everything_clear_poor:
+    c: [closing_questions]
+    d: easy
+    t: scenario
+    q: "\"Do you have any questions for us?\" Why is \"No, everything's clear\" a poor answer?"
+    a: "It sounds as if it didn't matter to me, and I'm giving away the chance to find out if I want to work there. Two or three questions that I really care about: \"What would I be working on in the first month?\", \"What did the last person in this role find difficult?\" If they've been answered on the way, I say that and ask about one of them in more depth. What's on the website I don't ask."
+    k: ["!Shows interest, own chance", "Real questions on the work", "Nothing from the website"]
+    h: ["What would you need to know to say yes?"]
+    fu: ["What do you say if everything has been answered?"]
+    m: "Ask about pay and holidays first."
+
+  tq_closing_questions_want_find_out_whether:
+    c: [closing_questions]
+    d: core
+    t: scenario
+    q: "You want to find out whether people there often work at weekends. How do you ask?"
+    a: "Not \"Do I have to work at weekends?\", since that gets a smooth answer. Rather: \"What was the last week before your release like?\" or \"How do you deal with outages at night?\" People tell of real events more honestly than of rules. I ask the future colleagues rather than only the boss. I listen for pauses. If it's important to me, I may also say so openly before signing."
+    k: ["!Ask about a real event", "Ask colleagues", "Say openly what matters"]
+    h: ["What did the last hard week look like?"]
+    fu: ["What answer would make you suspicious?"]
+    m: "Don't ask, that makes a bad impression."
+
+  tq_closing_questions_end_may_ask_question:
+    c: [closing_questions]
+    d: core
+    t: scenario
+    q: "At the end you may ask one question, and you have the feeling the interview went badly. What do you ask?"
+    a: "Perhaps: \"Is there something about my fit that you're unsure about? I'd gladly say something about it.\" That gives a chance to straighten something out. It takes courage, and I must take the answer calmly and not argue. Often my feeling's wrong as well. If that seems too much, I ask about the work, as I would otherwise, and thank them. No apologising for the interview."
+    k: ["!Offer to clear up doubts", "Take the answer calmly", "No apologising"]
+    h: ["What would you like to add?"]
+    fu: ["How do you react if they name a doubt?"]
+    m: "Ask if you've got the job."
+
+  tq_closing_questions_question_ask_person_who:
+    c: [closing_questions]
+    d: easy
+    t: behavioural
+    q: "Which question would you ask the person who'd be your direct manager?"
+    a: "A good answer names one and why it matters to them: \"How do you notice that somebody in your team is overloaded?\" or \"When were you last convinced by a junior?\" From the answer they want to learn how it is to work with this person. It fits the manager and not the HR department. And they can say which answer they'd like and which would worry them. A question that's only meant to impress is weak."
+    k: ["!A question they care about", "What the answer tells them", "Fits the person"]
+    h: ["Which answer would worry you?"]
+    fu: ["What would you ask a future colleague instead?"]
+    m: "What does your company do?"

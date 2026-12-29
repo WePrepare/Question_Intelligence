@@ -1,0 +1,515 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, abstract (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_abstraction_and_in_difference_between_abstraction_encapsulati:
+    c: [abstraction_and_interfaces]
+    d: easy
+    t: conceptual
+    q: "What's the difference between abstraction and encapsulation?"
+    a: "Abstraction decides what you show: the few things that matter for the user, such as \"play\" and \"pause\". Encapsulation makes sure that the rest is hidden and protected inside. One is about the idea, the other about the wall around it. A car's pedal is an abstraction of \"faster\"; the closed bonnet is the encapsulation. You usually need both."
+    k: ["!Abstraction: show what matters", "Encapsulation: hide and protect the inside", "An example that separates the two"]
+    h: ["What does the driver need to know?"]
+    fu: ["Can you have one without the other?"]
+    m: "Two words for the same thing."
+
+  tq_abstraction_and_in_create_object_interface_abstract:
+    c: [abstraction_and_interfaces]
+    d: easy
+    t: conceptual
+    q: "Can you create an object of an interface or an abstract class? Why not?"
+    a: "No. Parts are missing: the interface says what must be possible, not how. If you could create one, what should happen when you call area()? You create an object of a class that fills all the gaps, and use it through the interface's type. An anonymous class or a lambda looks like an exception, but there the compiler makes a real class behind it."
+    k: ["!Methods are missing", "Create a class that fills them in", "Lambdas are a class behind the scenes"]
+    h: ["What would area() do without code?"]
+    fu: ["Why does an abstract class still have a constructor?"]
+    m: "Yes, but it's slow."
+
+  tq_abstraction_and_in_default_methods_java_interfaces:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What are default methods in Java interfaces, and why were they added?"
+    a: "Methods with code in the interface. Java wanted to add stream() to Collection in version 8, and without this every class in the world that implements it would have stopped compiling. So old classes get a ready version and may replace it. They're for extending interfaces, not for storing data: an interface still has no fields that change. Two with the same name must be settled by hand."
+    k: ["!Methods with code in the interface", "Allow extending without breaking old classes", "No changeable fields"]
+    h: ["What would have happened to old classes in Java 8?"]
+    fu: ["When does a default method become a bad idea?"]
+    m: "The method that's called if none is given."
+
+  tq_abstraction_and_in_app_sends_messages_through:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "Your app sends messages through one provider today, and maybe another next year. How would the interface look?"
+    a: "From my app's view, not from the provider's: send(to, text) and perhaps the state of a message. No words from the provider, such as \"templateSid\", in it. One class translates for the provider of today. If I write the interface as a copy of their library, a change of provider still touches everything. I keep it small and add only what's really used."
+    k: ["!Written from the app's needs", "No terms of the provider", "One class translates"]
+    h: ["Which words would the app use itself?"]
+    fu: ["How do you handle something only one provider can do?"]
+    m: "Take over all methods from their library."
+
+  tq_abstraction_and_in_repository_interface_findbyid_save:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "A repository interface has findById, save and a method executeSql(String). What bothers you?"
+    a: "executeSql lets the database shine through. Callers write SQL everywhere, and then nobody can change to another store or test without a database. Also text put together by hand is a way in for attacks. I'd look at what the callers want, such as \"open orders of a customer\", and offer methods for that. An emergency exit may exist but not in the general interface."
+    k: ["!The hidden technique leaks through", "Hard to exchange and test", "Offers methods for the real questions"]
+    h: ["Who writes SQL then?"]
+    fu: ["What if there are 80 different questions to ask?"]
+    m: "Nothing, it's flexible."
+
+  tq_abstraction_and_in_contract_interface_beyond_names:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What's a contract of an interface, beyond the names and types of the methods?"
+    a: "What callers may rely on: what happens with an unknown key, if null is allowed, whether the order counts, how long it may take, whether two threads may call it. None of this is in the signature. So I write it in two or three sentences above the method and check it with common tests. Many faults between teams are different guesses about this."
+    k: ["!Behaviour with special cases", "Not visible in the signature", "Written down and tested"]
+    h: ["What does find return for an unknown key?"]
+    fu: ["How do you change such a contract later?"]
+    m: "The licence of the library."
+
+  tq_abstraction_and_in_add_method_interface_twelve:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: debugging
+    q: "You add a method to an interface used by twelve teams, and all builds break. What would have been better?"
+    a: "A default method with a sensible answer, or a new interface that extends the old one, which only those who need it implement. Or an abstract base class between. Announce it, give a date, and remove the default later if it has to be there. An interface that others implement is harder to change than one others only call. For callers, adding is harmless."
+    k: ["!Default method or a second interface", "Announce with a date", "Harder if others implement it"]
+    h: ["Who has to write code when you add a method?"]
+    fu: ["What does this mean for interfaces that you publish?"]
+    m: "Tell the teams to update faster."
+
+  tq_abstraction_and_in_interface_plain_function_parameter:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: tradeoff
+    q: "Interface or a plain function as a parameter: when do you use which?"
+    a: "If it's a single action, such as \"how to sort\" or \"what to do when done\", a function or lambda is shorter. If several belong together, such as open, read and close, or if it has a state, an interface with a name says more. In Java a lambda is an interface with one method anyway. I also ask if the reader would like a name for it."
+    k: ["!Function for a single action", "Interface for several connected ones", "A name helps the reader"]
+    h: ["How many operations belong together?"]
+    fu: ["How do you test each of them?"]
+    m: "Functions don't exist in object orientation."
+
+  tq_abstraction_and_in_interfaces_differ_those_java:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "How do interfaces in Go differ from those in Java?"
+    a: "In Go a type fits an interface if it has the methods; it doesn't have to say so. So you can write an interface for a type from someone else's library. They're usually tiny, such as Reader with one method, and written where they're used, not where they're implemented. In Java, the class must name it. Go's compiler still checks, unlike Python's duck typing."
+    k: ["!Fits by having the methods, no declaration", "Small, defined by the user", "Checked by the compiler"]
+    h: ["Can you make a foreign type fit your interface in Java?"]
+    fu: ["What's the advantage of an interface with one method?"]
+    m: "Go has no interfaces."
+
+  tq_abstraction_and_in_name_abstraction_every_day:
+    c: [abstraction_and_interfaces]
+    d: easy
+    t: scenario
+    q: "Name an abstraction you use every day in programming, and what it hides from you."
+    a: "A file. I open it, read lines and close it. Hidden: blocks on a disk, caches, whether it's an SSD, a stick or a network drive. It shines through when the network drive is slow, or when the disk is full. A list in Python is another: it hides that it's moved to a larger place now and then. Knowing what lies below helps when something's odd."
+    k: ["!Names an abstraction", "Says what's hidden", "Says where it shines through"]
+    h: ["What do you not think about when reading a file?"]
+    fu: ["When did a hidden detail surprise you?"]
+    m: "A comment above the function."
+
+  tq_abstraction_and_in_team_wants_abstract_layer:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "A team wants an \"abstract layer\" so that the database can be changed any time. Would you build it?"
+    a: "A thin one, yes: queries in one place, separate from the rules, as it helps with tests and order. But not one that uses only what all databases have in common. You'd give up the best features for a change that hardly ever comes. And if it comes, data and speed are the hard part, not the calls. I'd ask how likely the change is."
+    k: ["!Thin layer for order and tests", "Not limited to the common ground", "Asks how likely the change is"]
+    h: ["How often have you seen a database being changed?"]
+    fu: ["What would you give up in PostgreSQL for this?"]
+    m: "Yes, you must always be able to change everything."
+
+  tq_abstraction_and_in_put_abstraction_too_early:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: practical
+    q: "How do you notice that you've put an abstraction in too early or cut it wrongly?"
+    a: "Every new case needs another parameter or flag. Callers check what kind they've got anyway. I change the interface as often as the classes. Or there's only one user after a year. Then I put the code back in place, let it be double for a while, and look for what's really common. Two examples are a guess, three are a pattern."
+    k: ["!Growing flags and special cases", "Users look behind it", "Goes back and waits for real examples"]
+    h: ["How many flags does the function have?"]
+    fu: ["Why is doubled code cheaper than a wrong abstraction?"]
+    m: "Abstractions can't be wrong."
+
+  tq_abstraction_and_in_design_interface_cache_several:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: design
+    q: "Design the interface for a cache that's used in several services."
+    a: "get(key) returns the value or \"nothing there\", set(key, value, how long), delete(key), and perhaps getOrCompute(key, function), as everyone needs that and does it wrongly. Not in it: which server, how it's stored. I'd write down what happens if the cache is down: get says \"nothing\", no error, since a cache may always be empty. One version in memory for tests, one with Redis."
+    k: ["!Few methods with an end time", "Clear behaviour on a miss and when it's down", "In-memory version for tests"]
+    h: ["What does the caller do if the cache is down?"]
+    fu: ["Why do people often get \"look, compute, store\" wrong?"]
+    m: "All Redis commands as methods."
+
+  tq_abstraction_and_in_marker_interface_such_serializable:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What's a marker interface, such as Serializable in Java?"
+    a: "An interface without methods. It only says something about the class: \"this may be written out\". Libraries check for it with instanceof. Today annotations do that better, as they can carry details such as a name. A marker still has one advantage: the compiler can demand it as a parameter type. In your own code you rarely need one."
+    k: ["!No methods, only a sign", "Checked by libraries", "Annotations have mostly replaced it"]
+    h: ["What does a class have to do for Serializable?"]
+    fu: ["Why do many people regret Java's serialisation?"]
+    m: "An interface that marks deleted objects."
+
+  tq_abstraction_and_in_get_class_library_methods:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "You get a class from a library with 60 methods, and you need three. How do you use it in your project?"
+    a: "I write a small interface with those three, named in our words, and one class that passes them on. The rest of the code sees only that. So a new version or a change of library touches one file, tests use a fake, and newcomers have three methods to learn and not 60. For a very stable one, such as the standard library, I use it directly."
+    k: ["!Small own interface", "One class connects to the library", "Not needed for stable standard ones"]
+    h: ["Which three do you need?"]
+    fu: ["How do you notice a change in the behaviour of the library?"]
+    m: "Inherit from it and hide the others."
+
+  tq_abstraction_and_in_code_uses_list_suddenly:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: debugging
+    q: "Code that uses a List suddenly takes minutes after someone changed ArrayList to LinkedList. The interface is the same. What does this show?"
+    a: "An interface promises what happens, but not how fast. get(i) is instant with the array and has to walk through the linked list, so a loop with an index turns 100,000 steps into billions. Iterating with for-each would've been fine with both. Good documentation names the cost, and Java has the marker RandomAccess for it. In practice ArrayList is nearly always right."
+    k: ["!Same calls, very different cost", "get(i) walks through the linked list", "For-each avoids it"]
+    h: ["How does the linked list find element 50,000?"]
+    fu: ["What else isn't in the interface?"]
+    m: "LinkedList has a bug."
+
+  tq_abstraction_and_in_depend_abstractions_mean_direction:
+    c: [abstraction_and_interfaces]
+    d: hard
+    t: conceptual
+    q: "What does the \"D\" in \"depend on abstractions\" mean for the direction of imports between packages?"
+    a: "The rules of the business shouldn't import the database package. The core defines the interface it needs, \"OrderStore\", and the database package imports the core and implements it. So the arrow points inwards, though the call goes outwards at run time. Then the core compiles and is tested without a database. Only the start of the program knows both and puts them together."
+    k: ["!The core owns the interface", "The database package depends on the core", "Joined at the program's start"]
+    h: ["Who should know whom?"]
+    fu: ["How do you make sure that nobody breaks this rule?"]
+    m: "Import everything through one central package."
+
+  tq_abstraction_and_in_menu_shows_cooks_waiters:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "A menu shows cooks, waiters and managers different things. Would you make an interface for each role?"
+    a: "For the views, yes, if each uses other operations: the cook sees open dishes and marks them as done, the waiter takes orders. Then each part depends only on what it uses. The order service may implement all of them. Rights are a different matter: hiding a button isn't enough, the server must check the role on each call. If they differ only in two buttons, a simple list of rights will do."
+    k: ["!Separate views for different operations", "One class may fulfil several", "Rights are still checked on the server"]
+    h: ["What does a cook never need?"]
+    fu: ["Where do you check that a waiter can't change prices?"]
+    m: "One interface with all methods for all."
+
+  tq_abstraction_and_in_someone_review_says_engineered:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: behavioural
+    q: "Someone in the review says \"this is over-engineered\". Your interface has one implementation. How do you react?"
+    a: "I ask myself for the reason I have today: is there a second one in the tests, or a border to a foreign service? If yes, I say so in one sentence. If it was \"maybe one day\", they're right, and I take it out; the IDE can create it in a minute when it's needed. I don't defend it because it was work. It's a good remark, and I thank them."
+    k: ["!Looks for a reason that holds today", "Gives in if it was only \"maybe\"", "Isn't hurt"]
+    h: ["What breaks today without the interface?"]
+    fu: ["Tell me about something that you removed again?"]
+    m: "Explain that interfaces are always good."
+
+  tq_abstraction_and_in_api_interface_java:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What's an API, and is an interface in Java one?"
+    a: "The agreed border through which programs use each other: names, inputs, outputs, errors. That can be the public methods of a library, a web address with JSON, or the calls of the operating system. A Java interface is a small one within a program. The larger the distance to the users, the harder it is to change: within a team you rename it, on the web you need versions."
+    k: ["!An agreed border between programs", "Exists at several levels", "The further the users, the harder to change"]
+    h: ["Who uses it, and can you tell them all?"]
+    fu: ["What makes a good error in an API?"]
+    m: "Only something on the internet."
+
+  tq_abstraction_and_in_plug_system_others_should:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "A plug-in system: others should be able to extend your editor. What do you have to define?"
+    a: "What a plug-in must offer: a name, a start, a stop, and the events it wants to hear. And what it gets from me: a small object to read and change text, not my whole program. Also a version number, what happens if a plug-in fails or hangs, and which rights it has. I'd write two plug-ins of my own first, to see if the border is right."
+    k: ["!What the plug-in offers and what it gets", "Version, errors and rights", "Tests it with own plug-ins"]
+    h: ["What may a plug-in never touch?"]
+    fu: ["What do you do when a plug-in freezes the editor?"]
+    m: "Give them the source code."
+
+  tq_abstraction_and_in_abstract_class_interface_things:
+    c: [abstraction_and_interfaces]
+    d: easy
+    t: scenario
+    q: "Abstract class or interface for \"things that can be paid\": an invoice, a fine and a ticket?"
+    a: "An interface, Payable, with amount() and markPaid(). The three have nothing else in common, and an invoice may already have another parent. An abstract class would be right if they shared code and data, such as a number, a date and the same steps. You can start with the interface and add an abstract helper class later if the same code turns up in all three."
+    k: ["!Interface: only a shared ability", "Abstract class: shared code and data", "Can be combined later"]
+    h: ["What do the three have in common?"]
+    fu: ["What if all three need the same reminder letter?"]
+    m: "Abstract class, since it's more powerful."
+
+  tq_exception_handling_try_catch_finally:
+    c: [exception_handling]
+    d: easy
+    t: conceptual
+    q: "What do try, catch and finally do?"
+    a: "In try you put what may fail. If an error occurs, the rest of try is skipped and the matching catch runs. Finally runs in any case, with or without an error, even after a return: good for closing files. If no catch fits, the error goes on to the caller after finally has run. Up to date languages have shorter ways for closing."
+    k: ["!try: what may fail", "catch: handles a matching error", "finally: always runs"]
+    h: ["What happens to the lines after the one that failed?"]
+    fu: ["What happens if finally itself has a return?"]
+    m: "catch prevents the error from happening."
+
+  tq_exception_handling_empty_catch_block_bad:
+    c: [exception_handling]
+    d: easy
+    t: conceptual
+    q: "Why is an empty catch block so bad?"
+    a: "The error is gone, but its effect isn't. The program goes on with half-finished data, and the strange thing happens somewhere else an hour later. Nobody finds the cause since there's no line in the log. If you really want to ignore one, such as \"file to delete isn't there\", catch just this one and write a comment why."
+    k: ["!Hides the cause", "Damage appears later elsewhere", "If ignored, only one kind and with a reason"]
+    h: ["How would you notice that it had happened?"]
+    fu: ["What do you do if the tool forces you to catch something?"]
+    m: "It makes the program slow."
+
+  tq_exception_handling_fail_fast_mean_reach:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What does \"fail fast\" mean, and where does it reach its limits?"
+    a: "Stop at the first sign that something's wrong, close to the cause: check the arguments at the start, refuse to start without settings. Then the message points to the fault. Going on with a guess spreads it. The limit is at the border to the user: one bad row in an import shouldn't end the whole service. So fail fast inside, and catch it at the right place outside."
+    k: ["!Stops near the cause", "Checks settings and arguments early", "Single requests may fail, not the whole service"]
+    h: ["Where does the message point if you check at the start?"]
+    fu: ["What should a server do with one bad request?"]
+    m: "Programs should fail as often as possible."
+
+  tq_exception_handling_import_rows_file_row:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "You import 10,000 rows from a file, and row 4,312 has a wrong date. Do you stop or go on?"
+    a: "That depends on what the rows mean. For customers, I'd take the good ones and list the bad ones with row number and reason, so that they can be repaired. For a bank's booking, all or nothing: one transaction, and on an error nothing's kept. I ask before I build it. In no case does it silently skip rows."
+    k: ["!Depends on whether rows belong together", "Report with row and reason", "Never skips silently"]
+    h: ["What does the person who sent the file want to know?"]
+    fu: ["What happens when they send the repaired file again?"]
+    m: "Stop and show \"error\"."
+
+  tq_exception_handling_errors_show_user_they:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "Which errors would you show to the user, and how do they differ from what's in the log?"
+    a: "The user gets what they can do: \"The card was refused. Please try another one.\" No class names, no SQL. The log gets everything: time, request number, input without secrets, the chain of causes. Both share a short number, so that support can find it. If the user can't do anything, say so honestly, and that nothing was charged."
+    k: ["!User: what happened and what to do", "Log: full details without secrets", "A shared number links both"]
+    h: ["What can the user do about it?"]
+    fu: ["Why is showing the full error a danger?"]
+    m: "The same text, to be honest."
+
+  tq_exception_handling_wrapping_exception_mean_must:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What does \"wrapping\" an exception mean, and what must you not lose?"
+    a: "You catch a low-level error, such as SQLException, and throw one in the words of your layer: \"Order 17 could not be saved\". The old one must go in as the cause, or the trail ends at your line. In Java it's the second argument, in Python \"raise ... from e\". Wrap only where you add something: five layers of wrapping are noise."
+    k: ["!Translates into the terms of the layer", "Keeps the original as the cause", "Only where it adds something"]
+    h: ["What does the caller know about SQL?"]
+    fu: ["What does the log look like without the cause?"]
+    m: "Putting try around every line."
+
+  tq_exception_handling_exception_right_way_return:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "When is an exception the right way, and when is a return value better?"
+    a: "Exception: something that the caller usually can't deal with on the spot, such as the network's gone. Return value: an outcome you expect, such as \"no such customer\" or \"wrong password\"; then Optional or a result type makes the caller think about it. Using exceptions to leave a loop is slow and hides the way. Go and Rust return errors as values throughout."
+    k: ["!Exception for the unexpected", "Value for expected outcomes", "Not for normal flow"]
+    h: ["How often does \"not found\" happen in a search?"]
+    fu: ["What do you like or dislike about Go's way?"]
+    m: "Exceptions for everything, since it's shorter."
+
+  tq_exception_handling_log_shows_nullpointerexception_line:
+    c: [exception_handling]
+    d: core
+    t: debugging
+    q: "A log shows \"NullPointerException\" with no line and no stack trace. How can this be, and what do you do?"
+    a: "Java leaves out the trace when the same error happens very often at a hot place, to save time; the first ones earlier in the log are complete. So search back, or switch it off with -XX:-OmitStackTraceInFastThrow. Another cause: somebody logs only e.getMessage(). Then change it to pass the whole exception. New Java versions also say which variable was null."
+    k: ["!Java leaves it out for frequent errors", "Looks for the first occurrence", "Or only the message was logged"]
+    h: ["How does the line that writes the log look?"]
+    fu: ["What do \"helpful\" messages in newer Java say?"]
+    m: "The program was attacked."
+
+  tq_exception_handling_payment_call_ends_timeout:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "A payment call ends in a timeout. Do you repeat it?"
+    a: "Not blindly: a timeout says that I don't know, not that it failed. The money may have gone out. I'd send a unique key with each payment, so that the provider notices a repeat and pays only once. Or ask for the state first. Then retry a few times with growing gaps. Reading can be repeated without thinking, writing can't."
+    k: ["!A timeout leaves the result unknown", "Key makes repeats safe", "Limited tries with pauses"]
+    h: ["Has the money been taken or not?"]
+    fu: ["What do you show the user in the meantime?"]
+    m: "Yes, until it works."
+
+  tq_exception_handling_try_resources_java_python:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What does try-with-resources in Java or \"with\" in Python do for you?"
+    a: "It closes what you opened, whatever happens: normal end, return, or error. Without it you write finally with a null check and perhaps another try, and most people get one of these wrong. If both the work and the closing fail, Java keeps the first error and attaches the second to it. It works with files, connections, locks and your own classes."
+    k: ["!Closes in every case", "Replaces error-prone finally code", "Works with your own classes too"]
+    h: ["What happens to the file after an exception?"]
+    fu: ["What must your class offer to be used like this?"]
+    m: "It tries again if the file is locked."
+
+  tq_exception_handling_organise_error_classes_medium:
+    c: [exception_handling]
+    d: core
+    t: design
+    q: "How do you organise error classes in a medium-sized application?"
+    a: "Few of them, by what the caller does: \"not found\", \"not allowed\", \"input invalid\", \"conflict\", \"outside service failed\". One common parent for the app. At the outermost place, one handler turns them into answers and logs. Not one class for each place in the code. Each carries data, such as the field and the number, and not only a text."
+    k: ["!Few, by the reaction", "One central handler", "Data as fields, not only text"]
+    h: ["What does the caller do differently for each?"]
+    fu: ["How many would you have at the end?"]
+    m: "One class for every possible message."
+
+  tq_exception_handling_background_thread_throws_exception:
+    c: [exception_handling]
+    d: core
+    t: debugging
+    q: "A background thread throws an exception, and nobody notices for weeks. Why, and how do you fix this?"
+    a: "The error ends the thread or is stored in the Future that nobody looks at. The main program goes on. So: get the result of each task or attach a handler, set a general one for unexpected errors in threads, and let it log and count. Also watch the outcome: \"last successful run\" with an alarm finds even the case where the thread never started."
+    k: ["!Error stays in the thread or Future", "Collects results or sets a handler", "Watches the last success"]
+    h: ["Who asks for the result of the task?"]
+    fu: ["How would you have noticed on the first day?"]
+    m: "Threads can't throw exceptions."
+
+  tq_exception_handling_danger_catch_exception:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What's the danger of \"catch (Exception e)\"?"
+    a: "It also catches things you never thought of: a null pointer from a typing error looks the same as a missing file, and is treated as \"file not found\". In Python, a bare except even swallows Ctrl+C. Catch what you expect, let the rest go up. At the outermost place, in the main loop or web handler, the general one is right: it logs and answers with 500."
+    k: ["!Catches programming errors as well", "Catches only what's expected", "General catch only at the outer border"]
+    h: ["Which errors did you have in mind?"]
+    fu: ["What does a bare except do to Ctrl+C in Python?"]
+    m: "It's slower than catching single ones."
+
+  tq_exception_handling_app_calls_weather_service:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "An app calls a weather service that fails now and then. How should the app behave?"
+    a: "Weather isn't essential, so the page must work without it. A short time limit, one repeat, then the last known value with its age, or the box stays away. If it fails many times in a row, don't ask for a minute at all, so we don't wait each time; that's a circuit breaker. In the log it's a warning, and an alarm only if it lasts."
+    k: ["!Page works without it", "Time limit, repeat, old value", "Stops asking for a while when it keeps failing"]
+    h: ["What does the user miss without the weather?"]
+    fu: ["How long may you wait at most?"]
+    m: "Show an error page."
+
+  tq_exception_handling_expensive_exceptions:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "How expensive are exceptions?"
+    a: "In Java and C++ the try costs nothing as long as nothing happens. Throwing is dear: Java writes down the whole stack, a few microseconds, a thousand times a simple return. For a rare failure that doesn't matter; in a loop over a million rows, where half of them throw, it does. In Python, exceptions are cheaper by comparison and are even used to end loops."
+    k: ["!Normal path is nearly free", "Throwing is expensive because of the trace", "Bad for frequent cases"]
+    h: ["What does Java write down when throwing?"]
+    fu: ["How would you check a million texts for being numbers?"]
+    m: "Each try block makes the program slower."
+
+  tq_exception_handling_function_allocates_memory_calls:
+    c: [exception_handling]
+    d: core
+    t: debugging
+    q: "In C++, a function allocates memory, calls another that throws, and never reaches delete. How do you solve this in general?"
+    a: "Let an object own the memory: unique_ptr or vector. When the error passes through the function, the destructors of all local objects run, so it's freed by itself. The same goes for files and locks, with lock_guard. It's called RAII. Then you need no try only for tidying up. A bare new in normal code is a warning sign."
+    k: ["!Destructors run even with an error", "unique_ptr, vector, lock_guard own the resource", "No bare new and delete"]
+    h: ["What still runs when an exception passes through?"]
+    fu: ["What happens if a destructor throws?"]
+    m: "Put a catch around every call."
+
+  tq_exception_handling_user_uploads_file_isn:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "A user uploads a file that isn't a picture. Whose error is it, and how do you treat it in the code?"
+    a: "The user's input, so it's expected and not a fault of the program. I check it right at the start and answer with a clear text, code 400 or 415, and what's allowed. No stack trace in the log and no alarm, or real faults drown. I don't go by the file name; I look at the content. Counting these can still show that our hint is unclear."
+    k: ["!Expected, so a normal answer", "Clear text and code 4xx", "No alarm, checks the content"]
+    h: ["What does the user need to read?"]
+    fu: ["When would many of these be our own fault?"]
+    m: "An exception with code 500."
+
+  tq_exception_handling_exception_safe_mean_method:
+    c: [exception_handling]
+    d: hard
+    t: conceptual
+    q: "What does \"exception safe\" mean for a method that changes two things?"
+    a: "If it fails in the middle, the object must still be in order. The strong form: either all or nothing. You get it by preparing everything that can fail on the side, and then swapping in one step that can't fail. The weak form: still valid, but perhaps partly changed. If the first list is changed and the second isn't, and nobody notices, it's neither."
+    k: ["!Object stays valid after an error", "Strong form: all or nothing", "Prepare first, then swap"]
+    h: ["What's the state if the second step fails?"]
+    fu: ["How do databases give you this?"]
+    m: "The method never throws."
+
+  tq_exception_handling_chain_calls_calls_reach:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "In a chain A calls B calls C, and C can't reach the database. Who should catch the error?"
+    a: "Whoever can do something about it. C can perhaps try again once. B usually has nothing to add, so it lets it pass. A, at the border to the user, turns it into \"please try later\" and logs it once. If all three catch, log and throw on, the same error is in the log three times, and it looks like three problems."
+    k: ["!Catches only where something can be done", "Logged once", "In between, lets it pass"]
+    h: ["Which of the three can offer another way?"]
+    fu: ["When would B wrap it?"]
+    m: "All three, for safety."
+
+  tq_exception_handling_write_text_exception:
+    c: [exception_handling]
+    d: core
+    t: practical
+    q: "What do you write in the text of an exception?"
+    a: "What was tried, with which value, and what was expected: \"Quantity must be 1 to 99, was 0 (order 4711)\". So the reader needn't look into the code. No \"Error occurred\", no passwords or card numbers. And no guesses at the cause that may be wrong. I imagine reading it at night in a log with nothing else around it."
+    k: ["!What, with which value, what was expected", "No secrets", "No empty phrases"]
+    h: ["What would you need at night?"]
+    fu: ["What about the language: English or that of the user?"]
+    m: "\"Something went wrong.\""
+
+  tq_exception_handling_deal_error_production_reproduce:
+    c: [exception_handling]
+    d: core
+    t: behavioural
+    q: "Tell me how you deal with an error in production that you can't reproduce."
+    a: "I collect first: when, who, which version, what was the same in all cases. I add the missing details to the log and release that, so the next one tells me more. In the meantime I limit the damage, for example with a check that refuses the odd state. I write down what I've ruled out. And I say openly that I don't know the cause yet."
+    k: ["!Looks for what the cases share", "Improves the log for the next time", "Says honestly what's unknown"]
+    h: ["What do all the cases have in common?"]
+    fu: ["When do you stop searching?"]
+    m: "Close it as \"can't reproduce\"."
+
+  tq_exception_handling_difference_between_error_exception:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What's the difference between an Error and an Exception in Java?"
+    a: "Both can be thrown. An Error is something a normal program can't repair, such as OutOfMemoryError or a missing class; you let it end the program or at least the task. An Exception is a problem that a program may handle: file missing, network gone, wrong input. That's why \"catch Throwable\" is even broader than \"catch Exception\", and belongs at most at the outermost place."
+    k: ["!Error: serious, not to be handled", "Exception: may be handled", "Throwable covers both"]
+    h: ["What could you do after running out of memory?"]
+    fu: ["Is a failed assertion an Error or an Exception?"]
+    m: "An Error is for the user, an Exception for the developer."
+
+  tq_exception_handling_test_expects_exception_passes:
+    c: [exception_handling]
+    d: core
+    t: debugging
+    q: "A test expects an exception and passes, though the method throws at the wrong place. How do you make the test stricter?"
+    a: "Only the one call belongs inside assertThrows, not the whole set-up; otherwise an error in preparing makes it green. I also check the exact kind and a detail, such as the field in it, not the whole text. And afterwards I check that nothing has changed: the balance is still 100. A general \"expects Exception\" would pass with any typing error."
+    k: ["!Only the one call inside", "Exact kind and a detail", "Checks the state afterwards"]
+    h: ["What else could throw in this test?"]
+    fu: ["Why not compare the whole text?"]
+    m: "Expect Exception, then it's never red."
+
+  tq_exception_handling_web_api_return_first:
+    c: [exception_handling]
+    d: core
+    t: tradeoff
+    q: "In a web API, do you return the first error in a form, or all of them at once?"
+    a: "All of them for simple checks of fields: nobody wants to send a form five times. So I collect them and answer with a list of field and reason. Checks that cost something or depend on each other, such as \"is the account active\", come after that, and there the first is enough. An exception for each field doesn't fit, as it stops at the first."
+    k: ["!All field errors together", "Dear or dependent checks afterwards", "A list, not one exception each"]
+    h: ["How often does the user have to send it?"]
+    fu: ["How does the form know where to show which one?"]
+    m: "Only the first, that's more secure."

@@ -1,0 +1,693 @@
+# =============================================================================
+#  DEEP BANK: System design, more (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: system_design_verbal
+provenance: generated
+items:
+  tq_consistency_models_test_database_really_gives:
+    c: [consistency_models]
+    d: core
+    t: practical
+    f: "strong versus eventual consistency"
+    q: "How would you test if a database really gives the consistency it promises?"
+    a: "Several clients write and read at random, and I record the start, end and result of each call. While that runs, I cut network links and pause nodes. Afterwards a checker looks for an order that explains all results; if there's none, the promise is broken. Tools such as Jepsen do this and have found faults in well-known databases."
+    k: ["!Records all calls with their times", "Causes faults while it runs", "Checks if any valid order explains the results"]
+    h: ["Why isn't a test without faults enough?"]
+    fu: ["What would you check in your own app in the same way?"]
+    m: "Read the documentation; it states the level."
+
+  tq_consistency_models_small_shop_asks_needs:
+    c: [consistency_models]
+    d: core
+    t: tradeoff
+    f: "the availability trade-off under a partition"
+    q: "A small shop asks if it needs a database that survives losing a data centre without losing writes. What do you explain?"
+    a: "What it costs: every write must be confirmed in a second place, so it's slower by the distance, and there are three times the machines. For a shop with 50 orders a day, a backup every few minutes and an honest email to three customers is cheaper. I'd compare the price with the damage of a rare failure."
+    k: ["!Every write waits for a second place", "More machines and more work", "Weighs the cost against a rare loss"]
+    h: ["How many orders come in five minutes?"]
+    fu: ["From what size would your answer change?"]
+    m: "Yes, since no data may ever get lost."
+
+  tq_consistency_models_shared_app_people_offline:
+    c: [consistency_models]
+    d: core
+    t: scenario
+    f: "choosing per feature"
+    q: "In a shared to-do app, two people offline change the same task: one ticks it off, the other changes its text. What should the result be?"
+    a: "Both changes, as they touch different fields. So I'd store changes by field and not the whole task, or the later one would wipe out the other. If both changed the text, I'd take the later one and keep the older in the history. For an app like this that's enough, and nobody has to answer questions about conflicts."
+    k: ["!Merges changes to different fields", "Stores by field, not the whole task", "Has a rule for the same field"]
+    h: ["Which part of the task did each one change?"]
+    fu: ["What if one deleted the task while the other changed it?"]
+    m: "The last one to come online wins."
+
+  tq_database_sharding_already_terabytes_database_find:
+    c: [database_sharding]
+    d: core
+    t: practical
+    f: "choosing a shard key"
+    q: "You already have 2 terabytes in one database. How do you find a good shard key from the data you have?"
+    a: "From the query log: which columns do the most frequent queries filter by, and which tables are joined? Then I test the candidates: how evenly are rows and load spread, and how large is the largest value? If the customer's id is in 90 percent of queries and no customer has more than 1 percent of the rows, that's my key."
+    k: ["!Reads the query log", "Checks how evenly rows and load are spread", "Looks at the largest single value"]
+    h: ["Which column appears in nearly every WHERE?"]
+    fu: ["What about the 10 percent of queries without it?"]
+    m: "Take the primary key, as it's unique."
+
+  tq_database_sharding_tables_such_countries_tax:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "queries that cross shards"
+    q: "Some tables, such as countries and tax rates, are needed on every shard. How do you handle them?"
+    a: "Copy them to every shard. They're small and change rarely, so joins stay local. Changes go to one place first and are then sent to all; for a while shards may differ, so a new tax rate should come with a start date. Large tables that change a lot aren't suited to it."
+    k: ["!Copies small, rarely changed tables to all shards", "Joins stay local", "Handles the moment of change with a start date"]
+    h: ["What would a join cost if the table were on another shard?"]
+    fu: ["How do you check that all copies are equal?"]
+    m: "Put them on a shard of their own."
+
+  tq_database_sharding_after_sharding_page_lists:
+    c: [database_sharding]
+    d: hard
+    t: debugging
+    f: "queries that cross shards"
+    q: "After sharding, a page that lists a user's orders with product names got ten times slower. Why, and what do you do?"
+    a: "Orders are sharded by user, products by product. So for 50 orders the page asks up to 50 times, across many shards. Copy the name and price into the order; for an old order that's even more correct. Or fetch all products in one go, one request for each shard, at the same time, through a cache."
+    k: ["!The join now goes over many shards", "Copies name and price into the order", "Or fetches in bulk through a cache"]
+    h: ["How many shards does one page touch now?"]
+    fu: ["What happens if a product's name is corrected later?"]
+    m: "Add more shards, so that each is faster."
+
+  tq_database_sharding_know_add_shards_much:
+    c: [database_sharding]
+    d: core
+    t: scenario
+    f: "rebalancing"
+    q: "How do you know that it's time to add shards, and how much time do you need for it?"
+    a: "I watch size, load and time to restore for each shard, and work out from the growth when it reaches 70 percent. Moving data takes days at a gentle speed, plus preparation and tests, so I start about three months ahead. Restoring counts too: if a shard takes ten hours to restore, it's too large already."
+    k: ["!Watches size, load and restore time", "Works out the date from the growth", "Plans months ahead"]
+    h: ["How fast does the fullest shard grow?"]
+    fu: ["What would you do if you have only a week?"]
+    m: "When the first shard reports an error."
+
+  tq_load_balancing_servers_aren_equally_strong:
+    c: [load_balancing]
+    d: easy
+    t: scenario
+    f: "balancing algorithms"
+    q: "Your servers aren't equally strong: two have 16 cores and four have 4. How do you spread requests?"
+    a: "With weights by strength: 4 to 1. The large ones get a third of the traffic each, the small ones a twelfth. I'd check with measurements, as twice the cores rarely means twice the work. Least connections with weights adapts better. In the long run, equal machines are easier to run."
+    k: ["!Gives weights by strength", "Works out the shares", "Checks them with measurements"]
+    h: ["What happens with plain round robin?"]
+    fu: ["What does the loss of one large machine mean here?"]
+    m: "The same number for each, as that's fair."
+
+  tq_load_balancing_reverse_proxy_differ_load:
+    c: [load_balancing]
+    d: core
+    t: conceptual
+    f: "layer 4 versus layer 7"
+    q: "What's a reverse proxy, and how does it differ from a load balancer?"
+    a: "A reverse proxy stands in front of servers and answers for them: it ends TLS, caches, compresses, checks headers. That makes sense even with one server. A load balancer spreads requests over several. Programs such as Nginx do both, so the words get mixed up. A forward proxy, in contrast, stands on the side of the clients."
+    k: ["!A reverse proxy answers in front of servers", "A load balancer spreads over several", "Knows the forward proxy as the opposite"]
+    h: ["Does it make sense with one single server?"]
+    fu: ["What would you let it cache?"]
+    m: "They're the same thing."
+
+  tq_load_balancing_take_server_out_maintenance:
+    c: [load_balancing]
+    d: core
+    t: scenario
+    f: "health checks"
+    q: "How would you take one server out for maintenance without a single failed request?"
+    a: "Tell the balancer to send it nothing new, and wait until its open requests are finished, with a limit such as 60 seconds. Long connections get a sign to reconnect. Then stop it, do the work, start it, wait until it's ready and warm, and put it back in with a small weight first. I'd do one at a time and check that the others can carry the load."
+    k: ["!Stops new requests, lets the old ones finish", "Has a limit for long ones", "Puts it back slowly, one server at a time"]
+    h: ["What about someone who's downloading a large file?"]
+    fu: ["How many servers can you do at once?"]
+    m: "Switch it off at night, as nobody notices."
+
+  tq_load_balancing_load_balancing_client_instead:
+    c: [load_balancing]
+    d: core
+    t: tradeoff
+    f: "balancing algorithms"
+    q: "Load balancing by the client instead of a central balancer: when does it make sense?"
+    a: "Between services inside a data centre: the client knows all addresses from a registry and chooses itself. This saves one hop and one part that can fail. The price: every language needs a good library, and each client sees only its own requests. For browsers from outside, a central one stays. A sidecar proxy is a middle way."
+    k: ["!The client picks from a list of addresses", "Saves a hop and a central part", "Needs a library in each client"]
+    h: ["How does the client learn about a new server?"]
+    fu: ["Why wouldn't you do this in a browser?"]
+    m: "Never; clients can't be trusted."
+
+  tq_load_balancing_all_servers_marked_unhealthy:
+    c: [load_balancing]
+    d: hard
+    t: debugging
+    f: "health checks"
+    q: "All servers were marked unhealthy at once, and the site was down, though each one worked. What happened, and how do you prevent it?"
+    a: "The check depended on something shared, such as a slow database, or it had too short a time limit under load. When the first ones went out, the rest got their load and failed the check too. Prevent it with a light check and a rule: if more than half look sick, send traffic to all. Some balancers call it panic mode."
+    k: ["!The check relied on something shared or was too strict", "Removing servers overloaded the rest", "Keeps sending if most look sick"]
+    h: ["What do all servers have in common in that check?"]
+    fu: ["What does the balancer do if its list is empty?"]
+    m: "All servers really failed at once."
+
+  tq_load_balancing_users_delhi_berlin_reach:
+    c: [load_balancing]
+    d: core
+    t: practical
+    f: "layer 4 versus layer 7"
+    q: "How do users from Delhi and from Berlin reach the servers nearest to them?"
+    a: "DNS gives them different addresses, by the place of the asking server, or the same address is announced from several places and the network finds the shortest way. DNS is simple but slow to change, as answers are kept. Anycast switches faster but may move a connection. Behind it, each region has its own balancer."
+    k: ["!DNS answers by location", "Or one address announced in many places", "Knows that DNS answers are kept for a while"]
+    h: ["What does the browser ask first?"]
+    fu: ["What happens if the Berlin region fails?"]
+    m: "The browser measures all servers and picks the fastest."
+
+  tq_scalability_page_takes_milliseconds_users:
+    c: [scalability]
+    d: core
+    t: scenario
+    f: "finding the bottleneck"
+    q: "A page takes 200 milliseconds with 10 users and 5 seconds with 200. The processor is at 30 percent. What do you suspect?"
+    a: "Waiting, not working. Something is limited in number: database connections, threads, a lock, or a slow outside service. With a pool of 10 connections, 190 users stand in line. I'd look at how long requests wait for a connection and at the slowest queries. More processors wouldn't change anything."
+    k: ["!Low processor use points to waiting", "Names a pool, lock or outside call", "Measures the waiting time"]
+    h: ["What are 190 of the 200 users doing?"]
+    fu: ["How would you prove it with one measurement?"]
+    m: "The server needs more memory."
+
+  tq_scalability_commerce_site_sale_noon:
+    c: [scalability]
+    d: core
+    t: design
+    f: "scaling reads and writes"
+    q: "Your e-commerce site has a sale at noon with 20 times the traffic. What do you do in the week before?"
+    a: "Test with 25 times the load and fix what breaks first. Put pages that are the same for all into the CDN. Start machines before noon, as automatic scaling is too slow. Prepare a waiting room and switches for extras such as recommendations. No releases for two days, and people sit ready with a plan for who does what."
+    k: ["!Tests with more than the expected load", "Starts machines beforehand", "Has a waiting room and switches ready"]
+    h: ["Which part breaks first at 20 times the load?"]
+    fu: ["What do you do if it's 40 times?"]
+    m: "Turn on automatic scaling and watch."
+
+  tq_scalability_three_large_machines_thirty:
+    c: [scalability]
+    d: core
+    t: tradeoff
+    f: "scaling up versus out"
+    q: "Three large machines or thirty small ones: what speaks for each?"
+    a: "Losing one of thirty costs 3 percent, one of three a third. Small ones can be added in small steps. Large ones waste less on the operating system and agents, and they suit programs that need much memory. Licences by machine or thirty times the connections to the database may speak for large ones. For web servers I'd take something in the middle."
+    k: ["!The loss of one weighs differently", "Small steps against less overhead", "Considers memory, licences and connections"]
+    h: ["What part of the capacity goes when one fails?"]
+    fu: ["How does the choice affect a rolling update?"]
+    m: "Small ones are always cheaper."
+
+  tq_scalability_cqrs_worth:
+    c: [scalability]
+    d: core
+    t: conceptual
+    f: "scaling reads and writes"
+    q: "What is CQRS, and when is it worth it?"
+    a: "Separate models for changing and for reading. Writes go to a model with all rules; from its events you build read models, each shaped for one screen. It's worth it if reading and writing differ a lot in shape or load. The price is delay between the two and more code. For a normal form with a list it's too much."
+    k: ["!Separate models for writing and reading", "Read models are built from changes", "Costs delay and more code"]
+    h: ["Which screen needs data that's hard to get from the normal tables?"]
+    fu: ["Does it need two databases?"]
+    m: "It means having a read replica."
+
+  tq_scalability_counter_popular_video_gets:
+    c: [scalability]
+    d: core
+    t: optimisation
+    f: "scaling reads and writes"
+    q: "A counter on a popular video gets 50,000 increments a second. How do you store it?"
+    a: "Not as one row, since each increment waits for the lock on it. Collect in each server's memory and write a sum each second, or split the counter into 100 rows and add them on reading. A stream of view events with a job that sums up works as well and also allows correcting fraud. The figure shown may lag by a few seconds."
+    k: ["!One row is a lock hot spot", "Adds up in memory or splits the counter", "Accepts a small delay in the figure"]
+    h: ["How long is a row locked for one increment?"]
+    fu: ["What do you lose if a server crashes?"]
+    m: "A faster disk for the database."
+
+  tq_database_replicati_change_data_capture_related:
+    c: [database_replication]
+    d: core
+    t: conceptual
+    f: "leader and followers"
+    q: "What does change data capture do, and how is it related to replication?"
+    a: "It reads the database's log, the one that followers use, and passes each change on as an event to other systems: search, cache, data warehouse. The application needn't write anything twice, and no change is missed, as with a job that looks for new rows. Care is needed when the schema changes, and with deletes."
+    k: ["!Reads the log that replication uses", "Sends changes to other systems", "Doesn't miss any and needs no double writing"]
+    h: ["What does a job that asks \"what's new?\" miss?"]
+    fu: ["What do you do when a column is renamed?"]
+    m: "It's a backup that runs all the time."
+
+  tq_database_replicati_semi_synchronous_replication_case:
+    c: [database_replication]
+    d: hard
+    t: scenario
+    f: "synchronous versus asynchronous"
+    q: "What's semi-synchronous replication, and which case does it still not cover?"
+    a: "The leader waits until at least one follower has received the change, but not until it has applied it. So a failed leader costs no confirmed write. Still, a read from that follower can be old. And if no follower answers in time, many systems fall back to asynchronous silently, so you need an alarm for that moment."
+    k: ["!Waits until a follower has received the change", "Reads there may still be old", "It may fall back to asynchronous silently"]
+    h: ["What has the follower done when it confirms?"]
+    fu: ["What should happen if no follower answers?"]
+    m: "Half of the data is copied synchronously."
+
+  tq_database_replicati_change_major_version_database:
+    c: [database_replication]
+    d: core
+    t: scenario
+    f: "failover"
+    q: "How do you change the major version of a database with almost no downtime?"
+    a: "Set up a new one with the new version, fill it by logical replication and let it catch up. Test the application against it. For the switch, stop writes for a few seconds, check that both are equal, and point the application to the new one. Keep replication running backwards for a day, so that there's a way back."
+    k: ["!Fills the new version by logical replication", "Switches in a short pause", "Keeps a way back"]
+    h: ["Why doesn't copying the physical files work here?"]
+    fu: ["What do you check before switching?"]
+    m: "Update the leader in place and restart."
+
+  tq_database_replicati_followers_reading_decide_many:
+    c: [database_replication]
+    d: core
+    t: practical
+    f: "leader and followers"
+    q: "Your followers are used for reading. How do you decide how many you need?"
+    a: "Reads a second at the peak divided by what one can take, measured with real queries, plus one for a failure or maintenance. For 9,000 reads with 3,000 each, that's three plus one. Each follower also puts a little load on the leader and applies all writes itself, so beyond a certain number a cache is the better answer."
+    k: ["!Peak reads divided by measured capacity", "One in reserve", "Sees the limit and the cache as an alternative"]
+    h: ["What happens at the peak if one of three fails?"]
+    fu: ["Why does each new follower help a bit less?"]
+    m: "Two, since that's the usual number."
+
+  tq_distributed_system_fallacies_distributed_computing_pick:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: conceptual
+    f: "partial failure"
+    q: "What are the \"fallacies of distributed computing\"? Pick two and show what goes wrong."
+    a: "Assumptions such as: the network is reliable, it takes no time, it's safe, bandwidth is endless. If you assume no delay, you call a service in a loop, and 100 calls of 5 milliseconds make half a second. If you assume reliability, there's no plan for a lost answer, and an order ends up half finished."
+    k: ["!Names the network as reliable and instant", "Shows the loop with many calls", "Shows a lost answer without a plan"]
+    h: ["How long do 100 calls take, one after another?"]
+    fu: ["Which of them have you believed yourself?"]
+    m: "They're old and don't hold for the cloud."
+
+  tq_distributed_system_create_ids_many_servers:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: design
+    f: "time and ordering"
+    q: "How do you create ids on many servers that are unique and roughly in order of time, without asking a central place?"
+    a: "Put together the time in milliseconds, the number of the server and a counter: 41, 10 and 12 bits make 63. That's 4,096 ids a millisecond for each server, for 69 years. You need unique server numbers and a plan for a clock that jumps back: wait until it has caught up. UUID version 7 does much the same with random bits."
+    k: ["!Time, server number and counter in one number", "Orders roughly by time", "Handles a clock that jumps back"]
+    h: ["What happens if two servers have the same number?"]
+    fu: ["What does an id give away about your business?"]
+    m: "A random number, as it's always unique."
+
+  tq_distributed_system_zookeeper_etcd_shouldn_store:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: scenario
+    f: "consensus and leader election"
+    q: "What do you use ZooKeeper or etcd for, and what shouldn't you store there?"
+    a: "For small, important facts that all must agree on: who's the leader, which servers exist, settings, locks. Every write is agreed on by a majority, so it's safe but slow and limited to a few thousand a second. User data, logs or large files don't belong there. If it's down, nobody can choose a new leader, so it needs three or five nodes."
+    k: ["!Small facts everyone must agree on", "Writes are slow because of the majority", "Not for user data"]
+    h: ["What does it cost to write one value there?"]
+    fu: ["What happens to your services if it's down for five minutes?"]
+    m: "As a fast database for all services."
+
+  tq_distributed_system_customer_got_same_welcome:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: debugging
+    f: "idempotency and retries"
+    q: "A customer got the same welcome email three times. The job is started by a message queue. What happened?"
+    a: "The worker sent the mail but crashed or took too long before confirming the message, so the queue handed it out again. Queues normally deliver at least once. Before sending, record \"mail X to user Y\" with a unique key, and skip it if it exists. An email can't be taken back, so a small risk remains whichever way you order the two steps."
+    k: ["!The confirmation didn't arrive, so it was delivered again", "Records each mail with a unique key", "Knows the remaining risk"]
+    h: ["When does the queue consider a message done?"]
+    fu: ["Which is better here, twice or never?"]
+    m: "The customer registered three times."
+
+  tq_distributed_system_check_services_agree_same:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: scenario
+    f: "distributed transactions"
+    q: "How would you check that two services agree about the same orders?"
+    a: "A regular job compares both: numbers and sums for each hour first, and only where they differ the single orders. Young differences are allowed, as events may be on the way; after an hour they count. It repairs the simple cases and reports the rest. Such a job finds faults that no log shows, so I'd build it from the start."
+    k: ["!Compares sums first, then single orders", "Ignores very recent differences", "Repairs simple cases and reports others"]
+    h: ["Which figure would you compare first?"]
+    fu: ["Which side is right if they differ?"]
+    m: "Trust the events, as they arrive reliably."
+
+  tq_distributed_system_slow_machine_worse_dead:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: conceptual
+    f: "partial failure"
+    q: "Why is a slow machine worse than a dead one?"
+    a: "A dead one is noticed, taken out and replaced. A slow one still answers its checks, so it keeps getting work, and everyone who waits for it gets slow too. If a page asks 50 machines, one slow one is enough to slow down almost every page. So measure the times of each machine and take out those that differ a lot from the rest."
+    k: ["!A dead one is taken out quickly", "A slow one passes checks and makes others wait", "Compares each machine's times with the rest"]
+    h: ["What does the health check say about a slow machine?"]
+    fu: ["How does asking a second machine after 50 milliseconds help?"]
+    m: "Slow is better, since it still works."
+
+  tq_availability_and_r_only_person_team_release:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "removing single points of failure"
+    q: "Only one person in the team can release and restore the system. What do you do about it?"
+    a: "It's a single point of failure, only human. Write down the steps, better still make them a script, and let someone else do the next release with that person watching. Passwords belong in a shared safe. On-call duty rotates. I'd test it: the expert goes on holiday without a laptop."
+    k: ["!Sees the person as a single point of failure", "Turns steps into scripts and notes", "Tests it with others doing it"]
+    h: ["What happens if they're ill during a failure?"]
+    fu: ["How do you convince someone who likes being needed?"]
+    m: "Pay the person well so that they stay."
+
+  tq_availability_and_r_difference_between_high_availability:
+    c: [availability_and_reliability]
+    d: core
+    t: conceptual
+    f: "redundancy and failover"
+    q: "What's the difference between high availability and disaster recovery?"
+    a: "High availability handles everyday failures without anyone noticing: a server or a zone goes, and others carry on in seconds. Disaster recovery is for the rare large event: a region is gone or data was destroyed. It may take hours, and some data may be lost. The first is a matter of design, the second also of backups and practice."
+    k: ["!Availability: everyday faults in seconds", "Recovery: rare large events, hours", "The second needs backups and practice"]
+    h: ["Which one helps when someone deletes the data?"]
+    fu: ["Can you have one without the other?"]
+    m: "Two words for having a second server."
+
+  tq_availability_and_r_slo_percent_week_month:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "measuring with SLOs"
+    q: "Your SLO is 99.9 percent, and in one week you've used up the month's error budget. What do you do in the next three weeks?"
+    a: "Stop risky releases and put the time into the causes: which two incidents used up the most? Fix those, improve the way back, and add alarms that would have shown it earlier. Small, safe changes may go on. I'd tell the product people right away, with the figures, since we agreed on that rule together."
+    k: ["!Stops risky releases", "Works on the largest causes", "Tells the others with figures"]
+    h: ["What took most of the budget?"]
+    fu: ["What if there's a feature promised for next week?"]
+    m: "Lower the goal to 99.5 percent."
+
+  tq_availability_and_r_show_old_prices_price:
+    c: [availability_and_reliability]
+    d: core
+    t: tradeoff
+    f: "degrading gracefully"
+    q: "Would you show old prices when the price service is down, or no prices at all?"
+    a: "It depends on how old and what they're for. In the list, prices from an hour ago are fine, and better than an empty page. At the checkout the price must be right, so I'd say \"we'll confirm the price\" or stop the sale. With prices that jump, such as flights, even the list needs a note. The business sets the limit; I build it in."
+    k: ["!Old prices are fine for browsing", "Not for the checkout", "Lets the business set the age limit"]
+    h: ["How much can a price change in an hour?"]
+    fu: ["Who pays for the difference if it was wrong?"]
+    m: "No prices, since wrong data is always worse."
+
+  tq_availability_and_r_belongs_runbook_database_down:
+    c: [availability_and_reliability]
+    d: core
+    t: practical
+    f: "recovering from disaster"
+    q: "What belongs in a runbook for \"the database is down at 3 in the morning\"?"
+    a: "How to see that it's really the database, whom to call, and the exact commands in order, with what you should see after each. When to switch to the standby, and what must not be done. How to tell customers. Someone who's half asleep and has never done it must be able to follow it. I'd test it with the newest colleague."
+    k: ["!Clear steps with the expected result", "Says when to switch and whom to call", "Tested by someone new"]
+    h: ["What does a tired person need?"]
+    fu: ["How do you keep it from getting out of date?"]
+    m: "A link to the database's manual."
+
+  tq_availability_and_r_run_three_zones_servers:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "redundancy and failover"
+    q: "You run in three zones, and each has 10 servers. How busy may they be if one zone can fail at any time?"
+    a: "Two zones must carry everything, so each may be at most two thirds full, about 66 percent, and less with a reserve, such as 55 to 60. New servers may not be available at that moment, because everyone else in that zone is looking for some too. With two zones you'd have to stay below 50, so three zones are cheaper."
+    k: ["!Two zones must carry the full load", "At most two thirds busy", "Doesn't count on getting new servers right then"]
+    h: ["What share of the load does each remaining zone get?"]
+    fu: ["What's the figure with four zones?"]
+    m: "90 percent, as automatic scaling fills the gap."
+
+  tq_fault_tolerance_design_service_missing_outside:
+    c: [fault_tolerance]
+    d: core
+    t: design
+    f: "stopping a failure from spreading"
+    q: "How would you design a service so that a missing outside service only delays work and doesn't lose it?"
+    a: "Take the order, write it down safely and answer \"accepted\". A worker then calls the outside service and repeats with growing gaps, for hours if needed. The customer sees the state. For this, each step must be safe to repeat, and someone has to be told if work has been waiting for too long. It fits emails and invoices, but not a check that the customer is waiting for."
+    k: ["!Stores the work before confirming", "A worker repeats until it succeeds", "Watches the age of waiting work"]
+    h: ["What has to be safe before you say \"accepted\"?"]
+    fu: ["Which kinds of work can't be delayed like this?"]
+    m: "Hold the customer's request open until the service is back."
+
+  tq_fault_tolerance_logs_show_thousands_timeouts:
+    c: [fault_tolerance]
+    d: core
+    t: debugging
+    f: "timeouts and retries with backoff"
+    q: "Your logs show thousands of timeouts to a service that says all its answers take 20 milliseconds. Who's right?"
+    a: "Perhaps both. It measures from when it starts working on a request, not the time in line or on the network. If its queue is long, you wait and it sees nothing. Your side can also be the cause: a full connection pool or a garbage collection pause. A trace with times from both sides shows where the gap lies."
+    k: ["!The service doesn't count waiting in its queue", "The own side can be slow as well", "A trace over both sides shows the gap"]
+    h: ["From which moment does the service count?"]
+    fu: ["What would you change in how it measures?"]
+    m: "The network, as both programs are fine."
+
+  tq_fault_tolerance_difference_between_timeout_retry:
+    c: [fault_tolerance]
+    d: core
+    t: conceptual
+    f: "circuit breakers"
+    q: "What's the difference between a timeout, a retry and a circuit breaker? How do they work together?"
+    a: "The timeout limits how long one call may wait. The retry tries again, in case it was a passing fault. The breaker stops all calls once many have failed. Together: a call times out, is repeated once or twice with a gap, and each failure counts; at the limit the breaker opens, and there are no more waits or repeats. Without the breaker, retries make an outage worse."
+    k: ["!Timeout limits one call", "Retry handles passing faults", "The breaker stops calls when many fail"]
+    h: ["Which of them helps when the other service is down for an hour?"]
+    fu: ["In which order would you wrap them around a call?"]
+    m: "Three names for error handling."
+
+  tq_fault_tolerance_hedged_requests_send_same:
+    c: [fault_tolerance]
+    d: hard
+    t: scenario
+    f: "timeouts and retries with backoff"
+    q: "Hedged requests: when would you send the same request to two servers on purpose?"
+    a: "For reads where a few slow answers spoil the whole. After the time that 95 percent of answers take, I send a second one to another server and use whichever comes first. That costs about 5 percent more load and cuts the slowest answers sharply. Not for writes, and not when the system is already overloaded, as it adds to the fire."
+    k: ["!Sends a second read only after a waiting time", "Uses the first answer", "Not for writes or under overload"]
+    h: ["How many extra requests does this make?"]
+    fu: ["What do you do with the slower answer?"]
+    m: "Always, since two are faster than one."
+
+  tq_fault_tolerance_update_configuration_took_down:
+    c: [fault_tolerance]
+    d: core
+    t: scenario
+    f: "stopping a failure from spreading"
+    q: "An update of the configuration took down all servers within a minute. What should have been in the way?"
+    a: "Configuration needs the same care as code: a review, a check for valid values, and release in steps with a stop if errors rise. Servers should keep the last working one if the new one makes no sense. A quick way back is a must. Many of the largest outages came from configuration, because it goes everywhere at once."
+    k: ["!Checks and reviews configuration like code", "Releases in steps", "Keeps the last good one"]
+    h: ["Why does a wrong setting spread faster than wrong code?"]
+    fu: ["How does a server notice that the new values are bad?"]
+    m: "Only the boss may change settings."
+
+  tq_fault_tolerance_protect_login_app_report:
+    c: [fault_tolerance]
+    d: core
+    t: practical
+    f: "bulkheads"
+    q: "How would you protect the login of your app from a report function that uses too much?"
+    a: "Give them separate resources: their own servers or at least their own pools of threads and connections, and a read copy of the database for reports. A limit on running reports, two for each customer, keeps the rest in a line. Then I test it: start 50 reports and measure the login. If it slows down, they still share something."
+    k: ["!Separates servers, pools and database copy", "Limits reports at once", "Tests that the login stays fast"]
+    h: ["What do login and reports share today?"]
+    fu: ["What do you share on purpose, to save money?"]
+    m: "Run reports with a lower priority in the same pool."
+
+  tq_high_level_design_design_payment_wallet_users:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a payment wallet where users send each other money. What's the core of it?"
+    a: "A ledger: each transfer is two entries, minus here and plus there, and entries are never changed, only added. The balance is their sum, kept ready in a row that's updated in the same transaction. Each transfer has a key against repeats. A nightly check proves that all entries add up to zero. Fraud checks sit before it, notifications after it."
+    k: ["!A ledger with two entries that only grows", "Balance and entries in one transaction", "Keys against repeats and a nightly check"]
+    h: ["How do you correct a wrong transfer?"]
+    fu: ["What if both users are on different shards?"]
+    m: "A balance column that's raised and lowered."
+
+  tq_high_level_design_design_api_gateway_services:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design an API gateway for 30 services. What does it do, and what should stay out of it?"
+    a: "It ends TLS, checks who's calling, limits requests, sends them to the right service, and adds an id for tracing. Business rules stay out, or every team waits for the gateway's team. It must run several times, as everything passes through it. Checking whether someone may see this one order stays in the order service."
+    k: ["!Login check, limits, routing, tracing", "No business rules", "Runs several times, since all traffic goes through it"]
+    h: ["What do all 30 services need in the same way?"]
+    fu: ["Would mobile and web get their own gateway?"]
+    m: "All rules, so that the services stay simple."
+
+  tq_high_level_design_design_system_recommends_products:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a system that recommends products. What happens beforehand, and what happens on request?"
+    a: "Beforehand, each night, a model learns from purchases and makes a few hundred candidates for each user or product. On request, the service takes them, removes what's sold out or already bought, adds what was viewed in this visit, ranks them and answers in 50 milliseconds. For a new user, it takes best-sellers. Clicks go back into the data."
+    k: ["!Candidates are prepared beforehand", "Filters and ranks on request", "Has an answer for new users"]
+    h: ["What can't you know the night before?"]
+    fu: ["How do you find out if it's better than best-sellers?"]
+    m: "Compare the user with all others on each request."
+
+  tq_high_level_design_design_weather_app_million:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a weather app for 5 million users that shows warnings within a minute. How do you serve it?"
+    a: "The data is the same for everyone in an area, so files for each area come from a CDN, renewed every ten minutes; hardly any server is needed. Warnings are the hard part: a service gets them, finds the devices signed up for that area and sends push messages, spread over many workers. 1 million in a minute are 17,000 a second."
+    k: ["!Same data for an area, so a CDN", "Warnings by push to devices in the area", "Works out messages a second"]
+    h: ["How many different answers are there at any one time?"]
+    fu: ["What if someone travels to another area?"]
+    m: "Each app asks the database every minute."
+
+  tq_high_level_design_told_rebuild_old_system:
+    c: [high_level_design]
+    d: core
+    t: scenario
+    f: "pinning down requirements"
+    q: "You're told to rebuild an old system \"with the same functions\". Which questions protect you?"
+    a: "Which functions are really used? The logs show it, and it's often half. What annoys people today? Which other systems get data from it, which reports, and who checks them? What must stay the same to the letter, such as sums on bills? And how do both run side by side? \"The same\" nearly always hides things that nobody has written down."
+    k: ["!Finds out what's really used", "Asks about links to other systems", "Plans running both side by side"]
+    h: ["Who'd notice if a function were missing?"]
+    fu: ["How would you prove that the new one gives the same results?"]
+    m: "None, since the old system is the description."
+
+  tq_high_level_design_single_server_runs_whole:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "bottlenecks and trade-offs"
+    q: "A single server runs your whole college portal, and it's slow on result day. You have two days. What do you do?"
+    a: "Find the slow part: probably every student loads the same heavy page again and again. Create the results beforehand as small files or cache entries for each student, serve pages and images from a CDN, and put an index on the roll number. Release by department in steps of 15 minutes, and add a waiting page. No new architecture in two days."
+    k: ["!Prepares results beforehand and caches them", "Spreads the rush over time", "Doesn't rebuild everything"]
+    h: ["What do all students do in the same ten minutes?"]
+    fu: ["What would you change with six months of time?"]
+    m: "Split it into microservices over the weekend."
+
+  tq_high_level_design_design_logging_who_changed:
+    c: [high_level_design]
+    d: core
+    t: design
+    f: "components and data flow"
+    q: "Design a logging of who changed what in a company's system. What must be true of it?"
+    a: "Each change stores who, when, what, the old and the new value, and is written in the same transaction as the change, so neither can exist alone. Nobody may alter it, not even admins, so copies go to a store that only allows adding. It has to be searchable by person and by record, and personal data in it needs an end date too."
+    k: ["!Written in the same transaction as the change", "Can't be altered", "Searchable and with a rule for deleting"]
+    h: ["What if the log can't be written?"]
+    fu: ["How long would you keep it?"]
+    m: "Print it to the normal log file."
+
+  tq_high_level_design_design_global_configuration_service:
+    c: [high_level_design]
+    d: hard
+    t: design
+    f: "components and data flow"
+    q: "Design a global configuration service: 2,000 servers must get a changed switch within ten seconds."
+    a: "The switches live in a small, well-protected store. Servers hold all values in memory and keep a connection open, or ask every five seconds whether the version has changed, 400 requests a second, which is little. If the service is down, they work with the last values, also saved on disk. A change goes to 1 percent first."
+    k: ["!Values live in each server's memory", "Asks or listens for a new version", "Works on with the last values"]
+    h: ["What does a server do if it starts while the service is down?"]
+    fu: ["Why not ask at every use of a switch?"]
+    m: "Each request reads the switch from the database."
+
+  tq_high_level_design_many_servers_need_service:
+    c: [high_level_design]
+    d: core
+    t: practical
+    f: "back-of-envelope estimation"
+    q: "How many servers do you need for a service with 6,000 requests a second at the peak, if one handles 500?"
+    a: "12 for the load alone. I'd plan for 60 to 70 percent use, so about 18, and then spread them over three zones, 6 each. If one zone fails, 12 are left, which is just enough. I'd say where the 500 comes from: a load test with real requests, not from a data sheet."
+    k: ["!12 as the pure minimum", "Plans for reserve and the loss of a zone", "Asks how the 500 was measured"]
+    h: ["What happens if one of 12 fails at the peak?"]
+    fu: ["How would you cut the number by half?"]
+    m: "12, because 6,000 over 500 is 12."
+
+  tq_high_level_design_sql_nosql_new_start:
+    c: [high_level_design]
+    d: core
+    t: tradeoff
+    f: "the data store"
+    q: "SQL or NoSQL for a new start-up's app: what do you say, and what would change your mind?"
+    a: "SQL, normally Postgres. The questions we'll ask aren't known yet, and joins and transactions keep us flexible. It handles millions of users, and JSON columns cover what varies. I'd change my mind for a huge stream of simple writes, or if the data is always read as one whole document by one key."
+    k: ["!A relational one as a start", "Flexible questions and transactions", "Names cases for another choice"]
+    h: ["Do you know all the queries you'll need in a year?"]
+    fu: ["What does \"it doesn't scale\" mean in numbers?"]
+    m: "NoSQL, since start-ups grow fast."
+
+  tq_low_level_design_design_class_playlist_play:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "Design a class for a playlist that can play in order, shuffled or on repeat."
+    a: "Playlist holds the songs; a separate play order decides what's next: in order, shuffled, repeat one. The player asks it for \"next\" and \"previous\". Shuffle makes a random order once and goes through it, so no song comes twice and \"previous\" works. If a song is added while playing, the order must decide where it goes."
+    k: ["!The list and the order are separate", "Shuffle is one fixed random order", "Thinks of changes while playing"]
+    h: ["What does \"previous\" mean when it's shuffled?"]
+    fu: ["How would you play similar songs at the end?"]
+    m: "Pick a random song each time."
+
+  tq_low_level_design_design_classes_atm_happens:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "finding the classes"
+    q: "Design the classes for an ATM. What happens if the machine has no more 500-rupee notes?"
+    a: "Machine with a state, CardReader, Dispenser with a count for each kind of note, and BankService as an interface. The dispenser works out which notes make up the amount, before the account is charged. If it can't, it offers amounts that work. The order is: check, reserve at the bank, give out, confirm. If the notes jam, the reservation is released."
+    k: ["!Works out the notes before charging", "Separate classes for dispenser and bank", "Handles a failure when giving out money"]
+    h: ["When exactly is the account charged?"]
+    fu: ["How do you make up 1,300 if only 200s are left?"]
+    m: "Charge first, then see which notes are there."
+
+  tq_low_level_design_several_threads_write_file:
+    c: [low_level_design]
+    d: hard
+    t: design
+    f: "concurrency in the design"
+    q: "Several threads write to one file through your class. How do you make sure that lines don't get mixed up, without slowing all of them down?"
+    a: "Threads put whole lines into a queue, and a single thread writes them in batches. So nobody waits for the disk and no lock is held during writing. The queue has a maximum; when it's full, callers wait or lines are dropped and counted. On closing, the rest is written. What's in the queue is lost in a crash, so for payments write directly."
+    k: ["!A queue and one writing thread", "Writes in batches", "Knows what's lost in a crash"]
+    h: ["What do threads wait for if they share a lock around the write?"]
+    fu: ["How would you find out how full the queue gets?"]
+    m: "Open the file in each thread separately."
+
+  tq_low_level_design_form_checks_input_they:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "designing for change"
+    q: "A form has 30 checks on its input, and they change with each country. How do you design them?"
+    a: "Each check is a small object or function with one method that returns an error or nothing. A list for each country says which apply and in what order. Run them all and return all errors at once, so the user doesn't fix one after another. Checks between two fields get the whole form. Texts come from a table by language."
+    k: ["!Small checks with the same shape", "A list for each country", "Returns all errors at once"]
+    h: ["What does a new country need?"]
+    fu: ["Which checks also have to run on the server?"]
+    m: "One method with 30 ifs for each country."
+
+  tq_low_level_design_need_class_reads_csv:
+    c: [low_level_design]
+    d: core
+    t: scenario
+    f: "responsibilities and interfaces"
+    q: "You need a class that reads a CSV and creates customers. What do you separate, and why?"
+    a: "Reading lines, turning a line into a customer, and saving are three things. Then I can test the turning with a string, use the same with an Excel reader, and handle a bad line on its own: note it with its number and go on. Decide beforehand if one bad line stops all. For a million lines, save in batches of 1,000."
+    k: ["!Separates reading, converting and saving", "Reports bad lines by number", "Saves in batches"]
+    h: ["What should happen with a bad line in the middle?"]
+    fu: ["What if the file is imported a second time?"]
+    m: "One method that does it all in a loop."
+
+  tq_low_level_design_might_need_later_decide:
+    c: [low_level_design]
+    d: core
+    t: tradeoff
+    f: "designing for change"
+    q: "\"We might need it later\" — how do you decide if you build something flexible now?"
+    a: "I ask what it costs to add later. An interface can be put in within an hour when the second case comes, so I wait. A database format or a public API is hard to change, so I think ahead there: a version number, no fixed length. Flexibility that's never used costs reading time every day."
+    k: ["!Compares the cost now and later", "Thinks ahead for things that are hard to change", "Knows that unused flexibility costs too"]
+    h: ["Which decisions are hard to undo?"]
+    fu: ["Tell me about something flexible that nobody ever used?"]
+    m: "Always build flexible, as changes always come."
+
+  tq_low_level_design_design_small_text_based:
+    c: [low_level_design]
+    d: core
+    t: design
+    f: "responsibilities and interfaces"
+    q: "Design a small text-based quiz game class by class. Where do you put the score?"
+    a: "Question with text, answers and the right one; Quiz with the questions and the current place; Attempt with a player, the answers given and the score, worked out from them. The score belongs to the attempt, as the same quiz is played by many. Asking on the screen is separate, so it can move to the web. Kinds of questions share \"is this right?\"."
+    k: ["!Question, quiz, attempt", "The score belongs to the attempt", "Separates the display from the logic"]
+    h: ["Who plays the same quiz at the same time?"]
+    fu: ["How do you add questions with several right answers?"]
+    m: "In the player, as they get the points."

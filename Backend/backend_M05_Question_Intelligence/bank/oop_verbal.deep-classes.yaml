@@ -1,0 +1,383 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, classes (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_classes_and_object_constructor_should_not:
+    c: [classes_and_objects]
+    d: easy
+    t: conceptual
+    q: "What does a constructor do, and what should it not do?"
+    a: "It brings a new object into a valid state: it checks what it's given and sets the fields. An Order gets its customer and at least one item, or it isn't created. It shouldn't do heavy work such as opening a network connection or reading a file, since then you can't create the object in a test, and an error in the middle leaves you with nothing useful."
+    k: ["!Puts the object into a valid state", "Checks its arguments", "No heavy work such as network calls"]
+    h: ["What must be true for every order from the first moment?"]
+    fu: ["Where do you put the slow work instead?"]
+    m: "It allocates the memory, that's all."
+
+  tq_classes_and_object_static_mean_field_method:
+    c: [classes_and_objects]
+    d: easy
+    t: conceptual
+    q: "What does \"static\" mean on a field or a method?"
+    a: "It belongs to the class, not to a single object. A static counter exists once, no matter how many objects there are; a static method is called on the class and has no \"this\". Good for constants and small helpers such as Math.max. A static field that changes is shared by everybody, so tests disturb each other and threads need protection."
+    k: ["!Belongs to the class", "No access to a particular object", "Changeable static fields are risky"]
+    h: ["How many copies of a static field are there with 100 objects?"]
+    fu: ["Why can't a static method read a normal field?"]
+    m: "It can never be changed."
+
+  tq_classes_and_object_difference_between_equals_java:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "What's the difference between == and equals in Java?"
+    a: "With == you ask if both variables point to the very same object; for numbers such as int it compares the value. Equals asks if two objects mean the same, as the class defines it. Two strings read from two files can be equal without being the same object. If a class doesn't define equals, it behaves like ==. In Python, \"is\" and \"==\" have these two roles."
+    k: ["!== compares the reference", "equals compares the meaning", "Without its own definition, equals is like =="]
+    h: ["What happens with two strings that you read from a file?"]
+    fu: ["Why does == sometimes seem to work for strings?"]
+    m: "equals is slower but does the same."
+
+  tq_classes_and_object_immutable_object_advantages:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "What's an immutable object, and what are its advantages?"
+    a: "One that can't change after it's been made. Adding a day to a date gives a new date. So you can pass it on without fear, share it between threads without locks, and use it as a key in a map. The price is more small objects. In Java you make all fields final and give no setters; records do most of this. Watch out for a list inside, which can still be changed."
+    k: ["!Doesn't change after creation", "Safe to share and as a key", "Lists inside must be protected too"]
+    h: ["What happens to a map if a key changes?"]
+    fu: ["How do you change one field of ten in such an object?"]
+    m: "It's a constant with one value."
+
+  tq_classes_and_object_model_chess_game_classes:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "How would you model a chess game with classes?"
+    a: "A Board with squares, a Piece with a colour, and kinds that know how they move. A Game knows whose turn it is and the moves so far. A Move holds from, to and what was captured, so it can be undone. Check can't be judged by a piece alone, as it needs the whole board, so this belongs to the game's rules. I'd start with moving two kinds and add the rest."
+    k: ["!Board, piece, move and game with clear tasks", "Movement by kind of piece", "Rules such as check need the whole board"]
+    h: ["Who knows whether a move leaves the king in check?"]
+    fu: ["Where does castling go, which concerns two pieces?"]
+    m: "One class Chess with a table of numbers."
+
+  tq_classes_and_object_library_lends_books_book:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "A library lends books. Is \"Book\" one class or two?"
+    a: "Two: the title, with author and ISBN, and the copy on the shelf, with its number and condition. A library may have five copies of one title; you lend a copy, but reserve a title. With only one class, you'd store the author five times, or couldn't say which copy is damaged. The loan is a third, with dates and the member."
+    k: ["!Title and copy are different things", "A copy is lent, a title is reserved", "The loan is its own object"]
+    h: ["What do five copies of one book have in common?"]
+    fu: ["Which other field has this difference between kind and item?"]
+    m: "One class with a number of copies."
+
+  tq_classes_and_object_objects_share_same_list:
+    c: [classes_and_objects]
+    d: core
+    t: debugging
+    q: "Two objects share the same list by accident: adding to one changes the other. How does this happen, and how do you prevent it?"
+    a: "Someone passed a list to the constructor and it was stored as it came, so both point to the same one. In Python it's often a default argument such as items=[], which is made only once, when the function is defined. Copy the list on the way in, or use None as the default and create a new one inside."
+    k: ["!Both hold a reference to one list", "Python's default argument is made once", "Copies it or creates a new one"]
+    h: ["How many lists exist in this program?"]
+    fu: ["When is sharing what you want?"]
+    m: "The language has a fault."
+
+  tq_classes_and_object_difference_between_shallow_deep:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "What's the difference between a shallow and a deep copy?"
+    a: "A shallow copy makes a new object, but the things inside are the same as before; a deep copy also copies those, all the way down. If you copy a class list the shallow way and rename a student in it, the original shows the new name too. Deep copies cost more and can follow links into half of the program. With immutable parts, shallow is enough."
+    k: ["!Shallow: new outer object, shared inner ones", "Deep: everything copied", "Shallow is enough with immutable parts"]
+    h: ["What happens to the original if you rename a student in the copy?"]
+    fu: ["What does a deep copy do with circles?"]
+    m: "A shallow copy copies half of the fields."
+
+  tq_classes_and_object_composition_aggregation_association_differ:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "Composition, aggregation, association: explain the difference with an example."
+    a: "Association: two objects know each other, a doctor and a patient. Aggregation: one has others that can live without it, as a team has players. Composition: the parts belong to the whole and go with it, as an order has its lines. The question for the code is who creates and removes the parts. In conversation, \"does it die with it?\" is enough to decide."
+    k: ["!Association: they know each other", "Aggregation: parts live on alone", "Composition: parts live and die with the whole"]
+    h: ["What happens to the lines if the order is deleted?"]
+    fu: ["How does this show in a database?"]
+    m: "Three words for inheritance."
+
+  tq_classes_and_object_user_class_fields_login:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "A User class has fields for the login, address, payment and newsletter, 45 in total. What do you do?"
+    a: "I look at which fields are used together and change for the same reason. The login becomes its own class, the address too, with its own checks, and the newsletter settings move out. User keeps the number, the name and links to these. I do it step by step, one group at a time, with tests. Then a change in payment no longer touches the login."
+    k: ["!Groups fields used together", "Makes classes such as address", "Moves one group at a time"]
+    h: ["Which fields does the newsletter need?"]
+    fu: ["Would you split the table in the database too?"]
+    m: "Sort the fields alphabetically."
+
+  tq_classes_and_object_design_classes_lift_control:
+    c: [classes_and_objects]
+    d: core
+    t: design
+    q: "Design classes for a lift control with several lifts. Who decides which lift comes?"
+    a: "A Lift knows its floor, direction and stops, and can add a stop. A Dispatcher gets calls from the floors and chooses a lift, by a rule that can be exchanged, such as \"nearest that's going the same way\". The buttons only send requests. The door has its own safety: it never opens while moving. So a new rule for the morning rush changes just one class."
+    k: ["!Lift manages its own state and stops", "A dispatcher chooses by a rule", "The rule can be exchanged"]
+    h: ["Who knows where all the lifts are?"]
+    fu: ["What happens if one lift fails?"]
+    m: "Each lift decides for itself whether to come."
+
+  tq_classes_and_object_self_mean:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "What does \"this\" or \"self\" mean?"
+    a: "The object on which the method was called. In account.deposit(50), \"this\" is that one account. It's needed when a parameter has the same name as a field, and to pass yourself on. In Python you write self as the first parameter by hand. In JavaScript it depends on how the function is called, so it gets lost if you pass a method as a callback."
+    k: ["!The object the method was called on", "Tells a field from a parameter", "In JavaScript it depends on the call"]
+    h: ["Which object does deposit change?"]
+    fu: ["How do you keep it in a JavaScript callback?"]
+    m: "The class itself."
+
+  tq_classes_and_object_decide_becomes_class_own:
+    c: [classes_and_objects]
+    d: core
+    t: practical
+    q: "How do you decide what becomes a class of its own?"
+    a: "If something has data and rules that belong together, or if I keep passing the same three values around. An amount with a currency is one: adding euros to rupees must fail, and that rule needs a home. I don't make a class for each noun in the text, and not for a single function without state. If I can't find a good name for it, it's usually cut wrongly."
+    k: ["!Data and rules that belong together", "Values that always travel together", "A good name is a test"]
+    h: ["Which values do you always pass together?"]
+    fu: ["When have you made too many small classes?"]
+    m: "Every noun in the description becomes a class."
+
+  tq_classes_and_object_test_creates_object_needs:
+    c: [classes_and_objects]
+    d: core
+    t: debugging
+    q: "A test creates an object and needs 60 lines of set-up. What does this say about the class?"
+    a: "It does too much or asks for too much. If it needs a database, a mail server and three settings to work out a price, then the calculation is tied to things it doesn't need. I'd pull the price rules out into a class that takes only items and a customer. Then the set-up is two lines. Hard to test is a hint about the design, not about the test."
+    k: ["!Too many tasks or dependencies", "Pulls the core out", "Hard tests point to the design"]
+    h: ["What does the price really need to know?"]
+    fu: ["When are 60 lines all right?"]
+    m: "The test is written badly; use a helper."
+
+  tq_classes_and_object_object_look_like_memory:
+    c: [classes_and_objects]
+    d: hard
+    t: conceptual
+    q: "What does an object look like in memory, for example in Java or C++?"
+    a: "Its fields lie one after another, with small gaps so that each starts at a suitable address. In Java there's a header in front, 12 bytes or so, with the class and data for locks and collection; in C++ only a pointer to the table of virtual functions, if there are any. The methods aren't stored in it: the code exists once for the class."
+    k: ["!Fields one after another with gaps", "Header or pointer to the function table", "Methods exist once for all objects"]
+    h: ["Where's the code of the method?"]
+    fu: ["How much does a list of a million Integers take compared with int?"]
+    m: "Each object contains its methods."
+
+  tq_classes_and_object_money_program_type_class:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "Money in a program: which type or class do you use, and why not a decimal number like double?"
+    a: "0.1 plus 0.2 isn't exactly 0.3 in double, so sums drift by a cent. I'd make a Money class that holds whole paise or cents, or a decimal type, together with the currency. It refuses to add different currencies and has one place for rounding. When dividing 100 by 3, it must also say who gets the last cent."
+    k: ["!Double isn't exact", "Whole smallest units or a decimal type plus currency", "Rounding in one place"]
+    h: ["What does 0.1 plus 0.2 give?"]
+    fu: ["How do you split 100 rupees among three people?"]
+    m: "Double with two decimals in the output."
+
+  tq_classes_and_object_take_classes_colleague_find:
+    c: [classes_and_objects]
+    d: core
+    t: behavioural
+    q: "You take over classes from a colleague and find a name such as \"Helper2\". What do you do?"
+    a: "I read who calls it and what it does, and write that down in one sentence. If the sentence has an \"and\" in it, it's probably two classes. I ask the colleague for the story behind it before I change something, as there may be a reason. Then I rename it in its own small change, without touching the behaviour. That helps everybody after me."
+    k: ["!Finds out what it does and who uses it", "Asks before changing", "Renames in a separate small change"]
+    h: ["In one sentence, what does it do?"]
+    fu: ["What if the colleague is hurt by it?"]
+    m: "Write a new one, Helper3."
+
+  tq_classes_and_object_give_classes_simple_online:
+    c: [classes_and_objects]
+    d: easy
+    t: scenario
+    q: "Give me the classes for a simple online shop's basket."
+    a: "Basket with a list of lines; each line has a product and a quantity. The basket can add, remove and give the total. Adding the same product twice raises the quantity and doesn't make a second line. Product has a name and price. The discount isn't in the product, as it depends on the whole basket or the customer. When it's ordered, the prices are copied, so later changes don't alter it."
+    k: ["!Basket, line and product", "The same product raises the quantity", "Prices are fixed when ordering"]
+    h: ["What happens if the same product is added twice?"]
+    fu: ["Where does a coupon go?"]
+    m: "One list of names with prices."
+
+  tq_encapsulation_private_protected_public_mean:
+    c: [encapsulation]
+    d: easy
+    t: conceptual
+    q: "What do private, protected and public mean?"
+    a: "Private: only the class itself. Protected: the class and those that inherit from it; in Java also everything in the same package. Public: everyone. I start with private and open only what others really need, as anything public is a promise that I can't easily take back. In Python it's only a custom: a leading underscore says \"please don't\"."
+    k: ["!Private: only the class", "Protected: also subclasses", "Starts as closed as possible"]
+    h: ["What can you still change once others use it?"]
+    fu: ["What does Java do if you write nothing?"]
+    m: "Private data can't be hacked."
+
+  tq_encapsulation_don_ask_mean_give:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "What does \"tell, don't ask\" mean? Give an example."
+    a: "Don't fetch data out of an object, decide outside and put it back; tell the object what you want. So not \"if account.balance is greater than 50, set balance minus 50\", but account.withdraw(50), and the account checks for itself. Then the rule is in one place, and nobody can forget it. For pure display you do need to ask, that's fine."
+    k: ["!Gives an order instead of taking data out", "The rule sits with the data", "Reading for display is fine"]
+    h: ["Who knows the rule about the overdraft?"]
+    fu: ["When does it lead to objects that do too much?"]
+    m: "Never use return values."
+
+  tq_encapsulation_class_method_setstatus_string:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "A class has a method setStatus(String). What could go wrong, and how would you improve it?"
+    a: "Any text can come in, \"shiped\" with a mistake as well, and any jump is allowed, such as from \"delivered\" back to \"new\". I'd offer methods for what really happens: pay(), ship(), cancel(), each checking whether it's allowed now. Inside, the status is an enum. The list of allowed steps then stands in one place and can be tested."
+    k: ["!Any text and any jump is possible", "Methods for real events", "An enum and checked transitions"]
+    h: ["Which jumps between states make no sense?"]
+    fu: ["What do you do with old data in odd states?"]
+    m: "Write in the comment which values are allowed."
+
+  tq_encapsulation_fields_must_always_fit:
+    c: [encapsulation]
+    d: core
+    t: debugging
+    q: "Two fields must always fit together: \"start\" and \"end\" of a booking. Somewhere the end is before the start. How do you stop this for good?"
+    a: "No separate setters. Both come in together, in the constructor or in one method moveTo(start, end), which refuses wrong pairs. Best of all is a small Period class that can't be made wrongly; then bookings, holidays and prices all use it. In the database, a check rule helps against other programs. Then I look at how the existing wrong ones arose."
+    k: ["!Both are set together and checked", "A class of its own for the period", "A rule in the database too"]
+    h: ["At what moment is the pair wrong with two setters?"]
+    fu: ["How do you deal with the wrong ones that are already stored?"]
+    m: "Check it in every place that uses it."
+
+  tq_encapsulation_problem_class_returns_internal:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "Why is it a problem if a class returns its internal list?"
+    a: "Whoever has it can add and remove without the class noticing: no check, no message, the total no longer fits. Give out a copy or a view that can't be changed, or offer what callers really want, such as count() or forEach. In Java, List.copyOf or unmodifiableList. A copy costs time with a million entries, a view doesn't."
+    k: ["!Others can change it unnoticed", "Copy or unchangeable view", "Or methods for the actual need"]
+    h: ["What does the class miss when others add things?"]
+    fu: ["What's the difference between the view and the copy when the original changes?"]
+    m: "It isn't, since the list is private."
+
+  tq_encapsulation_want_change_class_stores:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "You want to change how a class stores temperatures, from Celsius to Kelvin. What makes this easy or hard?"
+    a: "Easy if everybody goes through methods such as inCelsius(): I change the field and the method, and nobody notices. Hard if others read the field directly, as then I must find all of them, and miss one. That's what hiding is for: not secrecy, but freedom to change. Saved files and database columns count as \"others\" too."
+    k: ["!Easy behind methods", "Hard with direct access", "Stored data also depends on it"]
+    h: ["Who reads the field today?"]
+    fu: ["How would you do it if the class is in a library used by others?"]
+    m: "It's always just one line."
+
+  tq_encapsulation_encapsulation_broken_example_through:
+    c: [encapsulation]
+    d: hard
+    t: conceptual
+    q: "Can encapsulation be broken, for example through reflection? Is it a security feature then?"
+    a: "Yes: in Java, reflection can open private fields unless the module forbids it; in C++ you can go through pointers, in Python you simply ignore the underscore. So private protects from mistakes by colleagues, not from attackers in the same program. For secrets you need another process, encryption or rights of the system. Frameworks use reflection too, to fill objects."
+    k: ["!Reflection or pointers get around it", "Protects from mistakes, not attackers", "Real protection needs separate processes"]
+    h: ["Whom is private meant to stop?"]
+    fu: ["Why do frameworks need this back door?"]
+    m: "Private fields are encrypted."
+
+  tq_encapsulation_decide_whether_method_should:
+    c: [encapsulation]
+    d: core
+    t: practical
+    q: "How do you decide whether a method should be public?"
+    a: "I ask if someone outside needs it for their work, and if I'd still like to support it in two years. Steps in between stay private. If I want to make it public just for a test, that's a hint: either test through the public way, or the piece deserves its own class. Making something public later is easy; taking it back isn't."
+    k: ["!Needed by others and worth keeping", "Steps in between stay private", "Not public just for tests"]
+    h: ["Who calls it today?"]
+    fu: ["How do you take back a public method in a library?"]
+    m: "Public if it could be useful one day."
+
+  tq_encapsulation_thermostat_class_lets_callers:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "A thermostat class lets callers set any temperature, and someone set 500 degrees. Where does the check belong, and what does it do?"
+    a: "In the thermostat, since it's the only one that every caller passes. It refuses values outside 5 to 30 with a clear error and leaves the old value as it is. Quietly cutting it to 30 hides the mistake of the caller. The app checks as well, to give a friendly hint at once, but that's comfort, not protection."
+    k: ["!Check in the class itself", "Refuses clearly and keeps the old value", "Checks in the app are only for comfort"]
+    h: ["How many ways lead to this value?"]
+    fu: ["When would cutting it to the limit be right?"]
+    m: "In the app, where the user types it."
+
+  tq_encapsulation_properties_python_versus_getters:
+    c: [encapsulation]
+    d: core
+    t: tradeoff
+    q: "Properties in C# or Python versus getters in Java: what's gained?"
+    a: "You start with a plain field, account.balance, and can later put a check behind it without changing the callers. So nobody writes getters just in case. In Java, the change from field to method breaks everyone, so people write them from the start. A property should be quick and without surprise: one that asks the database looks harmless and isn't."
+    k: ["!Looks like a field, works like a method", "Checks can be added later", "Should be quick and harmless"]
+    h: ["What do callers have to change when a check is added?"]
+    fu: ["What would you not hide behind a property?"]
+    m: "Properties are faster than methods."
+
+  tq_encapsulation_high_cohesion_low_coupling:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "What does \"high cohesion, low coupling\" mean?"
+    a: "Cohesion: what's in a class belongs together and serves one purpose. Coupling: how much a class depends on others and their inner workings. You want much of the first and little of the second. Then a change stays in one place, and you can understand a class alone. A sign of too much coupling: one small wish touches seven files."
+    k: ["!Cohesion: parts belong together", "Coupling: dependence on others", "Aim: changes stay in one place"]
+    h: ["How many files does a small change touch?"]
+    fu: ["Can coupling be zero?"]
+    m: "Classes should be large and few."
+
+  tq_encapsulation_bug_invoice_shows_another:
+    c: [encapsulation]
+    d: core
+    t: debugging
+    q: "A bug: an invoice shows another customer's address. The address object is shared. How would you find and prevent it?"
+    a: "Probably both customers point to the same Address, for example because one was copied from the other when creating it, and then someone changed the street. I check whether both are the same object, not just equal. For good, make Address unchangeable: a move then means a new address for this one customer. The invoice keeps its own copy anyway, as it must not change later."
+    k: ["!Two customers share one changeable object", "Unchangeable addresses prevent it", "An invoice keeps its own copy"]
+    h: ["Are they equal or the same?"]
+    fu: ["How did the second customer get this address?"]
+    m: "The database mixed up the rows."
+
+  tq_encapsulation_remote_control_hides_goes:
+    c: [encapsulation]
+    d: easy
+    t: scenario
+    q: "A remote control hides what goes on in the television. What does that have to do with encapsulation?"
+    a: "You press \"louder\" and needn't know which part does it. The maker can change the inside, and the button stays. And you can't put a screwdriver on the volume directly and set it to minus 5. That's what a class does: a few clear buttons outside, data and steps hidden inside. A bad remote has 60 buttons, and a bad class too."
+    k: ["!Few clear operations outside", "The inside can change freely", "Nobody can set wrong values"]
+    h: ["What do you need to know to make it louder?"]
+    fu: ["What would be a \"leak\" in this picture?"]
+    m: "It's about the remote being small."
+
+  tq_encapsulation_class_method_process_must:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "Your class has a method process() that must be called after init() and before close(). Users keep getting the order wrong. How do you fix the design?"
+    a: "Make the wrong order impossible. The constructor does what init did, so there's no half-ready object. For closing, use the language's help: \"with\" in Python, try-with-resources in Java, destructors in C++. If steps really need an order, each returns the object that has only the next step. If all fails, a clear error: \"call open first\"."
+    k: ["!No half-ready object after the constructor", "The language closes by itself", "Types allow only the next step"]
+    h: ["Can you make an object that isn't ready yet?"]
+    fu: ["What does the error message say?"]
+    m: "Write it in capital letters in the documentation."
+
+  tq_encapsulation_maintain_library_projects_public:
+    c: [encapsulation]
+    d: hard
+    t: scenario
+    q: "You maintain a library used by 300 projects, and a public field was a mistake. How do you get rid of it?"
+    a: "Add a method now and mark the field as outdated, with a note on what to use. Keep both working for at least one large version. Search the projects you can see for uses and offer a script that changes them. Then remove it in a version whose number says that something breaks. Looking back, the lesson is: publish less."
+    k: ["!New way first, old one marked as outdated", "Both work for a while", "Removed only in a major version"]
+    h: ["Who'd break if you removed it today?"]
+    fu: ["How do you find out who still uses it?"]
+    m: "Remove it and tell them in the notes."
+
+  tq_encapsulation_colleague_makes_everything_public:
+    c: [encapsulation]
+    d: core
+    t: behavioural
+    q: "A colleague makes everything public \"so that we're faster\". How do you talk about it?"
+    a: "I don't start with principles but with a case we both know: last month's bug, where three places changed the total and nobody knew which. With one method we'd have had one place to look. I suggest it for new classes and don't ask to rewrite all the old ones. If it's a script for one day, I agree with them. It's about cost later, not about beauty."
+    k: ["!Uses a real case from the team", "Suggests it for new code", "Accepts exceptions for throwaway code"]
+    h: ["Which bug did both of you suffer from?"]
+    fu: ["What if they still don't agree?"]
+    m: "Tell the boss that they work badly."

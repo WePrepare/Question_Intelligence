@@ -1,0 +1,144 @@
+# =============================================================================
+#  DEEP BANK: Databases (DBMS and SQL), last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dbms_verbal
+provenance: generated
+items:
+  tq_query_optimisation_colleague_wants_add_hints:
+    c: [query_optimisation]
+    d: core
+    t: scenario
+    q: "A colleague wants to add hints to a query to force a certain index. What do you think of that?"
+    a: "As a last resort. The hint is right for today's data; next year it may be wrong, and nobody remembers why it's there. First I ask why the planner chooses differently: old statistics, wrong guess, a missing index. If a hint is needed to stop a fire at night, fine, with a comment and a date for checking it again. PostgreSQL leaves hints out on purpose."
+    k: ["!Hides the real cause", "Can be wrong for later data", "If used, with a comment and a review date"]
+    h: ["Why does the planner prefer another way?"]
+    fu: ["Which databases know hints?"]
+    m: "Always use hints, the planner is only guessing."
+
+  tq_indexing_sort_list_last_name:
+    c: [indexing]
+    d: core
+    t: scenario
+    q: "You sort a list by \"last name, first name\" on each page. Which index helps, and what about \"last name ascending, date descending\"?"
+    a: "An index on (last_name, first_name) gives the rows in this order already, so no sorting. An index can be read in both directions, so it also serves both descending. But for mixed directions it must be built that way: (last_name ASC, created_at DESC). With LIMIT 20 the gain is large, as only 20 entries are read. If a condition comes first, its column goes to the front."
+    k: ["!Index in the sorting order", "Readable in both directions", "Mixed directions need a matching index"]
+    h: ["How many rows are read with LIMIT 20?"]
+    fu: ["What about sorting without regard to upper and lower case?"]
+    m: "Two single indexes, one for each column."
+
+  tq_transactions_acid_program_reports_saved_but:
+    c: [transactions_acid]
+    d: core
+    t: debugging
+    q: "Your program reports \"saved\", but the row isn't in the database. No error in the log. What do you check?"
+    a: "Whether the commit is missing: many drivers start a transaction by themselves, and closing the connection rolls it back. Then: does the program write into another database or schema than I'm looking at? Was the error swallowed somewhere? Do I read from a replica that lags? Did a trigger or a rule change it? I follow a single request with its number through the logs of the database."
+    k: ["!Missing commit", "Other database, schema or replica", "Swallowed error"]
+    h: ["What does the driver do on closing without a commit?"]
+    fu: ["How would a test have found this?"]
+    m: "The database loses rows now and then."
+
+  tq_isolation_levels_seat_may_sold_only:
+    c: [isolation_levels]
+    d: core
+    t: scenario
+    q: "A seat may be sold only once, and thousands of people try at 10:00. How do you protect it, and what do you do about the waiting?"
+    a: "A unique key on (showing, seat) in the bookings: the second insert fails, no matter which level. Before that, a hold with an end time, set by a single UPDATE that succeeds for one person only. The losers get \"just taken\" at once and don't wait. In front of it, a queue lets in as many people as the database can serve. Serializable for everything would cause a storm of repeats."
+    k: ["!Unique key as the last gate", "Hold with a single conditional update", "Queue in front"]
+    h: ["What happens to the second insert?"]
+    fu: ["How long should a hold last?"]
+    m: "Lock the whole table at 10:00."
+
+  tq_concurrency_contro_don_readers_writers_block:
+    c: [concurrency_control]
+    d: core
+    t: conceptual
+    q: "Why don't readers and writers block each other in PostgreSQL, and when do they after all?"
+    a: "Each row can exist in several versions. A reader takes the one that fits its picture, while a writer makes a new one. So nobody waits. They do block when the shape of the table changes: ALTER TABLE wants it alone, even against readers. Also SELECT ... FOR UPDATE waits for writers, as it wants to write itself. Two writers on the same row always wait for each other."
+    k: ["!Several versions of a row", "ALTER TABLE blocks everyone", "Two writers of one row wait"]
+    h: ["Which version does the reader see?"]
+    fu: ["How do you run ALTER TABLE on a busy system?"]
+    m: "Reading never waits, under any circumstances."
+
+  tq_normalisation_receive_spreadsheet_columns_rows:
+    c: [normalisation]
+    d: core
+    t: scenario
+    q: "You receive a spreadsheet with 40 columns and 5,000 rows from the office. How do you turn it into tables?"
+    a: "I look for things that repeat: the same customer in 30 rows, the same product. For each thing a table, and I ask what one row of the sheet stands for. Then I load it into a raw table as it is and move it from there with SQL, so that I can repeat it. Different spellings and wrong rules show up on the way; I make a list for the office and don't guess."
+    k: ["!Finds the things that repeat", "Raw table first, then repeatable steps", "Unclear cases go to the office"]
+    h: ["What does one row stand for?"]
+    fu: ["What do you do if they go on using the sheet?"]
+    m: "Import it as one table, it works in the sheet too."
+
+  tq_relational_model_numbers_count_uuids_keys:
+    c: [relational_model]
+    d: core
+    t: scenario
+    q: "Numbers that count up or UUIDs as keys: how do you decide?"
+    a: "Counting numbers are small, quick and good to read, but they need one place that gives them out, and outsiders can guess the next one or see how many orders you have. UUIDs can be made anywhere, even offline, and give nothing away, but take 16 bytes. Random ones scatter the index; version 7 is ordered by time and avoids this. Often both: a number inside, a UUID outside."
+    k: ["!Counting: small, central, guessable", "UUID: made anywhere, larger", "Version 7 or both together"]
+    h: ["Who can see your order number?"]
+    fu: ["What happens when two databases with counting numbers are joined?"]
+    m: "UUID always, as numbers run out."
+
+  tq_data_modelling_store_opening_hours_shops:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "modelling for how data is read"
+    q: "How do you store opening hours of shops, with breaks and holidays?"
+    a: "A row for each open period: shop, weekday, from, to. A lunch break simply gives two rows, a closed day none. Holidays and exceptions go into a second table with the date, which wins over the normal week. Times are local, with the shop's time zone in the shop. A bar open until 2 at night needs a rule: either the end is after midnight, or two rows. \"Is it open now?\" is then one query."
+    k: ["!One row for each period", "Exceptions by date win", "Time zone and past midnight"]
+    h: ["How do you show a lunch break?"]
+    fu: ["What do you do in the week when the clocks change?"]
+    m: "A text column \"Mon-Fri 9-18\"."
+
+  tq_postgresql_array_column_postgresql_table:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "JSONB"
+    q: "When do you use an array column in PostgreSQL, and when a table?"
+    a: "Array: for short lists of plain values without details, such as tags, read together with the row; a GIN index makes \"has tag x\" quick. A table as soon as each element has more to say, points to something else, or is counted and changed on its own. You can't put a foreign key on the elements of an array. If I'm not sure, I take the table; it's never wrong, only longer."
+    k: ["!Short plain lists: array", "Details or references: table", "No foreign key on elements"]
+    h: ["Does an element have its own properties?"]
+    fu: ["How do you count how often each tag is used?"]
+    m: "Arrays always, they save a join."
+
+  tq_mongodb_change_shape_documents_mongodb:
+    c: [mongodb]
+    d: core
+    t: practical
+    f: "document modelling"
+    q: "How do you change the shape of documents in MongoDB when the app gets a new version?"
+    a: "Each document carries a version number. When reading, the code brings old ones to the new form, and on saving writes the new one. Beside that, a job changes the rest in portions, so that the old code can go one day. New rules get into the database's validation at the end. During the change both app versions must be able to read both shapes. It's the same care as with tables, only later."
+    k: ["!Version number in the document", "Converts on reading and by a job", "Both versions of the app must cope"]
+    h: ["What does the old code do with a new document?"]
+    fu: ["When may you delete the code for old shapes?"]
+    m: "Nothing, as there's no schema."
+
+  tq_nosql_vs_relationa_team_knows_only_mongodb:
+    c: [nosql_vs_relational]
+    d: core
+    t: scenario
+    q: "Your team knows only MongoDB, and the new project has clear relations and reports. What do you choose?"
+    a: "Knowing a tool well counts, but the project lives longer than the first month. I'd look at the five most important questions the system must answer and write them in both. If it's joins and sums everywhere, the relational one saves work every week, and SQL is learnt in days. If the team must deliver in three weeks, MongoDB is defensible. I'd write down the reason and what would make us change."
+    k: ["!Weighs knowledge against fit", "Tries real questions in both", "Writes down the reason"]
+    h: ["Which reports does the office want?"]
+    fu: ["Who runs the database when something breaks?"]
+    m: "Always what the team knows."
+
+  tq_joins_after_joining_customers_addresses:
+    c: [joins]
+    d: core
+    t: debugging
+    q: "After joining customers and addresses, some customers appear twice. How do you find the cause and what's the right repair?"
+    a: "Some have two addresses, for example for billing and delivery. I count: GROUP BY customer_id HAVING COUNT(*) > 1. The question is which one is wanted: the billing address goes into the ON condition; if it's the newest, a window function picks it. DISTINCT only hides it and fails as soon as an address is in the output. If a customer may have just one, a unique rule belongs on the table."
+    k: ["!Finds the doubled key", "Decides which row is wanted", "DISTINCT is no cure"]
+    h: ["Which addresses does such a customer have?"]
+    fu: ["How would a sum over amounts go wrong here?"]
+    m: "Use DISTINCT and it's gone."

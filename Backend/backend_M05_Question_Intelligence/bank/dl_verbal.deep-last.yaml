@@ -1,0 +1,112 @@
+# =============================================================================
+#  DEEP BANK: Deep learning, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dl_verbal
+provenance: generated
+items:
+  tq_large_language_mod_ask_language_model_same:
+    c: [large_language_models]
+    d: intro
+    t: debugging
+    q: "You ask a language model the same question twice and get two different answers. Why, and is that a fault?"
+    a: "It chooses the next word by chance among the likely ones, so the text can take another way each time. For ideas that's wanted. For a calculation or a rule it's bad: then set the temperature to 0, which makes answers nearly equal, though not always exactly. If the content differs and not only the wording, that's a sign that the model isn't sure: look it up. Tests for such a program mustn't therefore compare word for word."
+    k: ["!Chosen by chance among likely words", "Temperature 0 for uniform answers", "Different content shows uncertainty"]
+    h: ["How would you use this to notice unsure answers?"]
+    fu: ["Why isn't it exactly equal even at 0?"]
+    m: "Yes, a computer must always give the same."
+
+  tq_large_language_mod_prompt_caching_arrange_prompt:
+    c: [large_language_models]
+    d: core
+    t: scenario
+    q: "What does prompt caching do, and how do you arrange your prompt so that it works?"
+    a: "The provider stores the calculated state of the prompt's beginning; if the next request begins exactly the same, this part needn't be calculated again: cheaper and quicker to the first word. So put what's fixed first: instructions, examples, long documents; and what changes, such as the question and the date, at the end. A single changed character near the beginning makes everything after it new. The store lasts only minutes to an hour, so it pays with frequent requests. Check in the response how many tokens came from it."
+    k: ["!Stores the computed prefix", "Fixed parts first, changing ones last", "Exact match, limited lifetime"]
+    h: ["Why does a date at the top spoil it?"]
+    fu: ["When is it not worth it?"]
+    m: "The answers are stored and repeated."
+
+  tq_ml_deployment_and_model_needs_input_isn:
+    c: [ml_deployment_and_monitoring]
+    d: intro
+    t: debugging
+    q: "Your model needs an input that isn't available in the app until a day later. What does this mean for the release?"
+    a: "It can't work as it was tested. In training the value was in the table, since it was filled in afterwards. Options: leave this input out and train again; use yesterday's value, but in training as well; or give the prediction a day later, if that's still useful. Go through this for every input before the project: where does it come from, when is it there, who guarantees it? A model with slightly lower quality that really runs is worth more than a good one that's missing its data."
+    k: ["!Not available at prediction time", "Drop it, use the older value in training too, or predict later", "Check every input beforehand"]
+    h: ["How would you have noticed this earlier?"]
+    fu: ["Which option costs the least quality?"]
+    m: "Enter 0 until the value arrives."
+
+  tq_ml_deployment_and_keep_service_running_traffic:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: scenario
+    q: "How do you keep an ML service running when the traffic grows tenfold for an hour, such as after a TV report?"
+    a: "Know beforehand what one copy can do, from a load test, for example 50 requests per second. Scale automatically by the length of the queue, not only by CPU, and early, as starting takes a minute because of loading the model. Until then: a queue with a limit, collected batches, and answers from a cache for frequent inputs. If it isn't enough, a simpler model or rule rather than errors. Reject what's too much clearly instead of making everybody wait. Practise it before the day."
+    k: ["!Load test, scale by queue length", "Cache, batches, simpler fallback", "Reject cleanly when full"]
+    h: ["Why is scaling by CPU use not enough?"]
+    fu: ["How do you shorten the start time?"]
+    m: "Keep ten times as many servers running all year."
+
+  tq_pytorch_should_training_data_shuffled:
+    c: [pytorch]
+    d: intro
+    t: debugging
+    f: "datasets and data loaders"
+    q: "Why should the training data be shuffled in each epoch but not the validation data?"
+    a: "In training, each batch should be a good mixture: if first all cats come and then all dogs, the network runs back and forth. A new order in each epoch also prevents it from getting used to the sequence. In validation nothing is learned; the result doesn't depend on the order, and a fixed one makes it easy to compare single examples between runs. So DataLoader(train, shuffle=True) and DataLoader(val, shuffle=False). With time series, take care that windows are mixed but the split stays by time."
+    k: ["!Mixed batches in training", "Validation doesn't learn, fixed order helps", "Time split stays"]
+    h: ["What happens with data sorted by class?"]
+    fu: ["Does shuffling change the validation score?"]
+    m: "Validation must be shuffled too, or it isn't fair."
+
+  tq_pytorch_make_pytorch_training_run:
+    c: [pytorch]
+    d: core
+    t: scenario
+    f: "tensors and autograd"
+    q: "How do you make a PyTorch training run repeatable, and what does it cost?"
+    a: "Set the seeds for Python, NumPy and torch, and give the DataLoader a generator and worker_init_fn. For exact equality also torch.use_deterministic_algorithms(True) and torch.backends.cudnn.benchmark = False. That can be clearly slower, and some operations have no such version and give an error. Other cards or versions can still differ in the last digits. For everyday work seeds are enough, plus several runs to see the spread; exact equality is worth it when searching for a bug."
+    k: ["!Seeds everywhere", "Deterministic algorithms, slower", "Other hardware can still differ"]
+    h: ["When do you need exact equality?"]
+    fu: ["What does a fixed seed hide?"]
+    m: "torch.manual_seed(0) is always enough."
+
+  tq_tensorflow_find_out_whether_data:
+    c: [tensorflow]
+    d: easy
+    t: scenario
+    f: "tf.data input pipelines"
+    q: "How do you find out whether your tf.data pipeline is the brake in training?"
+    a: "Train on one batch that's repeated: ds.take(1).cache().repeat(). If the steps suddenly get much faster, loading was the brake. Or look at the TensorBoard profiler, which shows how long the GPU waits for input. Then the usual remedies: map in parallel, prefetch, cache after decoding, many small files combined into larger ones (TFRecord), scale pictures beforehand. After each change measure again. If the step time stays the same with the repeated batch, the model itself is the limit, and the pipeline is fine."
+    k: ["!Compare with a repeated cached batch", "Profiler shows input waiting", "Parallel map, prefetch, larger files"]
+    h: ["Why do many small files slow things down?"]
+    fu: ["What do you do if the model is the limit?"]
+    m: "Look at whether the CPU is at 100%."
+
+  tq_tensorflow_want_show_keras_model:
+    c: [tensorflow]
+    d: intro
+    t: debugging
+    f: "exporting a model"
+    q: "You want to show your Keras model in a web page that calculates in the browser. Is that possible, and what speaks for and against it?"
+    a: "Yes, with TensorFlow.js: convert the saved model, load it in the page, and it runs in the visitor's browser, on the graphics chip if possible. For it: pictures don't leave the device, no server cost, works offline once loaded. Against: the model has to be downloaded, so it should have a few MB; old devices are slow; and anyone can take the model. The preparation has to be rebuilt in JavaScript exactly. Good for small image or text models, not for large ones."
+    k: ["!TensorFlow.js", "Private and no server cost", "Small models only, visible to everyone"]
+    h: ["How do you check that both give the same result?"]
+    fu: ["How would you make the model small enough?"]
+    m: "No, models only run in Python."
+
+  tq_backpropagation_weight_value_gradient_learning:
+    c: [backpropagation]
+    d: easy
+    t: scenario
+    q: "A weight has the value 0.8, its gradient is 0.5 and the learning rate 0.1. What's the new value, and why the minus?"
+    a: "0.8 - 0.1 x 0.5 = 0.75. The gradient shows in which direction the loss grows: positive means that a larger weight makes it worse. One wants it smaller, so goes the opposite way, hence the minus. If the gradient were -0.5, the weight would rise to 0.85. If it's 0, nothing happens, since a small change makes no difference at this point. With millions of weights the same calculation is done for each one at the same time."
+    k: ["!0.8 - 0.05 = 0.75", "Gradient points to growing loss", "Go against it"]
+    h: ["What's the new value for a gradient of -2?"]
+    fu: ["Does the loss always fall after this step?"]
+    m: "0.85, since the gradient is positive."

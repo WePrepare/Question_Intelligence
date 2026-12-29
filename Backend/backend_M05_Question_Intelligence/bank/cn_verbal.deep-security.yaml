@@ -1,0 +1,525 @@
+# =============================================================================
+#  DEEP BANK: Computer networks, security (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: cn_verbal
+provenance: generated
+items:
+  tq_network_security_b_firewall:
+    c: [network_security_basics]
+    d: easy
+    t: conceptual
+    q: "What does a firewall do, and what can't it do?"
+    a: "It lets traffic through or not by rules: from where, to where, which port. A good start is \"nothing allowed except what's needed\". A stateful one remembers connections, so answers come in by themselves. It can't see that a permitted request to your website contains an attack, nor stop somebody who opens a bad attachment inside. So it's one layer among several."
+    k: ["!Allows or blocks by address and port", "Default is to block", "Blind to attacks within allowed traffic"]
+    h: ["Which ports does a web server need open?"]
+    fu: ["Who checks what's inside an HTTP request?"]
+    m: "It removes viruses from the computer."
+
+  tq_network_security_b_man_middle_attack_protect:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's a man-in-the-middle attack, and how do you protect yourself from it?"
+    a: "Someone sits between you and the server, reads and changes what passes, and both sides think they're talking to each other. In a café it works with a false Wi-Fi of the same name. TLS protects, as the attacker can't show a valid certificate for the name. So never click away a warning, and in programs never switch off the check. For very sensitive apps, both sides show certificates."
+    k: ["!Attacker between both sides, unnoticed", "TLS with a checked certificate", "Never ignore warnings"]
+    h: ["Why can't the attacker show a valid certificate?"]
+    fu: ["What happens if your computer trusts a root of the attacker?"]
+    m: "A long password protects against it."
+
+  tq_network_security_b_company_still_connects_branches:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "Your company still connects branches through open ports for remote desktop. What do you say?"
+    a: "That's one of the most common ways in for ransomware: machines scan the internet for port 3389 and try passwords all day. Close it to the outside at once and allow access only through a VPN or a gateway with a second factor. Then check the logs for successful logins from strange places. Updates and separate accounts for administrators belong to it. A different port number only hides it for hours."
+    k: ["!Open remote access is attacked constantly", "VPN or gateway with a second factor", "Checks for logins that have already happened"]
+    h: ["Who's trying the passwords?"]
+    fu: ["How long does it take until a new open port is found?"]
+    m: "Change the port to 3390."
+
+  tq_network_security_b_vpn_protect_fact:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's a VPN, and what does it protect in fact?"
+    a: "A tunnel: your packets are encrypted, travel to the VPN server and go on from there. The café or provider sees only the tunnel. For a company, your laptop becomes part of the office network. With a commercial one, you move the trust: now the VPN company sees where you go. It doesn't protect from bad websites, and against logging in with your name it hides nothing."
+    k: ["!Encrypted tunnel to a server", "Access to the company network", "Trust moves to the VPN operator"]
+    h: ["Who sees your traffic after the VPN server?"]
+    fu: ["What's the difference between a VPN and HTTPS?"]
+    m: "It makes you anonymous."
+
+  tq_network_security_b_zero_trust_mean_change:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "What does \"zero trust\" mean, and what would change in an office network?"
+    a: "Being inside the building no longer counts as proof. Each access to each service is checked: who, with which device, is it up to date, are they allowed to do that? So internal pages also need a login with a second factor, and a stolen laptop or a hacked printer can't reach everything. You start with the most important services. It's a direction and not a product that you buy."
+    k: ["!Location gives no trust", "Checks person, device and right each time", "Step by step, important services first"]
+    h: ["What could a hacked printer reach today?"]
+    fu: ["How do you keep it bearable for the staff?"]
+    m: "You trust nobody and block everything."
+
+  tq_network_security_b_port_scan_attack:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's a port scan, and is it an attack?"
+    a: "Someone knocks on many ports to see which are open, for example with nmap. It's like walking round a house and trying the doors: preparation, not a break-in. On the open internet it happens to every address all day. I scan my own systems to find forgotten open ports; for others you need permission. Coming from inside the network, a scan is an alarm: something there is infected."
+    k: ["!Looks for open ports", "Constant noise from outside", "From inside a warning sign"]
+    h: ["What does an open port tell the scanner?"]
+    fu: ["What does your own server show from outside?"]
+    m: "It's a virus that comes through the port."
+
+  tq_network_security_b_colleague_clicked_link_mail:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "A colleague clicked on a link in a mail and typed in their password. What do you do in the first hour?"
+    a: "Change the password at once and end all open sessions. Check the account: logins from strange places, rules that forward mail, new devices for the second factor. Where else was this password used? Find the same mail in other mailboxes and warn people. No blame, since otherwise the next one stays silent. Afterwards, hardware keys or passkeys, which don't work on false pages, are the real cure."
+    k: ["!Password and sessions at once", "Looks for forwarding rules and strange logins", "No blame, warns the others"]
+    h: ["What could the attacker have done already?"]
+    fu: ["Why don't passkeys work on a false page?"]
+    m: "Delete the mail and wait and see."
+
+  tq_network_security_b_arp_spoofing:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's ARP spoofing?"
+    a: "In a local network, a device asks \"who has 192.168.1.1?\", and anyone can answer, since nobody checks. An attacker says \"I do\", again and again, and so gets everybody's traffic to the router, reads it and passes it on. TLS protects the content. Good switches check ARP answers against the addresses given out by DHCP. In guest Wi-Fi, devices shouldn't be able to see each other at all."
+    k: ["!False answer to \"who has this address?\"", "Traffic goes through the attacker", "Switch checks, TLS, separated clients"]
+    h: ["Who checks whether the answer is true?"]
+    fu: ["Does it work from another city?"]
+    m: "Sending mail with a false address."
+
+  tq_network_security_b_divide_network_small_company:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "How would you divide the network of a small company with a web shop, an office and a payment system?"
+    a: "Three areas at least. The web servers in one that can be reached from outside; the database and payment behind it, reached only by the web servers on one port each; the office separate, with no direct way into the database. Between them a firewall that allows just the listed ways. So a hacked web server or laptop doesn't open everything. Administration goes over a guarded gateway."
+    k: ["!Areas by need for protection", "Only listed connections between them", "Limits the damage of a break-in"]
+    h: ["Who has to talk to the database?"]
+    fu: ["Where does the backup go?"]
+    m: "One network with a strong password."
+
+  tq_network_security_b_difference_between_intrusion_detection:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's the difference between an intrusion detection and an intrusion prevention system?"
+    a: "Detection listens to a copy of the traffic and raises an alarm; it can't break anything. Prevention sits in the way and blocks. If it's wrong, it blocks real customers, so you begin with detection, tune the rules and only then block the clear cases. Both know patterns of known attacks and look for unusual things. As most traffic is encrypted today, much has moved to the machines themselves."
+    k: ["!Detection reports, prevention blocks", "False alarms hurt more when blocking", "Encryption limits both"]
+    h: ["What happens with a false alarm in each case?"]
+    fu: ["Who looks at the alarms at night?"]
+    m: "Both are other names for antivirus programs."
+
+  tq_network_security_b_login_page_gets_tries:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "A login page gets 10,000 tries an hour with real email addresses and passwords. What's this, and what do you do?"
+    a: "Credential stuffing: pairs stolen elsewhere are being tried, since people use passwords twice. Limit by address and by account, though the attack comes from many. A puzzle after several failures, a second factor, and checking new passwords against known leaks. Look for successful logins in this time and secure those accounts. Same answer for \"unknown user\" and \"wrong password\". Watch the rate, not only single failures."
+    k: ["!Stolen pairs from other sites", "Limits, second factor, check against leaks", "Finds accounts already taken"]
+    h: ["Why do 1 in 1,000 of these tries work?"]
+    fu: ["Why isn't locking the account after three tries a good idea?"]
+    m: "Someone has forgotten their password."
+
+  tq_network_security_b_difference_between_authentication_authoris:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's the difference between authentication and authorisation in a network, with an example?"
+    a: "Authentication: who are you? The badge at the door, or the login to the Wi-Fi with your own name. Authorisation: what may you do? With this badge, the second floor but not the server room. In a network: after logging in, the switch puts you into the network for guests or staff. Accounting is the third: writing down who did what. All three together are often called AAA."
+    k: ["!Who you are", "What you may do", "Example that separates them"]
+    h: ["What does the door check first?"]
+    fu: ["What goes wrong if a program does only the first?"]
+    m: "Both mean logging in."
+
+  tq_switching_and_vlan_switch_just_been_turned:
+    c: [switching_and_vlans]
+    d: easy
+    t: conceptual
+    f: "how a switch learns"
+    q: "What does a switch do when it's just been turned on and knows nobody?"
+    a: "Its table is empty, so it sends the first frame out of all ports except the one it came from: flooding. At the same time it notes the sender's hardware address and port. When the other answers, it learns that too, and from then on the frames go only where they should. Entries vanish after about five minutes of silence, so a device that's been moved is found again."
+    k: ["!Sends to all ports at first", "Learns from the sender's address", "Forgets after some minutes"]
+    h: ["What can it learn from the very first frame?"]
+    fu: ["What happens when you plug a laptop into another port?"]
+    m: "It asks the router for all addresses."
+
+  tq_switching_and_vlan_difference_between_hub_switch:
+    c: [switching_and_vlans]
+    d: core
+    t: conceptual
+    f: "how a switch learns"
+    q: "What's the difference between a hub and a switch, and why have hubs disappeared?"
+    a: "A hub repeats everything to all; only one may speak at a time, and everybody can listen. A switch sends to the right port only, so many pairs can talk at once at full speed in both directions. So ten devices on a gigabit hub share one gigabit, while on a switch each has its own. Hubs were cheaper, which has long stopped mattering."
+    k: ["!Hub: to all, one at a time", "Switch: only to the target, many at once", "Privacy and speed"]
+    h: ["How many can speak at the same time with a hub?"]
+    fu: ["What does Wi-Fi have in common with a hub?"]
+    m: "A hub is a switch with fewer ports."
+
+  tq_switching_and_vlan_attacker_sends_frames_hundred:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "how a switch learns"
+    q: "An attacker sends frames with a hundred thousand invented sender addresses to a switch. What's the aim, and how do you stop it?"
+    a: "The table fills up, and then the switch has no room for real ones and floods everything to all ports, so the attacker can listen. Set a limit for each port: at most two or three addresses, and switch the port off or drop the rest if there are more. That's port security. It also stops people from bringing their own little switch. TLS keeps the content safe in any case."
+    k: ["!Overflowing table makes it flood", "Attacker can listen", "Limit of addresses for each port"]
+    h: ["What does a switch do with an unknown target?"]
+    fu: ["What does an honest user with a docking station need?"]
+    m: "The switch explodes from the load."
+
+  tq_switching_and_vlan_vlan_tag_good:
+    c: [switching_and_vlans]
+    d: core
+    t: conceptual
+    f: "VLANs and trunks"
+    q: "What's a VLAN, and what's the tag good for?"
+    a: "Several separate networks on the same switches: ports 1 to 10 for the office, 11 to 20 for cameras. Devices in different ones can't see each other, though they're in the same box. Between two switches one cable carries all of them, so each frame gets a tag with the number, 1 to 4,094. That's a trunk. At the device's port the tag is taken off, so a PC knows nothing about it."
+    k: ["!Separate networks on the same hardware", "Tag tells them apart on the trunk", "PC ports have no tag"]
+    h: ["How does the second switch know where a frame belongs?"]
+    fu: ["How do two VLANs talk to each other?"]
+    m: "A virtual Wi-Fi."
+
+  tq_switching_and_vlan_new_vlan_works_switch:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "VLANs and trunks"
+    q: "A new VLAN works on switch A but not on switch B. What do you check?"
+    a: "Does it exist on B at all? Is it allowed on the trunk between A and B, on both ends? Many only carry listed ones. Is the device's port really in it? And does the router have an address in it, so that devices get out? I go along the way of a frame and look at the table of addresses on each switch: where was the device last seen? The gap is right behind."
+    k: ["!Exists on both, allowed on the trunk", "Port in the right VLAN", "Follows the frame by the address tables"]
+    h: ["Where was the device's address last seen?"]
+    fu: ["What happens if the untagged VLAN differs on both ends?"]
+    m: "Restart both switches."
+
+  tq_switching_and_vlan_cameras_door_locks_put:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "VLANs and trunks"
+    q: "Why are cameras and door locks put into a VLAN of their own?"
+    a: "They rarely get updates and are often easily hacked. In their own network they can only talk to the recorder, not to the accounts computer and not to the internet. If one is taken over, the damage stays there. It also keeps the video traffic apart. The VLAN alone isn't enough: the firewall between must have rules, or the router simply connects them again."
+    k: ["!Weak devices are separated", "Only the necessary connections", "Needs rules between the networks"]
+    h: ["Whom does a camera have to talk to?"]
+    fu: ["How do they still get updates?"]
+    m: "Because they need faster cables."
+
+  tq_switching_and_vlan_network_loop_brings_everything:
+    c: [switching_and_vlans]
+    d: core
+    t: debugging
+    f: "spanning tree"
+    q: "A network loop brings everything to a halt. How does spanning tree prevent this, and why does a port take 30 seconds to work?"
+    a: "Ethernet frames have no counter that runs out, so in a circle they go round for ever and multiply. The switches choose a root and switch off links until there's a tree without circles; if one fails, another is opened. Before a port passes data, it listens and learns, 15 seconds each. For ports with PCs, that's switched off by PortFast. Rapid spanning tree needs only a second or so."
+    k: ["!Frames would circle for ever", "Blocks surplus links", "Waiting: listen and learn, PortFast for PCs"]
+    h: ["Why doesn't the same happen with IP packets?"]
+    fu: ["What happens if you plug a switch into a PortFast port?"]
+    m: "It throws away frames that are too old."
+
+  tq_switching_and_vlan_switches_connected_cables_more:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "spanning tree"
+    q: "Two switches are connected by two cables for more speed, but only one is used. Why, and what do you do?"
+    a: "Spanning tree sees a loop and blocks one. Bundle them: with link aggregation, LACP, both count as one link. Then there's no loop, both carry traffic, and if one fails, the other goes on. Each connection still uses only one cable, chosen by a hash, so a single copy doesn't get faster, but many together do. It has to be set on both sides, or there really is a loop."
+    k: ["!Spanning tree blocks the second", "Bundle with LACP", "One connection uses only one cable"]
+    h: ["What does the second cable look like to spanning tree?"]
+    fu: ["Can the two cables go to two different switches?"]
+    m: "Use a cable with double the length."
+
+  tq_switching_and_vlan_arp_step_step:
+    c: [switching_and_vlans]
+    d: core
+    t: conceptual
+    f: "ARP"
+    q: "What's ARP, step by step?"
+    a: "A computer wants to send to 192.168.1.20 in its own network and needs the hardware address. It calls to all: \"Who has 192.168.1.20? Tell 192.168.1.5.\" The owner answers directly. The computer keeps it for some minutes and sends. If the target is in another network, it asks for the router's address instead. IPv6 does the same with Neighbour Discovery and without calling everybody."
+    k: ["!Question to all, answer to one", "Kept for a while", "For other networks: the router's address"]
+    h: ["Whose address does it ask for if the target is in the internet?"]
+    fu: ["What happens if nobody answers?"]
+    m: "It asks the DNS server."
+
+  tq_switching_and_vlan_after_replacing_server_new:
+    c: [switching_and_vlans]
+    d: core
+    t: debugging
+    f: "ARP"
+    q: "After replacing a server with a new one that has the same IP address, nobody can reach it for some minutes. Why?"
+    a: "The neighbours and the router still have the old hardware address in their ARP tables and send into nothing. After a few minutes the entry runs out. A good system announces itself when it starts, with a gratuitous ARP that says \"I have this address now\". You can send one by hand with arping or empty the router's table. Clusters that move an address do exactly that."
+    k: ["!Old entry in the ARP tables", "Runs out or is replaced by an announcement", "Clusters use this"]
+    h: ["What does the router still believe?"]
+    fu: ["How does a cluster move an address in a second?"]
+    m: "The new server has the wrong password."
+
+  tq_switching_and_vlan_root_bridge_spanning_tree:
+    c: [switching_and_vlans]
+    d: core
+    t: conceptual
+    f: "spanning tree"
+    q: "What's the \"root bridge\" in spanning tree, and why should you choose it yourself?"
+    a: "The switch from which the tree is measured: each other one keeps its shortest way to it and blocks the rest. If nobody sets it, the one with the lowest number wins, often the oldest device in some cupboard, and then all traffic goes through that. So give the strong switch in the middle the best priority, and a second one the next. Protect other ports so that no strange switch can take over the role."
+    k: ["!Centre of the tree", "Otherwise the oldest may win by chance", "Set priorities and protect them"]
+    h: ["Which switch should be in the middle?"]
+    fu: ["What happens in the network if the root fails?"]
+    m: "The bridge to the internet."
+
+  tq_switching_and_vlan_guests_company_get_own:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "VLANs and trunks"
+    q: "How do guests on a company's Wi-Fi get into their own network though they use the same access point as the staff?"
+    a: "The access point offers two names, and each is tied to a VLAN. The cable from it to the switch is a trunk that carries both. Guests get addresses from their own range and only the way to the internet; devices among them can't see each other. Staff log in with their own account, and the login server can even say which VLAN someone belongs to. One device, two worlds."
+    k: ["!Two names, two VLANs", "Trunk to the access point", "Guests only to the internet"]
+    h: ["What must the cable to the access point carry?"]
+    fu: ["How do you limit the guests' speed?"]
+    m: "Guests need their own access point."
+
+  tq_http_and_rest_http_request_answer_parts:
+    c: [http_and_rest]
+    d: easy
+    t: conceptual
+    f: "how HTTP works"
+    q: "What's in an HTTP request and in the answer? Describe the parts."
+    a: "Request: a line with method, path and version, such as GET /books/7, then headers such as Host, Accept and Cookie, an empty line, and perhaps a body. Answer: a line with the status code, headers such as Content-Type and Cache-Control, an empty line, the body. In HTTP/1.1 it's readable text; in HTTP/2 it's packed in binary form but means the same. You can look at it in the browser's network tab."
+    k: ["!Method, path, headers, body", "Status, headers, body", "HTTP/2 packs it in binary"]
+    h: ["What does the Host header tell the server?"]
+    fu: ["How does the receiver know where the body ends?"]
+    m: "Only the address and the page."
+
+  tq_http_and_rest_server_know_requests_come:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "how HTTP works"
+    q: "How does a server know that two requests come from the same browser?"
+    a: "HTTP itself forgets everything. The server sends a cookie with a random session number, and the browser returns it with each request to this site. On the server, the number leads to the user. The cookie should be HttpOnly, so scripts can't read it, Secure, only over https, and SameSite, so other pages can't misuse it. The IP address is no use: a whole office shares one."
+    k: ["!Cookie with a session number", "HttpOnly, Secure, SameSite", "IP address doesn't identify"]
+    h: ["What would happen without any cookie?"]
+    fu: ["How does it work with a token in a header?"]
+    m: "By the IP address."
+
+  tq_http_and_rest_status_code_fits_new:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "methods and status codes"
+    q: "Which status code fits: a new order was created, the search found nothing, the server is overloaded, the client sent broken JSON?"
+    a: "Created: 201, with the address in Location. A search without hits: 200 with an empty list, not 404, since the search itself exists. Overloaded: 503, with Retry-After. Broken JSON: 400. If the JSON is readable but a value makes no sense, many use 422. The client's program decides by the number, the person by the text in the body."
+    k: ["!201, 200 with an empty list, 503, 400", "Why not 404 for the search", "422 for readable but wrong content"]
+    h: ["Does the address of the search exist?"]
+    fu: ["What does a client do with 503 and Retry-After?"]
+    m: "404 whenever there's nothing to show."
+
+  tq_http_and_rest_design_addresses_rating_system:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "designing resources"
+    q: "Design the addresses for a rating system: products have ratings, users write them, and one can be marked as helpful."
+    a: "GET /products/7/ratings lists, POST to it creates. A single one is /ratings/99 with GET, PATCH, DELETE, since it has its own number. \"Helpful\" is a thing of its own: PUT /ratings/99/helpful sets it for the current user, DELETE takes it back; PUT, so that clicking twice counts once. Who's writing comes from the login and never from the body. The list has pages and a sort order."
+    k: ["!List under the product, single one by its own number", "Helpful with PUT, safe to repeat", "User from the login"]
+    h: ["What happens on clicking \"helpful\" twice?"]
+    fu: ["How do you stop a user from rating twice?"]
+    m: "POST /createRating and POST /markHelpful."
+
+  tq_http_and_rest_someone_suggests_sending_password:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "authentication and security"
+    q: "Someone suggests sending the password with each request as Basic Auth over HTTPS. What do you think?"
+    a: "On the way it's protected by TLS. But the password lies in the client and goes to the server each time, so there are many places where it can leak: logs, proxies, memory. And it can't be withdrawn for one device alone. Better: log in once, get a token with a short life and limited rights. For an internal script with its own technical account, Basic is acceptable."
+    k: ["!Protected on the way but handled constantly", "Can't be withdrawn for one device", "Token with short life and rights"]
+    h: ["Where could the password end up in a log?"]
+    fu: ["What does the server have to compute for each request?"]
+    m: "Basic Auth encrypts the password."
+
+  tq_http_and_rest_page_pictures_change_rarely:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "caching and performance"
+    q: "A page's pictures change rarely, its news every minute. Which caching headers do you set?"
+    a: "Pictures: a name with a fingerprint, logo.4f3a.png, and \"public, max-age=31536000, immutable\", so they're never asked for again; a new picture gets a new name. News: \"max-age=60\", perhaps with stale-while-revalidate, so an old version shows while the new one is fetched. The HTML itself: no-cache, so it's checked with an ETag each time. Personal pages: private or no-store."
+    k: ["!Fingerprint and a year for files", "Short time for news", "HTML is checked, personal data private"]
+    h: ["How does a browser learn of a new picture with a year of caching?"]
+    fu: ["What does no-cache really mean?"]
+    m: "no-store everywhere, so that it's always up to date."
+
+  tq_http_and_rest_design_api_creates_payments:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "errors, versions and reliability"
+    q: "You design an API that creates payments. How can the client safely repeat after a timeout?"
+    a: "The client makes a random key for each intended payment and sends it as Idempotency-Key. The server stores key and result: if the same key comes again, it returns the first answer and doesn't pay twice. Same key with other data is an error. If the first is still running, answer 409 or wait. Keep the keys for a day or so. Saving the key and the payment must happen in one transaction."
+    k: ["!Key for each intended payment", "Same key gives the same answer", "Key and payment saved together"]
+    h: ["What does the client not know after a timeout?"]
+    fu: ["What if the key comes again with another amount?"]
+    m: "The client must simply not repeat."
+
+  tq_http_and_rest_etag_browser:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "caching and performance"
+    q: "What's an ETag, and how does the browser use it?"
+    a: "A mark for a version of the content, such as a hash. The browser stores it and asks next time with \"If-None-Match: that mark\". If nothing's changed, the server says 304 without a body, which saves the data but not the round trip. With If-Match it also guards changes: save only if nobody's changed it since. The server should be able to work it out cheaply, or little is gained."
+    k: ["!Mark for a version", "304 without content if unchanged", "If-Match protects against overwriting"]
+    h: ["What does a 304 save, and what not?"]
+    fu: ["What if two servers work out different marks for the same file?"]
+    m: "The date on which the page was made."
+
+  tq_http_and_rest_download_breaks_off_without:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "how HTTP works"
+    q: "A download of 2 GB breaks off at 1.5 GB. How can it go on without starting again?"
+    a: "With a range request: the client asks \"Range: bytes=1500000000-\", and the server answers 206 with the rest. The server must support it, shown by \"Accept-Ranges: bytes\". With If-Range and the ETag you make sure that it's still the same file, or you'd glue two different ones together. At the end, check the hash. Video players jump forward the same way."
+    k: ["!Range request, answer 206", "ETag against mixing versions", "Check with a hash at the end"]
+    h: ["What must the server know about the file?"]
+    fu: ["How would you load it with four connections at once?"]
+    m: "Not possible, HTTP always sends the whole."
+
+  tq_http_and_rest_all_right_post_search:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "methods and status codes"
+    q: "Is it all right to use POST for a search with many conditions?"
+    a: "Sometimes. GET is the natural one: it can be cached, saved as a link and repeated. But addresses have limits, often 8 KB, and end up in logs, which is bad for a search about illnesses. Then POST /searches with the conditions in the body is honest, perhaps giving back an address for the result. Write down that it changes nothing, so clients may repeat it. There's a new method QUERY for exactly this."
+    k: ["!GET is right for normal searches", "Length and privacy speak for POST", "Loses caching and links"]
+    h: ["Can you send a link to your search result?"]
+    fu: ["What's in the server's log for a GET?"]
+    m: "Never, POST may only create things."
+
+  tq_http_and_rest_list_invoices_needs_total:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "designing resources"
+    q: "A list of invoices needs a total, the number of pages and the rows. How does your JSON look?"
+    a: "An object and not a bare list: \"items\" with the rows, \"next\" with a mark for the next page, and \"total\" if it's cheap to count. A bare list couldn't be extended later without breaking clients. The sum over all invoices, not only this page, gets a clear name, \"sum_all\". Amounts as text or whole cents with a currency, dates in ISO form. All lists in the API look the same."
+    k: ["!Object with items and next", "Can be extended later", "Clear names, same in all lists"]
+    h: ["What happens if you have to add something to a bare list?"]
+    fu: ["What does counting cost with millions of rows?"]
+    m: "An array, as it's the simplest."
+
+  tq_http_and_rest_api_apps_other_companies:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "authentication and security"
+    q: "Your API is to be used by apps of other companies on behalf of your users. Which way of logging in do you offer?"
+    a: "OAuth 2: the user logs in with us and agrees \"this app may read my invoices\". The app gets a token with just these rights, never the password, and the user can withdraw it later. For apps without a secret, the way with PKCE. Tokens live for an hour, a refresh token gets new ones. The rights are small and named clearly, invoices:read. A key for each company alone wouldn't tell whose data it may see."
+    k: ["!User agrees with us, app gets limited rights", "No password for the app, can be withdrawn", "Short life, PKCE"]
+    h: ["What does the other app never see?"]
+    fu: ["How does a user see which apps have access?"]
+    m: "Users give the app their password."
+
+  tq_http_and_rest_test_api_before_others:
+    c: [http_and_rest]
+    d: core
+    t: practical
+    f: "errors, versions and reliability"
+    q: "How do you test an API before others use it?"
+    a: "For each address: the good case, missing and wrong fields, without login, with the login of somebody else, and twice the same. I check the status, the shape against the description, and what's really in the database afterwards. Then as a user: I write a small client with only the documentation; where I have to guess, it's bad. A load test for the busiest one. All of it runs in the build."
+    k: ["!Good and bad cases, foreign user, repeats", "Checks shape and effect", "Uses only the documentation once"]
+    h: ["What does the API say to somebody else's login?"]
+    fu: ["How do you notice that you've broken an old client?"]
+    m: "Click through it once in Postman."
+
+  tq_http_and_rest_difference_between_proxy_reverse:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "how HTTP works"
+    q: "What's the difference between a proxy and a reverse proxy?"
+    a: "A proxy stands on the side of the users: the company's computers go out through it, and it can filter and store. The servers see only the proxy. A reverse proxy stands in front of servers: users think it's the website, and it passes on to several machines, ends TLS, caches, and protects. nginx or a content network is one. The question is whom it represents: the client or the server."
+    k: ["!Proxy represents the clients", "Reverse proxy represents the servers", "Tasks: TLS, spreading, caching"]
+    h: ["Whom does the website see in each case?"]
+    fu: ["Which of them do you set in your browser?"]
+    m: "One sends, the other receives."
+
+  tq_http_and_rest_content_delivery_network_make:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "caching and performance"
+    q: "How does a content delivery network make your site faster, and what do you have to be careful about?"
+    a: "It keeps copies of files in hundreds of places, so a user in Chennai gets them from Chennai and not from Frankfurt. The handshake is short too. Be careful with personal pages: if they're stored by mistake, one user sees another's data. So clear cache headers, and cookies aren't part of cached answers. After a change you need new names or a purge. If the network fails, your site is gone too."
+    k: ["!Copies near the user", "Never cache personal answers", "New names or purge after changes"]
+    h: ["Which of your answers are the same for everybody?"]
+    fu: ["How do you see if an answer came from the cache?"]
+    m: "It makes your server's processor faster."
+
+  tq_http_and_rest_api_returns_empty_body:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "errors, versions and reliability"
+    q: "An API returns 200 with an empty body whenever its database is down. What are the consequences, and what should it do?"
+    a: "The clients believe that there are no orders, show an empty list, or even delete their local copy. No alarm goes off, since all's \"200\". It should say 503, with a short text and a number to find it in the log. The client can then show the last known state and try again. \"I don't know\" and \"there's nothing\" must never look the same."
+    k: ["!Failure looks like \"no data\"", "503 with a reference", "Monitoring sees nothing otherwise"]
+    h: ["What does the app show the user?"]
+    fu: ["How would a client find out that it was wrong?"]
+    m: "200 is right, since the server did answer."
+
+  tq_http_and_rest_chunked_transfer_streaming_answer:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "how HTTP works"
+    q: "What do \"chunked\" transfer and streaming an answer mean?"
+    a: "The server doesn't know the length yet and sends pieces, each with its size, until one with size zero ends it. So the first rows of a long report, or the words of an AI, appear at once. HTTP/2 has frames for this. The difficulty: the status 200 has long been sent when an error occurs in the middle; so the format must be able to say \"ended with an error\". Proxies that collect everything first spoil it."
+    k: ["!Pieces without a known total length", "First part appears early", "Errors in the middle need their own sign"]
+    h: ["What does the user see earlier?"]
+    fu: ["How do you notice that the stream was cut off?"]
+    m: "The file is cut into parts for several servers."
+
+  tq_http_and_rest_put_version_api_path:
+    c: [http_and_rest]
+    d: core
+    t: tradeoff
+    f: "designing resources"
+    q: "Would you put the version of an API into the path, /v2/orders, or into a header?"
+    a: "In the path: visible in logs, easy to try in a browser and to route. Purists say the address should name the thing and not the version, so a header, but it's easily forgotten and hard to see. More important than where is how rarely: adding fields needs no new version. If one is needed, both run in parallel, with an end date and a count of who still uses the old one."
+    k: ["!Path is visible and simple", "Header is cleaner but hidden", "New versions as rarely as possible"]
+    h: ["How do you see in the log which version is used?"]
+    fu: ["Which changes don't need a new version?"]
+    m: "A new version with each release."
+
+  tq_http_and_rest_login_works_but_every:
+    c: [http_and_rest]
+    d: core
+    t: debugging
+    f: "authentication and security"
+    q: "A login works, but every following request says 401, only in one browser and only on your test domain. What do you check?"
+    a: "Whether the cookie is stored and sent. In the network tab I look at Set-Cookie and the warning beside it: \"Secure\" without https, SameSite=None missing when page and API are on different domains, a wrong Domain, or the browser blocks third-party cookies. The fetch call also needs credentials: \"include\", and the server must name the origin exactly and not \"*\". Then the clock, if tokens expire."
+    k: ["!Cookie isn't stored or isn't sent", "Secure, SameSite, Domain", "credentials and exact origin"]
+    h: ["Is the cookie in the next request?"]
+    fu: ["Why does it work in another browser?"]
+    m: "The user has typed the wrong password."
+
+  tq_http_and_rest_like_button_post_put:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "methods and status codes"
+    q: "What would you use for a \"like\" button: POST, PUT or DELETE, and why?"
+    a: "PUT /posts/7/like sets it, DELETE takes it away. Both can be repeated without harm, so a double click or a repeat on a bad network counts once. POST /posts/7/likes would create a second one unless the server checks. \"Toggle\" is the worst: after a lost answer, nobody knows the state. The answer can bring the new number of likes. The user comes from the login."
+    k: ["!PUT and DELETE are safe to repeat", "Toggle is dangerous", "User from the login"]
+    h: ["What happens on a double click with POST?"]
+    fu: ["What does the page show before the answer comes?"]
+    m: "GET /like?post=7."

@@ -1,0 +1,717 @@
+# =============================================================================
+#  DEEP BANK: System design, reliability (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: system_design_verbal
+provenance: generated
+items:
+  tq_database_replicati_setup_leader_followers_who:
+    c: [database_replication]
+    d: easy
+    t: conceptual
+    f: "leader and followers"
+    q: "In a setup with a leader and followers, who takes the writes, and what are the followers good for?"
+    a: "Only the leader takes writes; it sends the changes to the followers in order. They serve reads, stand ready to take over, and can be used for backups or heavy reports without disturbing users. They don't make writes faster, since each follower has to apply all of them as well."
+    k: ["!The leader takes all writes", "Followers serve reads and stand by", "They don't add write capacity"]
+    h: ["What does a follower do with a write that reaches it directly?"]
+    fu: ["How would you give a new follower its first copy of the data?"]
+    m: "Each follower takes a part of the writes."
+
+  tq_database_replicati_sent_leader_follower_sql:
+    c: [database_replication]
+    d: core
+    t: conceptual
+    f: "leader and followers"
+    q: "What is sent from the leader to a follower: the SQL statements, the changed rows or the log? Compare them."
+    a: "Statements are small, but NOW or RANDOM give another result on the follower. The physical log is exact, but tied to the storage format, so both sides need the same version. Changed rows, the logical log, are exact, work across versions and can feed other systems. That's why row-based is the usual default."
+    k: ["!Statements can give other results", "The physical log ties versions together", "Row changes are exact and flexible"]
+    h: ["What does a statement with NOW do on the follower?"]
+    fu: ["Which form helps you feed a search index?"]
+    m: "Copies of the files are sent every minute."
+
+  tq_database_replicati_several_leaders_pay:
+    c: [database_replication]
+    d: hard
+    t: tradeoff
+    f: "leader and followers"
+    q: "When would you use several leaders, and what do you have to pay for it?"
+    a: "When people write in several regions and shouldn't wait for a far one, or when devices write offline. The price is conflicts: the same row can be changed in two places, and unique values and counters get difficult. If each customer has a home region, most conflicts never happen. Otherwise one leader is much simpler."
+    k: ["!Useful for several regions or offline devices", "Conflicts are the price", "A home region for each customer avoids most"]
+    h: ["What happens if both leaders change the same row?"]
+    fu: ["Which data would you never write in two places?"]
+    m: "Two leaders double the speed of writes for free."
+
+  tq_database_replicati_leader_wait_synchronous_replication:
+    c: [database_replication]
+    d: easy
+    t: conceptual
+    f: "synchronous versus asynchronous"
+    q: "What does the leader wait for with synchronous replication, and what's the risk without it?"
+    a: "It waits until a follower has confirmed the change, and only then says \"done\" to the client. Without that, the leader answers at once; if it dies before the change has left, a confirmed write is gone. The price of waiting is time for every write, and a slow follower slows down everything."
+    k: ["!Waits for a follower before confirming", "Without it, confirmed writes can be lost", "Every write gets slower"]
+    h: ["What does the client believe after \"done\"?"]
+    fu: ["How many followers would you wait for, out of four?"]
+    m: "It waits until all users have read the change."
+
+  tq_database_replicati_followers_make_both_synchronous:
+    c: [database_replication]
+    d: core
+    t: tradeoff
+    f: "synchronous versus asynchronous"
+    q: "You have two followers. Would you make both synchronous?"
+    a: "No, one is enough. With both, a fault in either one stops all writes. With one, there are always two copies of each confirmed write, and if the synchronous one gets slow, the other takes its place. Often you say \"any one of the two must confirm\". For money I might put that one in another zone."
+    k: ["!One synchronous copy is enough", "With both, either can stop the writes", "Any one of the two may confirm"]
+    h: ["What happens to writes if a synchronous follower is down?"]
+    fu: ["How much slower is a write if the follower is 80 milliseconds away?"]
+    m: "Yes, since more copies mean more safety."
+
+  tq_database_replicati_night_report_runs_follower:
+    c: [database_replication]
+    d: core
+    t: debugging
+    f: "replication lag"
+    q: "At night a report runs on the follower, and in the morning it's two hours behind. Why, and what do you do?"
+    a: "The long query holds things up: the follower either has to delay changes that the query still needs, or shares its disk with it. Applying changes is often done by one thread as well. Give reports their own follower, split the query, or allow the database to stop queries that block the changes. An alarm on lag shows it at night already."
+    k: ["!A long query delays applying changes", "Gives reports their own follower", "Sets an alarm on lag"]
+    h: ["What has to wait while the report reads?"]
+    fu: ["How would you measure the lag correctly when nothing is being written?"]
+    m: "The network is slower at night."
+
+  tq_database_replicati_customer_pays_next_page:
+    c: [database_replication]
+    d: core
+    t: scenario
+    f: "replication lag"
+    q: "A customer pays, and the next page says \"not paid\". The read comes from a follower. Give three ways to fix it."
+    a: "Read from the leader for the page after paying. Or remember the position of the write and wait until the follower has reached it, with a limit. Or show the result from the answer to the payment itself, without reading at all. The third is quickest. I'd use the second for all pages that follow a change."
+    k: ["!Reads from the leader after the write", "Waits for the write's position", "Shows the result that's already known"]
+    h: ["What does the server know at the moment of payment?"]
+    fu: ["How long would you wait for the follower?"]
+    m: "Add a delay of one second before every page."
+
+  tq_database_replicati_lag_grows_steadily_every:
+    c: [database_replication]
+    d: core
+    t: debugging
+    f: "replication lag"
+    q: "Lag grows steadily every afternoon, though the network is fine. What do you check?"
+    a: "Whether the follower can keep up with the writes at all. It may have weaker hardware or slower disks, or apply changes with one thread while the leader writes with many. A missing primary key makes each changed row a full scan with row-based copies. I'd look at the rate of writes, the thread that applies them and the longest transaction."
+    k: ["!Compares the write rate with what the follower can apply", "Looks at single-threaded applying", "Checks for large transactions or missing keys"]
+    h: ["Is it the receiving or the applying that's late?"]
+    fu: ["What does one update of a million rows do to the lag?"]
+    m: "Restart the follower every afternoon."
+
+  tq_database_replicati_leader_dies_happen_until:
+    c: [database_replication]
+    d: core
+    t: scenario
+    f: "failover"
+    q: "The leader dies. What has to happen until writes work again?"
+    a: "Someone must be sure that it's dead, not only slow. Then the follower with the most data is chosen, promoted, and the others and the applications are pointed to it. The old leader must be kept from taking writes when it comes back. With automatic tools it takes 10 to 60 seconds, most of it waiting to be sure."
+    k: ["!Makes sure that the leader is really gone", "Promotes the most up-to-date follower", "Redirects clients and shuts out the old one"]
+    h: ["Which follower should take over?"]
+    fu: ["What's the danger of deciding too quickly?"]
+    m: "All followers become leaders until it's back."
+
+  tq_database_replicati_after_failover_leaders_minute:
+    c: [database_replication]
+    d: hard
+    t: debugging
+    f: "failover"
+    q: "After a failover there are two leaders for a minute. What's that called, what harm does it do and how do you prevent it?"
+    a: "Split brain. Both take writes, and afterwards the data doesn't fit together; some of it has to be thrown away or merged by hand. You prevent it by letting only a majority choose a leader, by giving each leader a rising number so that storage refuses the older one, or by switching the old machine off."
+    k: ["!Names split brain", "Writes diverge and are lost or merged by hand", "Majority vote, fencing numbers or switching off"]
+    h: ["Why does the old leader still think it's in charge?"]
+    fu: ["How does the storage notice an outdated leader?"]
+    m: "It's harmless, since the newer one wins."
+
+  tq_database_replicati_asynchronous_follower_promoted_last:
+    c: [database_replication]
+    d: hard
+    t: scenario
+    f: "failover"
+    q: "An asynchronous follower was promoted, and the last 3 seconds of writes are missing. The old leader is back with them. What now?"
+    a: "Don't simply let it join; its history differs. Save the missing writes, throw its copy back to the common point and make it a follower. Then decide about the saved ones: payments must be checked by hand or replayed, page views may go. And watch for ids: new rows may have been given the same numbers as the lost ones."
+    k: ["!Keeps the missing writes before rebuilding", "Rebuilds the old leader as a follower", "Checks for ids that were given twice"]
+    h: ["What if other systems already know about the lost orders?"]
+    fu: ["Which setting would have prevented the loss?"]
+    m: "Copy the 3 seconds into the new leader."
+
+  tq_database_replicati_rpo_rto_they_affect:
+    c: [database_replication]
+    d: core
+    t: conceptual
+    f: "failover"
+    q: "What are RPO and RTO, and how do they affect how you copy a database?"
+    a: "RPO is how much data you may lose, measured in time; RTO is how long you may be down. An RPO of zero needs a synchronous copy. An RPO of an hour can be met with log files saved every hour. An RTO of a minute needs a follower that's ready; for a day, a backup is enough. So I'd ask for both numbers first."
+    k: ["!RPO is acceptable data loss", "RTO is acceptable downtime", "Links each to a way of copying"]
+    h: ["What does a loss of zero demand?"]
+    fu: ["What would you suggest for a college website?"]
+    m: "They're two names for the recovery time."
+
+  tq_database_replicati_someone_says_replicas_don:
+    c: [database_replication]
+    d: easy
+    t: scenario
+    f: "leader and followers"
+    q: "Someone says: \"We have replicas, so we don't need backups.\" What's your answer?"
+    a: "A replica copies mistakes too. If someone deletes a table, it's gone on all copies within a second. A backup lets you go back to yesterday, or to a point just before the mistake. Replicas protect against broken machines, backups against broken data. And a backup only counts once you've restored it."
+    k: ["!Replicas copy errors at once", "Backups let you go back in time", "Test restoring them"]
+    h: ["What happens on the replica after DROP TABLE?"]
+    fu: ["How often would you test a restore?"]
+    m: "True, two copies are safer than a backup."
+
+  tq_database_replicati_need_reads_india_europe:
+    c: [database_replication]
+    d: core
+    t: design
+    f: "leader and followers"
+    q: "You need reads in India, Europe and the US to be fast, and writes are rare. How do you set up the copies?"
+    a: "One leader in the region with the most writes, followers in all three, and reads go to the nearest one. A write from far away takes 200 to 300 milliseconds, which is fine if it's rare. After writing, a user reads from the leader for a few seconds. If one region's law demands it, its data stays there, and then I'd split by region."
+    k: ["!One leader and followers in every region", "Reads go to the nearest", "Handles reading one's own write"]
+    h: ["How long does a write from the farthest region take?"]
+    fu: ["What if the leader's region fails?"]
+    m: "A leader in each region, to be fast."
+
+  tq_database_replicati_reads_never_send_follower:
+    c: [database_replication]
+    d: core
+    t: optimisation
+    f: "replication lag"
+    q: "Which reads would you never send to a follower?"
+    a: "Those that a decision depends on: checking the balance before a payment, the stock before a sale, permissions after they've been taken away, and reads inside a transaction that then writes. All of them could act on old data. Lists, search and reports are fine. I'd make it explicit in the code, not leave it to chance."
+    k: ["!Balance, stock and permission checks", "Reads that lead to a write", "Makes the choice explicit in the code"]
+    h: ["What could go wrong if the permission check is two seconds old?"]
+    fu: ["How do you stop a colleague from using the wrong connection?"]
+    m: "None; the lag is only milliseconds."
+
+  tq_distributed_system_makes_program_several_machines:
+    c: [distributed_systems_fundamentals]
+    d: easy
+    t: conceptual
+    f: "partial failure"
+    q: "What makes a program on several machines harder than one on a single machine?"
+    a: "Parts can fail while others go on, and you can't tell a slow machine from a dead one. Messages get lost, arrive twice or in another order. There's no common clock, and data is in several places. On one machine, either everything works or nothing does. So each call to another machine needs a plan for \"no answer\"."
+    k: ["!Parts fail on their own", "No answer can mean slow, lost or dead", "No shared clock or memory"]
+    h: ["What do you know if you get no answer?"]
+    fu: ["Which of these problems does a faster network solve?"]
+    m: "Only that the network makes it slower."
+
+  tq_distributed_system_call_payment_service_get:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: debugging
+    f: "partial failure"
+    q: "You call a payment service and get a timeout. Was the money taken?"
+    a: "You don't know. The request may never have arrived, may have failed, or may have worked and only the answer was lost. So don't just repeat it and don't report an error either. Ask for the state by the payment's id, or repeat it with the same key, so that the service recognises it."
+    k: ["!A timeout leaves three possibilities", "Doesn't blindly repeat it", "Asks for the state or uses the same key again"]
+    h: ["At which points can the message be lost?"]
+    fu: ["What do you show the customer meanwhile?"]
+    m: "No, a timeout means that it failed."
+
+  tq_distributed_system_simply_timestamps_order_events:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: conceptual
+    f: "time and ordering"
+    q: "Why can't you simply use timestamps to order events from different machines?"
+    a: "Their clocks differ, by milliseconds or sometimes seconds, and they can jump back when they're corrected. So an event that came later can carry an earlier time. For order you use counters that travel with the messages, such as Lamport clocks, or one place that hands out numbers. Timestamps are fine for people to read."
+    k: ["!Clocks differ and can jump", "A later event can look earlier", "Uses logical clocks or a sequence from one place"]
+    h: ["What happens when a clock is set back by two seconds?"]
+    fu: ["How close can clocks get with good equipment?"]
+    m: "With NTP all clocks are exactly the same."
+
+  tq_distributed_system_lamport_clock_doesn:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: conceptual
+    f: "time and ordering"
+    q: "What does a Lamport clock tell you, and what doesn't it?"
+    a: "Each machine counts up with every event and, on receiving a message, jumps above the number in it. If A led to B, A's number is smaller. The reverse isn't true: a smaller number doesn't mean that it came first or was the cause. To detect that two events were independent, you need vector clocks, with one counter for each machine."
+    k: ["!Cause always has the smaller number", "A smaller number doesn't prove a cause", "Vector clocks detect independent events"]
+    h: ["What does a machine do with the number in a message?"]
+    fu: ["What do vector clocks cost with a thousand machines?"]
+    m: "It shows the exact time of each event."
+
+  tq_distributed_system_clusters_three_five_nodes:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: conceptual
+    f: "consensus and leader election"
+    q: "Why do clusters use three or five nodes and not two or four for reaching agreement?"
+    a: "A decision needs a majority. With three, two are enough, so one may fail. With four, you need three, so still only one may fail, and you've paid for one more. Two is worse than one: if either fails, there's no majority. Five allow two failures. More than seven makes every decision slow."
+    k: ["!Decisions need a majority", "Four tolerate no more than three", "Five allow two failures"]
+    h: ["What's the majority of four?"]
+    fu: ["Where would you put five nodes across three zones?"]
+    m: "Odd numbers prevent a draw, and that's all."
+
+  tq_distributed_system_few_sentences_raft_chooses:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: conceptual
+    f: "consensus and leader election"
+    q: "Explain in a few sentences how Raft chooses a leader."
+    a: "Every node waits a random time for a sign of life from the leader. If none comes, it starts a new term, votes for itself and asks the others. Each votes once a term, and only for a node whose log is at least as up to date as its own. With a majority it's the leader and sends signs of life. The random waits keep draws rare."
+    k: ["!A random timeout starts an election", "One vote for each term, majority wins", "Only an up-to-date node can win"]
+    h: ["What if two nodes start at the same moment?"]
+    fu: ["Why does the voter compare the logs?"]
+    m: "The node with the lowest address always leads."
+
+  tq_distributed_system_five_servers_run_same:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: scenario
+    f: "consensus and leader election"
+    q: "Five servers run the same nightly billing job. How do you make sure that it runs only once?"
+    a: "Let one hold a lease: a row in a database or a key in etcd with an end time, which it renews while working. Others try when it has run out. As a paused server may think it still holds the lease, the job itself must be safe to repeat, for example with a unique key for customer and month."
+    k: ["!Uses a lease or lock with an end time", "Renews it while working", "Makes the job safe to repeat anyway"]
+    h: ["What if the holder of the lease freezes for a minute?"]
+    fu: ["How would you find out that the job didn't run at all?"]
+    m: "Run it on the server with the lowest number."
+
+  tq_distributed_system_process_holds_distributed_lock:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: debugging
+    f: "consensus and leader election"
+    q: "A process holds a distributed lock, pauses for 40 seconds for garbage collection, and then writes. The lock ran out after 30. What's the damage, and what helps?"
+    a: "Another process got the lock and has written too, so the first one overwrites it with old data. A longer time only makes it rarer. A fencing token helps: each time the lock is granted, a number goes up, and it's sent with every write. The storage refuses a number lower than the highest it has seen."
+    k: ["!The old holder writes after its lock has ended", "A longer lock time isn't a cure", "Fencing tokens let storage refuse it"]
+    h: ["How does the first process notice that it was paused?"]
+    fu: ["What if the storage can't check a number?"]
+    m: "Lock for 60 seconds."
+
+  tq_distributed_system_idempotent_mean_distributed_systems:
+    c: [distributed_systems_fundamentals]
+    d: easy
+    t: conceptual
+    f: "idempotency and retries"
+    q: "What does idempotent mean, and why do distributed systems need it?"
+    a: "Doing it twice has the same effect as doing it once. Setting a price to 100 is idempotent, adding 10 isn't. As answers get lost, senders have to repeat requests, and the receiver can't tell if it's a new one. With an id for each operation, it can recognise repeats and return the old result."
+    k: ["!Twice has the same effect as once", "Repeats are unavoidable", "An id for each operation makes it possible"]
+    h: ["Is \"delete order 5\" idempotent?"]
+    fu: ["How long would you keep the ids you've seen?"]
+    m: "It means that the operation can't fail."
+
+  tq_distributed_system_build_endpoint_charges_card:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: design
+    f: "idempotency and retries"
+    q: "How do you build an endpoint that charges a card so that a repeated request doesn't charge twice?"
+    a: "The client makes up a key for the purchase and sends it each time. The server stores the key with a unique constraint in the same transaction as the charge record, and returns the stored result for a repeat. If the first is still running, it answers \"in progress\". The same key goes on to the card provider."
+    k: ["!The client sends one key for each purchase", "A unique constraint stores key and result", "Handles a repeat while the first is running"]
+    h: ["What if both requests come at the same millisecond?"]
+    fu: ["What do you do if the key is the same and the amount differs?"]
+    m: "Ignore requests within ten seconds of each other."
+
+  tq_distributed_system_exactly_once_delivery_possible:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: conceptual
+    f: "idempotency and retries"
+    q: "Is exactly-once delivery possible?"
+    a: "Not as pure delivery: if the confirmation gets lost, the sender must either repeat, so twice, or not, so perhaps never. What you can have is exactly-once effects: deliver at least once and make the handling idempotent, or store the result and the position read in one transaction. Products that promise \"exactly once\" do this inside their own borders."
+    k: ["!A lost confirmation forces a choice", "At least once plus idempotent handling", "The promise holds only within one system"]
+    h: ["What does the sender know if the confirmation is lost?"]
+    fu: ["What happens when such a system sends an email?"]
+    m: "Yes, modern queues guarantee it."
+
+  tq_distributed_system_happens_phase_commit_weak:
+    c: [distributed_systems_fundamentals]
+    d: hard
+    t: conceptual
+    f: "distributed transactions"
+    q: "What happens in two-phase commit, and what's its weak spot?"
+    a: "The coordinator asks everyone, \"Can you commit?\" Each one that says yes must keep its promise and hold its locks. If all say yes, it orders the commit; otherwise it calls it off. The weak spot is the coordinator: if it dies after the yes votes, the others can't decide on their own and stay locked until it's back."
+    k: ["!First ask, then order the commit", "A yes is a binding promise with locks held", "Everyone is blocked if the coordinator dies"]
+    h: ["What may a participant do after it has said yes?"]
+    fu: ["How does running the coordinator as a group help?"]
+    m: "If one fails, the others just carry on."
+
+  tq_distributed_system_book_trip_flight_hotel:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: design
+    f: "distributed transactions"
+    q: "You book a trip with a flight, a hotel and a car from three services. The car fails. How do you design this?"
+    a: "As a saga: three steps, each with an action that undoes it. If the car fails, cancel the hotel and then the flight, or ask the customer if they want the trip without a car. An orchestrator stores the state after each step, so it can go on after a crash. Steps that are hard to undo go last."
+    k: ["!Each step has an undo", "The state is saved after each step", "Hard-to-undo steps come last"]
+    h: ["In which order would you book the three?"]
+    fu: ["What if cancelling the hotel fails?"]
+    m: "One database transaction over all three services."
+
+  tq_distributed_system_machine_know_another_failed:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: scenario
+    f: "partial failure"
+    q: "How does a machine know that another one has failed? What do you trade when you set the time?"
+    a: "It gets no more signs of life for some time. A short time finds failures quickly, but takes a slow machine for a dead one, and moving its work makes things worse. A long one leaves users waiting. Good systems look at the usual gaps and raise their suspicion step by step. Often several observers have to agree."
+    k: ["!Missing signs of life", "A short time gives false alarms, a long one delays", "Lets several observers agree"]
+    h: ["What looks exactly like a failure but isn't?"]
+    fu: ["What would you set for a database, and what for a web server?"]
+    m: "It gets a message when the machine dies."
+
+  tq_distributed_system_rather_keep_things_service:
+    c: [distributed_systems_fundamentals]
+    d: core
+    t: tradeoff
+    f: "distributed transactions"
+    q: "When would you rather keep two things in one service and one database than split them?"
+    a: "When they always have to be right together, such as an order and its lines, or a transfer and both accounts. In one database that's a simple transaction. After a split you need sagas, repeats and repairs. I'd split only where a short delay is acceptable, or where teams get in each other's way."
+    k: ["!Things that must be right together stay together", "A transaction is simpler than a saga", "Splits where a delay is acceptable"]
+    h: ["What has to be true at every moment?"]
+    fu: ["How would you notice that you've split in the wrong place?"]
+    m: "Never; smaller services are always better."
+
+  tq_availability_and_r_single_point_failure_name:
+    c: [availability_and_reliability]
+    d: easy
+    t: conceptual
+    f: "removing single points of failure"
+    q: "What's a single point of failure? Name three in a simple web app that people forget."
+    a: "A part whose failure stops everything. People think of the database, but forget the load balancer, the DNS provider, the certificate that runs out, the one person with the password, and the payment provider. I go along the path of a request and ask at each step: \"What if this is gone?\""
+    k: ["!A part whose failure stops everything", "Names some that are easily forgotten", "Goes along the path of a request"]
+    h: ["What has to work before a request even reaches your server?"]
+    fu: ["Which of them would you accept as they are, and why?"]
+    m: "Only the database, as everything else is copied."
+
+  tq_availability_and_r_everything_runs_twice_data:
+    c: [availability_and_reliability]
+    d: core
+    t: practical
+    f: "removing single points of failure"
+    q: "Everything runs twice, in one data centre. What have you still not covered?"
+    a: "The data centre itself: power, network, cooling, fire. Also what hits both copies at once: a faulty release, a wrong configuration, a full certificate chain, too much load. Copies help against independent failures. Two zones cover the first kind, and stepwise releases the second."
+    k: ["!The place itself can fail", "A bad release hits all copies", "Copies only help against independent failures"]
+    h: ["What do both copies have in common?"]
+    fu: ["What does a second region cost beyond the machines?"]
+    m: "Nothing, since each part is doubled."
+
+  tq_availability_and_r_active_active_better_active:
+    c: [availability_and_reliability]
+    d: hard
+    t: scenario
+    f: "redundancy and failover"
+    q: "Is active-active better than active-passive for two regions?"
+    a: "Active-active uses both, and a failure is no special event, as both are proven daily. But each must be able to carry the full load, so they may only be half busy, and writing in both brings conflicts. Active-passive is simpler, but the passive side may turn out not to work on the day. If I choose it, I switch over on purpose every few months."
+    k: ["!Active-active is proven daily but has conflicts", "Each side needs reserve for the full load", "Active-passive has to be tested by switching"]
+    h: ["How busy may each region be at most?"]
+    fu: ["Which one fits a system with few writes?"]
+    m: "Active-active, as you get twice the power."
+
+  tq_availability_and_r_test_standby_took_seconds:
+    c: [availability_and_reliability]
+    d: core
+    t: debugging
+    f: "redundancy and failover"
+    q: "In a test, the standby took over in 20 seconds. In a real failure it took 25 minutes. What can be different?"
+    a: "In the test someone was watching and the machine was cleanly off. In reality it was half dead: still answering, just slowly, so the check said \"healthy\". Then the DNS entry had a long lifetime, the standby had cold caches, and nobody was sure enough to press the button. So I'd test slow failures too, not only clean ones."
+    k: ["!Real failures are partial", "Checks don't notice slowness", "Tests slow failures, DNS and cold caches"]
+    h: ["What does a health check see when a server is slow?"]
+    fu: ["How would you make a machine half dead for a test?"]
+    m: "The real failure was simply bigger."
+
+  tq_availability_and_r_percent_availability_mean_minutes:
+    c: [availability_and_reliability]
+    d: easy
+    t: conceptual
+    f: "measuring with SLOs"
+    q: "What do 99.9 and 99.99 percent availability mean in minutes, and what's the difference in effort?"
+    a: "99.9 allows about 43 minutes a month, 99.99 about 4. In 43 minutes a person can wake up and fix something. In 4 nobody can, so the system has to repair itself. Each further nine costs far more than the one before, so I'd ask what an hour of downtime costs the business."
+    k: ["!43 minutes against 4 a month", "4 minutes need automatic repair", "Weighs the cost against the damage"]
+    h: ["How long does it take you to open your laptop at night?"]
+    fu: ["Which would you promise for a shop's checkout?"]
+    m: "The difference is only 0.09 percent, so hardly any."
+
+  tq_availability_and_r_difference_between_sli_slo:
+    c: [availability_and_reliability]
+    d: core
+    t: conceptual
+    f: "measuring with SLOs"
+    q: "What's the difference between an SLI, an SLO and an SLA?"
+    a: "The SLI is what you measure, such as the share of requests answered within 300 milliseconds. The SLO is your own goal for it, such as 99.9 percent over 30 days. The SLA is a contract with the customer, with money back if you miss it, and it's set lower than the SLO, so that you notice before it costs."
+    k: ["!SLI is the measurement", "SLO is the internal goal", "SLA is the contract, set less strictly"]
+    h: ["Which of the three does a lawyer read?"]
+    fu: ["What would be a good SLI for a video service?"]
+    m: "Three words for the same promise."
+
+  tq_availability_and_r_service_depends_five_others:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "measuring with SLOs"
+    q: "Your service depends on five others, each available 99.9 percent of the time. What can you promise?"
+    a: "If all are needed for every request, 0.999 to the power of five is 99.5 percent, so more than three and a half hours down a month, before your own faults. To promise more, you have to need fewer: use cached answers, do work later through a queue, or leave out a part of the page when a service is away."
+    k: ["!Multiplies the availabilities", "Gets about 99.5 percent", "Makes dependencies optional"]
+    h: ["How often is at least one of the five down?"]
+    fu: ["Which of the five could you do without for ten minutes?"]
+    m: "99.9 percent, as each of them has it."
+
+  tq_availability_and_r_error_budget_settle_argument:
+    c: [availability_and_reliability]
+    d: core
+    t: tradeoff
+    f: "measuring with SLOs"
+    q: "What is an error budget, and how does it settle an argument between developers and operations?"
+    a: "If the goal is 99.9 percent, 0.1 percent may fail; that's the budget. As long as some is left, the team can release and take risks. When it's used up, stability comes first until it recovers. So the argument \"faster or safer\" turns into a number that both agreed on beforehand."
+    k: ["!The budget is what the goal leaves over", "Risks are allowed while some is left", "A shared number replaces the argument"]
+    h: ["How many failed requests are allowed out of a million?"]
+    fu: ["What if the budget is always full at the end of the month?"]
+    m: "Money for paying customers after a failure."
+
+  tq_availability_and_r_map_provider_delivery_app:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "degrading gracefully"
+    q: "The map provider your delivery app uses stops answering at noon. What should riders and customers still be able to do?"
+    a: "Riders still need the address, the customer's phone number and the last map tiles saved on the phone. Customers see \"on the way\" with a rough time instead of a moving dot. New orders go on with straight-line distances for the fee. I'd list these fallbacks for each outside service before launch, and rehearse one of them."
+    k: ["!Riders keep the address and saved maps", "Customers see a rough state instead of live position", "Fallbacks are planned for each outside service"]
+    h: ["What does a rider need as a minimum to deliver?"]
+    fu: ["Would you pay for a second map provider?"]
+    m: "Close the app until the maps are back."
+
+  tq_availability_and_r_system_percent_handle_switch:
+    c: [availability_and_reliability]
+    d: core
+    t: scenario
+    f: "degrading gracefully"
+    q: "Your system is at 150 percent of what it can handle. What do you switch off, and in what order?"
+    a: "First whatever users don't notice: reports, background jobs, recommendations. Then quality: smaller images, older cached data. Then I turn away part of the requests quickly with \"please try again\", so that the rest is served well. If you take them all, everyone gets timeouts. The order must be decided and tested before the day."
+    k: ["!Switches off background work first", "Lowers quality before refusing", "Refuses some so that the rest works"]
+    h: ["What happens if you accept every request?"]
+    fu: ["Whom would you let through first?"]
+    m: "Nothing; you add servers, and everyone waits."
+
+  tq_availability_and_r_make_sure_backup_good:
+    c: [availability_and_reliability]
+    d: easy
+    t: scenario
+    f: "recovering from disaster"
+    q: "How do you make sure that a backup is any good?"
+    a: "Restore it regularly on another machine and check that the application starts and the numbers of rows make sense. Measure how long it takes, as that's your real recovery time. Keep a copy in another place and one that can't be deleted, against ransomware. A backup nobody has restored is only a hope."
+    k: ["!Restores it regularly elsewhere", "Measures how long it takes", "Keeps a copy far away that can't be changed"]
+    h: ["How do you know that the file isn't empty?"]
+    fu: ["Who should be allowed to delete backups?"]
+    m: "The backup program reports success."
+
+  tq_availability_and_r_whole_cloud_region_goes:
+    c: [availability_and_reliability]
+    d: hard
+    t: scenario
+    f: "recovering from disaster"
+    q: "A whole cloud region goes down. What do you need to have prepared to be back within an hour?"
+    a: "Data already copied to a second region, the setup of all servers as code, images stored there, secrets and certificates available, and enough quota for the machines. Then a written plan of who decides and in what order things start. An hour is only realistic if you've practised it; the first practice always finds something missing."
+    k: ["!Data and images are already in the other region", "The setup exists as code", "The plan has been practised"]
+    h: ["What can't you copy any more once the region is gone?"]
+    fu: ["What if everyone moves to that second region at once?"]
+    m: "Call the cloud provider and wait."
+
+  tq_availability_and_r_monitoring_says_percent_available:
+    c: [availability_and_reliability]
+    d: core
+    t: debugging
+    f: "measuring with SLOs"
+    q: "Your monitoring says 99.95 percent available, but customers complain about outages. Who's right?"
+    a: "Probably both. Perhaps you ping the home page from inside the network, while customers fail at the login or with their provider. An average over all also hides a small group for whom everything is down. I'd measure real requests, split by function, region and customer, and test the whole path from outside."
+    k: ["!The check doesn't measure what customers do", "Averages hide small groups", "Measures real requests, split up, from outside"]
+    h: ["Which page does the check call?"]
+    fu: ["How would you find the group that's affected?"]
+    m: "The monitoring, as it has exact figures."
+
+  tq_availability_and_r_purpose_find_out_system:
+    c: [availability_and_reliability]
+    d: core
+    t: practical
+    f: "degrading gracefully"
+    q: "What would you do on purpose to find out if a system survives failures?"
+    a: "Break things in a controlled way: stop a server, slow down the database by 200 milliseconds, cut off a service. I start in the test system, then in production at a quiet hour, with a small share of users and a way to stop at once. Before it, I write down what I expect. Every difference is a finding."
+    k: ["!Causes failures in a controlled way", "Starts small, with a way to stop", "Compares with what was expected"]
+    h: ["What do you expect to happen if one of three servers dies?"]
+    fu: ["How do you convince a boss who's afraid of this?"]
+    m: "Wait for a real failure, then learn from it."
+
+  tq_fault_tolerance_must_every_call_network:
+    c: [fault_tolerance]
+    d: easy
+    t: conceptual
+    f: "timeouts and retries with backoff"
+    q: "Why must every call over the network have a timeout?"
+    a: "Without one, a call can wait forever. Each waiting call holds a thread, a connection and memory, and soon the caller has none left for others, though only one service is slow. Many libraries have no limit or a very long one by default. I'd set it a bit above the slowest normal answers, not at a round 30 seconds."
+    k: ["!Waiting calls use up threads and connections", "One slow service can stop the caller", "Sets it from measured times"]
+    h: ["What does a waiting call hold on to?"]
+    fu: ["How would you choose the number for a service you don't know?"]
+    m: "Timeouts only annoy users."
+
+  tq_fault_tolerance_retries_need_backoff_jitter:
+    c: [fault_tolerance]
+    d: core
+    t: conceptual
+    f: "timeouts and retries with backoff"
+    q: "Why do retries need backoff and jitter?"
+    a: "If a service is overloaded and all clients repeat at once, they add even more load. Backoff waits longer each time, for example 1, 2, 4 seconds. But clients that failed together would still come back together; jitter adds a random part and spreads them. And there's a limit on the number of tries."
+    k: ["!Immediate retries add load", "Backoff waits longer each time", "Jitter spreads clients that failed together"]
+    h: ["What happens if 10,000 clients retry after exactly one second?"]
+    fu: ["When would you give up?"]
+    m: "So that the server has time to restart, and nothing else."
+
+  tq_fault_tolerance_service_calls_second_calls:
+    c: [fault_tolerance]
+    d: hard
+    t: debugging
+    f: "timeouts and retries with backoff"
+    q: "A service calls a second, which calls a third. Each tries three times. The third is down. How many calls reach it for one request, and what do you do about it?"
+    a: "Up to nine: three tries of the first, each causing three of the second. With one more layer it's 27. So retry in one place only, best near the user or next to the failing call, and mark errors as \"don't retry\". A budget helps too: at most 10 percent of the calls may be repeats."
+    k: ["!Retries multiply to nine", "Retries in one layer only", "Limits repeats with a budget"]
+    h: ["How many calls does the second service make for one request?"]
+    fu: ["Which layer would you allow to retry?"]
+    m: "Six, three from each service."
+
+  tq_fault_tolerance_errors_retry_not:
+    c: [fault_tolerance]
+    d: core
+    t: scenario
+    f: "timeouts and retries with backoff"
+    q: "Which errors would you retry, and which not?"
+    a: "Retry what may pass: a lost connection, a timeout for something that's safe to repeat, a 503, a 429 after the time it names. Don't retry what stays wrong: 400, 401, 404, a failed check of the input. And repeat a write only with a key that recognises it. Otherwise you turn one fault into two orders."
+    k: ["!Retries passing faults such as 503 or a lost connection", "Not errors in the request itself", "Repeats writes only with a key"]
+    h: ["Will the same request succeed in a second?"]
+    fu: ["What do you do with a 500?"]
+    m: "All of them, three times."
+
+  tq_fault_tolerance_circuit_breaker_work_name:
+    c: [fault_tolerance]
+    d: core
+    t: conceptual
+    f: "circuit breakers"
+    q: "How does a circuit breaker work? Name its three states."
+    a: "Closed: calls go through and failures are counted. If too many fail, it opens: calls are refused at once, without waiting. After some time it's half open and lets a few through as a test. If they work, it closes; if not, it opens again. The caller answers quickly, and the sick service gets a rest."
+    k: ["!Closed, open and half open", "Open refuses calls at once", "Half open tests whether it's working again"]
+    h: ["What does the caller do while it's open?"]
+    fu: ["Should each server have its own, or should they share one?"]
+    m: "It restarts the failed service."
+
+  tq_fault_tolerance_circuit_breaker_opens_every:
+    c: [fault_tolerance]
+    d: core
+    t: debugging
+    f: "circuit breakers"
+    q: "Your circuit breaker opens every few minutes, though the other service is healthy. What could be wrong?"
+    a: "The limits are too tight or count the wrong things. If it counts 404 answers as failures, users who look for missing pages open it. With ten calls a minute, two failures are 20 percent already. Or the timeout is below the normal slow answers. I'd look at which errors it counted and require a minimum number of calls."
+    k: ["!It counts normal answers such as 404 as failures", "Too few calls for a percentage", "The timeout is shorter than normal slow answers"]
+    h: ["What kind of error did it count last?"]
+    fu: ["How would you choose the limit?"]
+    m: "The other service is failing secretly."
+
+  tq_fault_tolerance_bulkhead_software_name_come:
+    c: [fault_tolerance]
+    d: core
+    t: conceptual
+    f: "bulkheads"
+    q: "What's a bulkhead in software, and where does the name come from?"
+    a: "A ship is divided by walls, so that one hole doesn't flood it all. In software you give each dependency its own share of threads or connections. If the slow one uses up its 20 threads, the other 180 still serve the rest. The same idea works for customers: one large customer can't use up everything."
+    k: ["!Separates resources for each dependency", "A slow one can use up only its own share", "The name comes from the walls in a ship"]
+    h: ["What happens if all calls share one pool of threads?"]
+    fu: ["How large would you make each share?"]
+    m: "A backup server that takes over."
+
+  tq_fault_tolerance_app_threads_calls_three:
+    c: [fault_tolerance]
+    d: hard
+    t: scenario
+    f: "bulkheads"
+    q: "Your app has 200 threads and calls three services. One gets slow, and the whole app stops. Explain it, and fix it."
+    a: "At 50 calls a second and an answer time that rises from 0.1 to 10 seconds, the slow one needs 500 threads, and only 200 exist. So all are stuck, and requests that don't even need that service wait too. Fix: a short timeout, at most 40 threads for this service, and a breaker. Then only its own function suffers."
+    k: ["!Rate times waiting time gives the threads needed", "All threads are stuck on the slow one", "Limits threads, adds a timeout and a breaker"]
+    h: ["How many calls are open at once if each takes 10 seconds?"]
+    fu: ["What do users of the other functions notice after the fix?"]
+    m: "Raise the number of threads to 1,000."
+
+  tq_fault_tolerance_cascading_failure_walk_through:
+    c: [fault_tolerance]
+    d: core
+    t: conceptual
+    f: "stopping a failure from spreading"
+    q: "What is a cascading failure? Walk through an example."
+    a: "One part fails, its load moves to the others, and they fail one after another. Of four servers at 80 percent, one dies; the other three would need 107 percent, so the next one dies, and the last two get 160. To stop it, keep enough reserve, refuse the excess load early, and don't restart servers into full traffic."
+    k: ["!The load of the failed part moves on", "Shows with numbers how the rest is overloaded", "Stops it with reserve and refusing load"]
+    h: ["How much must each of the three carry?"]
+    fu: ["Why does a restart often not help?"]
+    m: "Several parts fail at once by chance."
+
+  tq_fault_tolerance_after_cache_restart_database:
+    c: [fault_tolerance]
+    d: hard
+    t: debugging
+    f: "stopping a failure from spreading"
+    q: "After a cache restart, the database collapses, and it stays down although the cache is up. Why, and how do you get out?"
+    a: "The empty cache sends every request to the database. It gets slow, requests time out before they can fill the cache, and clients repeat them. So the state holds itself up. The way out is to cut the load: let 10 percent of the traffic in, fill the most important keys, then raise it slowly. Later, let only one request at a time load a key."
+    k: ["!An empty cache sends all load to the database", "Timeouts and retries keep it down", "Lets traffic back in slowly"]
+    h: ["Why doesn't the cache fill up by itself?"]
+    fu: ["How would you restart a cache without this danger?"]
+    m: "Restart the database until it works."
+
+  tq_fault_tolerance_keep_faulty_release_hurting:
+    c: [fault_tolerance]
+    d: core
+    t: design
+    f: "stopping a failure from spreading"
+    q: "How do you keep a faulty release from hurting all users?"
+    a: "Release in steps: one server, then 5 percent, 25, all, with a pause to compare errors and speed with the old version. Stop and go back by itself if a limit is passed. New functions sit behind a switch, off at first. Changes to the database must work with both versions, or there's no way back."
+    k: ["!Releases in steps with comparisons", "Goes back automatically", "Database changes fit both versions"]
+    h: ["How many users see the fault at the first step?"]
+    fu: ["How long would you wait at each step?"]
+    m: "Test so thoroughly that no fault gets through."
+
+  tq_fault_tolerance_user_waits_seconds_path:
+    c: [fault_tolerance]
+    d: core
+    t: optimisation
+    f: "timeouts and retries with backoff"
+    q: "A user waits up to 3 seconds. The path goes through four services. How do you set the timeouts?"
+    a: "Each inner one has to be shorter than the outer one, or the inner service works for someone who has left. I'd send the deadline along: \"must be done by this time\". Each service checks what's left and doesn't begin if it can't finish. With fixed values, for example 2.5, 1.8, 1 second, retries have to fit in as well."
+    k: ["!Inner timeouts are shorter than outer ones", "Passes a deadline along", "Counts retries into the time"]
+    h: ["What does the third service do if the user has already left?"]
+    fu: ["What if the clocks of the services differ?"]
+    m: "3 seconds for each service."
+
+  tq_fault_tolerance_fail_fast_wait_hope:
+    c: [fault_tolerance]
+    d: core
+    t: tradeoff
+    f: "stopping a failure from spreading"
+    q: "Fail fast or wait and hope: when would you choose which?"
+    a: "Fail fast when someone is waiting and there's an alternative, such as a cached answer, or when the system is overloaded. Wait or put it in a queue when the work has to be done and nobody is waiting, such as sending a bill. For a payment in progress I'd say \"we're checking it\", since a quick \"failed\" might be wrong."
+    k: ["!Fails fast if a user waits or there's an alternative", "Queues work that has to be done", "Is careful with unclear results"]
+    h: ["Who is waiting for the answer?"]
+    fu: ["What does a failed background job need so that it isn't forgotten?"]
+    m: "Always wait, as it may still work."
+
+  tq_fault_tolerance_customer_sends_ten_times:
+    c: [fault_tolerance]
+    d: core
+    t: scenario
+    f: "bulkheads"
+    q: "One customer sends ten times the usual traffic and slows everyone down. What do you build so that it doesn't happen again?"
+    a: "A limit for each customer, checked at the entrance, with a clear answer, 429 and a time to come back. Fair queues, so that each customer gets a turn. Very large ones get their own machines. And the customer sees their use, so that they can react. Total limits alone would punish everyone for one."
+    k: ["!Limits each customer at the entrance", "Uses fair queues or separate machines", "Tells the customer clearly"]
+    h: ["Why isn't one limit for all traffic enough?"]
+    fu: ["What if this customer pays you the most?"]
+    m: "More servers, so that there's enough for everyone."
+
+  tq_fault_tolerance_message_makes_worker_crash:
+    c: [fault_tolerance]
+    d: core
+    t: practical
+    f: "circuit breakers"
+    q: "What do you do with a message that makes its worker crash every time?"
+    a: "Count the tries, and after about five put it aside in a dead-letter queue, with the error. Otherwise it blocks the messages behind it or runs in circles forever. An alarm tells someone, who fixes the cause and sends it again. The worker should check the message before it starts, so that a bad one can't crash it."
+    k: ["!Limits the number of tries", "Moves it to a dead-letter queue with the error", "Raises an alarm and replays it later"]
+    h: ["What happens to the messages behind it?"]
+    fu: ["Who should look into that queue, and how often?"]
+    m: "Delete it, since it's broken."

@@ -1,0 +1,1084 @@
+# =============================================================================
+#  DEEP BANK: Machine learning, core (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: ml_verbal
+provenance: generated
+items:
+  tq_classification_met_model_flags_emails_spam:
+    c: [classification_metrics]
+    d: easy
+    t: scenario
+    q: "A model flags 80 emails as spam; 60 really are spam, and it missed 20 spam emails. What are precision, recall and F1?"
+    a: "Precision: of the 80 flagged, 60 are right, so 0.75. Recall: of the 80 real spam emails (60 found plus 20 missed), 60 were found, also 0.75. F1 is their harmonic mean, 0.75 as well. The 20 wrongly flagged emails are the false positives. To give the accuracy I'd also need the number of ordinary emails that were left alone, which the question doesn't state."
+    k: ["!Precision 60/80", "Recall 60/80", "F1 0.75"]
+    h: ["What would you need to know to give the accuracy?"]
+    fu: ["What happens to F1 if recall falls to 0.25?"]
+    m: "Accuracy is 60 out of 100, so 60%."
+
+  tq_classification_met_roc_auc_mean_plain:
+    c: [classification_metrics]
+    d: core
+    t: conceptual
+    q: "What does a ROC-AUC of 0.8 mean in plain words?"
+    a: "Take one random positive case and one random negative case: in 80% of such pairs the model gives the positive one the higher score. 0.5 is guessing, 1.0 a perfect order. It judges only the ranking, not whether the scores are true probabilities, and it doesn't depend on a threshold. So a model with a good AUC can still make poor decisions if the threshold is badly chosen."
+    k: ["!Chance that a random positive ranks above a random negative", "Judges ranking only", "No threshold, no calibration"]
+    h: ["What does an AUC of 0.3 tell you?"]
+    fu: ["Does AUC change if you halve all the scores?"]
+    m: "80% of the predictions are right."
+
+  tq_classification_met_classify_photos_five_animals:
+    c: [classification_metrics]
+    d: core
+    t: scenario
+    q: "You classify photos into five animals, and one class has very few pictures. Would you report macro or micro averaged F1?"
+    a: "Macro: calculate F1 for each class and take the plain average, so the rare animal counts as much as the common one. Micro pools all decisions; when each picture has exactly one label it equals accuracy, so the big classes dominate. If every class matters equally, report macro, and always show the five values next to it, with the confusion matrix, since that tells which animals get mixed up."
+    k: ["!Macro: each class counts equally", "Micro equals accuracy here", "Show per-class values"]
+    h: ["Which one hides a class that's never recognised?"]
+    fu: ["What does the confusion matrix add?"]
+    m: "They give the same number."
+
+  tq_classification_met_classifier_precision_fell_new:
+    c: [classification_metrics]
+    d: hard
+    t: debugging
+    q: "Your classifier's precision fell from 0.9 to 0.6 in a new country, though recall stayed the same. What's the likely reason?"
+    a: "Positives are probably rarer there. Recall and the false positive rate can stay exactly the same, but with fewer real positives the false alarms weigh more. Example: recall 0.9, false alarm rate 5%. With half of the cases positive, precision is about 0.95; with 10% positive, 0.67. So compare the base rates first, and then choose a new threshold for that country. Only if the false alarm rate has risen as well has the model itself got worse."
+    k: ["!Lower base rate", "Same recall and false alarm rate can still lower precision", "New threshold per country"]
+    h: ["What's precision at 1% positives with the same model?"]
+    fu: ["How do you tell a base-rate change from a worse model?"]
+    m: "The model must have been damaged."
+
+  tq_cross_validation_stratified_fold_need:
+    c: [cross_validation]
+    d: easy
+    t: scenario
+    q: "What is stratified k-fold, and when do you need it?"
+    a: "Each fold keeps the same share of the classes as the whole data. With 1,000 cases and 2% positives there are only 20 positives; split by pure chance, one fold might get 1 and another 8, and the scores jump about. With stratification each of five folds gets 4. It's the usual choice for classification. For regression you can stratify by ranges of the target. It doesn't help with people who appear several times; for that you need grouped folds."
+    k: ["!Same class share in every fold", "Matters with rare classes", "Doesn't replace grouping"]
+    h: ["How many positives does each of ten folds get here?"]
+    fu: ["What do you use if the same patient appears several times?"]
+    m: "It means that the folds are sorted by class."
+
+  tq_cross_validation_cross_validate_model_data:
+    c: [cross_validation]
+    d: core
+    t: scenario
+    q: "How do you cross-validate a model on data ordered in time, such as daily sales?"
+    a: "With a rolling origin: train on January to June and test on July, then train on January to July and test on August, and so on. So the model only ever sees the past, as in real use. Leave a gap if features look ahead or the target needs time to be known. Random folds would let it learn from tomorrow. The spread between the folds also shows how the quality changes over the year."
+    k: ["!Train on the past, test on what follows", "Leave a gap if needed", "Random folds leak the future"]
+    h: ["How long should the test window be?"]
+    fu: ["Why might the later folds be better?"]
+    m: "Shuffle first, so each month is in every fold."
+
+  tq_cross_validation_nested_cross_validation_worth:
+    c: [cross_validation]
+    d: core
+    t: conceptual
+    q: "What does nested cross-validation do, and is it worth the cost?"
+    a: "Two loops: the inner one chooses the hyperparameters, the outer one measures on data that the choosing never saw. With 5 outer and 5 inner folds and 20 settings, that's 500 trainings, plus 5 to refit. It's worth it with little data, or when comparing kinds of models fairly. With plenty of data, one untouched test set does the same job far more cheaply. It gives an estimate for the procedure, not one finished model."
+    k: ["!Inner chooses, outer measures", "Many trainings", "With much data a test set is enough"]
+    h: ["How many trainings does it need with 10 settings?"]
+    fu: ["Which model do you ship in the end?"]
+    m: "It trains the model twice to make it better."
+
+  tq_cross_validation_fold_fold_leave_out:
+    c: [cross_validation]
+    d: hard
+    t: tradeoff
+    q: "5-fold, 10-fold or leave-one-out: how do you choose?"
+    a: "5 or 10 folds are a good default. More folds mean each model trains on more of the data, so the estimate is less pessimistic, but it costs more runs. Leave-one-out needs as many trainings as there are rows; it suits very small data and models with a shortcut formula, such as linear or ridge regression. Its estimate can still jump a lot between data sets. For noisy results, repeating 5-fold with different splits often helps more than more folds."
+    k: ["!5 or 10 as a default", "More folds: more training data, more cost", "Leave-one-out for tiny data"]
+    h: ["How many trainings does leave-one-out need with 300 rows?"]
+    fu: ["When would you repeat the cross-validation?"]
+    m: "Leave-one-out is always the most accurate."
+
+  tq_ensemble_methods_five_mediocre_models_together:
+    c: [ensemble_methods]
+    d: easy
+    t: scenario
+    q: "Why can five mediocre models together be better than the best single one?"
+    a: "If they make different mistakes, the mistakes partly cancel out. Five models that are each right in 70% of cases, and independent of each other, are right in about 84% by majority vote. In practice they aren't independent, as they learn from the same data, so the gain is smaller. That's why one makes them different on purpose: other features, other samples, other kinds of model. Five copies of the same model bring nothing."
+    k: ["!Different mistakes cancel out", "Gain depends on independence", "Make them differ on purpose"]
+    h: ["What happens if all five make the same mistakes?"]
+    fu: ["How would you make two models different?"]
+    m: "Five weak models are always weak together."
+
+  tq_ensemble_methods_gradient_boosting_build_model:
+    c: [ensemble_methods]
+    d: core
+    t: conceptual
+    q: "How does gradient boosting build its model, step by step?"
+    a: "Start with a simple guess, such as the mean. Calculate for each row how the loss would fall, which for squared error is just the remaining error. Fit a small tree to these errors, add a fraction of it (the learning rate, for example 0.1), and calculate the errors again. After hundreds of rounds the sum of all trees is the model. Each tree corrects what's left over, so unlike in a random forest, they can't be trained independently."
+    k: ["!Fit small trees to the remaining errors", "Add a fraction each round", "Sequential, not independent"]
+    h: ["What happens with a learning rate of 1?"]
+    fu: ["Why can a random forest be trained in parallel?"]
+    m: "It trains many trees and takes the average."
+
+  tq_ensemble_methods_xgboost_model_training_error:
+    c: [ensemble_methods]
+    d: core
+    t: debugging
+    q: "Your XGBoost model's training error keeps falling, but the validation error rises after 300 trees. What do you change?"
+    a: "It's beginning to memorise. Use early stopping: watch the validation error and stop when it hasn't improved for, say, 50 rounds. Then make the learning harder: lower learning rate with more trees, shallower trees, larger minimum weight per leaf, and only a part of the rows and columns for each tree. Take the data for early stopping from the training part, not from the test set, or the final number is too good."
+    k: ["!Early stopping on validation data", "Lower rate, shallower trees, subsampling", "Not on the test set"]
+    h: ["Which of these would you try first?"]
+    fu: ["Why does a lower learning rate need more trees?"]
+    m: "Add more trees until it falls again."
+
+  tq_ensemble_methods_stacking_avoid_leakage_build:
+    c: [ensemble_methods]
+    d: hard
+    t: scenario
+    q: "What is stacking, and how do you avoid leakage when you build it?"
+    a: "A second model learns how to combine the predictions of several first ones. The trap: if the first models predict rows they were trained on, those predictions are too good, and the second model trusts the wrong one. So use out-of-fold predictions: split into five, and for each part predict with models trained on the other four. Then the second model, usually something simple such as logistic regression, learns from honest predictions. It often brings little and costs much in upkeep."
+    k: ["!Second model combines the first ones", "Out-of-fold predictions", "Simple combiner, often a small gain"]
+    h: ["What goes wrong if you use in-sample predictions?"]
+    fu: ["When is the extra upkeep not worth it?"]
+    m: "Train everything on the same rows and add a second layer."
+
+  tq_hyperparameter_tun_random_search_often_better:
+    c: [hyperparameter_tuning]
+    d: easy
+    t: scenario
+    q: "Why is random search often better than grid search?"
+    a: "Usually only two or three hyperparameters really matter. A grid of 5 x 5 tries 25 combinations but only five different values of the important one. 25 random points try 25 different values of it, at the same cost. With 60 random tries, the chance of hitting the best 5% of the space at least once is about 95%. A grid is all right for one or two hyperparameters, or for looking at a small area closely."
+    k: ["!Few hyperparameters matter", "Random tries more values of each", "60 tries: about 95% to hit the top 5%"]
+    h: ["How many tries does a grid with five values for four hyperparameters need?"]
+    fu: ["When is a grid fine?"]
+    m: "Random search is just guessing, so it's worse."
+
+  tq_hyperparameter_tun_scale_search_learning_rate:
+    c: [hyperparameter_tuning]
+    d: core
+    t: scenario
+    q: "On which scale do you search a learning rate or a regularisation strength, and why?"
+    a: "On a logarithmic scale: 0.0001, 0.001, 0.01, 0.1. What matters is the factor, not the difference: from 0.001 to 0.002 is a big step, from 0.101 to 0.102 nothing. If you draw evenly between 0.0001 and 0.1, about 90% of the tries land above 0.01 and the small ones are hardly tested. For things such as the dropout rate or the depth of a tree an even scale is right."
+    k: ["!Logarithmic, factors matter", "Even drawing misses the small values", "Even scale for depth or dropout"]
+    h: ["Which share of an even draw lies below 0.001?"]
+    fu: ["Which hyperparameters need an even scale?"]
+    m: "Always an even scale, so that nothing is left out."
+
+  tq_hyperparameter_tun_best_value_search_found:
+    c: [hyperparameter_tuning]
+    d: core
+    t: debugging
+    q: "The best value your search found lies at the very edge of the range. What do you do?"
+    a: "The best one is probably outside, so widen the range in this direction and search again. If the best number of trees is 1,000 and that was the maximum, try 3,000. Look at a chart of the score against this value: is it still climbing, or already flat? If it's flat, the cheaper value is fine. Some limits are natural, such as a subsample of 1.0, and then the edge is a real answer."
+    k: ["!Widen the range", "Look at whether the score is flat", "Natural limits are fine"]
+    h: ["When is a value at the edge acceptable?"]
+    fu: ["What does a flat curve tell you?"]
+    m: "The search is finished, that's the best value."
+
+  tq_hyperparameter_tun_after_tuning_days_score:
+    c: [hyperparameter_tuning]
+    d: hard
+    t: tradeoff
+    q: "After tuning for two days the score rises from 0.861 to 0.864. Was it worth it?"
+    a: "Compare with the noise first: if the score varies by 0.005 between folds or random seeds, 0.003 is nothing. And the best of 200 tries is partly luck. Then ask what it means for the business. Two days spent on better data, a missing feature or wrong labels usually bring more. So I tune roughly with defaults and 30 tries, look at the errors, and only tune finely at the end, if at all."
+    k: ["!Compare with the scatter between seeds", "Best of many is partly luck", "Data and features often bring more"]
+    h: ["How do you measure the noise of your score?"]
+    fu: ["Where would you spend the two days instead?"]
+    m: "Every improvement counts, so go on."
+
+  tq_linear_algebra_for_vector_machine_learning_give:
+    c: [linear_algebra_for_ml]
+    d: intro
+    t: scenario
+    q: "What is a vector in machine learning? Give an example."
+    a: "A list of numbers that describes one thing: a flat as [85, 3, 2] for square metres, rooms and floor. Each number is one direction, so the flat is a point in a space with three dimensions, and similar flats lie close together. A table of 1,000 flats is a matrix with 1,000 rows and 3 columns. Words and pictures are turned into vectors as well, with hundreds of numbers, and there too closeness means similarity."
+    k: ["!List of numbers describing one thing", "A point in space", "Close means similar"]
+    h: ["What does a matrix hold then?"]
+    fu: ["Why should the numbers have similar ranges for comparing distances?"]
+    m: "An arrow that shows where the model is going."
+
+  tq_linear_algebra_for_difference_between_euclidean_distance:
+    c: [linear_algebra_for_ml]
+    d: easy
+    t: conceptual
+    q: "What's the difference between Euclidean distance and cosine similarity? When do you use which?"
+    a: "Euclidean measures how far two points are apart, so length matters. Cosine looks only at the angle, so the direction. For texts by word counts, a long article and a short one on the same topic are far apart but point the same way, so cosine fits. For height and weight, the size itself matters, so distance. If all vectors are scaled to length 1, both give the same order."
+    k: ["!Distance against angle", "Cosine ignores length", "Same order for normalised vectors"]
+    h: ["What's the cosine of [1, 2] and [2, 4]?"]
+    fu: ["What happens to both if you double one vector?"]
+    m: "Cosine similarity is a faster way to calculate the distance."
+
+  tq_linear_algebra_for_eigenvectors_eigenvalues_meet_machine:
+    c: [linear_algebra_for_ml]
+    d: core
+    t: conceptual
+    q: "What are eigenvectors and eigenvalues, and where do you meet them in machine learning?"
+    a: "For a matrix, an eigenvector is a direction that it only stretches and doesn't turn; the eigenvalue is the factor. In PCA, they come from the covariance matrix: the eigenvector with the largest eigenvalue is the direction in which the data scatters most, and the eigenvalue is the variance along it. If the eigenvalues are 6, 3 and 1, the first direction holds 60% of the variance. PageRank is an eigenvector as well."
+    k: ["!Direction that's only stretched, by the factor", "PCA: directions of most variance", "Share by eigenvalue"]
+    h: ["How much variance do the first two hold here?"]
+    fu: ["What does an eigenvalue of 0 in PCA mean?"]
+    m: "They are the largest numbers in the matrix."
+
+  tq_linear_algebra_for_get_shapes_not_aligned:
+    c: [linear_algebra_for_ml]
+    d: core
+    t: debugging
+    q: "You get \"shapes (100,3) and (100,1) not aligned\" when multiplying X by the weights. What's wrong?"
+    a: "For a matrix product the inner sizes must match: columns of the first with rows of the second. X has 100 rows and 3 features, so the weights must be 3 x 1, and the result is 100 x 1: one prediction per row. Someone passed something with one value per row, probably the target. Checking shapes as comments in the code finds such mistakes quickly. NumPy's broadcasting is worse: (100,) minus (100,1) silently gives 100 x 100."
+    k: ["!Inner sizes must match", "Weights need 3 x 1", "Broadcasting can hide mistakes"]
+    h: ["What's the shape of X transposed times X?"]
+    fu: ["What does (100,) minus (100,1) give?"]
+    m: "Transpose until it runs."
+
+  tq_logistic_regressio_logistic_regression_weight_discount:
+    c: [logistic_regression]
+    d: easy
+    t: scenario
+    q: "A logistic regression has the weight 0.7 for \"has a discount code\". How do you explain it?"
+    a: "It adds 0.7 to the log-odds of buying. exp(0.7) is about 2, so a code doubles the odds, with everything else equal. That isn't the same as doubling the probability: from 10% it goes to about 18%, from 50% to about 67%. The effect belongs to the units of the feature, so compare weights only after scaling. And it's a connection: maybe people who already want to buy look for codes."
+    k: ["!Adds to the log-odds", "Odds times 2, not probability", "Not proof of a cause"]
+    h: ["What does it do to a probability of 90%?"]
+    fu: ["What would a weight of -0.7 mean?"]
+    m: "The probability of buying rises by 70%."
+
+  tq_logistic_regressio_logistic_regression_three_more:
+    c: [logistic_regression]
+    d: core
+    t: scenario
+    q: "How do you use logistic regression for three or more classes?"
+    a: "Two ways. Softmax (multinomial): each class gets its own weights and score, and softmax turns the scores into probabilities that add up to 1; all are learned together. One-versus-rest: one yes/no model per class, and the highest score wins; simple, but the scores needn't add up to 1. Softmax is the usual choice when the classes exclude each other. If a text can have several labels at once, use separate yes/no models."
+    k: ["!Softmax: joint, adds up to 1", "One-versus-rest: separate models", "Several labels: separate yes/no"]
+    h: ["What do you do if a photo can show a cat and a dog?"]
+    fu: ["How many sets of weights do three classes have?"]
+    m: "Logistic regression can only do two classes."
+
+  tq_logistic_regressio_decision_boundary_logistic_regression:
+    c: [logistic_regression]
+    d: core
+    t: conceptual
+    q: "Is the decision boundary of logistic regression a curve, because the sigmoid is one?"
+    a: "No, it's a straight line, or a plane with more features. The sigmoid bends the probability, but the boundary is where the weighted sum equals zero, and that's linear. To get a curved boundary you add features, such as squares or products, and the model stays linear in them. If the classes lie like a ring around each other, plain logistic regression fails, while x² + y² as an extra feature solves it."
+    k: ["!Boundary is linear", "Sigmoid only shapes the probability", "Extra features give curves"]
+    h: ["What does the boundary look like at a threshold of 0.8?"]
+    fu: ["Which feature would separate a ring from its centre?"]
+    m: "Yes, an S-shaped curve."
+
+  tq_logistic_regressio_still_choose_logistic_regression:
+    c: [logistic_regression]
+    d: hard
+    t: tradeoff
+    q: "When would you still choose logistic regression over gradient boosting today?"
+    a: "When it must be explained: in credit or medicine, each weight can be read and defended. When data is scarce, a few hundred rows. When the answer must come in microseconds or run in a database query. And as a baseline: if boosting brings only 0.5% more, the simple model wins on upkeep. Its probabilities are usually well calibrated. It needs more work with features, as it finds neither curves nor interactions by itself."
+    k: ["!Explainable, little data, fast", "Baseline", "Needs hand-made interactions"]
+    h: ["How large must the gain be before you'd switch?"]
+    fu: ["Which work with features does boosting save you?"]
+    m: "Never, it's outdated."
+
+  tq_ml_problem_framing_should_not_machine_learning:
+    c: [ml_problem_framing]
+    d: intro
+    t: scenario
+    q: "When should you not use machine learning?"
+    a: "When a simple rule does it: \"remind after 14 days\" needs no model. When there's no data on the outcome, or too little. When a mistake is unacceptable and can't be caught. When nobody will act on the prediction. And when the rules must be fully explained and are known, as with tax. It's worth it when there are many cases, a pattern too complicated to write down, and mistakes that can be tolerated or checked."
+    k: ["!Simple rule is enough", "No data or no action", "Worth it for many cases with complex patterns"]
+    h: ["What rule would you try first for late payments?"]
+    fu: ["Who acts on the prediction?"]
+    m: "Machine learning is always better than rules."
+
+  tq_ml_problem_framing_baseline_predicting_tomorrow_sales:
+    c: [ml_problem_framing]
+    d: easy
+    t: scenario
+    q: "What is a baseline, and which one would you use for predicting tomorrow's sales?"
+    a: "The simplest sensible answer, against which the model has to prove itself. For sales: the same weekday last week. If the model's error is 12% and the baseline's 13%, the effort is doubtful. For classification: always the most frequent class, or the rule used now. It takes ten minutes, shows mistakes early, and turns \"error of 12%\" into something people can judge. Without one, nobody knows if a number is good."
+    k: ["!Simplest sensible answer", "Same weekday last week", "Shows if the model is worth it"]
+    h: ["What baseline do you use when 90% of cases are \"no\"?"]
+    fu: ["What does it mean if the model is worse than the baseline?"]
+    m: "The baseline is the first version of the neural network."
+
+  tq_ml_problem_framing_model_predicts_well_customers:
+    c: [ml_problem_framing]
+    d: core
+    t: debugging
+    q: "A model predicts well which customers will cancel, but sending them vouchers doesn't lower cancellations. What was framed wrongly?"
+    a: "It predicts who leaves, not who can be kept. Some would leave anyway, some would have stayed anyway, and some are only reminded of cancelling. What's needed is who changes because of the voucher (uplift). For this you need an experiment: a random part gets one, and the model learns the difference. Also check timing: if the signal is \"has stopped using it\", it may come too late. So begin with the action and derive the target from it."
+    k: ["!Predicts leaving, not who can be influenced", "Uplift from an experiment", "Start from the action"]
+    h: ["Which customers should not get a voucher?"]
+    fu: ["What data do you need to learn uplift?"]
+    m: "The model needs more features."
+
+  tq_ml_problem_framing_predict_good_candidates_past:
+    c: [ml_problem_framing]
+    d: hard
+    t: scenario
+    q: "You're to predict \"good candidates\" from past hiring data. What worries you about the target?"
+    a: "\"Good\" here means \"was hired and stayed\", so the model learns past decisions, including their prejudices. We know nothing about those who were rejected. Even if gender is left out, hobbies or gaps in the CV can stand in for it. And what does good mean: the boss's rating, sales, staying long? I'd clarify whether a model is the right thing at all, compare its suggestions across groups, let people decide, and check the law, as such systems are strictly regulated in many places."
+    k: ["!Learns past decisions", "Rejected ones unknown, stand-in features", "People decide, compare groups, law"]
+    h: ["Which features could stand in for gender?"]
+    fu: ["What would you measure instead of \"was hired\"?"]
+    m: "Leave out gender, then it's fair."
+
+  tq_overfitting_overfitting_someone_without_technical:
+    c: [overfitting]
+    d: intro
+    t: scenario
+    q: "How would you explain overfitting to someone without a technical background?"
+    a: "A pupil learns last year's exam answers by heart. In last year's exam they get full marks, in the new one they fail, as they never understood the subject. A model does the same when it's too flexible for the amount of data: it remembers each example with its accidents. You notice it by testing with questions it has never seen. Remedies: more examples, a simpler model, or stopping the learning in time."
+    k: ["!Learning answers by heart", "Seen only with new examples", "More data, simpler, stop earlier"]
+    h: ["What would underfitting be in this picture?"]
+    fu: ["Why do you keep some examples aside?"]
+    m: "The model has worked too hard and is tired."
+
+  tq_overfitting_learning_curve_show_decide:
+    c: [overfitting]
+    d: easy
+    t: scenario
+    q: "What does a learning curve show, and what do you decide from it?"
+    a: "Training and validation score against the amount of training data. If there's a wide gap that's still closing, more data helps. If both meet at a poor level, more data is useless: the model is too simple or the features lack information. If both are good and close, it's fine. So before paying for 10,000 more labels, train on 25, 50 and 100% of what you have and look at where the curve is going."
+    k: ["!Score against amount of data", "Gap: more data helps", "Both poor: better model or features"]
+    h: ["What do you do if both curves are flat and poor?"]
+    fu: ["How do you draw it with the data you have?"]
+    m: "It shows how the loss falls per epoch."
+
+  tq_overfitting_name_four_ways_reduce:
+    c: [overfitting]
+    d: core
+    t: scenario
+    q: "Name four ways to reduce overfitting in a model on table data, and say in what order you'd try them."
+    a: "First check for leaks and too many features against rows, and drop the useless ones. Second, more data if it's cheap. Third, make the model simpler or regularise it: shallower trees, larger leaves, a stronger penalty. Fourth, average several models. Early stopping comes nearly free with boosting. After each change compare the validation score, not the gap: a gap of 5% with a better validation score is preferable to no gap with a worse one."
+    k: ["!Fewer features, more data, simpler or regularised, averaging", "Judge by validation score", "A gap by itself isn't the enemy"]
+    h: ["Why isn't the smallest gap the goal?"]
+    fu: ["Which one costs nothing with boosting?"]
+    m: "Train longer."
+
+  tq_overfitting_very_large_neural_networks:
+    c: [overfitting]
+    d: hard
+    t: conceptual
+    q: "Very large neural networks can fit their training data perfectly and still work well on new data. Doesn't that contradict what we teach about overfitting?"
+    a: "It shows that the simple picture isn't complete. As the size grows, the test error first falls, rises near the point where the data can just be fitted, and then falls again: \"double descent\". Among the many solutions that fit perfectly, training tends to find smooth ones. It doesn't always hold: with noisy labels and little data, the usual measures still help. So keep testing on unseen data; what counts is that number, not the number of parameters."
+    k: ["!Double descent", "Training prefers smooth solutions", "Judge by unseen data, not by size"]
+    h: ["Where is the test error at its worst?"]
+    fu: ["When would you still worry about size?"]
+    m: "Yes, so large networks can't really work."
+
+  tq_recommender_system_matrix_factorisation_work_recommending:
+    c: [recommender_systems]
+    d: easy
+    t: scenario
+    f: "collaborative and content-based"
+    q: "How does matrix factorisation work for recommending films?"
+    a: "Each user and each film gets a short vector, for example 50 numbers, learned so that their product comes close to the known ratings. The numbers have no names, but they come to stand for things such as \"likes slow dramas\". For an unseen film, multiply the two vectors: a high value means recommend. Only known ratings are used for training, with regularisation, as each user has few. 1 million users with 50 numbers are 50 million values instead of a giant, almost empty table."
+    k: ["!Vectors for users and items", "Product estimates the rating", "Learned from known entries only"]
+    h: ["What does a new user's vector look like?"]
+    fu: ["Why do you need regularisation here?"]
+    m: "It sorts the films by their average rating."
+
+  tq_recommender_system_precision_ndcg_measure_list:
+    c: [recommender_systems]
+    d: core
+    t: scenario
+    f: "ranking metrics"
+    q: "What do precision@10 and NDCG measure for a list of recommendations?"
+    a: "Precision@10: how many of the ten shown were relevant, 3 of 10 is 0.3; the order doesn't matter. NDCG also looks at the position: a hit in first place counts more than one in tenth, as people look at the top. It's divided by the best possible order, so 1.0 is perfect. With one place on the screen, use hit rate or the reciprocal rank. All of them judge only what users have already seen or rated."
+    k: ["!Share of relevant among ten", "NDCG rewards hits at the top", "Based only on known reactions"]
+    h: ["What does NDCG say if the only hit moves from place 1 to 10?"]
+    fu: ["Which one fits if only one item is shown?"]
+    m: "They measure how quickly the list is loaded."
+
+  tq_recommender_system_recommender_mostly_suggests_bestsellers:
+    c: [recommender_systems]
+    d: core
+    t: debugging
+    f: "feedback loops"
+    q: "Your recommender mostly suggests bestsellers. Why does this happen, and what can you do?"
+    a: "Popular items have the most data, so they're a safe guess, and since they're shown more often, they're clicked more often: a loop. Remedies: weight popular examples down in training, compare items by their effect relative to popularity, mix in some less known ones deliberately, and learn from that. Measure not only clicks but how many different items get shown at all. Don't overdo it: for new users, bestsellers are a good start."
+    k: ["!Popular items have most data and visibility", "Down-weight, explore on purpose", "Measure coverage"]
+    h: ["How do you notice the loop in the data?"]
+    fu: ["When are bestsellers the right answer?"]
+    m: "Bestsellers are what people want, so it's fine."
+
+  tq_recommender_system_large_platforms_recommend_million:
+    c: [recommender_systems]
+    d: hard
+    t: scenario
+    f: "ranking metrics"
+    q: "How do large platforms recommend from 100 million items within 100 milliseconds?"
+    a: "In stages. First, retrieval: user and items as vectors, and a nearest-neighbour search fetches about 500 candidates in a few milliseconds, together with simple sources such as \"new from channels you follow\". Second, ranking: a heavier model with many features scores just these 500. Third, rules: variety, nothing seen already, nothing forbidden. Item vectors are calculated beforehand. An item that retrieval misses can't be saved by the best ranking model, so measure each stage by itself."
+    k: ["!Retrieve hundreds, then rank", "Rules at the end", "Measure each stage"]
+    h: ["What happens to an item that retrieval misses?"]
+    fu: ["What can be calculated beforehand?"]
+    m: "Score all 100 million with the best model."
+
+  tq_regularisation_strength_regularisation_lambda_choose:
+    c: [regularisation]
+    d: easy
+    t: scenario
+    q: "What does the strength of regularisation (lambda) do, and how do you choose it?"
+    a: "It says how much large weights are punished compared with errors on the data. Zero: plain model, may overfit. Very large: all weights near zero, so it always predicts roughly the mean. In between lies the best value, found by cross-validation over factors of ten: 0.001, 0.01, 0.1, 1, 10. Mind the direction: in scikit-learn, Ridge has alpha, where larger is stronger, but LogisticRegression has C, where larger means weaker."
+    k: ["!Weight of the penalty", "Cross-validate over powers of ten", "C is the inverse"]
+    h: ["What does the model predict with a huge lambda?"]
+    fu: ["What does C = 0.01 mean in LogisticRegression?"]
+    m: "The larger the better, as it prevents overfitting."
+
+  tq_regularisation_push_weights_exactly_zero:
+    c: [regularisation]
+    d: core
+    t: conceptual
+    q: "Why does L1 push weights to exactly zero while L2 only makes them small?"
+    a: "Look at the pull towards zero. With L2 it's proportional to the weight: the smaller it gets, the weaker the pull, so it never quite arrives. With L1 the pull is constant, however small the weight is, so a weight that brings too little is pushed all the way to zero and stays there. Geometrically, the L1 region has corners on the axes, and the solution often lands on one. So L1 selects features, L2 spreads the weight."
+    k: ["!L2 pull shrinks with the weight", "L1 pull is constant", "Corners on the axes"]
+    h: ["What does L1 do with two nearly identical features?"]
+    fu: ["What does elastic net combine?"]
+    m: "L1 is simply a stronger version of L2."
+
+  tq_regularisation_nearly_identical_features_ridge:
+    c: [regularisation]
+    d: core
+    t: scenario
+    q: "You have two nearly identical features. What do ridge, lasso and elastic net do with them?"
+    a: "Ridge gives both about the same weight and shares the effect. Lasso tends to pick one and set the other to zero, and which one can change with a slightly different sample. Elastic net combines both: it selects, but keeps groups of similar features together. So if I want to explain which features matter, a lasso result with correlated features is shaky: run it on several samples and see how often each is chosen."
+    k: ["!Ridge shares", "Lasso picks one, unstable", "Elastic net keeps groups"]
+    h: ["How would you check how stable the choice is?"]
+    fu: ["Does the choice matter for the prediction?"]
+    m: "All three delete one of them."
+
+  tq_regularisation_name_forms_regularisation_aren:
+    c: [regularisation]
+    d: hard
+    t: scenario
+    q: "Name forms of regularisation that aren't a penalty on the weights."
+    a: "Early stopping: end training before it memorises. Data augmentation: turned or cropped pictures. Dropout: switch off random units in training. Averaging several models. For trees: maximum depth, minimum leaf size, a small learning rate. Smoothing the labels. Even choosing fewer features. What they share: they limit how exactly the model can follow single training examples. Usually several are combined, and each has to be set by the validation score."
+    k: ["!Early stopping, augmentation, dropout", "Tree limits, averaging", "Limits how closely examples are followed"]
+    h: ["Which one works for a random forest?"]
+    fu: ["Which one also saves computing time?"]
+    m: "Only L1 and L2 are regularisation."
+
+  tq_scikit_learn_fit_transform_predict_scikit:
+    c: [scikit_learn]
+    d: intro
+    t: scenario
+    f: "estimators and pipelines"
+    q: "What do fit, transform and predict do in scikit-learn?"
+    a: "fit learns from data: a scaler learns mean and deviation, a model its weights. transform applies what was learned to change data, such as scaling. predict gives the model's answers for new rows. fit_transform does both in one go and is only for the training data; on the test data, only transform. All objects follow this pattern, so one can swap a model by changing one line and put them together in a pipeline."
+    k: ["!fit learns, transform changes, predict answers", "fit_transform only on training data", "Same pattern for all"]
+    h: ["What does a scaler learn in fit?"]
+    fu: ["What goes wrong with fit_transform on the test data?"]
+    m: "predict trains the model on new data."
+
+  tq_scikit_learn_treat_numeric_text_columns:
+    c: [scikit_learn]
+    d: easy
+    t: scenario
+    f: "preprocessing without leakage"
+    q: "How do you treat numeric and text columns differently in one scikit-learn pipeline?"
+    a: "With ColumnTransformer: for the numeric ones fill in the median and scale, for the categories fill in \"missing\" and one-hot encode with handle_unknown=\"ignore\". Then a pipeline of this and the model. So one fit and one predict do everything, cross-validation learns each step only from the training part, and the whole thing is saved as one object. Columns not mentioned are dropped by default, which is a frequent surprise: set remainder=\"passthrough\" if they should stay."
+    k: ["!ColumnTransformer per type", "One pipeline with the model", "Unmentioned columns are dropped"]
+    h: ["What does handle_unknown=\"ignore\" do?"]
+    fu: ["What gets saved when you save the pipeline?"]
+    m: "Convert all text columns to numbers by hand first."
+
+  tq_scikit_learn_gridsearchcv_runs_but_parameter:
+    c: [scikit_learn]
+    d: core
+    t: debugging
+    f: "model selection"
+    q: "GridSearchCV runs, but the parameter max_depth is \"invalid\" for your pipeline. What's missing?"
+    a: "The step's name with two underscores: if the step is called \"model\", the parameter is model__max_depth. pipeline.get_params().keys() lists all of them. This way steps of the preparation can be tuned as well, such as prep__num__imputer__strategy. After the search, best_estimator_ is trained again on all the training data. Its best_score_ is a bit too good, as it's the best of many, so a final test set is still needed."
+    k: ["!Step name with double underscore", "get_params lists them", "best_score_ is optimistic"]
+    h: ["How do you find the right name?"]
+    fu: ["What does refit=True do?"]
+    m: "Pipelines can't be tuned."
+
+  tq_scikit_learn_saved_model_gives_slightly:
+    c: [scikit_learn]
+    d: hard
+    t: debugging
+    f: "persisting a model"
+    q: "A saved model gives slightly different predictions after an update of scikit-learn. What do you do?"
+    a: "Pickled models are only promised to work with the version they were saved with; a newer one warns, and details may differ. So store with the model: versions of all libraries, training data or its hash, the code's commit, and a few test rows with expected answers. On loading, check these rows. In this case: load it with the old version, or train again with the new one and compare. For long life, formats such as ONNX. And never load a pickle from a stranger, as it can run code."
+    k: ["!Pickle is tied to the version", "Store versions and test rows", "Retrain or pin; pickle can run code"]
+    h: ["What would you check automatically when loading?"]
+    fu: ["Why is loading a foreign pickle dangerous?"]
+    m: "Small differences don't matter."
+
+  tq_train_test_split_split_data_training_test:
+    c: [train_test_split]
+    d: intro
+    t: scenario
+    q: "Why do you split data into training and test sets at all?"
+    a: "To find out how the model does on cases it hasn't seen, since that's what it will meet in use. On the training data even a model that just remembers looks perfect. Usual shares are 80 to 20; with a million rows, 1% for testing is plenty. The test set is used once at the end. Whoever looks at it again and again and adjusts the model turns it into training data without noticing."
+    k: ["!Measure on unseen cases", "Share depends on the amount", "Use it once"]
+    h: ["How large would your test set be with 10 million rows?"]
+    fu: ["What happens if you look at it 50 times?"]
+    m: "So that training runs faster."
+
+  tq_train_test_split_random_state_split_should:
+    c: [train_test_split]
+    d: easy
+    t: scenario
+    q: "What does random_state do in a split, and should you try several values?"
+    a: "It fixes the random choice, so I and others get the same split each time, and results can be compared. The number itself has no meaning. Trying several is useful to see how much the score depends on chance: if it lies between 0.78 and 0.86, the test set is too small, and one should report the range or cross-validate. It's cheating to choose the one with the best score and report only that."
+    k: ["!Makes the split repeatable", "Several values show the spread", "Don't pick the best one"]
+    h: ["What does a wide spread tell you?"]
+    fu: ["What number would you take?"]
+    m: "42 gives the best results."
+
+  tq_train_test_split_data_shops_want_model:
+    c: [train_test_split]
+    d: core
+    t: scenario
+    q: "You have data from 20 shops and want a model for new shops. How do you split?"
+    a: "By shop: some shops entirely in training, others entirely in test (GroupKFold). If rows are split at random, every shop is in both, and the model learns \"shop 7 sells a lot\", which doesn't help for shop 21. With 20 shops, better to leave out one or a few at a time in turn. The question is always: what will be new when it's used? New shops, new days or new customers, and this decides the split."
+    k: ["!Split by shop", "Random rows leak the shop's identity", "Split by what's new in use"]
+    h: ["How would you split for new days in known shops?"]
+    fu: ["How many shops would you leave out at a time?"]
+    m: "At random, as always."
+
+  tq_train_test_split_test_set_turns_out:
+    c: [train_test_split]
+    d: hard
+    t: debugging
+    q: "Your test set turns out to contain 8% of rows that are also in the training set. How bad is this, and how do you handle it?"
+    a: "The score is too good, since these rows are simply remembered. Calculate it again without them: if it hardly changes, little harm's done; if it falls clearly, all earlier comparisons are doubtful. Then remove duplicates before splitting, and look for near duplicates as well: the same picture cropped, the same text with another date. Keep such groups together on one side. Find out where they came from, since it may be a mistake in the data collection."
+    k: ["!Score without them", "Deduplicate before splitting, near duplicates too", "Find the cause"]
+    h: ["How do you find near duplicates among texts?"]
+    fu: ["Why isn't it enough to remove them from the training set later?"]
+    m: "8% is little, so ignore it."
+
+  tq_gradient_descent_gradient_descent_hiker_fog:
+    c: [gradient_descent]
+    d: intro
+    t: scenario
+    q: "How would you explain gradient descent with a hiker in the fog?"
+    a: "The hiker wants to reach the valley but sees only the ground at their feet. So they feel in which direction it goes down most steeply, take a step, and feel again. The height is the loss, the position the model's weights, the slope the gradient, and the step length the learning rate. Steps too long: they jump over the valley. Too short: it takes for ever. They may end up in a small hollow and not in the lowest valley."
+    k: ["!Slope at the feet, step downwards", "Learning rate is the step length", "May end in a hollow"]
+    h: ["What does the hiker do on a flat plain?"]
+    fu: ["What would a map of the whole area correspond to?"]
+    m: "The hiker sees the lowest point and goes straight there."
+
+  tq_gradient_descent_step_gradient_descent_hand:
+    c: [gradient_descent]
+    d: easy
+    t: scenario
+    q: "Do one step of gradient descent by hand: loss = (w - 3)², w = 0, learning rate 0.1."
+    a: "The gradient is 2(w - 3) = -6 at w = 0. New w = 0 - 0.1 x (-6) = 0.6. The loss falls from 9 to 5.76. Next step: gradient -4.8, w = 1.08. The steps get smaller by themselves as the slope flattens near 3. With a learning rate of 1, w would jump to 6 and back to 0 for ever; above 1, it runs away."
+    k: ["!Gradient -6, w becomes 0.6", "Loss 9 to 5.76", "Rate 1 jumps back and forth"]
+    h: ["What's w after the second step?"]
+    fu: ["What happens at a learning rate of 0.5?"]
+    m: "w becomes -0.6, as the gradient is negative."
+
+  tq_gradient_descent_momentum_adam_add_plain:
+    c: [gradient_descent]
+    d: core
+    t: conceptual
+    q: "What do momentum and Adam add to plain gradient descent?"
+    a: "Momentum keeps part of the last direction, like a rolling ball: it goes faster along a long valley and swings less from side to side. Adam also keeps a running size of the gradients for each weight and divides by it, so each weight gets its own step length: useful when some features are rare. Adam works quickly with little tuning; plain SGD with momentum sometimes ends up a bit better on images. Both still need a sensible learning rate."
+    k: ["!Momentum: running direction", "Adam: also a step size per weight", "Learning rate still matters"]
+    h: ["Why does momentum help in a narrow valley?"]
+    fu: ["What does AdamW change?"]
+    m: "Adam finds the global minimum."
+
+  tq_gradient_descent_training_loss_suddenly_becomes:
+    c: [gradient_descent]
+    d: core
+    t: debugging
+    q: "The training loss suddenly becomes NaN after 200 steps. What do you check?"
+    a: "Usually the numbers have run away: learning rate too high, so lower it tenfold and see if it survives. Then the data: NaN or infinite values, a column a million times larger than the others. Then the calculation: logarithm of zero, division by zero, exp of a large number; use the stable functions that combine softmax and log. Gradient clipping helps with rare jumps. With half precision, overflow comes sooner. Print the loss and the gradient's size just before it happens."
+    k: ["!Learning rate too high", "Bad values in the data", "log(0), overflow; clip gradients"]
+    h: ["How do you find the first step that goes wrong?"]
+    fu: ["What does gradient clipping do?"]
+    m: "Restart it and hope."
+
+  tq_probability_for_ml_conditional_probability_everyday_example:
+    c: [probability_for_ml]
+    d: intro
+    t: scenario
+    q: "What is conditional probability? Use an everyday example."
+    a: "The probability of something when something else is already known. It rains on 20% of days, but if the sky is black in the morning, on 70%. Written P(rain | black sky). It isn't the same the other way round: P(black sky | rain) might be 90%. Models do nothing else: P(cancels | hasn't logged in for 30 days). Confusing the two directions is one of the most common mistakes, for example in medical tests."
+    k: ["!Probability given some knowledge", "Direction matters", "Models estimate just this"]
+    h: ["What's the difference between P(sick | positive) and P(positive | sick)?"]
+    fu: ["What does a classifier estimate?"]
+    m: "It's a probability that's not certain."
+
+  tq_probability_for_ml_expected_value_help_decide:
+    c: [probability_for_ml]
+    d: easy
+    t: scenario
+    q: "What is expected value, and how does it help decide on a model's threshold?"
+    a: "The average over many repetitions: each outcome times its probability. A fraud alarm costs 100 to check, a missed fraud 5,000. At probability p, checking is worth it if p x 5,000 > 100, so from 2%. The threshold follows from the costs, not from 0.5. That only works if the model's probabilities are true ones, so check calibration first. And if there are only people for 50 checks a day, take the 50 highest."
+    k: ["!Outcome times probability", "Threshold = cost of alarm", "cost of miss", "Needs calibrated probabilities"]
+    h: ["What's the threshold if a check costs 500?"]
+    fu: ["What do you do if you can only check 50 a day?"]
+    m: "The threshold is always 0.5."
+
+  tq_probability_for_ml_maximum_likelihood_mean_loss:
+    c: [probability_for_ml]
+    d: core
+    t: conceptual
+    q: "What does \"maximum likelihood\" mean, and what does it have to do with loss functions?"
+    a: "Choose the parameters under which the observed data would have been most probable. Since products of many small numbers are awkward, one takes the logarithm and minimises its negative. That gives known losses: assume normally distributed errors, and out comes squared error; yes/no outcomes give cross-entropy; errors with heavier tails (Laplace) give absolute error. So a loss is always also an assumption about how the data scatters."
+    k: ["!Parameters that make the data most probable", "Negative log-likelihood as the loss", "Normal: squared error, yes/no: cross-entropy"]
+    h: ["Which assumption is behind the absolute error?"]
+    fu: ["What does a prior on the weights add?"]
+    m: "It finds the most frequent value in the data."
+
+  tq_probability_for_ml_rare_event_chance_per:
+    c: [probability_for_ml]
+    d: core
+    t: scenario
+    q: "A rare event has a 1% chance per day. What's the chance that it happens at least once in 100 days?"
+    a: "Not 100%. The chance that it never happens is 0.99 to the power of 100, about 37%, so at least once: about 63%. On average it happens once in 100 days, but sometimes not at all and sometimes three times. The trick of going through the opposite helps often. It assumes that the days are independent; if one failure makes the next more likely, the calculation changes."
+    k: ["!1 - 0.99^100", "About 63%", "Independence assumed"]
+    h: ["How many days until the chance is 95%?"]
+    fu: ["What changes if the days influence each other?"]
+    m: "100 x 1% = 100%."
+
+  tq_probability_for_ml_log_probabilities_code_rather:
+    c: [probability_for_ml]
+    d: hard
+    t: conceptual
+    q: "Why do we use log-probabilities in code rather than probabilities?"
+    a: "Multiplying hundreds of small numbers quickly gives something smaller than the computer can represent: 0.01 to the power of 200 is 10^-400, and that becomes 0. Adding logarithms stays harmless: 200 x -4.6 = -921. To add probabilities given as logs, there's logsumexp, which subtracts the largest first. That's why libraries take the raw scores (logits) and combine softmax and log inside the loss. The order of the results doesn't change, as the logarithm always rises."
+    k: ["!Products underflow to 0", "Sums of logs are stable", "logsumexp; loss from logits"]
+    h: ["What's the smallest number a 64-bit float can roughly hold?"]
+    fu: ["How do you add two probabilities given as logs?"]
+    m: "Logs make the model more accurate."
+
+  tq_loss_functions_loss_function_different_metric:
+    c: [loss_functions]
+    d: intro
+    t: scenario
+    q: "What is a loss function, and how is it different from a metric?"
+    a: "The loss is what training makes smaller; it has to change gradually with the weights, so that one knows in which direction to move them. The metric is what we care about, such as accuracy or money lost. Accuracy can't be used for training, as it changes in jumps: a tiny change of a weight mostly changes nothing. So one trains with cross-entropy and reports accuracy. Both should point the same way, and one checks that they do."
+    k: ["!Loss is minimised and changes gradually", "Metric is what we care about", "Accuracy jumps"]
+    h: ["What do you do if the loss falls but the metric doesn't improve?"]
+    fu: ["Why does accuracy give no direction?"]
+    m: "They're the same number with different names."
+
+  tq_loss_functions_calculate_cross_entropy_loss:
+    c: [loss_functions]
+    d: easy
+    t: scenario
+    q: "Calculate the cross-entropy loss for a positive example predicted with 0.9, 0.5 and 0.01."
+    a: "It's the negative logarithm of the probability given to the right class: 0.105, 0.693 and 4.6. So a confident mistake costs more than six times as much as \"I don't know\". At exactly 0 it would be infinite, which is why libraries avoid it. That teaches the model to be careful with certainty. It also means that a few wrong labels can dominate the loss; label smoothing or removing them helps."
+    k: ["!-log(p): 0.105, 0.693, 4.6", "Confident mistakes are dear", "Wrong labels can dominate"]
+    h: ["What does a model get that always says 0.5?"]
+    fu: ["What does label smoothing change?"]
+    m: "Loss is 1 - p, so 0.1, 0.5 and 0.99."
+
+  tq_loss_functions_huber_loss:
+    c: [loss_functions]
+    d: core
+    t: scenario
+    q: "What is Huber loss, and when do you use it?"
+    a: "Squared for small errors, linear for large ones, with a limit delta where it changes. So it's smooth near zero, like squared error, and a wild value doesn't dominate, as with absolute error. Useful for house prices with a few palaces, or sensor data with jumps. Delta is in the unit of the target: for delivery times in minutes perhaps 10, meaning that errors beyond ten minutes count as outliers. If the large errors are the important ones, it's the wrong choice."
+    k: ["!Squared near zero, linear beyond delta", "Robust against outliers", "Delta in the target's unit"]
+    h: ["How do you choose delta?"]
+    fu: ["When would you not use it?"]
+    m: "It removes outliers from the data."
+
+  tq_loss_functions_quantile_loss_warehouse_want:
+    c: [loss_functions]
+    d: core
+    t: conceptual
+    q: "What does quantile loss do, and why would a warehouse want it?"
+    a: "It punishes too low and too high predictions differently. For the 90% quantile, being too low costs nine times as much as being too high, so the model predicts a value that isn't exceeded in 90% of cases. A warehouse doesn't want the average demand but an amount that's nearly always enough. With 10%, 50% and 90%, one also gets a range. Check: does the real value lie below the 90% line in about 90% of cases?"
+    k: ["!Unequal costs for too low and too high", "Predicts a quantile", "Gives ranges; check coverage"]
+    h: ["Which quantile do you want if leftovers are very expensive?"]
+    fu: ["How do you check that the 90% line is right?"]
+    m: "It splits the data into four parts."
+
+  tq_loss_functions_focal_loss_class_weights:
+    c: [loss_functions]
+    d: hard
+    t: tradeoff
+    q: "Focal loss, class weights or resampling for a detector where 99.9% of candidates are background: what's the difference?"
+    a: "Class weights make each rare example count more, whether it's easy or hard. Resampling changes how often each is seen. Focal loss turns down what's already well recognised: with gamma 2, an example at 0.9 counts only a hundredth. So the mass of easy background no longer drowns the few hard cases. It came from object detection. It harms calibrated probabilities, and with wrong labels it concentrates on just these. I'd try class weights first."
+    k: ["!Weights by class", "Focal by difficulty", "Focal hurts calibration and chases wrong labels"]
+    h: ["How much does an example at 0.5 count with gamma 2?"]
+    fu: ["What does focal loss do with wrongly labelled examples?"]
+    m: "They all do exactly the same."
+
+  tq_bias_variance_trad_bias_variance_look_dartboard:
+    c: [bias_variance_tradeoff]
+    d: easy
+    t: scenario
+    q: "How do bias and variance look on a dartboard?"
+    a: "Bias: all darts close together but beside the centre, a systematic error. Variance: scattered around the centre, right on average, each one off. A model too simple for the data has the first: whatever sample I take, it's wrong in the same way. A very flexible one has the second: another sample gives a different model. One can have both. More data lowers variance and does nothing for bias."
+    k: ["!Bias: together but off", "Variance: scattered", "More data only helps variance"]
+    h: ["What does the board look like with both high?"]
+    fu: ["What would you change against bias?"]
+    m: "Bias means the thrower likes one side."
+
+  tq_bias_variance_trad_nearest_neighbours_move_bias:
+    c: [bias_variance_tradeoff]
+    d: core
+    t: scenario
+    q: "How does k in k-nearest neighbours move bias and variance?"
+    a: "k = 1 follows each single point: low bias, high variance, as one wrong label creates an island. A large k averages over many: smoother, less variance, more bias. With k equal to the number of rows, it always predicts the majority. The best lies in between and is found by cross-validation; often somewhere around the square root of the number of rows is a first try. It shows that \"complexity\" isn't always the number of parameters."
+    k: ["!k small: variance", "k large: bias", "Choose by cross-validation"]
+    h: ["What does k = n predict?"]
+    fu: ["What does a wrong label do at k = 1?"]
+    m: "The larger k, the more complex the model."
+
+  tq_bias_variance_trad_model_error_training_validation:
+    c: [bias_variance_tradeoff]
+    d: core
+    t: debugging
+    q: "Your model has 15% error in training and 16% on validation, and people manage 3%. What's the problem, and what won't help?"
+    a: "Bias: it's already poor on the training data, far from what's possible, and the gap of 1% is small. More data of the same kind won't help, nor will regularisation, which would make it worse. What helps: a stronger model, better features, training longer, less regularisation. If training were at 4% and validation at 16%, it would be the other way round. The comparison with people tells what's reachable, as 0% often isn't."
+    k: ["!High error in training: bias", "More data won't help", "Stronger model, better features"]
+    h: ["What would you do at 4% and 16%?"]
+    fu: ["Why do you need the 3% as a reference?"]
+    m: "Collect ten times more data."
+
+  tq_bias_variance_trad_bagging_boosting_act_bias:
+    c: [bias_variance_tradeoff]
+    d: core
+    t: conceptual
+    q: "How do bagging and boosting act on bias and variance?"
+    a: "Bagging averages many deep trees, each with low bias and high variance; averaging lowers the variance and leaves the bias. Boosting begins with small trees, which are too simple, and corrects step by step what's left, so it mainly lowers bias; with too many rounds variance rises again. That's why random forests use deep trees and boosting shallow ones. And why more trees never harm in a forest but may in boosting."
+    k: ["!Bagging lowers variance", "Boosting lowers bias", "Deep against shallow trees"]
+    h: ["Why can too many trees harm in boosting?"]
+    fu: ["What would bagging with very shallow trees bring?"]
+    m: "Both lower only the bias."
+
+  tq_bias_variance_trad_write_out_words_expected:
+    c: [bias_variance_tradeoff]
+    d: hard
+    t: conceptual
+    q: "Write out in words how the expected error of a prediction splits up, and which part you can't remove."
+    a: "For squared error: bias squared, plus variance, plus irreducible noise. The noise is what no model can know with these features: two identical flats sold at different prices. So the error can't fall below it, and an error far below suggests leakage. One can estimate it by looking at how much the target differs for equal inputs, or how much experts disagree. New features can turn part of this \"noise\" into something explainable."
+    k: ["!Bias squared + variance + noise", "Noise can't be removed with these features", "Error below it: leakage"]
+    h: ["How would you estimate the noise in house prices?"]
+    fu: ["What can a new feature do to the noise?"]
+    m: "With enough data the error goes to zero."
+
+  tq_feature_engineerin_feature_engineering_give_examples:
+    c: [feature_engineering]
+    d: intro
+    t: scenario
+    q: "What is feature engineering? Give two examples with a date column."
+    a: "Making from raw data what a model can use. A timestamp such as 2026-12-25 18:30 says little as a number. From it: weekday, hour, \"is a holiday\", days since the last purchase. Now a simple model can learn that Friday evenings are busy. For addresses: distance to the centre instead of the text. Often a good feature brings more than a cleverer model. Everything must also be available at the moment of predicting."
+    k: ["!Turn raw data into usable information", "Weekday, hour, holiday, days since", "Must be known at prediction time"]
+    h: ["Which feature would you make from a birthday?"]
+    fu: ["What wouldn't be known at prediction time?"]
+    m: "Choosing the best algorithm."
+
+  tq_feature_engineerin_encode_hour_day_close:
+    c: [feature_engineering]
+    d: easy
+    t: scenario
+    q: "How do you encode the hour of the day so that 23:00 and 00:00 are close together?"
+    a: "As a number, 23 and 0 are as far apart as possible. So put the hour on a circle: sin(2 pi h / 24) and cos(2 pi h / 24), two columns. Then 23 and 0 are neighbours, and 6 and 18 opposite. The same for weekdays and months. Tree models manage quite well with the plain number, as they can cut at several places; linear models, k-NN and neural networks profit from it."
+    k: ["!Sine and cosine", "Neighbours across midnight", "Trees need it less"]
+    h: ["Why do you need both sine and cosine?"]
+    fu: ["Would you do this for years?"]
+    m: "Use 24 instead of 0 for midnight."
+
+  tq_feature_engineerin_models_need_scaled_features:
+    c: [feature_engineering]
+    d: core
+    t: scenario
+    q: "Which models need scaled features, and which don't?"
+    a: "Needed: everything with distances or a penalty or gradient steps: k-NN, k-means, SVM, PCA, regularised regression, neural networks. If income is in thousands and age in tens, income decides everything. Not needed: trees, forests, boosting, as they only ask \"larger than x?\", which doesn't change with the scale. Standardise by default; with strong outliers use median and quartiles. Learn mean and deviation from the training part only."
+    k: ["!Distances, penalties, gradients: yes", "Trees: no", "Learn the scaling from training data"]
+    h: ["Why don't trees care?"]
+    fu: ["What do you use with strong outliers?"]
+    m: "Every model needs values between 0 and 1."
+
+  tq_feature_engineerin_added_number_support_calls:
+    c: [feature_engineering]
+    d: core
+    t: debugging
+    q: "You added \"number of support calls\" as a feature, and the churn model became much better. In production it's useless. What may have happened?"
+    a: "Leakage in time: the number was calculated over the entire history, including calls after the cancellation or while cancelling. In use, one only knows the calls up to today. So calculate each feature as of the day of the prediction, for every training row: calls in the 90 days before this day. Also check delay: if the call data arrives a week late, the feature has to be computed as if that week were missing."
+    k: ["!Counted beyond the prediction day", "Features as of that day", "Consider delays of data"]
+    h: ["How do you calculate it properly for past rows?"]
+    fu: ["What does a delay of one week mean for the training?"]
+    m: "Support calls have nothing to do with cancelling."
+
+  tq_feature_engineerin_columns_suspect_combinations_matter:
+    c: [feature_engineering]
+    d: hard
+    t: scenario
+    q: "You have 50 columns and suspect that combinations matter. How do you find useful interactions without trying all of them?"
+    a: "There are 1,225 pairs. First think: which make sense, such as price per square metre, debt relative to income? Such ratios from experts are often the best. Then let a boosted model with shallow trees learn, and see which pairs often follow each other in the trees, or use SHAP interaction values. Try the top ones in a simple model with cross-validation. Many attempts find something by chance, so confirm on fresh data."
+    k: ["!Expert ratios first", "Let trees show pairs", "Confirm by validation"]
+    h: ["How many pairs do 50 columns have?"]
+    fu: ["Why does a boosted model need fewer hand-made interactions?"]
+    m: "Multiply all columns with each other."
+
+  tq_data_leakage_give_simple_example_data:
+    c: [data_leakage]
+    d: intro
+    t: scenario
+    q: "Give a simple example of data leakage."
+    a: "You want to predict whether a patient has pneumonia, and the data contains \"takes antibiotics for pneumonia\". The model gets nearly 100%, but in use this is only known after the diagnosis, which is what the model was meant to help with. So it has learned the answer from the answer. The question for each column: did I know this at the moment when I have to predict? If not, out with it."
+    k: ["!Feature that only exists after the outcome", "Great in tests, useless in use", "Ask when it's known"]
+    h: ["Which column in a loan data set could be such a one?"]
+    fu: ["How do you notice it in the results?"]
+    m: "Someone steals the training data."
+
+  tq_data_leakage_signs_make_suspect_leakage:
+    c: [data_leakage]
+    d: easy
+    t: scenario
+    q: "What are the signs that make you suspect leakage?"
+    a: "Results too good to be true: an AUC of 0.99 on a problem that experts find hard. One feature far more important than all others. A large fall from the test to real use. A simple model that's as good as a complex one, both nearly perfect. Then take the top features and ask how and when each arises. Drop the strongest one and see what's left. Good news in machine learning deserves the most mistrust."
+    k: ["!Too good, one dominant feature, fall in production", "Ask when the top features arise", "Drop and compare"]
+    h: ["What would you do first with an AUC of 0.99?"]
+    fu: ["How can an ID column leak?"]
+    m: "Low accuracy."
+
+  tq_data_leakage_steps_preparation_must_done:
+    c: [data_leakage]
+    d: core
+    t: scenario
+    q: "Which steps of preparation must be done inside cross-validation and not before it?"
+    a: "All that learn something from the data: scaling, filling in means, encoding categories by the target's average, choosing features, oversampling, PCA. If done beforehand, the test part has already had its say. Worst are choosing features by their relation with the target and target encoding: with pure noise and many columns one can get a fine score that way. A pipeline does it properly by itself. Harmless beforehand: fixed rules, such as converting units."
+    k: ["!Everything that learns from data", "Feature selection and target encoding are the worst", "Use a pipeline"]
+    h: ["Why is oversampling before splitting dangerous?"]
+    fu: ["Which step is harmless beforehand?"]
+    m: "Preparation never leaks, only features do."
+
+  tq_data_leakage_encoded_cities_average_sales:
+    c: [data_leakage]
+    d: core
+    t: debugging
+    q: "You encoded cities by their average sales, and the training score is excellent, the test poor. Why?"
+    a: "A city with a single sale gets just that sale as its value, so the feature contains the answer. The model trusts it, and on new data it's worthless. Remedies: calculate it out of fold, so for each row only from other rows; pull small cities towards the overall mean, for example (n x city mean + 20 x overall mean) / (n + 20). A city with one sale of 500 and a mean of 100 then gets 119. CatBoost does this in order automatically."
+    k: ["!Small groups contain the own answer", "Out-of-fold", "Smooth towards the overall mean"]
+    h: ["What does a city with 500 sales get after smoothing?"]
+    fu: ["What do you use for a city never seen before?"]
+    m: "Target encoding is never permitted."
+
+  tq_data_leakage_model_recognises_skin_cancer:
+    c: [data_leakage]
+    d: hard
+    t: debugging
+    q: "A model that recognises skin cancer from photos does brilliantly, until it's used in another clinic. What kind of leakage could be behind it?"
+    a: "A shortcut in the pictures: doctors laid a ruler beside suspicious spots, or the dangerous cases came from a certain camera. The model learned the ruler and not the skin. No column leaks here; it's the way the data arose. Check: where does the model look (heat maps), does it work if the spot is covered? Test by clinic, so train on some and test on others. Collect data in which such marks occur equally in both classes."
+    k: ["!Shortcut feature such as a ruler", "Test on other clinics", "Cover the object, look at heat maps"]
+    h: ["What result would you expect if the spot is covered?"]
+    fu: ["How would you change the data collection?"]
+    m: "The other clinic has worse patients."
+
+  tq_regression_metrics_mae_rmse_errors:
+    c: [regression_metrics]
+    d: intro
+    t: scenario
+    q: "What do MAE and RMSE tell you, using errors of 1, 1, 1 and 9?"
+    a: "MAE is the mean of the sizes: 12 / 4 = 3. RMSE squares first: root of (1 + 1 + 1 + 81) / 4 = 4.6. Both are in the unit of the target, but RMSE is pulled up by the one large error. If a big error is much worse than several small ones, look at RMSE; if each unit counts the same, MAE. The larger the distance between the two, the more unequal the errors are."
+    k: ["!MAE 3, RMSE 4.6", "RMSE punishes large errors", "Same unit as the target"]
+    h: ["When are both equal?"]
+    fu: ["Which one would you give to a delivery service?"]
+    m: "RMSE is always the better one, as it's larger."
+
+  tq_regression_metrics_mape_average_percentage_error:
+    c: [regression_metrics]
+    d: easy
+    t: scenario
+    q: "Why is MAPE, the average percentage error, a dangerous metric?"
+    a: "It divides by the true value: at 0 it's undefined, and near 0 it explodes. It's also lopsided: predicting too low can cost at most 100%, too high has no limit, so a model tuned on it predicts too low. An error of 1 with a true value of 2 counts 50%, and one of 100 with 10,000 only 1%. Alternatives: WAPE, the sum of errors by the sum of true values, or MAE relative to a simple baseline (MASE)."
+    k: ["!Undefined at zero, explodes near it", "Favours too low predictions", "WAPE or MASE"]
+    h: ["What's the WAPE for true values 2 and 10,000 with errors 1 and 100?"]
+    fu: ["Why does it favour low predictions?"]
+    m: "Percentages are always easier to understand, so better."
+
+  tq_regression_metrics_mean_negative:
+    c: [regression_metrics]
+    d: core
+    t: scenario
+    q: "What does an R² of 0.6 mean, and can it be negative?"
+    a: "The model explains 60% of the scatter compared with always predicting the mean. 0 means no better than the mean, 1 perfect. On new data it can well be negative: then the model is worse than the mean. It depends on how much the target scatters at all, so a value from a data set of similar flats can't be compared with one of all houses. And it doesn't say how large the errors are in rupees, so give MAE with it."
+    k: ["!Share of scatter explained against the mean", "Negative on new data is possible", "Depends on the scatter; add MAE"]
+    h: ["What does -0.2 on the test set tell you?"]
+    fu: ["Why can't you compare it between data sets?"]
+    m: "60% of the predictions are right."
+
+  tq_regression_metrics_price_model_mae_sounds:
+    c: [regression_metrics]
+    d: core
+    t: debugging
+    q: "Your price model has an MAE of 20,000, which sounds good. Customers complain about cheap flats. What do you look at?"
+    a: "The error by price range: 20,000 is 2% of a flat for 1,000,000 and 20% of one for 100,000. Perhaps it's too high for cheap ones and too low for dear ones, which often happens as models pull towards the middle. A chart of prediction against truth shows this. Remedies: predict the logarithm of the price, so relative errors count, or a metric per range. One average over everything hides whom the model treats badly."
+    k: ["!Errors by price range", "Relative errors, log target", "Pull towards the middle"]
+    h: ["What does predicting the logarithm change?"]
+    fu: ["How would you report the quality to customers?"]
+    m: "20,000 is little, so the customers are wrong."
+
+  tq_regression_metrics_train_logarithm_sales_turn:
+    c: [regression_metrics]
+    d: hard
+    t: conceptual
+    q: "You train on the logarithm of sales and turn predictions back with exp. Why are the totals too low, and what do you do?"
+    a: "The mean of the logs turned back is the geometric mean, thus roughly the median and not the mean. With skewed data the median lies lower, so the sum over all shops is too small. Corrections: multiply by a factor so that the sums match on validation data (smearing), or with normally distributed log errors by exp(variance / 2): with a deviation of 0.5 that's a factor of 1.13. If the median is what's wanted, change nothing. Or train with a loss for skewed data, such as Tweedie or Poisson."
+    k: ["!Back-transformed value is the median", "Correct by a factor", "Or a fitting loss"]
+    h: ["What factor do you need with a deviation of 1?"]
+    fu: ["When is the median just what you want?"]
+    m: "exp and log cancel out, so it can't be."
+
+  tq_class_imbalance_class_imbalance_mean_always:
+    c: [class_imbalance]
+    d: intro
+    t: scenario
+    q: "What does class imbalance mean, and is it always a problem?"
+    a: "One class is much rarer, such as 1 fraud in 1,000. It isn't a problem in itself: with 10,000 frauds in 10 million rows there's plenty to learn from. It gets hard when the rare class has few examples in absolute numbers, say 30. And accuracy becomes useless, as \"never fraud\" gets 99.9%. So first a fitting metric, then a fitting threshold, and only then methods such as weights or resampling."
+    k: ["!One class much rarer", "Absolute number matters", "Metric and threshold first"]
+    h: ["What accuracy does \"never fraud\" get at 1 in 1,000?"]
+    fu: ["What do you do with only 30 positive examples?"]
+    m: "Yes, one must always balance to 50:50."
+
+  tq_class_imbalance_class_weights_set:
+    c: [class_imbalance]
+    d: easy
+    t: scenario
+    q: "What do class weights do, and how do you set them?"
+    a: "Each mistake on a rare example counts more in the loss. \"balanced\" in scikit-learn takes rows / (classes x count): with 990 to 10 rows, about 0.5 and 50. So one missed positive weighs as much as about 99 false alarms. Better by real costs, if they're known. The probabilities afterwards are too high for the rare class and need calibrating before calculating with them. The ranking (AUC) often hardly changes; moving the threshold has a similar effect."
+    k: ["!Rare mistakes count more", "0.5 and 50 for 990 to 10", "Distorts probabilities"]
+    h: ["What happens to the predicted probabilities?"]
+    fu: ["How does moving the threshold compare?"]
+    m: "It copies the rare rows."
+
+  tq_class_imbalance_oversampled_rare_class_before:
+    c: [class_imbalance]
+    d: core
+    t: debugging
+    q: "You oversampled the rare class before cross-validation and got an F1 of 0.98. Why don't you believe it?"
+    a: "Copies of the same row land in training and test, so the model recognises them. SMOTE's artificial points lie between originals and leak in the same way. Also, the test part has a balance that doesn't exist in reality. So split first, and oversample only the training part within each fold; imbalanced-learn has a pipeline for that. The test keeps its natural ratio. After that, the F1 may be 0.4, but it's true."
+    k: ["!Copies in both parts", "Split first, resample training only", "Test keeps the natural ratio"]
+    h: ["How does SMOTE leak?"]
+    fu: ["Which ratio should the test set have?"]
+    m: "0.98 is good, release it."
+
+  tq_class_imbalance_smote_work_more_harm:
+    c: [class_imbalance]
+    d: core
+    t: scenario
+    q: "SMOTE: how does it work, and when does it do more harm than good?"
+    a: "For a rare example it picks one of its nearest rare neighbours and makes a new point somewhere on the line between them. It helps now and then with simple models and few features. It harms when the classes overlap, as the new points land in foreign territory; with categories, as there's nothing between \"red\" and \"blue\"; and with many dimensions, where neighbours aren't near. With boosting, class weights or a moved threshold usually do as well. So compare with doing nothing."
+    k: ["!New points between rare neighbours", "Harms with overlap, categories, many dimensions", "Compare with weights or nothing"]
+    h: ["What does it do to a category column?"]
+    fu: ["What would you compare it with?"]
+    m: "SMOTE finds real new examples."
+
+  tq_class_imbalance_positives_treat_problem_anomaly:
+    c: [class_imbalance]
+    d: hard
+    t: tradeoff
+    q: "With 0.01% positives, when would you treat the problem as anomaly detection instead of classification?"
+    a: "If there are hardly any labelled positives, or new kinds keep appearing that weren't in the training: then learn what's normal and report deviations. With a few hundred labelled examples of a stable kind, a classifier is nearly always better, as it knows what it's looking for, while anomaly detection reports anything unusual, including harmless rarities. Often both: the classifier for known patterns, the detector for new ones, and its hits are labelled by people and become training data."
+    k: ["!Few labels or new kinds: anomaly detection", "Enough labels: classifier", "Combine and feed back"]
+    h: ["What does the detector report that nobody wants?"]
+    fu: ["How do its hits help the classifier?"]
+    m: "Always anomaly detection for rare things."
+
+  tq_linear_regression_linear_regression_rent_size:
+    c: [linear_regression]
+    d: intro
+    t: scenario
+    q: "What does linear regression do, using rent and size of flats?"
+    a: "It draws the straight line that lies closest to all points: rent = 200 + 12 x square metres. The 12 means that each extra square metre costs 12 more on average, and 200 is the base. A flat with 50 square metres is estimated at 800. \"Closest\" means the smallest sum of squared distances upwards and downwards. With more features, such as floor and district, it isn't a line any more but the same idea."
+    k: ["!Line with the smallest squared errors", "12 per square metre, base 200", "800 for 50 m²"]
+    h: ["What does it say about a flat with 0 square metres?"]
+    fu: ["What would you add as a second feature?"]
+    m: "It connects the points with a line."
+
+  tq_linear_regression_assumptions_linear_regression_make:
+    c: [linear_regression]
+    d: easy
+    t: scenario
+    q: "Which assumptions does linear regression make, and which matter for what?"
+    a: "For good predictions: the relationship is roughly linear, and new data resembles the old. For trustworthy intervals and p-values also: errors independent of each other, about the same scatter everywhere, and with few rows, roughly normal. It isn't required that the features are normally distributed, a common misunderstanding. The best check is a chart of the errors against the prediction: it should look like a shapeless cloud; a curve or a funnel shows what's missing."
+    k: ["!Linear, independent, even scatter", "Normal only concerns the errors", "Look at the residual plot"]
+    h: ["What does a curve in the residuals tell you?"]
+    fu: ["Do the features need to be normally distributed?"]
+    m: "All columns have to be normally distributed."
+
+  tq_linear_regression_features_weight_kilograms_weight:
+    c: [linear_regression]
+    d: core
+    t: debugging
+    q: "Two features, weight in kilograms and weight in pounds, are both in the model. What happens?"
+    a: "Each can be calculated from the other, so there are endlessly many equally good combinations: +100 for one and the fitting minus for the other. The weights become huge or random, and the solver may complain; the prediction stays fine. With nearly equal features the same happens in a milder form: the weights jump from sample to sample. Drop one, or use ridge, which picks the smallest weights. The variance inflation factor shows such columns."
+    k: ["!Infinitely many solutions", "Weights meaningless, prediction fine", "Drop one or use ridge"]
+    h: ["What does ridge do here?"]
+    fu: ["Why is the prediction still all right?"]
+    m: "The effect of weight is counted twice, so predictions double."
+
+  tq_linear_regression_put_category_such_district:
+    c: [linear_regression]
+    d: core
+    t: scenario
+    q: "How do you put a category such as \"district\" into a linear regression, and why do you leave one out?"
+    a: "One-hot: a 0/1 column for each district, except one that serves as the reference. Its rent is in the base, and each weight says how much more or less than there: \"Centre +150 compared with North\". If all are kept together with the base, they always add up to 1, and there's no unique solution (dummy trap). With a penalty it doesn't matter for the prediction. Districts numbered 1, 2, 3 would be wrong, as this invents an order."
+    k: ["!0/1 columns, one as reference", "Weights relative to it", "All columns: no unique solution"]
+    h: ["How do you read +150 for the centre?"]
+    fu: ["What's wrong with numbering the districts?"]
+    m: "Give each district a number."
+
+  tq_linear_regression_normal_equations_gradient_descent:
+    c: [linear_regression]
+    d: hard
+    t: optimisation
+    q: "The normal equations or gradient descent for linear regression: when do you use which?"
+    a: "Normal equations or, better, a QR or SVD solver give the exact answer in one go; the cost grows with rows x features², so it's fine up to some thousand features. With 100,000 features or data that doesn't fit into memory, use stochastic gradient descent, in small pieces, approximately. In practice LinearRegression in scikit-learn uses a stable solver, and one needn't invert a matrix by hand, which is inaccurate with similar features. Scale the features before gradient descent."
+    k: ["!Direct solver up to thousands of features", "Gradient steps for huge data", "Don't invert by hand"]
+    h: ["How does the cost change with twice as many features?"]
+    fu: ["Why does gradient descent need scaling?"]
+    m: "Gradient descent is more exact."
+
+  tq_decision_trees_decision_tree_make_prediction:
+    c: [decision_trees]
+    d: intro
+    t: scenario
+    q: "How does a decision tree make a prediction?"
+    a: "Like a questionnaire: \"Income above 30,000?\" Yes: \"Has a loan already?\" No: approved. Each answer leads one step down until a leaf, where the most frequent class or the average of the training examples there is the answer. One can read and draw it, which is its great advantage. It needs no scaling and copes with numbers and categories. As a single tree, it's rarely the most accurate, but it's the building block for forests and boosting."
+    k: ["!Questions down to a leaf", "Majority or mean in the leaf", "Readable, no scaling"]
+    h: ["What does a leaf with 7 yes and 3 no predict?"]
+    fu: ["What's it a building block for?"]
+    m: "It calculates a weighted sum."
+
+  tq_decision_trees_calculate_gini_impurity_node:
+    c: [decision_trees]
+    d: easy
+    t: scenario
+    q: "Calculate the Gini impurity of a node with 8 \"yes\" and 2 \"no\", and say what it means."
+    a: "1 - (0.8² + 0.2²) = 1 - 0.68 = 0.32. It's the chance of being wrong if I label a random example by drawing from the node's own shares. A pure node has 0, a 50:50 one 0.5. A split is good if the average of the children, weighted by their size, is clearly lower. Entropy works in the same way and nearly always gives the same tree, only with a logarithm."
+    k: ["!1 - 0.68 = 0.32", "0 is pure, 0.5 the worst with two classes", "Weighted average of children should fall"]
+    h: ["What's the Gini of a node with 5 and 5?"]
+    fu: ["What's the gain if it splits into pure children?"]
+    m: "8 / 2 = 4."
+
+  tq_decision_trees_tree_gives_great_importance:
+    c: [decision_trees]
+    d: core
+    t: debugging
+    q: "Your tree gives great importance to the column \"customer number\". Is that sensible?"
+    a: "No. The number has as many values as there are rows, so the tree can always find a cut that fits by chance: impurity-based importance favours columns with many values. Or it's a hidden time stamp, as numbers are given out in order, and that could be a leak. Take the column out. For importance use permutation on validation data: shuffle a column and see how much the score falls. With an identifier, it would hardly fall."
+    k: ["!Many values favour chance splits", "Hidden order in time", "Permutation importance on validation data"]
+    h: ["How does permutation importance work?"]
+    fu: ["How could a customer number contain real information?"]
+    m: "Yes, the tree knows best."
+
+  tq_decision_trees_decision_tree_predict_value:
+    c: [decision_trees]
+    d: core
+    t: conceptual
+    q: "Why can't a decision tree predict a value higher than any it has seen in training?"
+    a: "Each leaf answers with the average of its training examples, so all answers lie between the smallest and the largest. If house prices have risen for years, a tree trained up to 2025 can't predict beyond its highest price; forests and boosting have mostly the same limit. A linear model simply extends the line. Remedy for trends: predict the change or the ratio to last year instead of the level, or take out the trend first."
+    k: ["!Leaf averages limit the range", "No extrapolation, also for forests", "Predict the change"]
+    h: ["What does a tree predict for a flat three times larger than any seen?"]
+    fu: ["Which target would you use with a rising trend?"]
+    m: "It can, if it's deep enough."
+
+  tq_decision_trees_trees_handle_missing_values:
+    c: [decision_trees]
+    d: hard
+    t: scenario
+    q: "How do trees handle missing values and categories with many values?"
+    a: "It depends on the library. XGBoost and LightGBM learn for each split in which direction missing values go, so \"missing\" can carry information; scikit-learn's newer versions do so as well. Categories: LightGBM sorts them by their average effect and cuts there, CatBoost encodes them in an orderly way without leaking; plain one-hot with 1,000 values makes many weak splits. Rare values have to be limited by a minimum number, or the tree learns them by heart."
+    k: ["!Learned direction for missing", "Native categories instead of one-hot", "Minimum counts for rare values"]
+    h: ["When does \"missing\" carry information?"]
+    fu: ["Why is one-hot weak for trees with 1,000 values?"]
+    m: "Trees can't work with missing values at all."

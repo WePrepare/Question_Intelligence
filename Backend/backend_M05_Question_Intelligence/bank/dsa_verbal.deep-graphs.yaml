@@ -1,0 +1,603 @@
+# =============================================================================
+#  DEEP BANK: Data structures and algorithms, graphs (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dsa_verbal
+provenance: generated
+items:
+  tq_trees_difference_between_height_tree:
+    c: [trees]
+    d: easy
+    t: scenario
+    q: "What's the difference between the height of a tree and the depth of a node?"
+    a: "Depth counts from the root down to the node: the root has 0. Height counts from a node down to its deepest leaf: a leaf has 0. The height of the tree is that of the root. A full binary tree with height 3 has 15 nodes, 8 of them leaves. Books differ on whether they count nodes or edges, so I say which I mean."
+    k: ["!Depth: from the root to the node", "Height: from the node to the deepest leaf", "Says if edges or nodes are counted"]
+    h: ["What's the depth of the root?"]
+    fu: ["How many nodes has a full tree of height 10?"]
+    m: "Both words mean the number of nodes."
+
+  tq_trees_check_binary_tree_mirror:
+    c: [trees]
+    d: core
+    t: scenario
+    q: "How do you check if a binary tree is the mirror image of itself?"
+    a: "Compare two nodes at a time, starting with the root's left and right child. They must have the same value, and the left child of one must mirror the right child of the other, and the other way round. Both missing is fine, only one missing isn't. That visits each node once. With a queue it works without recursion: put pairs in and take pairs out."
+    k: ["!Compares pairs from outside in", "Left with right and right with left", "Treats missing children"]
+    h: ["Which grandchildren belong together?"]
+    fu: ["How do you turn a tree into its mirror?"]
+    m: "Compare the in-order lists, if they're palindromes it's a mirror."
+
+  tq_trees_save_binary_tree_text:
+    c: [trees]
+    d: core
+    t: scenario
+    q: "How do you save a binary tree in a text and build it again?"
+    a: "Write it in preorder and mark missing children: 1,2,#,#,3,#,#. When reading, take the next value as the node, then build its left part and its right part from what follows; a # means \"nothing here\". Without the marks it's ambiguous, as different trees give the same list. Level by level works as well, as JSON files often show it."
+    k: ["!Preorder with marks for missing children", "Rebuilds in the same order", "Without marks it's ambiguous"]
+    h: ["How would you know where the left part ends?"]
+    fu: ["What do you need extra if values can contain commas?"]
+    m: "Just write the values from left to right."
+
+  tq_tree_traversals_name_orders_visit_binary:
+    c: [tree_traversals]
+    d: easy
+    t: scenario
+    q: "Name the orders in which you can visit a binary tree, and what each is good for."
+    a: "Preorder: node, left, right, for copying or saving. Inorder: left, node, right, which gives sorted values in a search tree. Postorder: left, right, node, when the children's results are needed first, such as folder sizes or deleting. Level by level with a queue, for the shortest way or for printing. All of them visit each node once."
+    k: ["!Pre-, in-, postorder and by level", "A use for each", "Inorder is sorted in a search tree"]
+    h: ["When must you know the children first?"]
+    fu: ["Which two lists do you need to rebuild a tree?"]
+    m: "Only from top to bottom."
+
+  tq_tree_traversals_print_tree_level_level:
+    c: [tree_traversals]
+    d: core
+    t: scenario
+    q: "Print a tree level by level, each level on its own line. How do you know where a level ends?"
+    a: "Use a queue. At the start of each round, note how many nodes are in it: that's exactly this level. Take out that many, print them and put in their children. Then the next round. The queue can hold up to half of all nodes at the widest level. For \"what do you see from the right side?\", take the last of each round."
+    k: ["!Queue and its length at the start of the round", "Children go in for the next level", "Widest level decides the memory"]
+    h: ["How many are in the queue when a level begins?"]
+    fu: ["How do you print every second level backwards?"]
+    m: "Print a line break after each node."
+
+  tq_binary_search_tree_find_smallest_value_binary:
+    c: [binary_search_trees]
+    d: core
+    t: scenario
+    q: "How do you find the k-th smallest value in a binary search tree?"
+    a: "Go through it in order and stop at the k-th; that's the height plus k steps. If you ask often and the tree changes, store in each node how many are in its left part: if there are 5 on the left and you want the 6th, it's this node; for the 9th, look on the right for the 3rd. Then it only takes the height. The counters must be kept up when inserting."
+    k: ["!In order and stop at k", "Sizes in the nodes make it faster", "Counters need upkeep"]
+    h: ["How many are smaller than the root if the left part has 5?"]
+    fu: ["How do you find the median?"]
+    m: "The k-th node from the top."
+
+  tq_binary_search_tree_insert_order_simple_search:
+    c: [binary_search_trees]
+    d: core
+    t: debugging
+    q: "You insert 1, 2, 3, 4, 5 in this order into a simple search tree. What does it look like, and how do you build a good one from sorted data?"
+    a: "A chain to the right: each new value is larger, so searching is as slow as in a list. From sorted data, take the middle as the root, then the middle of the left half and of the right half, and so on. That gives height 2 for five values, in linear time. If data keep coming in order, you need a tree that balances itself."
+    k: ["!A chain with height 4", "Middle as the root, recursively", "Self-balancing for running input"]
+    h: ["Where does the 5 end up?"]
+    fu: ["What order of inserting would give the good tree?"]
+    m: "Always a balanced one, that's what a tree is."
+
+  tq_balanced_trees_rotation_tree_not_destroy:
+    c: [balanced_trees]
+    d: core
+    t: conceptual
+    q: "What does a rotation in a tree do, and why does it not destroy the order?"
+    a: "It turns a parent and its child round: the child moves up, the parent moves down to the other side, and the child's inner part changes its parent. Reading from left to right gives the same sequence as before, so searching still works. Only three pointers change, constant time. Afterwards one side is shorter and the other longer, which is what you want."
+    k: ["!Child up, parent down", "Order from left to right stays", "Only a few pointers change"]
+    h: ["What happens to the child's inner part?"]
+    fu: ["When does an AVL tree need two rotations?"]
+    m: "All nodes are sorted again."
+
+  tq_balanced_trees_databases_trees_not_binary:
+    c: [balanced_trees]
+    d: core
+    t: conceptual
+    q: "Why do databases use B-trees and not binary trees?"
+    a: "Because reading from the disk happens in blocks. A node of a B-tree fills a block of 8 kilobytes and has some hundred keys, so with three or four levels you reach a hundred million entries; a binary tree would need 27 steps, each perhaps from the disk. In a B+ tree, the data lie in the leaves, which are linked, so ranges are quick to read."
+    k: ["!A node fills a block", "Few levels due to many keys", "Linked leaves for ranges"]
+    h: ["How many levels does a binary tree have with 100 million entries?"]
+    fu: ["What happens when a node is full?"]
+    m: "B stands for binary."
+
+  tq_heaps_get_numbers_after_another:
+    c: [heaps]
+    d: core
+    t: scenario
+    q: "You get numbers one after another and need the median at any time. How?"
+    a: "Two heaps: the smaller half in one with the largest on top, the larger half in one with the smallest on top. A new number goes into the fitting half, and if one has two more than the other, its top moves across. The median is the top of the larger one, or the mean of both. Inserting costs log n, asking nothing."
+    k: ["!Two heaps for two halves", "Keeps the sizes equal", "Median at the tops"]
+    h: ["What's on top of each heap?"]
+    fu: ["How do you remove old numbers, for a moving window?"]
+    m: "Keep them in a sorted list and insert, that's as quick."
+
+  tq_heaps_building_heap_elements_take:
+    c: [heaps]
+    d: core
+    t: conceptual
+    q: "Why does building a heap from n elements take only linear time, and not n log n?"
+    a: "You start at the bottom: half of the elements are leaves and don't move at all. A quarter can sink by one step, an eighth by two. Added up, that's less than n steps. Inserting one by one is different: then the many at the bottom may climb the whole height, and that's n log n. So use heapify if you have all of them at the start."
+    k: ["!Starts from below, most hardly move", "Sum is less than n", "One by one costs n log n"]
+    h: ["How far can a leaf sink?"]
+    fu: ["How long does sorting with a heap take in total?"]
+    m: "Because a heap isn't completely sorted."
+
+  tq_tries_phone_keypad_suggest_words:
+    c: [tries]
+    d: core
+    t: scenario
+    q: "On a phone's keypad, how do you suggest words while someone types, the most frequent first?"
+    a: "A trie with the words, and at each node the three best words below it, worked out beforehand. Then each letter is one step, and the suggestions are ready. When frequencies change, update the nodes on the path to the word. For a mistake in typing, you may also follow neighbouring keys and give them fewer points. Memory is the price, so nodes with a single child are joined."
+    k: ["!Trie with best words stored at each node", "One step for each letter", "Updates along the path"]
+    h: ["What do you need after two letters?"]
+    fu: ["How would you learn the user's own words?"]
+    m: "Go through all words for each letter."
+
+  tq_tries_compressed_trie_radix_tree:
+    c: [tries]
+    d: core
+    t: conceptual
+    q: "What's a compressed trie, a radix tree, and where is it used?"
+    a: "A chain of nodes with one child each is joined into one edge with several letters: \"inter\" and then \"net\" or \"val\". This saves a lot of memory, as normal words have long tails without branches. Searching compares pieces and not single letters. Routers find the longest fitting address prefix with it, and Redis and web frameworks use it for keys and paths."
+    k: ["!Joins chains without branches", "Saves memory", "Routers and web paths"]
+    h: ["Where does a normal trie waste memory?"]
+    fu: ["What happens when you insert \"interview\" next to \"internet\"?"]
+    m: "A trie saved as a zip file."
+
+  tq_graph_traversal_bf_change_cold_warm_changing:
+    c: [graph_traversal_bfs]
+    d: core
+    t: scenario
+    q: "Change \"cold\" into \"warm\" by changing one letter at a time, each step a real word. How do you find the shortest way?"
+    a: "Words are nodes, and an edge joins two that differ in one letter. Breadth-first from \"cold\" finds the shortest chain. Don't compare all pairs of words; try the 25 other letters at each place and look in a set. Searching from both ends at once cuts the work a lot, as two small circles are less than a large one. Remember where each came from, to print the way."
+    k: ["!Words as nodes, one letter as an edge", "Breadth-first", "Letters tried by set, search from both ends"]
+    h: ["How many neighbours can a four-letter word have at most?"]
+    fu: ["When does it end if there's no way?"]
+    m: "Change the letters from left to right."
+
+  tq_graph_traversal_bf_rotten_oranges_grid_infect:
+    c: [graph_traversal_bfs]
+    d: core
+    t: scenario
+    q: "Rotten oranges in a grid infect their neighbours each minute. After how many minutes is all rotten, or never?"
+    a: "Put all rotten ones into the queue at the start, at minute 0. Then spread minute by minute; each fresh one reached is marked and counted. At the end, if fresh ones are left, the answer is \"never\"; otherwise it's the last minute. Starting from many sources at once is the point: doing it from each one separately would be far more work. If there's nothing fresh at the start, it's 0."
+    k: ["!All sources in the queue at the start", "Counts rounds and the fresh ones left", "Zero and never as special cases"]
+    h: ["Which oranges are in the queue at minute 0?"]
+    fu: ["Where else do you spread from many places at once?"]
+    m: "Number of fresh ones divided by four."
+
+  tq_graph_traversal_df_find_out_graph_coloured:
+    c: [graph_traversal_dfs]
+    d: core
+    t: scenario
+    q: "How do you find out if a graph can be coloured with two colours so that no neighbours are the same?"
+    a: "Start somewhere, colour it red, its neighbours blue, theirs red, and so on. If you meet a neighbour that already has your own colour, it's impossible. Begin again in every separate part. It's the same as asking if there's a circle with an odd number of nodes. It decides things like \"can these people be put into two teams without enemies together?\"."
+    k: ["!Alternates colours while searching", "Same colour on a neighbour means no", "Every part must be started"]
+    h: ["What does a triangle do to the colouring?"]
+    fu: ["What about three colours?"]
+    m: "Count the edges; if it's an even number, it works."
+
+  tq_graph_traversal_df_cycle_check_directed_graph:
+    c: [graph_traversal_dfs]
+    d: core
+    t: debugging
+    q: "Your cycle check for a directed graph reports a cycle for A to B, A to C, B to D, C to D. There's none. What's wrong?"
+    a: "It treats \"visited before\" as a cycle. D is reached twice by different ways, which is fine. A cycle exists only if you meet a node that's still on the current path. So three states: not seen, on the path, finished. Only meeting \"on the path\" counts. In undirected graphs it's another rule again: any visited neighbour except the one you came from."
+    k: ["!Visited isn't the same as on the current path", "Three states", "Undirected graphs have another rule"]
+    h: ["Is D still on the path when you come to it from C?"]
+    fu: ["How do you print the cycle?"]
+    m: "The graph does have a cycle at D."
+
+  tq_graphs_representat_represent_friends_network_different:
+    c: [graphs_representation]
+    d: easy
+    t: scenario
+    q: "How would you represent friends on a network, and what's different with \"followers\"?"
+    a: "People are nodes, friendships edges. Friendship goes both ways, so each is in the other's list. Following has a direction: I may follow you and you not me, so I keep two lists for each person, \"follows\" and \"followed by\", if I need both questions. A list of neighbours fits, since each person has some hundred contacts out of millions, and a table would be nearly empty."
+    k: ["!Friendship undirected, following directed", "Lists of neighbours for few contacts", "Two lists for both directions"]
+    h: ["Does it hold in both directions?"]
+    fu: ["What do you do with someone who has 50 million followers?"]
+    m: "A table with all people times all people."
+
+  tq_topological_sort_kahn_algorithm_find_order:
+    c: [topological_sort]
+    d: core
+    t: scenario
+    q: "Kahn's algorithm: how do you find an order for tasks with dependencies, and how do you notice a cycle?"
+    a: "Count for each task how many it's waiting for. Those with zero go into a queue. Take one out, put it into the result, and lower the count of those waiting for it; whoever gets to zero joins the queue. If at the end fewer tasks are in the result than there are, the rest hang in a cycle. All that are in the queue at the same time could run in parallel."
+    k: ["!Counts open dependencies", "Zero goes into the queue", "Too few at the end means a cycle"]
+    h: ["Which task can be first?"]
+    fu: ["How do you find out how long it takes at least with enough workers?"]
+    m: "Sort by the number of dependencies."
+
+  tq_topological_sort_get_words_sorted_unknown:
+    c: [topological_sort]
+    d: core
+    t: scenario
+    q: "You get words sorted in an unknown alphabet: \"wrt\", \"wrf\", \"er\", \"ett\", \"rftt\". How do you find the order of the letters?"
+    a: "Compare neighbouring words: the first difference gives a rule. t before f, w before e, r before t, e before r. These are edges, and a topological order gives w, e, r, t, f. If there's a cycle, the list is wrong; also if a longer word stands before its own beginning. If several orders are possible, any one that fits will do."
+    k: ["!First difference of neighbours gives an edge", "Topological order", "Cycle or wrong prefix is an error"]
+    h: ["What do \"wrt\" and \"wrf\" tell you?"]
+    fu: ["Why isn't comparing distant words necessary?"]
+    m: "Count how often each letter comes first."
+
+  tq_shortest_paths_dijkstra_algorithm_work_deal:
+    c: [shortest_paths]
+    d: core
+    t: conceptual
+    q: "How does Dijkstra's algorithm work, and why can't it deal with negative edges?"
+    a: "It always takes the node with the smallest known distance and treats it as final, then improves its neighbours. That's right only if no later way can become cheaper. With a negative edge it could: a dearer node may lead back with minus 5. Then the final value was wrong. Bellman-Ford can handle that but is slower. With a heap, Dijkstra takes about edges times log of nodes."
+    k: ["!Smallest distance becomes final", "Negative edges break this", "Heap for speed, Bellman-Ford as the alternative"]
+    h: ["Why may you say \"final\" at that moment?"]
+    fu: ["What would a negative edge mean in a road network?"]
+    m: "It tries all paths and takes the shortest."
+
+  tq_shortest_paths_map_app_searches_delhi:
+    c: [shortest_paths]
+    d: core
+    t: scenario
+    q: "A map app searches from Delhi to Mumbai. Why isn't Dijkstra enough, and what does A* do better?"
+    a: "Dijkstra spreads in all directions, also towards the north, and looks at millions of junctions. A* adds an estimate of the rest to the distance so far, such as the straight line, and so looks first at nodes towards the goal. The estimate must never be too large, or the result may be wrong. Real services also work out shortcuts beforehand and answer in milliseconds."
+    k: ["!Dijkstra spreads in all directions", "A* adds an estimate to the goal", "Estimate never too large"]
+    h: ["Which way does Dijkstra look first?"]
+    fu: ["What if you want the quickest and not the shortest way?"]
+    m: "A* ignores small roads."
+
+  tq_minimum_spanning_t_prim_kruskal_both_find:
+    c: [minimum_spanning_tree]
+    d: core
+    t: conceptual
+    q: "Prim and Kruskal both find a minimum spanning tree. How do they differ?"
+    a: "Prim grows one tree from a start: always the cheapest edge that leads out of it, with a heap. Kruskal sorts all edges and takes the next if it doesn't close a circle, checked with union-find; its pieces grow together. For dense graphs Prim is better, for few edges or already sorted ones Kruskal. The total is the same, though with equal weights the tree can differ."
+    k: ["!Prim: one growing tree", "Kruskal: sorted edges, no circles", "Same total, dense versus sparse"]
+    h: ["What does each of them look at next?"]
+    fu: ["Is the way between two nodes in this tree the shortest?"]
+    m: "Prim finds the shortest paths, Kruskal the tree."
+
+  tq_union_find_computer_network_gets_cables:
+    c: [union_find]
+    d: core
+    t: scenario
+    q: "A computer network gets cables one by one. After which cable are all computers connected?"
+    a: "Union-find: at the start each is its own group, so n groups. Each cable that joins two different ones lowers the number by one. When it's 1, all are connected. Cables within a group change nothing. With path compression and joining the smaller to the larger, each step is practically constant. A fresh search after each cable would cost n each time."
+    k: ["!Each starts as its own group", "Counts the groups down", "Nearly constant time for each step"]
+    h: ["How many groups are there at the start?"]
+    fu: ["What if cables can also be removed?"]
+    m: "After n minus 1 cables, always."
+
+  tq_union_find_people_several_email_addresses:
+    c: [union_find]
+    d: core
+    t: scenario
+    q: "People have several email addresses, and accounts with a common address belong to the same person. How do you merge them?"
+    a: "Each account is a node; the first time I see an address I note its account, and the next time I join both groups. At the end, collect all addresses by group. So chains work too: A shares with B, B with C, and all three are one. Equal names prove nothing. A danger in real life: a shared family address joins people who aren't the same."
+    k: ["!Address points to an account, repeats join groups", "Chains are covered", "Names aren't proof"]
+    h: ["What do you do on seeing an address for the second time?"]
+    fu: ["How do you undo a wrong merge?"]
+    m: "Compare each account with the next one in the list."
+
+  tq_strongly_connected_town_all_streets_way:
+    c: [strongly_connected_components]
+    d: core
+    t: scenario
+    q: "In a town all streets are one-way. How do you check that you can get from everywhere to everywhere with two searches?"
+    a: "Search from any place along the streets: do you reach all? Then turn all streets round and search again from the same place. If both reach everything, then you can get from each place to the start and from there to any other. So the town is one strongly connected part. A search from every place would be right too but n times the work."
+    k: ["!Search forwards and on the reversed graph", "Both must reach all", "Any way goes through the start"]
+    h: ["What does the search on the reversed streets tell you?"]
+    fu: ["How would you find the smallest number of streets to add?"]
+    m: "One search is enough."
+
+  tq_bit_manipulation_list_number_appears_twice:
+    c: [bit_manipulation]
+    d: easy
+    t: scenario
+    q: "In a list, each number appears twice except one. How do you find it without extra memory?"
+    a: "XOR all of them together. A number with itself gives zero, and the order doesn't matter, so all pairs disappear and the single one is left. 4, 1, 2, 1, 2 gives 4. One pass, one variable. If the others appear three times, that no longer works; then count each bit and take the remainder by 3."
+    k: ["!XOR of all", "Pairs cancel", "One pass and one variable"]
+    h: ["What's 5 XOR 5?"]
+    fu: ["What if two numbers appear only once?"]
+    m: "Sort and compare neighbours, there's no better way."
+
+  tq_bit_manipulation_count_ones_binary_form:
+    c: [bit_manipulation]
+    d: core
+    t: scenario
+    q: "How do you count the ones in the binary form of a number quickly?"
+    a: "n & (n - 1) removes the lowest one. Repeat until it's zero, and count the rounds. For 52, which is 110100, that's three. So you need only as many rounds as there are ones, not 32. Processors have an instruction for it, popcount, and in Python it's bit_count(). It's used to compare two values: XOR, then count the differences."
+    k: ["!n & (n-1) removes the lowest one", "Rounds equal the number of ones", "Built-in instruction exists"]
+    h: ["What's 52 in binary?"]
+    fu: ["How do you get only the lowest one?"]
+    m: "Divide by 10 until it's zero."
+
+  tq_number_theory_find_greatest_common_divisor:
+    c: [number_theory]
+    d: easy
+    t: scenario
+    q: "How do you find the greatest common divisor of 48 and 18 by Euclid's way?"
+    a: "Divide and go on with the remainder: 48 by 18 leaves 12, 18 by 12 leaves 6, 12 by 6 leaves 0. The last one before zero is 6. It works because each common divisor of both also divides the remainder. The numbers at least halve every two steps, so even for large ones it takes few steps. No need to split them into primes."
+    k: ["!Repeated division with remainder", "Result 6", "Few steps, no prime factors needed"]
+    h: ["What's left when you divide 48 by 18?"]
+    fu: ["How do you get the least common multiple from it?"]
+    m: "Try all numbers from 18 down to 1."
+
+  tq_number_theory_list_all_primes_sieve:
+    c: [number_theory]
+    d: core
+    t: scenario
+    q: "How do you list all primes up to 100 by the sieve, and until which number must you cross out?"
+    a: "Write down 2 to 100. Take the smallest that isn't crossed out, a prime, and cross out its multiples, starting at its square, since smaller ones are gone already. You can stop at 10, the root of 100: every non-prime has a factor of at most 10. There are 25 primes. It costs about n log log n, almost linear."
+    k: ["!Crosses out multiples of each prime", "Starts at the square, stops at the root", "25 primes up to 100"]
+    h: ["Why has 35 gone before you come to 7's square?"]
+    fu: ["How do you do it for a range from a billion to a billion and a thousand?"]
+    m: "Check each number against all smaller ones."
+
+  tq_modular_arithmetic_today_tuesday_day_days:
+    c: [modular_arithmetic]
+    d: easy
+    t: scenario
+    q: "Today is Tuesday. What day is it in 100 days, and what does that have to do with programming?"
+    a: "100 divided by 7 leaves 2, so two days after Tuesday: Thursday. Only the remainder counts. In programs it's everywhere things go round in a circle: the next place in a ring buffer, the player whose turn it is, a hash value turned into a place in the table. Watch out for negative numbers: -1 % 7 is 6 in Python and -1 in Java."
+    k: ["!Remainder 2, so Thursday", "Circles such as ring buffers and hash tables", "Negative numbers differ by language"]
+    h: ["What's left when you divide 100 by 7?"]
+    fu: ["How do you get a positive result in Java?"]
+    m: "Wednesday, since 100 is about 14 weeks."
+
+  tq_matrix_operations_print_matrix_spiral_outside:
+    c: [matrix_operations]
+    d: core
+    t: scenario
+    q: "Print a matrix in a spiral, from outside to inside. How do you keep it from going wrong at the end?"
+    a: "Four borders: top, bottom, left, right. Walk along the top row and move the top border down; then the right column, the bottom row, the left column, and move each border. Before the bottom row and the left column, check that there still is one, otherwise a single remaining row is printed twice. Each cell is printed once. Test it with 1 by 5 and 5 by 1."
+    k: ["!Four borders that close in", "Check before the bottom and left", "Tests with single rows and columns"]
+    h: ["What's left at the end of a 3 by 5 matrix?"]
+    fu: ["How would you fill a matrix in a spiral?"]
+    m: "Follow the diagonal."
+
+  tq_matrix_operations_set_whole_row_column:
+    c: [matrix_operations]
+    d: core
+    t: scenario
+    q: "Set a whole row and column to zero wherever a cell is zero, without extra memory. What's the trap?"
+    a: "If you write zeros at once, they cause further zeros and everything ends up empty. So first note, then write. For the notes, use the first row and column themselves: a zero there means \"clear this column or row\". Whether the first row and column were to be cleared themselves is kept in two extra variables. Write from the inside, the first row and column last."
+    k: ["!New zeros mustn't count", "First row and column as notes", "These are handled last"]
+    h: ["What happens if you write zeros while reading?"]
+    fu: ["How much memory would a simple version take?"]
+    m: "Go through it twice and it's fine."
+
+  tq_dynamic_programmin_steps_building_solution:
+    c: [dynamic_programming]
+    d: easy
+    t: scenario
+    q: "What are the steps for building a DP solution?"
+    a: "Say in words what an entry means, such as \"best[i] is the best result with the first i items\". Find how an entry follows from smaller ones. Set the smallest cases. Choose an order so that what's needed is already there. Then read off the answer, and at the end save memory. If the first sentence isn't clear, nothing else works. I check it on a tiny example by hand."
+    k: ["!Meaning of an entry in words", "Rule from smaller ones and start values", "Order, then the answer"]
+    h: ["What does one entry mean in your example?"]
+    fu: ["How do you see that a problem fits DP at all?"]
+    m: "Write a table and fill it with loops."
+
+  tq_dynamic_programmin_coins_fewest_coins_many:
+    c: [dynamic_programming]
+    d: core
+    t: scenario
+    q: "Coins of 1, 2 and 5: what's the fewest coins for 11, and how many ways are there to pay it?"
+    a: "Fewest: best[x] = 1 + the smallest of best[x-1], best[x-2], best[x-5]; for 11 that's 3: 5+5+1. The number of ways: go coin by coin and add up, ways[x] += ways[x - coin], which gives 11 ways. The order of the loops matters: coins outside counts 1+2 and 2+1 once, amounts outside counts them as two."
+    k: ["!Fewest is 3", "11 ways", "Order of loops decides if order counts"]
+    h: ["What was the last coin?"]
+    fu: ["What if an amount can't be paid?"]
+    m: "Same formula for both, only plus in place of minimum, in any order."
+
+  tq_dynamic_programmin_buy_share_once_sell:
+    c: [dynamic_programming]
+    d: core
+    t: scenario
+    q: "Buy a share once and sell it once later: how do you find the best profit from a list of prices?"
+    a: "One pass: remember the lowest price so far, and for each day work out today's price minus that. Keep the best. For 7, 1, 5, 3, 6, 4 it's 5: buy at 1, sell at 6. Highest minus lowest would be wrong, as the highest came first. If you may trade as often as you like, add up all the rises from day to day."
+    k: ["!Lowest price so far", "Best difference in one pass", "Order in time matters"]
+    h: ["Which day would you have bought, if you sell today?"]
+    fu: ["What with at most two trades?"]
+    m: "Largest minus smallest price."
+
+  tq_dp_on_grids_find_cheapest_way_top:
+    c: [dp_on_grids]
+    d: core
+    t: scenario
+    q: "Find the cheapest way from the top left to the bottom right of a grid with costs, moving only right or down. How, and what changes if all four directions are allowed?"
+    a: "cost[r][c] plus the smaller of above and left; first row and column have only one way. One pass, and one row of memory. For 1 3 1 / 1 5 1 / 4 2 1 it's 7. With four directions there's no clear order any more, since a way could come from below. Then it's a graph, and Dijkstra solves it."
+    k: ["!Own cost plus the smaller of above and left", "7 in the example", "Four directions need Dijkstra"]
+    h: ["From where can you have come?"]
+    fu: ["How do you print the way itself?"]
+    m: "Always go to the cheaper neighbour."
+
+  tq_knapsack_divide_groups_same_sum:
+    c: [knapsack]
+    d: core
+    t: scenario
+    q: "Can you divide 1, 5, 11, 5 into two groups with the same sum? What does it have to do with a knapsack?"
+    a: "The sum is 22, so each needs 11: 11 alone, and 1+5+5. The question is \"is there a selection with sum 11?\", a knapsack without values. Keep a list of reachable sums and add each number, going from high to low so that no number is used twice. If the total is odd, it's impossible at once. Work grows with n times the sum."
+    k: ["!Half of the total, 11", "Reachable sums, from high to low", "An odd total rules it out"]
+    h: ["What must each group add up to?"]
+    fu: ["Why go from high to low?"]
+    m: "Deal them out in turn, largest first; that always works."
+
+  tq_longest_increasing_envelopes_width_height_fits:
+    c: [longest_increasing_subsequence]
+    d: core
+    t: scenario
+    q: "You have envelopes with width and height, and one fits into another only if both are smaller. How many can you nest?"
+    a: "Sort by width; for equal widths, by height from high to low. Then look for the longest rising row in the heights alone, in n log n. The backwards order for equal widths stops two of the same width from being put into each other. For (5,4), (6,4), (6,7), (2,3) it's 3: (2,3), (5,4), (6,7)."
+    k: ["!Sorts by width, equal ones by falling height", "Longest rising row of heights", "3 in the example"]
+    h: ["What does sorting take care of?"]
+    fu: ["What if they may be turned by 90 degrees?"]
+    m: "Sort by area and count."
+
+  tq_edit_distance_longest_common_subsequence_texts:
+    c: [edit_distance]
+    d: core
+    t: scenario
+    q: "What's the longest common subsequence of two texts, and which everyday tool is built on it?"
+    a: "The longest row of signs that's in both in the same order, with gaps allowed. For \"abcde\" and \"ace\" it's \"ace\". Table: if both signs are equal, one more than the entry diagonally before; otherwise the larger of left and above. diff and git use the idea with lines: what's common stays, the rest is shown as added or removed. It costs length times length."
+    k: ["!Common order with gaps", "Rule for the table", "Used in diff"]
+    h: ["What do you do when two letters are equal?"]
+    fu: ["Why does git use a faster way than the full table?"]
+    m: "The longest piece of text that's in both without a gap."
+
+  tq_dp_on_trees_longest_way_between_nodes:
+    c: [dp_on_trees]
+    d: core
+    t: scenario
+    q: "What's the longest way between any two nodes of a tree, its diameter, and how do you find it in one pass?"
+    a: "For each node, the longest way through it is the two deepest branches below it added together. So go from the bottom up: each node returns its depth and compares the sum of its two best with the best so far. One pass, linear. In a tree without a root there's another trick: go to the farthest node from anywhere, and from there to the farthest again."
+    k: ["!Two deepest branches added at each node", "Returns depth, remembers the best sum", "Or two searches"]
+    h: ["Does the longest way have to go through the root?"]
+    fu: ["How do you do it if edges have lengths?"]
+    m: "Twice the height of the tree."
+
+  tq_segment_trees_lazy_mean_segment_tree:
+    c: [segment_trees]
+    d: core
+    t: conceptual
+    q: "What does \"lazy\" mean in a segment tree, and when do you need it?"
+    a: "If you add 5 to a whole range, you don't change every element: you leave a note at the nodes that cover the range, \"add 5 to all below\". Only when someone goes deeper is the note passed on to the children. So a change of a range also takes log n and not n. You need it if ranges are both changed and asked for. It's easy to forget passing it on."
+    k: ["!Note at the covering nodes", "Passed on only when needed", "Range changes in log n"]
+    h: ["What would it cost to change 100,000 elements one by one?"]
+    fu: ["What do you have to do with a sum when a note comes in?"]
+    m: "The tree is only built when it's needed."
+
+  tq_fenwick_trees_fenwick_tree_know_places:
+    c: [fenwick_trees]
+    d: core
+    t: conceptual
+    q: "How does a Fenwick tree know which places to add up for the sum of the first 13?"
+    a: "It uses the bits of 13, 1101: remove the lowest one each time. Place 13 holds the 13th element, 12 holds the four before it from 9 to 12, and 8 holds the first eight. So three additions. For a change you go the other way and add the lowest one each time: 13, 14, 16. Counting must start at 1, or it loops for ever at 0."
+    k: ["!Removes the lowest one: 13, 12, 8", "Each place covers a block", "Changes add the lowest one, start at 1"]
+    h: ["What's 13 in binary?"]
+    fu: ["Which elements does place 12 cover?"]
+    m: "It adds up all 13 places."
+
+  tq_monotonic_stack_much_rain_water_stays:
+    c: [monotonic_stack]
+    d: core
+    t: scenario
+    q: "How much rain water stays between bars of heights 0,1,0,2,1,0,1,3,2,1,2,1?"
+    a: "Above each bar the water stands as high as the lower of the highest bar to its left and to its right, minus its own height. Added up, that's 6. Work out the highest from both sides beforehand, or use two pointers that move on at the lower side, with constant memory. A stack does it too, layer by layer: each time a higher bar closes a hollow."
+    k: ["!Lower of both maxima minus own height", "6 in total", "Two pointers or a stack"]
+    h: ["What limits the water above one bar?"]
+    fu: ["How would it work in a landscape with length and width?"]
+    m: "Highest bar times the length minus the bars."
+
+  tq_string_matching_find_out_text_rotation:
+    c: [string_matching]
+    d: core
+    t: scenario
+    q: "How would you find out if one text is a rotation of another, such as \"erbottlewat\" and \"waterbottle\"?"
+    a: "Same length, and then look for one in the other written twice: \"waterbottlewaterbottle\" contains every rotation. So one call to the normal search. That's linear with a good search method. Don't forget to check the length, or \"water\" would count as well. Trying each rotation one by one would be quadratic."
+    k: ["!Checks the length", "Searches in the doubled text", "One search is enough"]
+    h: ["Which texts does the doubled one contain?"]
+    fu: ["How do you find by how much it's been turned?"]
+    m: "Compare the sorted letters."
+
+  tq_non_comparison_sor_sort_array_holds_only:
+    c: [non_comparison_sorting]
+    d: core
+    t: scenario
+    q: "Sort an array that holds only 0, 1 and 2 in a single pass. How?"
+    a: "Three areas with two borders: zeros grow from the left, twos from the right, and one pointer looks at what's between. A 0 is swapped to the left border, a 2 to the right one, a 1 stays. After swapping with the right, look at the new value again, as it's unknown. Counting the three and writing them again is simpler but takes two passes."
+    k: ["!Three areas, two borders", "After a swap with the right, checks again", "Counting takes two passes"]
+    h: ["What do you know about the value that comes from the right?"]
+    fu: ["What does this have to do with quicksort and many equal values?"]
+    m: "Bubble sort, as there are only three values."
+
+  tq_non_comparison_sor_find_first_missing_positive:
+    c: [non_comparison_sorting]
+    d: core
+    t: scenario
+    q: "Find the first missing positive number in an unsorted array: 3, 4, -1, 1. How do you do it without extra memory?"
+    a: "The answer lies between 1 and n + 1. So put each number to its place: 1 to the first, 3 to the third, by swapping, and ignore what's outside. Then the first place with a wrong number gives the answer: 2. Though there's a loop inside a loop, each swap puts one number right for good, so it's linear. A set is easier if memory doesn't matter."
+    k: ["!Answer is between 1 and n+1", "Each number to its own place", "Linear, as each swap settles one"]
+    h: ["What's the largest answer possible with four numbers?"]
+    fu: ["Why isn't it quadratic?"]
+    m: "The smallest number plus one."
+
+  tq_amortized_analysis_arrays_doubled_full_shrinks:
+    c: [amortized_analysis]
+    d: core
+    t: scenario
+    q: "Two arrays are doubled when full; one shrinks to half as soon as it's half empty, the other when it's a quarter full. Why's the second better?"
+    a: "At the border of half, adding one and removing one in turn would copy everything each time: grow, shrink, grow. That makes each step expensive. If you shrink to half only at a quarter, there's always room in both directions, and a copy is paid for by many cheap steps before it. So it stays constant on average."
+    k: ["!Changing at the border copies every time", "Gap between growing and shrinking", "Constant on average"]
+    h: ["What happens at exactly the border with add, remove, add?"]
+    fu: ["Why do many lists never shrink by themselves?"]
+    m: "The second saves memory, that's all."
+
+  tq_hashing_internals_open_addressing_difficult_deleting:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "What's open addressing, and what's difficult about deleting there?"
+    a: "All entries lie in the table itself; if a place is taken, you go to the next by a rule. That suits the cache. If you delete one and leave a gap, later searches stop at it and miss what lies behind. So you put a mark \"deleted\" there, which counts as taken for searching and as free for inserting. Many marks slow it down, so build it anew from time to time."
+    k: ["!Collisions go to another place in the table", "A gap would break the search", "Marks for deleted entries"]
+    h: ["Where does a search stop?"]
+    fu: ["How full may such a table be?"]
+    m: "You delete it and nothing else happens."
+
+  tq_hashing_internals_did_java_turn_long:
+    c: [hashing_internals]
+    d: core
+    t: conceptual
+    q: "Why did Java 8 turn long chains in a HashMap into trees?"
+    a: "With many keys in the same bucket, a search goes through the whole chain. An attacker could choose such keys on purpose and slow a server down. From 8 entries on, the chain becomes a balanced tree, so at worst log n in place of n. It works best if keys can be compared. In normal use it never happens; a good hash rarely gives more than three or four."
+    k: ["!Long chains make it linear", "Protects against chosen keys", "Tree from 8 entries on"]
+    h: ["How would an attacker choose keys?"]
+    fu: ["What do Python and Rust do against such attacks?"]
+    m: "Trees need less memory than lists."
+
+  tq_variables_and_type_difference_between_signed_unsigned:
+    c: [variables_and_types]
+    d: core
+    t: conceptual
+    q: "What's the difference between a signed and an unsigned 8-bit number, and what does 200 become when read as signed?"
+    a: "Unsigned goes from 0 to 255, signed from -128 to 127. The bits are the same; only the reading differs. 200 is 11001000; the first bit is one, so signed it's 200 minus 256, that's -56. It happens when reading bytes in Java, where byte is signed; \"& 0xFF\" brings 200 back."
+    k: ["!Ranges 0 to 255 and -128 to 127", "Same bits, other meaning", "-56"]
+    h: ["What does the first bit mean when it's signed?"]
+    fu: ["Why does -128 have no positive counterpart?"]
+    m: "200 stays 200, as it's under 256."
+
+  tq_control_flow_write_down_words_fizzbuzz:
+    c: [control_flow]
+    d: easy
+    t: scenario
+    q: "Write down in words how FizzBuzz works, and what people get wrong."
+    a: "For each number from 1 to 100: divisible by 15, print FizzBuzz; else by 3, Fizz; else by 5, Buzz; else the number. The mistake: testing 3 first, and then 15 is never reached. You can also build the text: add \"Fizz\" if by 3, \"Buzz\" if by 5, and print the number if it's still empty; then a third word is easy to add."
+    k: ["!15 is checked first", "Or builds the text from parts", "Knows the order mistake"]
+    h: ["What happens with 15 if you test 3 first?"]
+    fu: ["How many times is FizzBuzz printed up to 100?"]
+    m: "Two ifs one after another without else, that's enough."
+
+  tq_functions_and_scop_higher_order_function_name:
+    c: [functions_and_scope]
+    d: easy
+    t: scenario
+    q: "What's a higher-order function? Name three that you use."
+    a: "One that takes a function or returns one. map applies it to each element, filter keeps those for which it says yes, sorted takes one for the key. A function that returns another is, for example, a decorator. It saves writing the same loop again and again. For complicated steps a simple loop is easier to read; in Python many prefer list comprehensions."
+    k: ["!Takes or returns functions", "map, filter, sorted", "A loop can be clearer"]
+    h: ["What does sorted get for \"by age\"?"]
+    fu: ["What's a closure?"]
+    m: "A function that calls itself."
+
+  tq_pointers_and_refer_difference_between_pointer_reference:
+    c: [pointers_and_references]
+    d: core
+    t: conceptual
+    q: "What's the difference between a pointer and a reference in C++?"
+    a: "A pointer is a variable with an address: it can be null, point elsewhere later, and be moved along an array. A reference is a second name for something that exists: it must be set at once and can't change its target. So a reference as a parameter says \"there's always something here\", a pointer \"maybe nothing\". Both can go wrong if the object is gone."
+    k: ["!Pointer can be null and change", "Reference is bound for good", "Parameter choice says something"]
+    h: ["Can a reference be empty?"]
+    fu: ["What does \"const\" change for each?"]
+    m: "A reference is a pointer that frees memory by itself."

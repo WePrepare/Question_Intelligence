@@ -1,0 +1,526 @@
+# =============================================================================
+#  DEEP BANK: Computer networks, names (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: cn_verbal
+provenance: generated
+items:
+  tq_dns_dns_records_aaaa_cname:
+    c: [dns]
+    d: easy
+    t: conceptual
+    q: "What do the DNS records A, AAAA, CNAME, MX and TXT stand for?"
+    a: "A gives the IPv4 address of a name, AAAA the IPv6 address. CNAME says \"this name is another name for that one\". MX names the servers that take mail for the domain, with an order of preference. TXT holds any text and is used to prove that you own the domain or which servers may send its mail. NS names the servers responsible for the zone."
+    k: ["!A and AAAA: addresses", "CNAME: another name", "MX for mail, TXT for proofs"]
+    h: ["Which one does a browser need?"]
+    fu: ["Why can't a CNAME stand at the bare domain itself?"]
+    m: "A is for the first server, MX for the maximum."
+
+  tq_dns_ttl_dns_record_moving:
+    c: [dns]
+    d: core
+    t: conceptual
+    q: "What's the TTL of a DNS record, and how do you use it when moving a server?"
+    a: "How many seconds others may keep the answer. With 86,400, some still use the old address a day later. So a day or two before the move I lower it to 300, wait until the old value has run out everywhere, change the address, and leave the old server on for a while. Afterwards I raise it again, since short values mean more queries and more dependence on the name servers."
+    k: ["!Seconds an answer may be kept", "Lower it well before the move", "Old server stays on for a time"]
+    h: ["From when does the lower value count for everybody?"]
+    fu: ["Why not leave it at 60 for ever?"]
+    m: "The time until the domain expires."
+
+  tq_dns_app_behind_domain_server:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "You have your app behind a domain, and one server fails. Can DNS switch over to another?"
+    a: "Yes, with health checks that take the dead address out of the answer. But everyone who still has the old answer keeps trying it until the TTL ends, and some programs keep it much longer. So it takes minutes. For a switch in seconds you use a load balancer or an address that can move between machines. DNS is good for steering between regions."
+    k: ["!Health check removes the address", "Caches delay it by minutes", "Load balancer for fast switching"]
+    h: ["What does a browser do that asked a minute ago?"]
+    fu: ["What happens if the answer contains two addresses?"]
+    m: "Yes, at once for everybody."
+
+  tq_dns_dig_example_com_gives:
+    c: [dns]
+    d: core
+    t: debugging
+    q: "\"dig example.com\" gives the right address, but the browser on the same machine opens the wrong page. Where do you look?"
+    a: "At what's in between: the browser has its own cache and may use DNS over HTTPS with another server. The hosts file on the machine wins over DNS, but dig doesn't read it. A proxy may do the lookup itself. Then the web server: it may answer several names and send back a default page. ping or getent shows what normal programs get."
+    k: ["!Browser's own cache and DNS over HTTPS", "hosts file ignored by dig", "Web server's default page"]
+    h: ["What does \"getent hosts\" say compared with dig?"]
+    fu: ["How do you empty the browser's cache for names?"]
+    m: "dig is broken."
+
+  tq_dns_dnssec_protect_against_doesn:
+    c: [dns]
+    d: core
+    t: conceptual
+    q: "What does DNSSEC protect against, and what doesn't it do?"
+    a: "Answers are signed, from the root down to the domain, so the asking server can check that nobody has changed them on the way. That stops false entries slipped into caches. It doesn't hide anything: everyone on the way still sees which name you ask for. For that there's DNS over HTTPS or TLS. A mistake with the keys makes the domain unreachable, which is why many are careful with it."
+    k: ["!Signed answers, checked along the chain", "No secrecy", "Key mistakes take the domain offline"]
+    h: ["How could someone send you to a false bank without it?"]
+    fu: ["Who signs the key of your domain?"]
+    m: "It encrypts the queries."
+
+  tq_dns_company_wants_internal_known:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "Your company wants \"db.internal\" to be known only inside the office and the cloud network. How do you do this?"
+    a: "A private zone, answered only by the internal name servers. In the cloud you attach it to the network; at the office, the resolver passes everything ending in the company's own ending on to it. From outside, the name doesn't exist. Take a part of a domain you own, such as internal.company.com, since made-up endings can appear in public one day. Knowing the name isn't protection; the firewall is."
+    k: ["!Private zone for internal servers", "Subdomain of one's own domain", "Doesn't replace the firewall"]
+    h: ["Who may answer for this name?"]
+    fu: ["What happens with a laptop on the VPN?"]
+    m: "Publish it normally, nobody will guess it."
+
+  tq_dns_dns_mostly_udp_tcp:
+    c: [dns]
+    d: core
+    t: conceptual
+    q: "Why does DNS mostly use UDP, and when TCP?"
+    a: "A question and an answer fit in one packet each, so UDP saves the opening of a connection, and a server can answer millions. If the answer is too large, it comes back marked as cut off, and the client asks again over TCP. Copies of whole zones between servers use TCP as well. If a firewall blocks TCP on port 53, most works, and large answers fail in a strange way."
+    k: ["!One packet each way, no connection", "TCP for large answers and zone copies", "Blocked TCP causes odd faults"]
+    h: ["How many packets does a TCP question need at least?"]
+    fu: ["What does DNS over HTTPS use?"]
+    m: "UDP is safer."
+
+  tq_dns_provider_runs_domain_name:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "The provider that runs your domain's name servers is down. What does this mean, and how do you prepare?"
+    a: "As answers in caches run out, fewer and fewer users find you, though your servers are fine: site, API and mail. Prepare by using name servers of two independent providers, with the same data kept in step by a script. A longer TTL for stable records bridges a short failure. And know how to change the name servers at the registrar, whose login mustn't depend on your own mail."
+    k: ["!Everything becomes unreachable bit by bit", "Two providers in parallel", "Longer TTL and access to the registrar"]
+    h: ["Which of your services don't need DNS?"]
+    fu: ["How would you test this without a real failure?"]
+    m: "Nothing happens, as the servers are running."
+
+  tq_dns_difference_between_domain_subdomain:
+    c: [dns]
+    d: easy
+    t: scenario
+    q: "What's the difference between a domain, a subdomain and a URL?"
+    a: "Domain: example.com, which you rent from a registrar. Subdomain: shop.example.com, which you create yourself as many times as you like. URL: the complete address with the way of speaking, the name, and the path: https://shop.example.com/cart?id=5. DNS deals only with the name part; what's after the slash goes to the web server. You read a name from the right: com, example, shop."
+    k: ["!Domain is rented, subdomains are your own", "URL includes scheme and path", "DNS knows only the name"]
+    h: ["Which part does DNS see?"]
+    fu: ["Who owns \".com\"?"]
+    m: "All three are the same."
+
+  tq_dns_web_page_loads_things:
+    c: [dns]
+    d: hard
+    t: optimisation
+    q: "A web page loads things from 25 different names. Why does that slow it down, and what can you do?"
+    a: "Each new name needs a lookup, a TCP and a TLS handshake, on a phone perhaps 300 milliseconds together, before the first byte. Fewer names help most: put your own files on one. For the important ones, preconnect in the head starts early. Some of the 25 are probably adverts and counters nobody needs. HTTP/2 made the old trick of several names for faster loading pointless."
+    k: ["!Lookup and handshakes for each name", "Fewer names, preconnect for important ones", "Old spreading trick is outdated"]
+    h: ["What happens before the first byte from a new name?"]
+    fu: ["How do you see it in the browser's tools?"]
+    m: "Buy a faster server."
+
+  tq_dns_mails_new_shop_land:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "Mails from your new shop land in the spam folder. Which DNS records do you check?"
+    a: "SPF: which servers may send for the domain. DKIM: a public key with which the receiver checks the signature of each mail. DMARC: what should happen if both fail, and where reports go. Also the reverse entry of the sending address. Then the reputation of the address and the content. Begin DMARC with \"only report\", read the reports for some weeks, and then become strict."
+    k: ["!SPF, DKIM, DMARC and their tasks", "Reverse entry of the address", "Strictness step by step"]
+    h: ["Who sends your mails: your server or a service?"]
+    fu: ["What do the DMARC reports show?"]
+    m: "Only the MX record counts."
+
+  tq_tcp_vs_udp_connection_mean_tcp_line:
+    c: [tcp_vs_udp]
+    d: easy
+    t: conceptual
+    q: "What does \"connection\" mean in TCP? Is a line reserved?"
+    a: "No line is reserved; packets may take different ways. \"Connection\" means that both ends agreed to talk and each remembers a state: which bytes have been sent, which confirmed, how much room there is. The routers in between know nothing about it. So if you pull the cable and plug it back in after ten seconds, the connection can still live. UDP has no such memory."
+    k: ["!State at both ends", "No reserved way", "Routers don't know about it"]
+    h: ["Who knows that the connection exists?"]
+    fu: ["What happens if one side is switched off suddenly?"]
+    m: "A cable from one computer to the other."
+
+  tq_tcp_vs_udp_three_way_handshake_aren:
+    c: [tcp_vs_udp]
+    d: core
+    t: conceptual
+    q: "Explain the three-way handshake. Why aren't two messages enough?"
+    a: "Client: SYN with its starting number. Server: SYN-ACK, confirms it and sends its own. Client: ACK, confirms that. After this, both know that the other hears them. With two, the server wouldn't know if its number arrived, and an old SYN that shows up late would open a connection nobody wants. It costs one round trip before the first data."
+    k: ["!SYN, SYN-ACK, ACK", "Both numbers are confirmed", "Protects from old SYNs"]
+    h: ["What does the server not know after its answer?"]
+    fu: ["Why are the starting numbers random?"]
+    m: "Three for safety, two would do."
+
+  tq_tcp_vs_udp_sensor_sends_temperature_every:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "A sensor sends its temperature every ten seconds over a bad mobile link. TCP or UDP?"
+    a: "UDP fits: a lost value is replaced ten seconds later, and sending old ones again is pointless. No connection has to be kept, which saves power. Number the messages, so the server sees gaps and drops old ones. If each value counts, for example for billing, add your own confirmation or use MQTT over TCP. Encryption is needed either way, for UDP with DTLS."
+    k: ["!Lost values don't matter, so UDP", "Numbers in the messages", "Confirmation if each one counts"]
+    h: ["Is a value from a minute ago still of use?"]
+    fu: ["How would you notice that a sensor has died?"]
+    m: "TCP always, since data must never be lost."
+
+  tq_tcp_vs_udp_head_line_blocking_tcp:
+    c: [tcp_vs_udp]
+    d: core
+    t: conceptual
+    q: "What's head-of-line blocking in TCP?"
+    a: "TCP hands over bytes in order. If one packet is lost, everything after it waits in the buffer until it's been sent again, even if it has long arrived. With HTTP/2, 30 files share one connection, so one lost packet holds up all 30. QUIC gives each stream its own order, so only the file concerned waits. With little loss you hardly notice it, on a bad mobile link you do."
+    k: ["!Order forces everything to wait", "HTTP/2 suffers with all streams", "QUIC separates the streams"]
+    h: ["What does the receiver do with later packets?"]
+    fu: ["How did browsers get round it with HTTP/1.1?"]
+    m: "The first user is served first."
+
+  tq_tcp_vs_udp_game_sends_positions_times:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "A game sends positions 30 times a second over TCP and stutters now and then. Why, and what would you do?"
+    a: "A lost packet stops all later ones until it's repeated, 100 milliseconds or more, and then ten old positions arrive at once. For positions, only the latest matters. So UDP with numbers: older ones are thrown away, and the picture is worked out in between. Things that must arrive, such as \"you've won\", get their own confirmation. First measure the loss, as it could be the server too."
+    k: ["!Loss stops everything behind it", "Only the latest position matters", "Confirmation just for important events"]
+    h: ["What use is a position from 200 milliseconds ago?"]
+    fu: ["Which other sources of stutter would you rule out?"]
+    m: "Send more often, then losses matter less."
+
+  tq_tcp_vs_udp_header_udp_added_tcp:
+    c: [tcp_vs_udp]
+    d: core
+    t: conceptual
+    q: "What's in the header of UDP, and what's added by TCP?"
+    a: "UDP: port from, port to, length and a check sum, 8 bytes. TCP has at least 20: also sequence number, confirmation number, flags such as SYN and FIN, and how much room the receiver has. Those fields are the memory of the connection: order, repeats and flow control. So for tiny messages UDP is thrifty, though the IP header adds 20 more bytes anyway."
+    k: ["!UDP: ports, length, check sum, 8 bytes", "TCP: numbers, flags, window, 20 bytes", "Extra fields serve reliability"]
+    h: ["What does TCP need the number for?"]
+    fu: ["Why does UDP have a check sum if it guarantees nothing?"]
+    m: "UDP has no header."
+
+  tq_tcp_vs_udp_choose_online_banking_live:
+    c: [tcp_vs_udp]
+    d: easy
+    t: scenario
+    q: "Which would you choose for each: online banking, live radio, sending a file, looking up a name?"
+    a: "Banking: TCP, as nothing may be missing or in the wrong order. Live radio: UDP, or TCP with a buffer if a few seconds of delay don't matter. A file: TCP. Looking up a name: UDP, one small question and one answer; if none comes, just ask again. The question is always the same: is a late piece worse than a missing one?"
+    k: ["!Reasons for each choice", "Late versus missing", "DNS as a short question"]
+    h: ["What's worse on the radio: a gap or a delay?"]
+    fu: ["What do video services use in practice, and why?"]
+    m: "TCP for all, since the internet runs on it."
+
+  tq_tcp_vs_udp_udp_packets_bytes_arrive:
+    c: [tcp_vs_udp]
+    d: core
+    t: debugging
+    q: "UDP packets of 100 bytes arrive, but those of 2,000 bytes never do. What's happening?"
+    a: "A packet on Ethernet holds about 1,500 bytes. Larger ones are cut into pieces by IP, and many firewalls drop pieces; if one is missing, the whole is lost. So keep UDP messages under about 1,200 bytes and split them yourself, as QUIC does. TCP does that by itself, since it chooses the size when connecting. With VPNs the limit is even lower."
+    k: ["!Limit of about 1,500 bytes", "Pieces are often dropped", "Stay below 1,200 and split yourself"]
+    h: ["What happens to a packet that's too large for the cable?"]
+    fu: ["How do you find the largest size that gets through?"]
+    m: "UDP allows only 1,000 bytes."
+
+  tq_tcp_vs_udp_build_reliable_file_transfer:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "Can you build a reliable file transfer over UDP? What would you need?"
+    a: "Numbers for each piece, confirmations or a list of missing ones, a timer for repeats, a buffer for the right order, a check of the whole at the end, and above all a brake so that you don't flood the network. In the end you've built half of TCP. It's worth it only for special cases, such as very long fast lines or many streams; then take QUIC, which others have tested."
+    k: ["!Numbers, confirmations, repeats, order", "Congestion control is needed", "Uses QUIC rather than its own"]
+    h: ["How does the sender know what's missing?"]
+    fu: ["What happens to other users without a brake?"]
+    m: "UDP is always faster, so yes."
+
+  tq_tcp_vs_udp_ports_let_several_programs:
+    c: [tcp_vs_udp]
+    d: core
+    t: conceptual
+    q: "How do ports let several programs use the network at the same time?"
+    a: "The IP address leads to the machine, the port to the program. A web server listens on 443, SSH on 22. When you open two tabs, your computer uses a random port for each, so the answers find the right one. A connection is known by four things: both addresses and both ports. So a server can hold 100,000 connections all on its port 443."
+    k: ["!Address for the machine, port for the program", "Client uses random ports", "Four values identify a connection"]
+    h: ["How does the answer find the right tab?"]
+    fu: ["How many ports are there?"]
+    m: "Each program needs its own IP address."
+
+  tq_osi_and_tcp_ip_mod_networking_divided_layers_all:
+    c: [osi_and_tcp_ip_model]
+    d: easy
+    t: conceptual
+    q: "Why is networking divided into layers at all?"
+    a: "Each layer solves one problem and uses the one below. Your browser needn't know if the bits go through a cable, Wi-Fi or a mobile mast, and Wi-Fi knows nothing about web pages. So you can exchange one without touching the others: when 5G came, no web page had to change. It also helps with finding faults, as you can check layer by layer. The price is some extra header in each layer."
+    k: ["!Each layer has one task", "Layers can be exchanged", "Helps in finding faults"]
+    h: ["What did web pages have to change for 5G?"]
+    fu: ["Where do layers get in each other's way?"]
+    m: "Because there are seven cables."
+
+  tq_osi_and_tcp_ip_mod_happens_data_way_down:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: conceptual
+    q: "What happens to your data on the way down through the layers?"
+    a: "Each layer adds its own header in front, like envelopes in envelopes. The browser's text gets a TCP header with ports, then an IP header with addresses, then an Ethernet frame with the hardware addresses of the next hop. At each router the outermost envelope is taken off and replaced; the IP one stays, apart from a counter. At the receiver, all are opened in reverse."
+    k: ["!Each layer adds a header", "Router replaces the outer frame", "Receiver unpacks in reverse"]
+    h: ["Which envelope changes at each router?"]
+    fu: ["How many bytes of header does a small message carry?"]
+    m: "The data are cut into seven parts."
+
+  tq_osi_and_tcp_ip_mod_name_these_layer_works:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: scenario
+    q: "Name for each of these the layer it works on: switch, router, load balancer for HTTP, cable, firewall for ports."
+    a: "Cable: layer 1. Switch: 2, it looks at hardware addresses. Router: 3, IP addresses. A firewall that opens ports: 4, though many also look higher. A load balancer that decides by path or cookie: 7; there are also simple ones on layer 4 that only pass connections on. The question to ask is: what does the device read to decide?"
+    k: ["!Cable 1, switch 2, router 3", "Port firewall 4, HTTP balancer 7", "Goes by what it reads"]
+    h: ["What does a switch look at?"]
+    fu: ["Where would you put a VPN?"]
+    m: "All of them on layer 3, since they're network devices."
+
+  tq_osi_and_tcp_ip_mod_difference_between_mac_address:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: conceptual
+    q: "What's the difference between a MAC address and an IP address? Why do we need both?"
+    a: "The MAC belongs to the network card and counts only in the local network: it says which device on this cable or Wi-Fi. The IP address says where in the world, and depends on the network you're in. On the way, the IP target stays the same, while the MAC target changes from hop to hop. It's like the name of a person and their present address."
+    k: ["!MAC: card, local only", "IP: place in the network, worldwide", "MAC changes at each hop"]
+    h: ["What changes when you take your laptop to a café?"]
+    fu: ["How does your laptop find the router's MAC?"]
+    m: "IP is for the internet, MAC for Apple computers."
+
+  tq_osi_and_tcp_ip_mod_small_web_pages_load:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: debugging
+    q: "Small web pages load, but large ones hang half way, only over the VPN. Which layer do you suspect?"
+    a: "Layer 3, the packet size. The VPN adds its own header, so a full packet no longer fits. The router should report \"too large\", but a firewall swallows this message, and the sender never learns. Small pages fit in small packets. Test with ping and growing sizes with \"don't fragment\", and lower the MTU or let the router adjust the size when connecting."
+    k: ["!Packets too large through the VPN's header", "Message about it is blocked", "Tests with ping sizes, lowers the MTU"]
+    h: ["Why do small pages work?"]
+    fu: ["Which message must a firewall let through for this?"]
+    m: "The browser's memory is full."
+
+  tq_osi_and_tcp_ip_mod_layer_encryption_happen_give:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: scenario
+    q: "On which layer does encryption happen? Give examples for several."
+    a: "Several are possible. Wi-Fi's WPA encrypts on layer 2, only as far as the router. IPsec and many VPNs on 3, for everything between two places. TLS sits above TCP and protects one connection from program to program. In a messenger, end-to-end encryption is at the very top, so even the server can't read it. The higher, the farther the protection reaches, and the less is covered beside the content."
+    k: ["!WPA, IPsec, TLS, end-to-end", "Higher layers reach farther", "Lower ones cover more kinds of traffic"]
+    h: ["Who can read your message after it's reached the router?"]
+    fu: ["Is TLS still useful on a VPN?"]
+    m: "Only on layer 6, since it's called presentation."
+
+  tq_osi_and_tcp_ip_mod_protocols_know_layer_tcp:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: conceptual
+    q: "Which protocols do you know on each layer of the TCP/IP model?"
+    a: "Link: Ethernet, Wi-Fi, and ARP at the edge. Internet: IP, ICMP for messages such as ping. Transport: TCP, UDP. Application: HTTP, DNS, SMTP for mail, SSH. TLS sits between transport and application, and QUIC mixes transport and encryption on top of UDP. That shows the model is a help for thinking and not a law. The routers in the middle need only the lower two."
+    k: ["!Examples for each of the four layers", "TLS and QUIC don't fit neatly", "Routers need just the lower ones"]
+    h: ["Which layer does a router in the middle need?"]
+    fu: ["Where would you put ping?"]
+    m: "Seven layers with one protocol each."
+
+  tq_osi_and_tcp_ip_mod_send_letter_post_compare:
+    c: [osi_and_tcp_ip_model]
+    d: easy
+    t: scenario
+    q: "You send a letter with the post. Compare that with the layers."
+    a: "You write the text: application. You put it in an envelope with name and flat number: transport, that's the port. The street and city are the IP address. The post office decides which van and which train: that's the link layer, and it changes on each section. The driver doesn't read the letter. Where it doesn't fit: the post doesn't send a lost letter again by itself, while TCP does."
+    k: ["!Text, envelope, address, van", "Each level only knows its part", "Names where it doesn't fit"]
+    h: ["What does the van driver need to know?"]
+    fu: ["Who checks that the letter has arrived?"]
+    m: "The letter is the packet, and that's all there is."
+
+  tq_ip_addressing_addresses_private_mean:
+    c: [ip_addressing]
+    d: easy
+    t: conceptual
+    q: "Which addresses are private, and what does this mean?"
+    a: "10.x.x.x, 172.16 to 172.31, and 192.168.x.x. Anyone may use them at home or in the office, but they aren't passed on in the internet. So the same 192.168.1.5 exists in millions of homes. To get out, the router replaces it with its public one. A server with only a private address can't be reached from outside, which is a protection of sorts but doesn't replace a firewall."
+    k: ["!The three ranges", "Not routed on the internet", "Router translates to a public one"]
+    h: ["Can two homes both have 192.168.1.5?"]
+    fu: ["Is 172.40.1.1 private?"]
+    m: "Addresses that are encrypted."
+
+  tq_ip_addressing_laptop_get_address_joins:
+    c: [ip_addressing]
+    d: core
+    t: conceptual
+    q: "How does a laptop get its IP address when it joins a Wi-Fi network?"
+    a: "Through DHCP. It calls to everybody \"is there a server?\", as it has no address yet. The server offers one, the laptop asks for it, and the server confirms, for a limited time, such as a day. With it come the mask, the router and the name servers. Halfway through, the laptop extends it. If no server answers, it gives itself one from 169.254, which is a good hint when looking for faults."
+    k: ["!Discover, offer, request, confirm", "Also mask, router and DNS, for a limited time", "169.254 means no answer"]
+    h: ["Whom does it ask when it doesn't know anybody?"]
+    fu: ["What happens with two DHCP servers in one network?"]
+    m: "The address is built into the network card."
+
+  tq_ip_addressing_computers_complain_address_conflict:
+    c: [ip_addressing]
+    d: core
+    t: debugging
+    q: "Two computers complain about an \"IP address conflict\". How does that arise, and what do you do?"
+    a: "Both use the same address, often because one was set by hand to a value that the DHCP server also gives out. Packets then go to one or the other by chance. I look in the router's ARP table which hardware address answers, find the device, and set it to automatic. For printers and servers, reserve the address in the DHCP server by hardware address, so everything's in one place."
+    k: ["!Same address twice, often set by hand", "ARP table finds the device", "Reservations in DHCP"]
+    h: ["Who gave out each of the two addresses?"]
+    fu: ["Why does it sometimes work for a few minutes?"]
+    m: "Two people have the same password for the Wi-Fi."
+
+  tq_ip_addressing_mean_server_listens:
+    c: [ip_addressing]
+    d: core
+    t: conceptual
+    q: "What's 127.0.0.1, and what does 0.0.0.0 mean when a server listens on it?"
+    a: "127.0.0.1 is the machine itself; packets never leave it. A server that listens there can be reached only from this machine, good for a database in development. 0.0.0.0 means \"on all my addresses\", so from outside as well. A typical trap: in a container, a program listens on 127.0.0.1 and can't be reached from outside the container, though the port is opened."
+    k: ["!127.0.0.1: only the machine itself", "0.0.0.0: all addresses", "Trap in containers"]
+    h: ["Who can reach a server on 127.0.0.1?"]
+    fu: ["Why shouldn't your database listen on 0.0.0.0?"]
+    m: "Two names for the router."
+
+  tq_ip_addressing_friend_wants_run_small:
+    c: [ip_addressing]
+    d: core
+    t: scenario
+    q: "A friend wants to run a small game server at home. What stands in the way?"
+    a: "The home has one public address, and the router doesn't know who should get a connection from outside: set up port forwarding to the computer, which needs a fixed inner address. The public address may change, so a dynamic DNS name. Many providers share one address among many customers, and then it doesn't work at all, except over IPv6 or a tunnel. An open port also needs an updated program."
+    k: ["!Port forwarding and a fixed inner address", "Changing or shared public address", "Updates and care with the open port"]
+    h: ["How does the router know which computer is meant?"]
+    fu: ["How do you find out if your provider shares the address?"]
+    m: "Give friends the address 192.168.1.5."
+
+  tq_ip_addressing_ipv6_address_written_many:
+    c: [ip_addressing]
+    d: core
+    t: conceptual
+    q: "How is an IPv6 address written, and how many are there?"
+    a: "Eight groups of four hex digits, such as 2001:0db8:0000:0000:0000:0000:0000:0001. Leading zeros can go, and one long run of zeros becomes \"::\", so 2001:db8::1. It has 128 bits, about 3.4 times 10 to the 38. A home usually gets a whole /64, so 18 quintillion addresses, and each device a public one. No address translation is needed, but a firewall is."
+    k: ["!Eight groups of hex, :: for zeros", "128 bits", "Every device public, firewall still needed"]
+    h: ["Why may \"::\" appear only once?"]
+    fu: ["What does ::1 mean?"]
+    m: "Four numbers up to 255, only with colons."
+
+  tq_ip_addressing_server_log_shows_only:
+    c: [ip_addressing]
+    d: core
+    t: scenario
+    q: "Your server's log shows only one address for all visitors: 10.0.0.4. Why, and how do you get the real ones?"
+    a: "That's the load balancer or proxy in front, which opens its own connection to your server. It passes the visitor's address in a header, X-Forwarded-For. The web server must be told to trust this header only from the proxy, as anybody can write such a header. With layer 4 balancers there's the PROXY protocol. Blocking or counting by address without this hits everyone at once."
+    k: ["!Proxy opens its own connection", "Real address in a header", "Trust only the known proxy"]
+    h: ["Who opened the connection to your server?"]
+    fu: ["What could a visitor do if you trust the header blindly?"]
+    m: "All visitors come from one company."
+
+  tq_ip_addressing_anycast_who_uses:
+    c: [ip_addressing]
+    d: hard
+    t: conceptual
+    q: "What's anycast, and who uses it?"
+    a: "The same address is announced from many places, and the routers send each user to the nearest in terms of the network. 8.8.8.8 is one address but hundreds of machines all over the world. It's used for name servers and content networks: short ways, and an attack is spread over all places. If one place fails, it stops announcing, and traffic goes to the next. For long connections a change of route can be a problem."
+    k: ["!One address in many places", "Routing leads to the nearest", "DNS and content networks"]
+    h: ["How can millions reach 8.8.8.8 at the same time?"]
+    fu: ["What happens to a TCP connection when the route changes?"]
+    m: "A message to any random computer."
+
+  tq_ip_addressing_offices_both_now_connected:
+    c: [ip_addressing]
+    d: core
+    t: scenario
+    q: "Two offices both use 192.168.1.0/24 and are now to be connected by VPN. What's the problem, and what can you do?"
+    a: "An address such as 192.168.1.20 exists on both sides, so a computer thinks the other is in its own network and never asks the router. The clean way: give one office a new range, 10.20.1.0/24, with DHCP that's done in an evening, except for fixed printers. The other way is translating addresses in the VPN, which works but confuses everyone. Plan ranges for the whole company from the start."
+    k: ["!Same range on both sides", "Renumber one office", "Translation as a stopgap"]
+    h: ["Where does a computer look for 192.168.1.20?"]
+    fu: ["Which devices have fixed addresses?"]
+    m: "Nothing, the VPN sorts that out."
+
+  tq_subnetting_mask_computer:
+    c: [subnetting]
+    d: easy
+    t: conceptual
+    q: "What does the mask 255.255.255.0 tell a computer?"
+    a: "Which part of the address is the network and which the device. The first three numbers are the network, the last the device. So 192.168.5.10 and 192.168.5.99 are in the same one and talk directly, while 192.168.6.10 is reached through the router. Written shorter, it's /24, since 24 bits are fixed. If the mask is set wrongly, some neighbours are reachable and others aren't."
+    k: ["!Divides network and device", "Same network: directly, otherwise the router", "/24 is the same"]
+    h: ["How does the computer decide whether to ask the router?"]
+    fu: ["What's 255.255.0.0 in short form?"]
+    m: "It hides the address from others."
+
+  tq_subnetting_many_addresses_many_networks:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "How many addresses has a /26, how many can be used, and which networks do you get from 192.168.1.0/24?"
+    a: "32 minus 26 leaves 6 bits, so 64 addresses, 62 for devices, as the first is the network's name and the last is for messages to all. From a /24 you get four: starting at .0, .64, .128 and .192. So .70 is in the second. In the cloud, more are taken: AWS keeps five in each subnet."
+    k: ["!64 addresses, 62 usable", "Four networks starting at 0, 64, 128, 192", "Cloud providers keep some more"]
+    h: ["How many bits are left for the devices?"]
+    fu: ["In which of them is .200?"]
+    m: "26 addresses."
+
+  tq_subnetting_department_devices_today_years:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "A department has 50 devices today and will have 100 in two years. Which size do you give it?"
+    a: "/25 with 126 usable. A /26 with 62 would do today but not in two years, and renumbering is work. A /24 would waste a bit, but with private addresses that costs nothing, and many take it for simplicity: the third number is then the department. I'd rather think about how many devices should hear each other's calls to everybody, and what the firewall should separate."
+    k: ["!/25 for 126 devices", "Reserve for growth", "/24 is fine with private addresses"]
+    h: ["How many fit into a /26?"]
+    fu: ["What does a phone and a laptop for each person mean for the number?"]
+    m: "/26, since you should never waste addresses."
+
+  tq_subnetting_cidr_did_replace:
+    c: [subnetting]
+    d: core
+    t: conceptual
+    q: "What's CIDR, and what did it replace?"
+    a: "Before, there were only three sizes: class A with 16 million addresses, B with 65,000 and C with 254. A company with 1,000 devices got a B and wasted most of it. With CIDR you choose the border at any bit, /22 for 1,022 devices. It also allows putting many small networks into one line in the routing tables, which keeps those from exploding."
+    k: ["!Free choice of the border", "Classes A, B, C wasted addresses", "Fewer lines in routing tables"]
+    h: ["Which size did a firm with 1,000 devices get before?"]
+    fu: ["What does \"route aggregation\" mean?"]
+    m: "A new kind of cable."
+
+  tq_subnetting_talk_other_directly:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "Can 10.0.1.130/25 and 10.0.1.120/25 talk to each other directly?"
+    a: "No. With /25 there are two networks: 0 to 127 and 128 to 255. 120 is in the first, 130 in the second, so they need a router between them, though the numbers look close. If both had /24, they could. If one has /24 and the other /25, one side sends directly and the other through the router: strange faults follow."
+    k: ["!Border at 128", "Different networks, so by the router", "Different masks cause odd faults"]
+    h: ["Where's the border with a /25?"]
+    fu: ["What does a ping do if just one has the wrong mask?"]
+    m: "Yes, since they differ by only 10."
+
+  tq_subnetting_plan_addresses_cloud_network:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "How do you plan the addresses for a cloud network with public and private subnets in three zones?"
+    a: "One large range that doesn't overlap with the office or other networks, such as 10.20.0.0/16. In each zone a small public one, /24, for load balancers, and a larger private one, /20, for servers and containers, which use up many addresses. Another small private one for databases. Leave gaps for later. The size of the whole can hardly be changed later, so better too large. I write it in a table that everyone sees."
+    k: ["!No overlap with other networks", "Public small, private large, for each zone", "Leaves gaps"]
+    h: ["How many addresses do 200 containers take?"]
+    fu: ["What happens if you later connect to a partner with the same range?"]
+    m: "A /28 for each, so that it stays tidy."
+
+  tq_subnetting_broadcast_address_keep_networks:
+    c: [subnetting]
+    d: core
+    t: conceptual
+    q: "What's the broadcast address, and why do you keep networks small?"
+    a: "The last address of a network: a packet to it goes to all devices. ARP and DHCP call to everybody as well. With 50 devices nobody notices; with 5,000, every device is woken by thousands of calls, and a fault in one hits all. So you divide, and routers don't pass broadcasts on. IPv6 has no broadcast; it uses groups instead."
+    k: ["!Last address reaches all", "Large networks have much noise", "Routers stop broadcasts"]
+    h: ["Who has to read each such packet?"]
+    fu: ["What's the broadcast address of 192.168.1.64/26?"]
+    m: "The address of the radio station."
+
+  tq_subnetting_join_network:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "Can you join 192.168.4.0/24 and 192.168.5.0/24 into one network? And 5.0 with 6.0?"
+    a: "4 and 5 yes: /23 fixes 23 bits, and 4 and 5 differ only in the last of those that become free; 192.168.4.0/23 covers both. 5 and 6 no: in binary 101 and 110 differ in two places. A /22 starting at 4.0 would cover 4 to 7, so more than wanted. The start must be a multiple of the size."
+    k: ["!4 and 5 join to a /23", "5 and 6 don't", "Start must be a multiple of the size"]
+    h: ["How do 4 and 5 look in binary?"]
+    fu: ["What do routers gain by joining routes?"]
+    m: "Any two neighbours can be joined."
+
+  tq_subnetting_work_out_head_network:
+    c: [subnetting]
+    d: core
+    t: practical
+    q: "How do you work out in your head which network 172.16.45.200/20 belongs to?"
+    a: "/20 means the border's in the third number: 4 of its 8 bits are fixed, so steps of 16: 0, 16, 32, 48. 45 lies between 32 and 47, so the network is 172.16.32.0, and the last address is 172.16.47.255. The step is 256 minus the mask's number there, 240. The last number, 200, plays no part. With some practice it takes ten seconds."
+    k: ["!Border in the third number, steps of 16", "Network 172.16.32.0", "Last one 172.16.47.255"]
+    h: ["In which of the four numbers is the border?"]
+    fu: ["How many devices fit in?"]
+    m: "172.16.45.0, since the last number becomes zero."

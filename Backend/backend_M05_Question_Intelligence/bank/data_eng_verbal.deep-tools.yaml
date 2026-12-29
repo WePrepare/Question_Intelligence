@@ -1,0 +1,561 @@
+# =============================================================================
+#  DEEP BANK: Data engineering, tools (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  tq_apache_spark_driver_executors_spark:
+    c: [apache_spark]
+    d: intro
+    t: conceptual
+    f: "lazy evaluation and the DAG"
+    q: "What are the driver and the executors in Spark?"
+    a: "The driver runs my program, makes the plan and hands out tasks. The executors are processes on the machines that carry out these tasks and keep data in memory. If I write df.filter(...), the driver only notes it; the work's done on the executors. An ordinary Python loop or a list, on the other hand, runs on the driver alone. If the driver runs out of memory, everything ends; if an executor does, its tasks are repeated."
+    k: ["!Driver plans, executors work", "Ordinary code runs on the driver", "Failure of each"]
+    h: ["Where does a print in your main program run?"]
+    fu: ["What happens when an executor dies?"]
+    m: "The driver is the hard disk's software."
+
+  tq_apache_spark_difference_between_transformation_action:
+    c: [apache_spark]
+    d: easy
+    t: conceptual
+    f: "lazy evaluation and the DAG"
+    q: "What's the difference between a transformation and an action in Spark? Name three of each."
+    a: "Transformations describe a new table and do nothing yet: filter, select, join, groupBy. Actions demand a result and start the work: count, show, write, collect. So Spark sees the entire chain first and can improve it, for example by filtering early. Each action starts from the beginning: with df.count() and then df.write, everything is computed twice, unless I cache it. An error in a filter also shows up only at the action."
+    k: ["!Describe against carry out", "Whole chain is optimised", "Each action computes anew"]
+    h: ["Why does an error appear only at count()?"]
+    fu: ["What do two actions one after the other do?"]
+    m: "Transformations change the original table."
+
+  tq_apache_spark_job_stage_task_spark:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "lazy evaluation and the DAG"
+    q: "What are job, stage and task in the Spark UI?"
+    a: "Each action makes a job. A job is divided into stages at each shuffle. A stage consists of tasks, one per partition, all doing the same on other pieces. So a groupBy with a write after it: one job, two stages, the first with as many tasks as input pieces, the second mostly with 200. To find what's slow: the slowest stage, then compare the shortest and longest task in it. Skipped stages were still there from before."
+    k: ["!Job per action, stage per shuffle, task per partition", "Slowest stage first", "Compare tasks"]
+    h: ["Where does the 200 come from?"]
+    fu: ["What does it mean if one task takes ten times as long?"]
+    m: "Three words for a thread."
+
+  tq_apache_spark_spark_sql_shuffle_partitions:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "partitions and shuffles"
+    q: "What does spark.sql.shuffle.partitions = 200 mean for a job of 10 MB, and for one of 2 TB?"
+    a: "It's the number of pieces after a shuffle. 10 MB in 200 pieces are 50 KB each: overhead only, 8 would do. 2 TB in 200 are 10 GB each: doesn't fit in memory, is written to disk or fails; about 10,000 at 200 MB would be right. Adaptive Query Execution, on by default since 3.2, puts small ones together by itself, so one sets the number rather too high than too low."
+    k: ["!Pieces after a shuffle", "Too small: overhead, too large: memory", "AQE joins small ones"]
+    h: ["How large is each piece with 2 TB in 10,000?"]
+    fu: ["What does AQE not do on its own if the number's too low?"]
+    m: "200 is always the best."
+
+  tq_apache_spark_difference_between_repartition_coalesce:
+    c: [apache_spark]
+    d: easy
+    t: scenario
+    f: "partitions and shuffles"
+    q: "What's the difference between repartition and coalesce?"
+    a: "repartition(n) distributes everything anew with a shuffle, more or fewer, evenly, and by a column if wanted. coalesce(n) only puts neighbouring pieces together without a shuffle, so only fewer, and perhaps uneven. Before writing after a strong filter: coalesce, so there aren't 2,000 tiny files. But coalesce(1) also makes the computing before it run on one core; then repartition(1) is quicker. Before a large join by a key, repartition on it."
+    k: ["!With shuffle, even", "Without, only fewer", "coalesce(1) slows down what's before it"]
+    h: ["What happens to the filter if you add coalesce(1) after it?"]
+    fu: ["When does repartition by a column help?"]
+    m: "Both do the same, coalesce is the newer name."
+
+  tq_apache_spark_python_udfs_slow_spark:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "DataFrames and Spark SQL"
+    q: "Why are Python UDFs slow in Spark, and what are the alternatives?"
+    a: "Each row has to be sent from the JVM to a Python process and back, and Spark can't look inside: a filter in it can't be moved forward. First look if there's a built-in function; there are hundreds: regexp_extract, when, transform for lists. If it must be Python: pandas UDFs, which work on whole blocks via Arrow and are often many times faster. Or SQL expressions. A UDF in Scala avoids Python altogether. Small amounts don't matter."
+    k: ["!Row by row to Python, no optimising", "Built-in functions first", "pandas UDF in blocks"]
+    h: ["Which built-in function would replace your UDF?"]
+    fu: ["What does Spark not know about a filter in a UDF?"]
+    m: "Python's always slow, so use Java for everything."
+
+  tq_apache_spark_spark_executor_killed_container:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "tuning a slow job"
+    q: "A Spark executor is killed with \"Container killed by YARN for exceeding memory limits\". What do you do?"
+    a: "Memory outside the Java heap is missing: Python processes, Arrow, network buffers. So raise memoryOverhead, not only executor memory. Then ask why it's so much: partitions too large, so more of them; skew, one gigantic group; a UDF that collects lists; too many cores per executor, all sharing the memory. In the UI I look at the spill and the size of the largest task. More memory without looking only puts it off."
+    k: ["!Memory beside the heap: overhead", "Partition size, skew, cores per executor", "Find the cause in the UI"]
+    h: ["How many tasks share the memory of an executor?"]
+    fu: ["What does \"spill\" tell you?"]
+    m: "Give each executor all the memory of the machine."
+
+  tq_apache_spark_cache_dataframe_mistakes_made:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "tuning a slow job"
+    q: "When do you cache a DataFrame, and what mistakes are made with it?"
+    a: "When it's used several times and was dear to compute: after a costly join, before three different reports. cache() is lazy too, it fills only at the first action. Mistakes: caching everything, so important things are pushed out; caching once-used ones; forgetting unpersist; caching the raw table and not the filtered one. If it's to survive the job, write it as Parquet. In the UI under Storage one sees if it really fits in memory."
+    k: ["!Used several times and dear", "Lazy, fills at the first action", "unpersist, not everything"]
+    h: ["How many times is your table read in this job?"]
+    fu: ["What happens when it doesn't fit in memory?"]
+    m: "After every step, so it's faster."
+
+  tq_apache_spark_filter_city_delhi_also:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "DataFrames and Spark SQL"
+    q: "df.filter(df.city != \"Delhi\") also loses rows whose city is empty. Why, and how do you do it right?"
+    a: "In SQL logic, null compared with anything is neither true nor false but unknown, and filter keeps only true. So null != \"Delhi\" is thrown away. Right: (df.city != \"Delhi\") | df.city.isNull(), or ~df.city.eqNullSafe(\"Delhi\"). The same with NOT IN: a single null in the list, and nothing comes back at all. In joins null doesn't match null. I count rows before and after a filter to notice it."
+    k: ["!Comparison with null is unknown", "Add isNull or eqNullSafe", "NOT IN with null gives nothing"]
+    h: ["What comes out of null == null?"]
+    fu: ["How would you have noticed it?"]
+    m: "null is treated as an empty text."
+
+  tq_apache_spark_catalyst_see_spark_makes:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "DataFrames and Spark SQL"
+    q: "What's Catalyst, and how do you see what Spark makes of your query?"
+    a: "The optimiser for DataFrames and SQL. It moves filters forward, leaves out columns that nobody needs, chooses the kind of join, calculates constants. df.explain() or explain(\"formatted\") shows the plan: PushedFilters at the reading, BroadcastHashJoin or SortMergeJoin, Exchange for each shuffle. I count the Exchanges and check whether my filter's been pushed. With RDDs there's none of this, since Spark doesn't know what's in the functions."
+    k: ["!Moves filters, drops columns, picks joins", "explain: PushedFilters, Exchange", "Not for RDDs"]
+    h: ["What does \"Exchange\" mean in the plan?"]
+    fu: ["How do you see if your filter arrives at the Parquet file?"]
+    m: "A catalogue of all tables."
+
+  tq_apache_spark_spark_job_writes_tiny:
+    c: [apache_spark]
+    d: core
+    t: optimisation
+    f: "tuning a slow job"
+    q: "Your Spark job writes 8,000 tiny files each night. What's the reason, and how do you change it?"
+    a: "Each task writes its own file for each target partition: 200 tasks times 40 days are 8,000. Before writing, repartition(\"day\"), so each day's rows are with one task, or with a number per day for large ones. With Delta: optimizeWrite or OPTIMIZE afterwards. AQE helps if the shuffle comes right before the writing. Tiny files make every later reading slower. Aim: 128 MB to 1 GB each. Check with the size of the folder."
+    k: ["!Tasks times target partitions", "repartition by the partition column", "OPTIMIZE for Delta"]
+    h: ["How many files arise with repartition(\"day\") for 40 days?"]
+    fu: ["What if one day is a hundred times larger?"]
+    m: "Write everything into a single file."
+
+  tq_apache_spark_window_function_spark_give:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "DataFrames and Spark SQL"
+    q: "What's a window function in Spark, and give an example with \"the latest order per customer\"."
+    a: "A calculation over related rows without combining them. Window.partitionBy(\"customer\").orderBy(desc(\"ordered_at\")), then row_number().over(w) as rn, and filter rn == 1. So I get the entire row of the latest order, which isn't easy with groupBy and max. For equal times add a second sort column, or it's a matter of chance. It needs a shuffle by customer. Without partitionBy, all go to a single machine, with a warning."
+    k: ["!row_number per customer, filter 1", "Second sort column for ties", "Never without partitionBy on large data"]
+    h: ["Why isn't groupBy with max(time) enough?"]
+    fu: ["What happens without partitionBy?"]
+    m: "Shows the data in a window."
+
+  tq_apache_spark_lineage_mean_rdd_dataframe:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "lazy evaluation and the DAG"
+    q: "What does \"lineage\" mean for an RDD or DataFrame, and what's it good for?"
+    a: "Spark remembers how each piece came about: read from file 7, filtered, mapped. If a machine is lost, only its pieces are computed again from this, without needing copies of everything. With very long chains, for instance 100 rounds of a loop, the plan gets huge and slow; then checkpoint cuts it off by writing to storage. In the plan one sees the whole chain. It's one reason why the source mustn't change while the job is running."
+    k: ["!Remembers how it was made", "Recompute only lost parts", "checkpoint for long chains"]
+    h: ["What happens if the input file has changed meanwhile?"]
+    fu: ["When does the plan get too long?"]
+    m: "A list of who's used the table."
+
+  tq_apache_spark_spark_job_reads_postgresql:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "tuning a slow job"
+    q: "A Spark job reads from PostgreSQL and uses only one core. What do you change?"
+    a: "Without details, JDBC opens one connection and reads everything through it. With partitionColumn, lowerBound, upperBound and numPartitions, for example by id in 20 pieces, 20 connections read in parallel. The bounds only divide and don't filter. The column should be evenly filled, or one piece is much larger. Not 200 connections, since that hurts the database; better a read copy. Set fetchsize. For very large tables, an export to files is often quicker."
+    k: ["!One connection by default", "Divide by a number column", "Spare the database"]
+    h: ["What happens to rows outside the bounds?"]
+    fu: ["How many connections can your database bear?"]
+    m: "Use a larger cluster."
+
+  tq_apache_spark_python_scala_spark_language:
+    c: [apache_spark]
+    d: core
+    t: tradeoff
+    f: "DataFrames and Spark SQL"
+    q: "Python or Scala for Spark: does the language decide the speed?"
+    a: "With DataFrames and SQL hardly: both only describe the plan, and the same engine carries it out. It differs with own functions per row, where Python pays for the transfer. Libraries and people speak for Python: pandas, machine learning, more applicants. For Scala: types that are checked while building, new functions sooner, own extensions. Most teams take Python with DataFrames and avoid UDFs. The rest is what the team can do."
+    k: ["!Same plan, same engine", "Difference only with own functions", "Team and libraries"]
+    h: ["Where in your job does Python code run per row?"]
+    fu: ["What do you gain by checked types?"]
+    m: "Scala is always ten times faster."
+
+  tq_apache_spark_decide_many_executors_cores:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "tuning a slow job"
+    q: "How do you decide how many executors, cores and how much memory a Spark job gets?"
+    a: "Four or five cores per executor is a good value: with more they get in each other's way when writing, and with one nothing's shared. Memory so that each core has 4 to 8 GB, plus overhead. Leave one core and some memory for the system. On a machine with 16 cores and 64 GB: three executors with five cores and about 19 GB. Number by amount and wanted time, with dynamic allocation. Then look at the UI and correct it."
+    k: ["!About five cores each", "Memory per core, plus overhead", "Measure and correct"]
+    h: ["How many executors do ten such machines give?"]
+    fu: ["What does dynamic allocation do?"]
+    m: "One executor with everything."
+
+  tq_apache_spark_spark_count_says_rows:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "partitions and shuffles"
+    q: "In Spark, count() says 1,000 rows, and right after it a second count() says 1,003. How can that be?"
+    a: "Each action computes from the start, and something isn't fixed: the source has got new files or rows, rand() without a seed, limit without an order, or a UDF with the present time. So in one job with two outputs, the results may not agree. Remedy: write the intermediate result once and read it from there; read Delta or Iceberg with a fixed version; seeds. cache isn't a guarantee, since lost pieces are computed again."
+    k: ["!Recomputed each time", "Changing source, random, limit", "Fix the intermediate result"]
+    h: ["What's not fixed in your chain?"]
+    fu: ["Why isn't cache a guarantee?"]
+    m: "Spark estimates when counting."
+
+  tq_apache_spark_start_spark_laptop_different:
+    c: [apache_spark]
+    d: easy
+    t: scenario
+    f: "lazy evaluation and the DAG"
+    q: "How do you start with Spark on your laptop, and what's different from a cluster?"
+    a: "pip install pyspark, Java, SparkSession.builder.master(\"local[4]\"): driver and executors in one process with four threads. Good for learning and tests with small files. Different: no network, so shuffles seem cheap; everything lies on the same disk; one memory for all. So something can work locally and break on the cluster, such as a path on my C drive, or a library that's missing on the executors. Hence a trial with ten percent on the real one."
+    k: ["!local[4] in one process", "No network, common disk", "Libraries and paths on the cluster"]
+    h: ["Which mistakes do you see only on the cluster?"]
+    fu: ["How do your Python packages get to the executors?"]
+    m: "Spark can only run in the cloud."
+
+  tq_apache_spark_adaptive_query_execution:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "tuning a slow job"
+    q: "What does Adaptive Query Execution do?"
+    a: "After each shuffle, Spark knows the real sizes and changes the rest of the plan. It puts small partitions together, so 200 become perhaps 12. It switches to a broadcast join if one side has become small after filtering. And it splits partitions that are far too large in joins (skew join). Since 3.2 it's on by default. It doesn't replace thinking: it only acts at shuffles, and skew in a groupBy isn't solved by it."
+    k: ["!Real sizes after each shuffle", "Join small ones, change the join, split skew", "Limits: groupBy"]
+    h: ["What does Spark know after the shuffle that it only guessed before?"]
+    fu: ["What must you still do by hand?"]
+    m: "It adds machines by itself."
+
+  tq_apache_spark_join_large_tables_takes:
+    c: [apache_spark]
+    d: hard
+    t: debugging
+    f: "tuning a slow job"
+    q: "A join of two large tables takes two hours; both have 5 thousand million rows. How do you approach it?"
+    a: "First: do I need all? Filter by date, only needed columns, before the join. Are the keys unique on one side, or do rows multiply? Is there a hot key? Then the kind: SortMergeJoin needs a shuffle of both. If this join comes daily, store both bucketed by the key, or cluster them, and the shuffle falls away. Or incremental: only join today's changes. A Bloom filter of the smaller side throws away unmatched rows early. Measure each one."
+    k: ["!Reduce before joining", "Check keys", "Bucketing, incremental, Bloom filter"]
+    h: ["How many rows come out, compared with those going in?"]
+    fu: ["What does bucketing save each day?"]
+    m: "Double the cluster."
+
+  tq_apache_spark_deliver_same_output_spark:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "DataFrames and Spark SQL"
+    q: "You've to deliver the same output with Spark each day, even if the job runs twice. How do you write it?"
+    a: "Mode \"overwrite\" only for the affected partition: partitionOverwriteMode = dynamic, so other days stay. With plain overwrite the entire table would be gone, a well-known accident. Or replaceWhere with Delta: \"day = '2026-12-01'\". Or MERGE by key. Never append without protection. The day comes in as a parameter. When writing to a database: into a side table, then swap within a transaction."
+    k: ["!Overwrite only the partition", "Not the whole table", "Day as a parameter"]
+    h: ["What does overwrite do without the dynamic setting?"]
+    fu: ["How would you test that it can run twice?"]
+    m: "append and distinct later."
+
+  tq_apache_spark_advantages_dataframe_rdd:
+    c: [apache_spark]
+    d: easy
+    t: conceptual
+    f: "DataFrames and Spark SQL"
+    q: "What are the advantages of a DataFrame over an RDD?"
+    a: "A DataFrame has columns with names and types, so Spark knows what I'm doing and can optimise: read fewer columns, move filters, store compactly outside Java objects. It's shorter and equally quick in Python and Scala. An RDD is a collection of any objects with functions that Spark can't look into. One still needs it for special things, such as unstructured data or exact control over distribution. New code begins with DataFrames."
+    k: ["!Schema makes optimising possible", "Compact storage", "RDD only for special cases"]
+    h: ["What does Spark know about a lambda on an RDD?"]
+    fu: ["When have you really needed an RDD?"]
+    m: "An RDD is distributed and a DataFrame isn't."
+
+  tq_apache_spark_add_normal_python_variable:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "lazy evaluation and the DAG"
+    q: "You add 1 to a normal Python variable inside foreach on a DataFrame, and in the end it's still 0. Why?"
+    a: "The function is sent to the executors with a copy of the variable; they change their copies, and the driver never sees it. Locally it might even work by chance, which confuses more. For counters there are accumulators, but in transformations they may count twice if a task is repeated, so only trust them in actions. Mostly it's simpler: calculate the number with count or agg. In general: no common state between tasks."
+    k: ["!Copies on the executors", "Accumulators, only sure in actions", "Better an aggregation"]
+    h: ["Where does the function run?"]
+    fu: ["Why can an accumulator count too much?"]
+    m: "foreach doesn't work in Python."
+
+  tq_apache_spark_happens_broadcast_join_wrong:
+    c: [apache_spark]
+    d: core
+    t: conceptual
+    f: "partitions and shuffles"
+    q: "What happens with a broadcast join, and when does it go wrong?"
+    a: "The small table is collected at the driver, sent to all executors and kept there as a hash table. The large one isn't moved. It goes wrong if \"small\" isn't small: 8 GB at the driver, out of memory or a time-out after 300 seconds. Reasons: a hint that was right a year ago, or wrong statistics. By default up to 10 MB automatically. Not every kind works: with a full outer join it isn't possible."
+    k: ["!Small one to all via the driver", "Too large: memory or time-out", "Check hints from time to time"]
+    h: ["How large is the \"small\" table today?"]
+    fu: ["Which side can be sent for a left join?"]
+    m: "Both tables are sent to all."
+
+  tq_airflow_task_operator_airflow:
+    c: [airflow]
+    d: intro
+    t: conceptual
+    f: "DAGs tasks and dependencies"
+    q: "What's a task and what's an operator in Airflow?"
+    a: "An operator is a template for a kind of work: PythonOperator, BashOperator, one for BigQuery. If I use it in a DAG with an id and parameters, it becomes a task. For each run of the DAG there's a task instance with a state: waiting, running, success, failed. With >> I say what comes after what: extract >> transform >> load. Today one often writes Python functions with @task, and the order follows from the calls."
+    k: ["!Template and its use", "Instance per run with a state", "Order with >> or @task"]
+    h: ["How many task instances does one task have after 30 days?"]
+    fu: ["What's the advantage of ready-made operators?"]
+    m: "A task is a cron entry."
+
+  tq_airflow_dag_runs_daily_clock:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "scheduling and backfills"
+    q: "Your DAG runs daily at 2 o'clock. The run in the night to 5 December: which day should it process, and how do you get this in the code?"
+    a: "4 December: the run covers a time interval, and starts when it's over. In the code data_interval_start and data_interval_end, or {{ ds }} in templates, and never datetime.now(). Then a repeat next week processes the same day. The name of the run carries the beginning of the interval, which confuses at first. Mind the time zone: set it on the DAG, or it's in UTC, and for India that's shifted by five and a half hours."
+    k: ["!Interval of the day before", "data_interval_start, not now()", "Time zone"]
+    h: ["What happens with now() if you repeat it in a week?"]
+    fu: ["What does ds stand for?"]
+    m: "5 December, as that's when it's running."
+
+  tq_airflow_catchup_surprise_bring:
+    c: [airflow]
+    d: core
+    t: conceptual
+    f: "scheduling and backfills"
+    q: "What does catchup do, and what surprise can it bring?"
+    a: "If it's on, Airflow makes up for all intervals since start_date that haven't run. If I put in a new DAG with a start date a year ago, 365 runs start at once and hit the source. So catchup=False for most, and max_active_runs small. If I need the past, I start a backfill on purpose, in batches. In Airflow 3 it's off by default. It's useful after an outage: missed days are made up by themselves."
+    k: ["!Makes up missed intervals", "A year at once with an old start date", "Off, backfill on purpose"]
+    h: ["How many runs start with a start date of 1 January last year?"]
+    fu: ["When would you want it on?"]
+    m: "It repeats failed tasks."
+
+  tq_airflow_set_repeats_airflow_tasks:
+    c: [airflow]
+    d: easy
+    t: scenario
+    f: "retries and idempotency"
+    q: "How do you set repeats in Airflow, and which tasks may be repeated?"
+    a: "retries=3, retry_delay=5 minutes, retry_exponential_backoff=True as default_args. It helps with passing troubles: network, a busy API. It doesn't help with an error in the code; that only delays the message by a quarter of an hour. Only repeat what's harmless when done twice: replace a partition, MERGE. Sending a mail or an INSERT without a key isn't. In addition execution_timeout, or a hanging task blocks for ever."
+    k: ["!retries with growing waits", "Only for harmless repeats", "execution_timeout"]
+    h: ["What happens to a task that hangs without a time limit?"]
+    fu: ["Which of your tasks mustn't be repeated?"]
+    m: "retries=100, then it'll work some time."
+
+  tq_airflow_dag_doesn_appear_airflow:
+    c: [airflow]
+    d: core
+    t: debugging
+    f: "DAGs tasks and dependencies"
+    q: "Your DAG doesn't appear in the Airflow interface. What do you check?"
+    a: "Is there an import error? The interface shows it at the top, or airflow dags list-import-errors; the simplest: run python my_dag.py. Is the file in the right folder and has it arrived with the scheduler, for example by git-sync? Is the DAG object at the top level of the file, or the function with @dag called? Is the id unique? Is it hidden by .airflowignore or a filter? A new file can take up to five minutes. Paused by default means there but not running."
+    k: ["!Import error first", "Right folder, object at the top level", "Paused or filtered"]
+    h: ["What does \"python my_dag.py\" show?"]
+    fu: ["How long does the scheduler need to notice a new file?"]
+    m: "Restart Airflow until it's there."
+
+  tq_airflow_scheduler_slow_interface_lags:
+    c: [airflow]
+    d: core
+    t: debugging
+    f: "DAGs tasks and dependencies"
+    q: "The scheduler's slow, and the interface lags. There's a call to a database at the top of a DAG file. Is that connected?"
+    a: "Yes. The scheduler reads each file again and again, by default every 30 seconds, and carries out everything at the top level. A query of two seconds there, in 50 files, keeps it busy all the time and burdens the database. So at the top only the description; queries, requests and heavy imports go inside the tasks. Variable.get at the top is a query as well; in templates, {{ var.value.x }} is evaluated only when running. Check with \"time python my_dag.py\"."
+    k: ["!File is read constantly", "Only descriptions at the top", "Move work and imports into tasks"]
+    h: ["How often is your file read in a day?"]
+    fu: ["What does Variable.get do at the top level?"]
+    m: "No, the file is only read once."
+
+  tq_airflow_tasks_pass_results_another:
+    c: [airflow]
+    d: core
+    t: conceptual
+    f: "DAGs tasks and dependencies"
+    q: "How do tasks pass results to one another, and what shouldn't you send that way?"
+    a: "Through XCom: what a function returns is stored in Airflow's database, and the next one fetches it. Good for small things: a path, a number, an id. Not for tables: the database gets full and slow, and some have limits. Large things go to storage, and only the path is passed on. A custom XCom backend can do this by itself. Tasks may run on different machines, so a file in /tmp isn't there for the next."
+    k: ["!XCom for small values", "Large things to storage, pass on the path", "Local files don't work"]
+    h: ["Why does /tmp not work between tasks?"]
+    fu: ["How large is an XCom at most, sensibly?"]
+    m: "As global variables in the DAG file."
+
+  tq_airflow_wait_file_partner_airflow:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "sensors"
+    q: "How do you wait for a file from a partner in Airflow without blocking a worker for hours?"
+    a: "A sensor in deferrable mode: the wait goes to the triggerer, one process that watches thousands at the same time, and the worker is free. Or mode=\"reschedule\": looks, goes away, comes back after five minutes. Poke mode, on the other hand, holds the slot. Always a timeout, such as four hours, and a message to someone. If the storage can report itself that a file's come, let it start the DAG by the API or an asset, then nobody needs to wait."
+    k: ["!deferrable or reschedule", "timeout and message", "Event instead of waiting"]
+    h: ["What happens with 20 sensors in poke mode and 16 slots?"]
+    fu: ["What should happen if the file never comes?"]
+    m: "time.sleep in a Python task."
+
+  tq_airflow_ten_tables_loaded_same:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "DAGs tasks and dependencies"
+    q: "Ten tables have to be loaded in the same way. How do you write this without copying ten times?"
+    a: "A loop over a list creates the tasks, each with its own id: load_orders, load_customers. If the list is only known while running, dynamic task mapping: load.expand(table=get_tables()), and Airflow makes as many as needed, each with its own state and repeat. The list as a file beside it, so that a new table is one line. The function is general. Not one task with a loop in it, since then one failed table means repeating all ten."
+    k: ["!Loop creates tasks", "expand for lists while running", "One task per table for repeating"]
+    h: ["What happens if table 7 fails in one big task?"]
+    fu: ["When do you need expand?"]
+    m: "Ten DAG files by copying."
+
+  tq_airflow_task_failed_depends_states:
+    c: [airflow]
+    d: core
+    t: conceptual
+    f: "retries and idempotency"
+    q: "Task A failed, B depends on it. What are the states \"upstream_failed\" and \"skipped\", and what's a trigger rule?"
+    a: "B gets upstream_failed and doesn't run, as by default all before it must have succeeded (all_success). skipped means left out on purpose, for example after a branch. Trigger rules change this: all_done for tidying up, whatever happened; one_failed for a message; none_failed_min_one_success after a branch, or the joining task would be skipped too. After the repair I \"clear\" A, and everything behind it runs again."
+    k: ["!Not run because of a failure", "Left out on purpose", "Rules: all_done, one_failed"]
+    h: ["Which rule does a clean-up task need?"]
+    fu: ["What happens after a branch with all_success?"]
+    m: "Both mean a failure."
+
+  tq_airflow_test_dag_before_goes:
+    c: [airflow]
+    d: easy
+    t: scenario
+    f: "DAGs tasks and dependencies"
+    q: "How do you test a DAG before it goes to production?"
+    a: "In the build: do all files load without errors, are there cycles, does each have an owner and repeats? That's five lines with DagBag. The functions in the tasks are tested as normal Python, so I keep them in modules of their own. airflow dags test my_dag 2026-12-01 runs one day without the scheduler. Then in a test environment with its own connections and little data. That it can run twice, I check by running it twice."
+    k: ["!All load, no errors", "Test functions by themselves", "dags test for one day, twice"]
+    h: ["What does the first test find already?"]
+    fu: ["How do you prevent a test from writing to production?"]
+    m: "Put it into production and watch."
+
+  tq_airflow_dag_should_start_another:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "sensors"
+    q: "One DAG should start when another one has finished. What ways are there?"
+    a: "Best by data: the first task declares outlets=[Dataset(\"orders\")], in version 3 called Asset, and the second DAG has schedule=[that]. So it runs when the table's fresh, whoever made it. TriggerDagRunOperator: the first starts the second on purpose. ExternalTaskSensor: the second waits for a task of the first, but both schedules must fit, a frequent mistake. If they always belong together, make one DAG with task groups."
+    k: ["!By datasets or assets", "Trigger or sensor", "Or one DAG"]
+    h: ["What happens with the sensor if the two have different times?"]
+    fu: ["What's the advantage of depending on data and not on a DAG?"]
+    m: "Start the second half an hour later."
+
+  tq_airflow_should_heavy_computing_take:
+    c: [airflow]
+    d: core
+    t: tradeoff
+    f: "DAGs tasks and dependencies"
+    q: "Should the heavy computing take place in the Airflow worker?"
+    a: "No, Airflow is the conductor. The worker sends the SQL to the warehouse, starts the Spark job or a container, and waits. If a worker loads 20 GB into pandas itself, it takes the memory of all other tasks and dies. Small things, such as calling an API or moving a file, are fine. With KubernetesPodOperator each task gets its own container with its own libraries and memory, which also solves the quarrel about versions."
+    k: ["!Conductor, not worker", "Compute in the warehouse, Spark, container", "Small things are fine"]
+    h: ["What happens to other tasks on the same worker?"]
+    fu: ["How do you deal with two tasks that need different pandas versions?"]
+    m: "Yes, that's what workers are for."
+
+  tq_airflow_task_shows_success_but:
+    c: [airflow]
+    d: core
+    t: debugging
+    f: "retries and idempotency"
+    q: "A task shows \"success\", but the table's empty. How can that be, and what do you do about it?"
+    a: "Success only means: the program ended without an error. An API that delivers an empty list, a filter for the wrong day, a caught exception, all green. So after loading a check task: number of rows above zero and near the usual, newest time from yesterday. If it fails, what depends on it stops. In the task itself: errors aren't swallowed. And I log how many rows were read and written."
+    k: ["!Success isn't a right result", "Check task afterwards", "Don't swallow errors, log counts"]
+    h: ["What did the task write in its log?"]
+    fu: ["Where in the DAG does the check go?"]
+    m: "Repeat until something's there."
+
+  tq_airflow_must_recompute_days_taking:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "scheduling and backfills"
+    q: "You must recompute 90 days, each taking 20 minutes. How do you do it with Airflow?"
+    a: "90 times 20 minutes are 30 hours one after the other, with five side by side six hours. airflow backfill for the period, with max_active_runs of 5, and its own pool so that today's run isn't starved. Condition: each day replaces only its partition. Beforehand one day as a trial and compare. Is the raw data still there? Beginning with the newest days, if people are waiting for them. Meanwhile, watch the source."
+    k: ["!Limit side by side, own pool", "Days independent and replacing", "Trial day first"]
+    h: ["How long does it take with ten at once?"]
+    fu: ["What could stop you from running all 90 at once?"]
+    m: "Set the start date back and switch on catchup."
+
+  tq_airflow_pools_priorities_airflow:
+    c: [airflow]
+    d: easy
+    t: conceptual
+    f: "sensors"
+    q: "What are pools and priorities for in Airflow?"
+    a: "A pool limits how many tasks do something at the same time, across all DAGs: \"database: 5\" protects the source, though 100 workers are free. Tasks that find no place wait. With priority_weight the more important goes first when there's a place. Similar limits: max_active_tasks per DAG, max_active_runs for runs. Example: an API that allows only three connections gets a pool with three slots, and each task that uses it names the pool."
+    k: ["!Limits across DAGs", "Protects sources", "Priority when places are short"]
+    h: ["Which source of yours needs protection?"]
+    fu: ["What happens to a task that forgets to name the pool?"]
+    m: "A pool is a group of servers."
+
+  tq_airflow_put_passwords_databases_airflow:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "retries and idempotency"
+    q: "Where do you put passwords for databases in Airflow?"
+    a: "In connections, not in the DAG file and not as an ordinary variable. They're stored encrypted with a Fernet key, and the operator only names conn_id. Better: a secrets backend, so Airflow fetches them from Vault or AWS Secrets Manager, and they're changed there. In the log they're masked, but only if Airflow knows them as secret; a print of a string I put together may show them. Who may edit connections is limited by roles."
+    k: ["!Connections with an id", "Better from a secret store", "Mask logs, limit rights"]
+    h: ["What happens if the Fernet key's lost?"]
+    fu: ["Who can see your connections today?"]
+    m: "In a config.py beside the DAG."
+
+  tq_airflow_airflow_dagster_prefect_simple:
+    c: [airflow]
+    d: core
+    t: tradeoff
+    f: "DAGs tasks and dependencies"
+    q: "Airflow, Dagster, Prefect or simple cron: how do you choose?"
+    a: "Few independent jobs: cron or the cloud's scheduler. Many that depend on each other, with several people: an orchestrator. Airflow is the most widespread, with connectors for everything and people who know it, also as a service in the cloud, but heavier to run. Dagster thinks from tables (\"assets\") and is pleasant to test. Prefect is close to normal Python. If all is SQL in the warehouse, dbt with its own scheduler may be enough. What the team can run counts more than the feature list."
+    k: ["!Cron for a few", "Airflow widespread, others more modern", "Running it counts"]
+    h: ["How many jobs depend on each other with you?"]
+    fu: ["Who looks after it on a Sunday?"]
+    m: "Airflow for everything, even for one job."
+
+  tq_airflow_every_night_clock_tasks:
+    c: [airflow]
+    d: hard
+    t: debugging
+    f: "sensors"
+    q: "Every night at one o'clock, 300 tasks in Airflow are waiting in \"queued\" though the workers have room. What do you look at?"
+    a: "Where's the limit? parallelism for the whole installation, max_active_tasks per DAG, pools, worker_concurrency. \"queued\" means the scheduler's released them, but nobody picks them up: are the workers listening to the right queue, is the broker reachable? \"scheduled\" would mean that a limit holds them back. Is the database of Airflow overloaded, with too many connections? And everybody starts at 1:00 sharp: spread the times, by which half of it often goes away."
+    k: ["!Which limit applies", "queued against scheduled", "Spread the start times"]
+    h: ["What's the difference between those two states?"]
+    fu: ["How many DAGs start at exactly one?"]
+    m: "Add workers until it's right."
+
+  tq_airflow_hear_failure_airflow_should:
+    c: [airflow]
+    d: easy
+    t: scenario
+    f: "retries and idempotency"
+    q: "How do you hear of a failure in Airflow, and what should the message contain?"
+    a: "on_failure_callback in default_args sends to Slack or mail: which DAG, which task, which day, a link to the log, the last line of the error, and who's responsible. Only after the last repeat, so that nobody reads about passing troubles. A second case is easily forgotten: the run is late or doesn't start at all. For this a check from outside, \"is the table fresh by seven?\", as a dead scheduler can't report its own death."
+    k: ["!Callback after the last repeat, with a link", "Lateness needs its own check", "Check from outside"]
+    h: ["Who tells you if the scheduler is dead?"]
+    fu: ["What belongs in the first line?"]
+    m: "Look into the interface each morning."
+
+  tq_airflow_depends_past_useful:
+    c: [airflow]
+    d: core
+    t: conceptual
+    f: "retries and idempotency"
+    q: "What does \"depends_on_past\" do, and when's it useful?"
+    a: "A task runs only if the same one succeeded in the previous run. Useful when a day builds on the one before, such as a balance that's carried forward. The drawback: a failure on Monday stops all following days until it's repaired. Often one can avoid it by calculating each day independently from the raw data. The very first run counts as fulfilled. wait_for_downstream goes further, and waits for the successors as well."
+    k: ["!Needs the success of the day before", "For figures carried forward", "One failure stops all days"]
+    h: ["What happens on Thursday if Monday failed?"]
+    fu: ["How could you make the days independent?"]
+    m: "The task waits for the ones before it in the same run."
+
+  tq_airflow_dag_grown_tasks_nobody:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "DAGs tasks and dependencies"
+    q: "Your DAG has grown to 180 tasks, and nobody can read it any more. What do you do?"
+    a: "First what belongs together: task groups with names such as \"load\", \"check\", \"publish\" make the picture readable. Then split it where the owners or the times differ, joined by datasets. Many similar tasks: mapping. Many small SQL steps: leave them to dbt, and Airflow only calls dbt by group. Each table should have one place where it's made. When splitting, watch out that the dependencies aren't lost; that's compared before and after."
+    k: ["!Task groups", "Split by owner and time", "Mapping or dbt for similar ones"]
+    h: ["Who's responsible for which part?"]
+    fu: ["How do you check that nothing's got lost?"]
+    m: "Enlarge the screen."

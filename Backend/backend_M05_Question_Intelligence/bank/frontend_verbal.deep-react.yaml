@@ -1,0 +1,933 @@
+# =============================================================================
+#  DEEP BANK: Frontend engineering, react (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: frontend_verbal
+provenance: generated
+items:
+  tq_react_jsx_become:
+    c: [react]
+    d: intro
+    t: conceptual
+    f: "components and JSX"
+    q: "What's JSX, and what does it become?"
+    a: "A way of writing the wanted page inside JavaScript: <h1>Hello {name}</h1>. The build step turns it into function calls that return plain objects describing the element: type, props, children. React reads these and updates the page. So it isn't HTML: class is className, and each expression in braces is JavaScript. Text in braces is escaped, so a user's text can't bring in a script. A component returns one root, or a fragment."
+    k: ["!Function calls that return objects", "Braces hold JavaScript", "Text is escaped"]
+    h: ["What does {items.length && <List/>} show with an empty list?"]
+    fu: ["Why does it need a single root?"]
+    m: "JSX is HTML that the browser understands."
+
+  tq_react_count_badge_count_shows:
+    c: [react]
+    d: easy
+    t: conceptual
+    f: "components and JSX"
+    q: "{count && <Badge n={count} />} shows a \"0\" on the page. Why, and how do you write it?"
+    a: "&& returns the left side if it's false in the JavaScript sense, and that's the number 0. React shows numbers but not false, null or undefined. So: {count > 0 && <Badge .../>}, or a question mark: count ? <Badge/> : null. With NaN the same happens. An empty string shows nothing, but it's better to make a true or false of it as well. It's a small thing that's in nearly every project."
+    k: ["!&& gives back the 0", "Numbers are shown", "count > 0"]
+    h: ["What does React show for false and for null?"]
+    fu: ["What happens with an empty string?"]
+    m: "React has a bug with numbers."
+
+  tq_react_useeffect_three_forms_second:
+    c: [react]
+    d: easy
+    t: conceptual
+    f: "hooks"
+    q: "What does useEffect do, and what do the three forms of the second argument mean?"
+    a: "It runs code after drawing, to connect with something outside: a timer, a subscription, the title. Without a second argument: after every render. With []: once after the first. With [id]: when id has changed. The returned function cleans up, before the next run and at the end. In development, React runs it twice on purpose, to show missing clean-up. If it only calculates something from props, it isn't needed at all."
+    k: ["!After drawing, for things outside", "Every time, once, on change", "Clean-up function"]
+    h: ["Why does it run twice in development?"]
+    fu: ["What do you clean up with a timer?"]
+    m: "It runs before the component is shown."
+
+  tq_react_component_calculates_fullname_useeffect:
+    c: [react]
+    d: core
+    t: debugging
+    f: "hooks"
+    q: "A component calculates fullName in a useEffect and stores it with setState. What's wrong with it?"
+    a: "It's needless and makes an extra render: first with the old name, then with the new one. fullName can be calculated while rendering: const fullName = first + \" \" + last. Rule: what follows from props or state isn't state. If the calculation is dear, useMemo. An effect is for the outside world: network, DOM, timers. Reacting to a click belongs in the handler, not in an effect that waits for a changed flag."
+    k: ["!Calculate while rendering", "Extra render and moment of old data", "Effects only for outside things"]
+    h: ["What does the user see between the two renders?"]
+    fu: ["When would useMemo be right here?"]
+    m: "That's just what useEffect is for."
+
+  tq_react_need_same_load_show:
+    c: [react]
+    d: core
+    t: scenario
+    f: "hooks"
+    q: "You need the same \"load, show error, try again\" logic in ten components. How do you share it?"
+    a: "A hook of my own: useOrders(id) returns { data, error, isLoading, retry }. Inside it uses useState and useEffect, or better a library such as React Query. Each component that calls it has its own state; what's shared is the logic and not the data. The name begins with \"use\" so the linter checks the rules. I make it when the second place needs it, and give it a name by purpose, not \"useFetchEverything\"."
+    k: ["!Own hook", "Shares logic, not state", "Name starts with use"]
+    h: ["Do two components with the same hook share their data?"]
+    fu: ["When would you take a library instead?"]
+    m: "Copy it, hooks can't be shared."
+
+  tq_react_react_between_setstate_changed:
+    c: [react]
+    d: core
+    t: conceptual
+    f: "rendering and reconciliation"
+    q: "What does React do between setState and the changed page?"
+    a: "It marks the component, and soon after calls it again with the new state; children too. From this comes a new tree of descriptions, which is compared with the old one: same type in the same place, so keep it and change what differs; another type, so throw it away and build anew. Then it changes only these places in the DOM. Several setStates in one handler are combined into one render. Rendering doesn't mean the DOM changes."
+    k: ["!Call again, compare, change the DOM", "Same type is kept", "Several updates are bundled"]
+    h: ["What happens to state if the type at a place changes?"]
+    fu: ["How many renders do three setStates in one click make?"]
+    m: "The entire page is drawn anew."
+
+  tq_react_setcount_count_three_times:
+    c: [react]
+    d: core
+    t: debugging
+    f: "rendering and reconciliation"
+    q: "setCount(count + 1) three times in one click raises the count by only one. Why?"
+    a: "count is a fixed value for this render, say 0. All three say \"set to 1\". The change is only visible at the next render. With a function, each gets the latest value: setCount(c => c + 1) three times gives 3. The same trap in timers and after await: the old value's caught there. So whenever the new value depends on the old one, use the function form."
+    k: ["!count is fixed for this render", "Function form gets the latest", "Same in timers"]
+    h: ["What does console.log(count) show right after setCount?"]
+    fu: ["What happens after an await?"]
+    m: "setCount is too slow."
+
+  tq_react_want_form_empty_again:
+    c: [react]
+    d: core
+    t: scenario
+    f: "rendering and reconciliation"
+    q: "You want a form to be empty again when another customer's chosen. What's the simplest way in React?"
+    a: "Give the form a key: <CustomerForm key={customer.id} ... />. With another key, React throws away the old one and builds a new one with fresh state. That's cleaner than an effect that resets ten fields, which one forgets with the eleventh, and which shows old values for a moment. Used wrongly, key={Math.random()} would rebuild it each time, and one loses the cursor while typing."
+    k: ["!key with the id", "New key means fresh state", "No effect that resets"]
+    h: ["What happens with a random key?"]
+    fu: ["What else gets lost when it's built anew?"]
+    m: "Reset every field in useEffect."
+
+  tq_react_context_holds_user_theme:
+    c: [react]
+    d: core
+    t: debugging
+    f: "state and context"
+    q: "A context holds user, theme and cart, and each change to the cart redraws nearly the whole app. How do you solve this?"
+    a: "Everyone who reads the context renders again when its value changes, no matter which part they use. So split: one context for each thing, by how often it changes. Make the value stable with useMemo, or a new object is made at each render. For things that change often, a store with selectors, such as Zustand or Redux, where one subscribes only to count. Theme and user are good for context, as they seldom change."
+    k: ["!All readers render", "Split and keep the value stable", "Store with selectors for frequent changes"]
+    h: ["How often does each of the three change?"]
+    fu: ["Why isn't value={{ user, theme }} stable?"]
+    m: "React.memo on all components."
+
+  tq_react_lift_state_leave:
+    c: [react]
+    d: easy
+    t: conceptual
+    f: "state and context"
+    q: "When do you lift state up, and when do you leave it where it is?"
+    a: "As close as possible to where it's needed. If two siblings need the same thing, it moves to their nearest common parent, which passes down the value and a function for changing. If only one needs it, such as \"menu open\", it stays there. Too high up means that much renders without need and props pass through many layers. So I begin low, and lift when there's a second user. What can be in the address, such as a filter, belongs in the address."
+    k: ["!As low as possible", "Common parent when shared", "Filters into the address"]
+    h: ["Who needs this value besides the component itself?"]
+    fu: ["What's the advantage of a filter in the address?"]
+    m: "All state in the topmost component."
+
+  tq_react_usememo_usecallback_react_memo:
+    c: [react]
+    d: core
+    t: conceptual
+    f: "performance"
+    q: "What do useMemo, useCallback and React.memo do, and when are they worth it?"
+    a: "useMemo keeps a calculated value, useCallback keeps a function, as long as the dependencies are the same. React.memo skips a component if its props are the same. They belong together: memo is useless if each render passes a new function or a new object. Worth it: for truly dear calculation, long lists, charts. Not for everything, as comparing and remembering cost something too. The React Compiler does this by itself. Measure with the Profiler first."
+    k: ["!Keep value, function, skip component", "Only effective together", "For measured dear places"]
+    h: ["What does a new object as a prop do to React.memo?"]
+    fu: ["What does the Profiler show you?"]
+    m: "Use them everywhere, they can't harm."
+
+  tq_react_find_out_react_app:
+    c: [react]
+    d: core
+    t: scenario
+    f: "performance"
+    q: "How do you find out why a React app is slow when typing?"
+    a: "React DevTools Profiler: record, type three letters, stop. It shows which components rendered, how long, and why, for example \"props changed: onSelect\". Mostly one large list or table renders with each letter. Then: keep the text in a small component of its own, so the rest isn't affected; or useDeferredValue so that the list may lag behind; or virtualise. In a production build, since development is several times slower. Then record again."
+    k: ["!Profiler: who, how long, why", "Keep state low, defer, virtualise", "Measure in the production build"]
+    h: ["What renders when you type one letter?"]
+    fu: ["What does useDeferredValue do?"]
+    m: "Put a memo everywhere and hope."
+
+  tq_react_test_react_component_button:
+    c: [react]
+    d: easy
+    t: scenario
+    f: "testing React"
+    q: "How do you test a React component with a button that raises a counter?"
+    a: "With Testing Library: render(<Counter />), await user.click(screen.getByRole(\"button\", { name: \"Add\" })), expect(screen.getByText(\"1\")).toBeVisible(). So it does what a user does and looks at what a user sees. Not: look at the state, or call the handler directly. If I later rewrite it with a reducer, the test stays green. getByRole also shows if the button can be found by a screen reader."
+    k: ["!Operate and look like a user", "Not the inner state", "getByRole"]
+    h: ["What would break if you tested the state?"]
+    fu: ["Why user.click and not fireEvent?"]
+    m: "Compare a snapshot of the HTML."
+
+  tq_react_test_complains_not_wrapped:
+    c: [react]
+    d: core
+    t: practical
+    f: "testing React"
+    q: "Your test complains \"not wrapped in act(...)\". What does that mean, and what do you do?"
+    a: "A state change happened that the test didn't wait for, mostly loaded data that arrive after the test has looked. So wait for what the user would see: await screen.findByText(\"Anna\"). findBy tries again until it's there. waitFor for other conditions. Wrapping act around everything by hand hides the cause. If something still changes after the test ends, such as a timer, the clean-up in the component is often missing: a real mistake."
+    k: ["!Change after the check", "findBy or waitFor", "Perhaps missing clean-up"]
+    h: ["What's still going on when your test looks?"]
+    fu: ["What's the difference between getBy and findBy?"]
+    m: "Switch the warning off."
+
+  tq_react_effect_options_runs_endlessly:
+    c: [react]
+    d: hard
+    t: debugging
+    f: "hooks"
+    q: "An effect with [options] runs endlessly. options is an object created in the component. Explain and repair it."
+    a: "Each render makes a new object. The effect compares by identity, sees \"changed\", runs, sets state, which renders, which makes a new object, and so on. Repairs: create the object inside the effect; depend on simple values, [options.page, options.size]; move it out of the component if it's constant; or useMemo. Leaving it out of the list silences the loop but gives old values, and the linter complains rightly."
+    k: ["!New object at each render", "Depend on simple values, or create inside", "Don't just leave it out"]
+    h: ["Which values in it really matter?"]
+    fu: ["What does removing the dependency lead to?"]
+    m: "Put [] there and switch off the linter."
+
+  tq_react_useref_usestate:
+    c: [react]
+    d: core
+    t: scenario
+    f: "hooks"
+    q: "When do you use useRef and when useState?"
+    a: "useState for what's to be seen: changing it renders. useRef for something I want to remember without rendering: a timer's id, the previous value, a DOM element for focus. ref.current can be changed at any time, and nobody notices. So if I show a ref on the page, it's old. While rendering one should neither read nor write it. Example: the input's ref for inputRef.current.focus() after opening a dialog."
+    k: ["!State renders, ref doesn't", "DOM elements, timers", "Don't show refs"]
+    h: ["What happens if you show ref.current on the page?"]
+    fu: ["Where would you keep the id of a setInterval?"]
+    m: "useRef is the faster useState."
+
+  tq_react_starttransition_help:
+    c: [react]
+    d: hard
+    t: conceptual
+    f: "rendering and reconciliation"
+    q: "What does startTransition do, and in which situation does it help?"
+    a: "It marks an update as not urgent. Typing changes the input at once, and the long list with 5,000 hits is calculated in the background; if another letter comes, React breaks off the old work. So the field stays smooth. isPending from useTransition lets me show the old list a bit paler. It doesn't make the calculation faster, and it doesn't help if one single component calculates for 500 milliseconds, as that can't be interrupted."
+    k: ["!Urgent and not urgent", "Interruptible, field stays smooth", "Doesn't make it faster"]
+    h: ["Which of the two updates is urgent?"]
+    fu: ["What can't be interrupted?"]
+    m: "It animates page changes."
+
+  tq_react_catch_error_part_page:
+    c: [react]
+    d: core
+    t: scenario
+    f: "components and JSX"
+    q: "How do you catch an error in one part of the page so that the rest stays usable?"
+    a: "An error boundary around the part: a component with getDerivedStateFromError and componentDidCatch, or the package react-error-boundary. If something below throws while rendering, it shows a replacement with \"try again\", and the error's reported. Without it, React removes the whole tree, and the page is white. It doesn't catch errors in event handlers and async code; there one needs try/catch. One at the top, and one around each independent part."
+    k: ["!Error boundary around parts", "Without: white page", "Not for handlers and async"]
+    h: ["What does the user see without one?"]
+    fu: ["Where would you place them on a dashboard?"]
+    m: "try/catch around the JSX."
+
+  tq_state_management_kinds_state_web_app:
+    c: [state_management]
+    d: intro
+    t: conceptual
+    f: "local versus shared state"
+    q: "What kinds of state are there in a web app, and where does each belong?"
+    a: "Data from the server, such as orders: in a library that keeps and refreshes it. What's in the address: page, filter, search. Forms: in the form until it's sent. Small things of one component, \"menu open\": right there. And a little that's truly global: user, theme, language. If one sorts like this, very little is left for a big store. Most trouble arises from copying server data into one's own state, where it gets old."
+    k: ["!Server, address, form, local, global", "Little is left for the store", "Don't copy server data"]
+    h: ["Where does the chosen tab belong?"]
+    fu: ["What's truly global in your app?"]
+    m: "Everything in one big store."
+
+  tq_state_management_components_show_same_number:
+    c: [state_management]
+    d: easy
+    t: conceptual
+    f: "local versus shared state"
+    q: "Two components show the same number of unread messages, and they differ. What's the mistake, and what's the principle?"
+    a: "Each has its own copy, and only one was updated. The principle: one source for each fact, everything else derived from it. So the messages are in one place, and unread = messages.filter(m => !m.read).length is calculated where it's shown. Not a second state \"unreadCount\" that has to be kept in step. The same for \"total\" of a cart. If the server knows the number, that's the source."
+    k: ["!One source", "Derive, not copy", "No second state for sums"]
+    h: ["What else in your app is stored though it could be calculated?"]
+    fu: ["What if the calculation is dear?"]
+    m: "Update both at the same time."
+
+  tq_state_management_library_such_react_query:
+    c: [state_management]
+    d: core
+    t: scenario
+    f: "server state versus UI state"
+    q: "What does a library such as React Query (TanStack Query) do that a fetch in useEffect doesn't?"
+    a: "It keeps answers by key, so two components with the same key make one request. It shows old data at once and refreshes in the background. It repeats after errors, reloads when returning to the window, throws away answers that come too late, and knows loading and error. After a change, invalidateQueries refreshes what's affected. All that one would otherwise build badly by hand. What it isn't: a place for \"menu open\"."
+    k: ["!Shared, kept by key", "Refresh, repeat, right order", "invalidate after changes"]
+    h: ["What happens with two components that need the same user?"]
+    fu: ["What's staleTime?"]
+    m: "It makes the server faster."
+
+  tq_state_management_after_editing_address_profile:
+    c: [state_management]
+    d: core
+    t: debugging
+    f: "server state versus UI state"
+    q: "After editing an address, the profile still shows the old one until it's reloaded. How do you fix this with a query library?"
+    a: "After the successful change, tell it what's now old: invalidateQueries({ queryKey: [\"user\", id] }), and it fetches anew. Or write the answer of the server straight in: setQueryData. The keys must match, and that's the usual reason why it doesn't work: \"user\" as text here and [\"user\", 7] there. So keys in one place. For a quick feeling, optimistic: change at once, and put it back on an error."
+    k: ["!invalidate or set directly", "Keys must match", "Optimistic with return"]
+    h: ["Which queries contain this address?"]
+    fu: ["What does the user see if the optimistic change fails?"]
+    m: "window.location.reload()."
+
+  tq_state_management_optimistic_update_work_example:
+    c: [state_management]
+    d: core
+    t: scenario
+    f: "stores and reducers"
+    q: "How does an \"optimistic update\" work, with the example of a like button?"
+    a: "On clicking, the heart's filled at once and the number is raised, before the server answers. Beforehand I store the old state. If an error comes, I put it back and say so. At the end fetch the true state. If someone clicks quickly twice, the requests mustn't overtake each other: send the wanted state \"liked: true\" and not \"switch over\". Good for things that nearly always work; not for payments."
+    k: ["!Show at once, keep the old state", "Return on error", "Send the wanted state"]
+    h: ["What does the user see when it fails?"]
+    fu: ["Why not \"switch over\" as the request?"]
+    m: "Leave out the server's answer."
+
+  tq_state_management_idea_redux_too_much:
+    c: [state_management]
+    d: core
+    t: conceptual
+    f: "stores and reducers"
+    q: "What's the idea of Redux, and when is it too much today?"
+    a: "One store, changed only by actions such as \"cart/added\", which pure functions (reducers) work through. So each change can be seen, repeated, and tested, and DevTools can go back in time. Redux Toolkit has removed most of the writing. It's worth it with much shared state, many ways of changing it, and several teams. For server data it isn't needed any more, and for a theme and a user, context is enough. Smaller: Zustand or Jotai."
+    k: ["!One store, actions, pure functions", "Traceable", "Too much for little global state"]
+    h: ["How many actions would your app have?"]
+    fu: ["What do you gain by seeing each change?"]
+    m: "Every React app needs Redux."
+
+  tq_state_management_selector_prevent_needless_rendering:
+    c: [state_management]
+    d: core
+    t: conceptual
+    f: "avoiding needless re-renders"
+    q: "What's a selector, and how does it prevent needless rendering?"
+    a: "A function that takes a piece out of the store: useStore(s => s.cart.length). The component renders only when this result changes, not with each change in the store. Trap: s => s.items.filter(...) gives a new array each time, so it always renders; for this there's shallow comparison or a memoised selector with reselect. So select small and simple values. The component also needn't know how the store's built."
+    k: ["!Take a small piece", "Render only when it changes", "New arrays defeat it"]
+    h: ["What does filter in a selector do?"]
+    fu: ["What does createSelector remember?"]
+    m: "It searches in the DOM."
+
+  tq_state_management_should_state_table_search:
+    c: [state_management]
+    d: core
+    t: scenario
+    f: "local versus shared state"
+    q: "Should the state of a table with search, sorting and page be in a store?"
+    a: "In the address: ?q=anna&sort=-date&page=3. Then the back button works, one can share the link, and after reloading all's still there. The component reads it from there, and changing means a new address; when typing with replace, so that not every letter's a step back. The query key contains the same values, so data and address match. What isn't worth sharing, such as an open menu, stays local."
+    k: ["!Address: share, back, reload", "replace when typing", "Same values in the query key"]
+    h: ["What does the back button do then?"]
+    fu: ["What about private information in the address?"]
+    m: "In localStorage."
+
+  tq_state_management_model_ordering_process_address:
+    c: [state_management]
+    d: core
+    t: scenario
+    f: "stores and reducers"
+    q: "How would you model an ordering process with address, payment and confirmation so that nobody can skip a step?"
+    a: "As a state machine: named states and permitted transitions. \"address\" goes to \"payment\" only with a valid address; \"paying\" can go to \"done\" or \"payment failed\". Not five booleans such as isPaying and hasError, which can contradict each other. In a reducer: switch over state and event, ignoring what isn't allowed. With many states, a library such as XState. The server checks the order of steps too, as the browser can be deceived."
+    k: ["!Named states, permitted transitions", "No contradicting booleans", "Server checks as well"]
+    h: ["How many combinations do five booleans have?"]
+    fu: ["What happens with a double click on \"pay\"?"]
+    m: "Hide the buttons of the other steps."
+
+  tq_state_management_store_saves_everything_localstorage:
+    c: [state_management]
+    d: core
+    t: debugging
+    f: "avoiding needless re-renders"
+    q: "A store saves everything in localStorage, and after a release the app crashes for old users. Why, and what do you do?"
+    a: "Old data has another shape: \"user.name\" is missing, for example. Save a version number with it and convert when reading, or throw it away if the version's unknown. Check with a schema and never trust it. try/catch around JSON.parse. Save only what's needed, such as settings, and no server data. On an error in reading: start with default values and not a white page. A test loads a saved state of the last release."
+    k: ["!Version and conversion", "Check, fall back to defaults", "Save little"]
+    h: ["What would a user with data from half a year ago see?"]
+    fu: ["What doesn't belong in there at all?"]
+    m: "Tell users to clear the browser's data."
+
+  tq_state_management_controlled_uncontrolled_form_fields:
+    c: [state_management]
+    d: core
+    t: conceptual
+    f: "local versus shared state"
+    q: "Controlled or uncontrolled form fields: what's the difference, and when do you use each?"
+    a: "Controlled: the value's in the state, each letter goes through onChange, so one can check, format and lock at once. Uncontrolled: the browser holds it, and I read it when sending, with FormData or a ref; less code, less rendering. A login form can well be uncontrolled. If something reacts to each letter, controlled. For large forms, React Hook Form keeps them uncontrolled inside and offers checks. Mixing both on one field brings a warning."
+    k: ["!Value in state or in the browser", "By need for reaction", "Library for large forms"]
+    h: ["What do you need when the user's typing?"]
+    fu: ["How do you get all values with FormData?"]
+    m: "Uncontrolled is a mistake in React."
+
+  tq_state_management_several_users_edit_same:
+    c: [state_management]
+    d: hard
+    t: scenario
+    f: "avoiding needless re-renders"
+    q: "Several users edit the same board at the same time in the browser. What does this mean for your state?"
+    a: "My copy can become old at any second. Changes of others come by WebSocket and are applied to the same store. My own go out at once and are shown optimistically with a temporary number until the server confirms. In conflicts there needs to be a rule: last one wins per field, or data types that can be merged, such as Yjs for texts. After a break: fetch the present state and not just go on. Who's here is only short-lived."
+    k: ["!Apply foreign changes to the same store", "Rule for conflicts", "Fetch anew after a break"]
+    h: ["What happens if two move the same card?"]
+    fu: ["What does someone see after ten minutes without a network?"]
+    m: "Reload the page every ten seconds."
+
+  tq_state_management_must_write_list_item:
+    c: [state_management]
+    d: easy
+    t: scenario
+    f: "stores and reducers"
+    q: "Why must you write [...list, item] and not list.push(item) with React state?"
+    a: "React compares by identity: after push it's the same array, so \"nothing's changed\", and it doesn't render, or a memo component doesn't notice. A new array shows the change. It also keeps the old one intact, for undo or comparing. Likewise {...user, name}, and map in place of changing in a loop. For deep structures, Immer lets one write as if changing, and makes a copy. sort and reverse change the original too, so toSorted."
+    k: ["!Same reference means no change", "New array or object", "Immer, toSorted"]
+    h: ["What does React see after push?"]
+    fu: ["Which array methods change the original?"]
+    m: "push is too slow."
+
+  tq_state_management_team_argues_whether_redux:
+    c: [state_management]
+    d: core
+    t: tradeoff
+    f: "local versus shared state"
+    q: "A team argues whether to use Redux, Zustand or context. How do you help them decide?"
+    a: "List first what's really global and how often it changes, without the server's data. With three rarely changing things: context. With something that changes often and is read in many places: Zustand, small, with selectors. With many rules, several teams and a wish for traceable changes: Redux Toolkit. If one's already there and works, that weighs more than taste. And one should be able to change later: components use own hooks such as useCart, and not the library directly."
+    k: ["!What's global, how often", "Context, small store, Redux", "Hide it behind own hooks"]
+    h: ["What's on your list?"]
+    fu: ["How many files would a later change touch?"]
+    m: "The one with the most stars on GitHub."
+
+  tq_component_architec_component_make_new:
+    c: [component_architecture]
+    d: intro
+    t: conceptual
+    f: "splitting a screen into components"
+    q: "What's a component, and when do you make a new one?"
+    a: "A piece of the page with its own look and behaviour that can be used by itself. I make a new one if something occurs twice, if it has its own state, or if I'd otherwise have to scroll to understand the file. A good sign's a clear name: PriceTag, not Wrapper2. Too small harms as well: if I have to open eight files to understand one button, it's overdone. One can always split later, so not in advance."
+    k: ["!Own piece with a clear name", "Repeated, own state, too long", "Don't split too finely"]
+    h: ["What would you call this part?"]
+    fu: ["When have you split something too finely?"]
+    m: "Each div is a component."
+
+  tq_component_architec_data_flows_down_events:
+    c: [component_architecture]
+    d: easy
+    t: conceptual
+    f: "props state and data flow"
+    q: "What does \"data flows down, events flow up\" mean?"
+    a: "The parent passes values by props; the child may read but not change them. If something's to change, the child reports it by a function: onDelete(id), and the parent decides. So there's one place that changes a value, and one can follow it. If the child changed the props itself, two places would hold different truths. In Vue it's props and emit, in Angular input and output; the idea's the same."
+    k: ["!Props down, functions up", "One place changes", "Same in Vue and Angular"]
+    h: ["What should the child report: \"clicked\" or \"delete\"?"]
+    fu: ["What happens if a child changes an object it was given?"]
+    m: "The child writes straight into the parent."
+
+  tq_component_architec_card_now_card_image:
+    c: [component_architecture]
+    d: core
+    t: scenario
+    f: "composition over inheritance"
+    q: "You have a Card, and now there's to be a card with an image, one with a button, and one with both. How do you build this without ten props?"
+    a: "By putting things in: <Card><Card.Image .../><Card.Title>...</Card.Title><Button/></Card>, or simply children. Card gives the frame, distances, shadow; what's inside is decided by whoever uses it. With props such as hasImage, buttonText, imagePosition, each new wish makes one more, and soon combinations contradict each other. Named places (slots) if the order's fixed. Inheritance isn't used for this in React."
+    k: ["!Compose with children", "Not one prop per wish", "Named places for fixed order"]
+    h: ["How many props would you have after a year?"]
+    fu: ["When is a simple prop better?"]
+    m: "CardWithImage inherits from Card."
+
+  tq_component_architec_component_props:
+    c: [component_architecture]
+    d: core
+    t: debugging
+    f: "props state and data flow"
+    q: "A component is given 17 props. What does this tell you, and what do you do?"
+    a: "It probably does several jobs, or passes things on that it doesn't need. I group: which props does it use itself, which only pass through? The latter vanish by passing in finished children. Those that belong together become an object: user in place of userName, userEmail, userAvatar. Booleans such as isSmall, isLarge, isPrimary become size and variant. If two halves have nothing to do with each other, two components."
+    k: ["!Several jobs or passing through", "children, object, variant", "Split"]
+    h: ["Which of the 17 only pass through?"]
+    fu: ["What does isSmall together with isLarge mean?"]
+    m: "17 are fine if they're documented."
+
+  tq_component_architec_component_belong_shared_library:
+    c: [component_architecture]
+    d: core
+    t: scenario
+    f: "reusable versus one-off"
+    q: "When does a component belong in the shared library, and when should it stay in the project?"
+    a: "In the library: used in at least three places, without knowledge of the business, stable, with an owner: button, dialog, date field. It stays: OrderSummary, as it knows orders. Too early into the library means that each change needs a version and agreement. Copying twice is cheaper than the wrong common part. What goes in gets a description, examples, tests for keyboard and screen reader, and changes with notice."
+    k: ["!Several uses, no business knowledge", "Too early makes it dear", "Description, tests, owner"]
+    h: ["Which of your parts knows something about orders?"]
+    fu: ["What does a change to a shared part cost?"]
+    m: "All components, so that they can be reused."
+
+  tq_component_architec_separation_container_presentational_compon:
+    c: [component_architecture]
+    d: core
+    t: conceptual
+    f: "splitting a screen into components"
+    q: "What was the separation into \"container\" and \"presentational\" components, and what's left of it?"
+    a: "One fetches data and holds state, the other gets props and only draws. The benefit: the drawing one can be tested, shown in Storybook, and used elsewhere. Today hooks take over the fetching: useOrder(id) in a component that then uses small drawing ones. The idea remains right: the one that shows a price shouldn't know where it comes from. As a strict rule with two files for everything, it's too much."
+    k: ["!Fetch against draw", "Hooks took over", "Idea stays, not as a law"]
+    h: ["Which of your components could you show without a server?"]
+    fu: ["What does it gain for tests?"]
+    m: "It's the same as HTML and CSS."
+
+  tq_component_architec_build_dialog_component_everywhere:
+    c: [component_architecture]
+    d: core
+    t: scenario
+    f: "composition over inheritance"
+    q: "How would you build a dialog component that can be used everywhere?"
+    a: "Open and closed is decided from outside: open, onClose. Contents as children, title as its own part, as it's needed for the label. Based on the native dialog element or a library such as Radix, for focus, Escape and the top layer. The component decides on frame, distances and animation; the user on text and buttons. Not \"confirmDialog with yesText and noText and icon\": that's a second, small component built on it."
+    k: ["!Controlled from outside", "Native dialog or library", "Special ones built on top"]
+    h: ["Who decides whether it closes on clicking outside?"]
+    fu: ["Where does the focus go on closing?"]
+    m: "alert()."
+
+  tq_component_architec_single_responsibility_mean_component:
+    c: [component_architecture]
+    d: easy
+    t: scenario
+    f: "props state and data flow"
+    q: "What does \"single responsibility\" mean for a component? Give an example."
+    a: "It has one reason to change. ProductPage puts parts together. PriceTag knows how prices are shown: currency, crossed-out price. If the tax rule changes, only one place does. A bad example: a component that loads, filters, sorts, draws and writes to the clipboard; every wish touches it. The test: can I say in one sentence, without \"and\", what it does? Not every \"and\" is bad, but five are."
+    k: ["!One reason to change", "Example price", "One sentence without \"and\""]
+    h: ["What does your largest component do, in one sentence?"]
+    fu: ["What would you take out first?"]
+    m: "Each component has just one line."
+
+  tq_component_architec_changed_shared_button_three:
+    c: [component_architecture]
+    d: core
+    t: debugging
+    f: "reusable versus one-off"
+    q: "You changed the shared Button, and three other pages look broken. How do you avoid this in future?"
+    a: "See what depends on it before changing: search for uses. Pictures of all variants are compared in the build, for instance Storybook with Chromatic or Playwright, so a shift is noticed. Changes that break something get a new variant, or a version with a note. The pages shouldn't reach into the button with their own CSS (.page .btn { ... }), or each inner change breaks them. Only what's offered as props may be used."
+    k: ["!Picture comparison of all variants", "No reaching in by CSS", "New variant or version"]
+    h: ["Who uses the Button, and how do you find out?"]
+    fu: ["Why's overriding by CSS so fragile?"]
+    m: "Never change shared components."
+
+  tq_component_architec_build_own_component_library:
+    c: [component_architecture]
+    d: core
+    t: tradeoff
+    f: "reusable versus one-off"
+    q: "Build your own component library, or take one such as MUI, Ant Design or shadcn/ui?"
+    a: "Taking one is right nearly always: date pickers, tables, keyboard operation are weeks of work. MUI and Ant are complete but look like themselves and are laborious to change a lot. shadcn/ui copies the code into the project, based on Radix: it can be adapted freely, but one looks after it oneself. An own one pays with several products, a strong own design, and people who look after it permanently. Then best on a base without styling."
+    k: ["!Ready-made saves weeks", "Full against adaptable", "Own only with several products and people"]
+    h: ["How far does your design deviate from the library?"]
+    fu: ["Who repairs the date picker in two years?"]
+    m: "Own one, libraries are always too large."
+
+  tq_component_architec_pass_data_component_five:
+    c: [component_architecture]
+    d: core
+    t: scenario
+    f: "props state and data flow"
+    q: "How do you pass data to a component five levels down without it running through all of them?"
+    a: "First think of composing: the top one creates <UserMenu user={user}/> and passes it down as children or a slot, so those between don't know of it. If many need it in many places, such as theme or user: context. For server data each calls its hook, and the cache prevents double requests. Props through two levels aren't a problem, they're clear and easy to follow. Only with many levels or many props does it get tiresome."
+    k: ["!Compose", "Context for widely used", "Two levels are fine"]
+    h: ["Which of the ones in between uses the value itself?"]
+    fu: ["What does context make harder?"]
+    m: "A global variable on window."
+
+  tq_component_architec_begin_split_react_file:
+    c: [component_architecture]
+    d: hard
+    t: scenario
+    f: "splitting a screen into components"
+    q: "How would you begin to split a React file with 2,000 lines without breaking anything?"
+    a: "First a few tests from the user's view for the most important ways. Then what's easiest: pure helper functions out into their own files. Then parts of the drawing without own state, with props. Then the logic, grouped by topic into hooks: useFilters, useSelection. Each step a small commit, and the page is used after it. State moves down to where it's needed. I stop when it's readable and not when it's perfect."
+    k: ["!Tests first", "Helpers, drawing, hooks, in small steps", "Stop when readable"]
+    h: ["Which part has the least connections?"]
+    fu: ["How do you notice that you've broken something?"]
+    m: "Rewrite it on a weekend."
+
+  tq_component_architec_need_storybook_worth_small:
+    c: [component_architecture]
+    d: core
+    t: practical
+    f: "reusable versus one-off"
+    q: "What do you need Storybook for, and is it worth it for a small team?"
+    a: "It shows components by themselves in all states: loading, empty, error, very long name. One builds without clicking through the app to that place, designers can look, and pictures can be compared by machine. Effort: each needs stories that are kept up. For a small team with one app it's worth it for the ten to twenty shared parts and not for every page. A useful side effect: what can't be shown alone hangs on too much."
+    k: ["!All states by themselves", "For shared parts", "Shows when something depends on too much"]
+    h: ["Which state does nobody ever see in your app?"]
+    fu: ["What does it cost to keep up?"]
+    m: "A book on JavaScript."
+
+  tq_component_architec_render_props_headless_components:
+    c: [component_architecture]
+    d: core
+    t: conceptual
+    f: "composition over inheritance"
+    q: "What are \"render props\" and \"headless\" components, and what are they good for?"
+    a: "Headless: the logic without any look, such as a selection list that knows arrow keys, focus and filters, but I provide the HTML and the style. A hook such as useCombobox returns the needed props, or a component calls a function as its child: {({ open }) => ...}. So several designs share the hard part. Examples: Headless UI, Downshift, TanStack Table. Today mostly as hooks, and render props are rarer."
+    k: ["!Logic without look", "Hook or function as child", "Several designs, one behaviour"]
+    h: ["Which part of a dropdown is the hard one?"]
+    fu: ["When would you prefer a finished one?"]
+    m: "Components without a header."
+
+  tq_component_architec_designer_hands_new_screen:
+    c: [component_architecture]
+    d: easy
+    t: scenario
+    f: "splitting a screen into components"
+    q: "A designer hands you a new screen. How do you go from the picture to components?"
+    a: "Draw frames around parts that belong together and give them names. What do we have already? What repeats, only with other data? What state is there, and who needs it? What does it look like when loading, empty, with an error, with a name of 60 letters? I ask about these before starting, as they're seldom in the picture. Then from the inside out: small parts first with fixed data, then put together, then the real data."
+    k: ["!Frames, names, existing ones", "Missing states: ask", "Fixed data first, then real"]
+    h: ["Which states does the picture not show?"]
+    fu: ["What's already in your library?"]
+    m: "From the top line by line."
+
+  tq_component_architec_app_look_different_three:
+    c: [component_architecture]
+    d: hard
+    t: scenario
+    f: "props state and data flow"
+    q: "Your app has to look different for three customers: colours, logo, some parts on or off. How do you structure it?"
+    a: "Colours, fonts and rounding as CSS variables, one file per customer; components only use the variables. Logo and texts from a configuration. Parts on or off by features by name: features.invoices, never if (customer === \"acme\") in the code, since with the tenth customer nobody can follow it. For really different places, slots with a default. One build for all, the configuration's loaded at the start. Tests with pictures for each of them."
+    k: ["!CSS variables", "Features by name, no customer names in the code", "One build"]
+    h: ["How many places does a fourth customer touch?"]
+    fu: ["What if one wants a quite different page?"]
+    m: "Three branches in Git."
+
+  tq_nextjs_routing_work_next_app:
+    c: [nextjs]
+    d: intro
+    t: conceptual
+    f: "routing"
+    q: "How does routing work in the Next.js App Router?"
+    a: "Folders make the address: app/products/[id]/page.tsx is /products/7, with id as a parameter. layout.tsx is the frame around it and stays when changing pages below it; loading.tsx is shown while waiting, error.tsx on errors, not-found.tsx for 404. Folders in brackets, (shop), group without appearing in the address. Files with other names aren't pages, so components can lie beside them. Links by next/link load ahead."
+    k: ["!Folder is the address", "layout, loading, error", "Brackets group"]
+    h: ["What stays when you go from product 7 to 8?"]
+    fu: ["Where do you put a component used only there?"]
+    m: "Routes are entered in a central file."
+
+  tq_nextjs_get_usestate_only_works:
+    c: [nextjs]
+    d: easy
+    t: conceptual
+    f: "server and client components"
+    q: "You get \"useState only works in a Client Component\". What do you do, without making everything a client component?"
+    a: "\"use client\" at the top of the small file that needs it, such as the like button, and not of the page. The page stays on the server, fetches data and passes it down. Everything a client file imports goes to the browser too, so the border should be as low as possible. Server components can still be passed into a client one as children. So most of the page costs no JavaScript."
+    k: ["!\"use client\" low down", "Imports come along", "Server parts as children"]
+    h: ["What goes to the browser if you put it at the top of the page?"]
+    fu: ["How does a server component get inside a client one?"]
+    m: "\"use client\" in every file."
+
+  tq_nextjs_may_server_component_browser:
+    c: [nextjs]
+    d: core
+    t: conceptual
+    f: "server and client components"
+    q: "What may you do in a server component that you can't in the browser, and what not?"
+    a: "Ask the database directly, read secrets and files, use large libraries, as nothing of it goes to the browser. It can be async and simply await. Not possible: useState, useEffect, onClick, window. What I pass to a client component must be transferable: no functions apart from server actions, no class objects. And careful: everything passed as props can be seen in the browser, so not the entire user record with the password hash."
+    k: ["!Database, secrets, await", "No state and events", "Props are visible in the browser"]
+    h: ["What can someone see in the page's source?"]
+    fu: ["How do you protect yourself from passing too much?"]
+    m: "Server components are quicker client components."
+
+  tq_nextjs_load_three_independent_things:
+    c: [nextjs]
+    d: core
+    t: scenario
+    f: "data fetching and caching"
+    q: "How do you load three independent things on one Next.js page without one slow one holding up the rest?"
+    a: "Start them at the same time, not one await after the other. And show each when it's ready: a component of its own for each, wrapped in Suspense with a placeholder. The frame arrives at once, and the parts stream in. So a slow recommendation doesn't delay the price. loading.tsx is the coarse version for the whole page. What's important for search engines and the first look shouldn't be behind a long placeholder."
+    k: ["!At the same time", "Suspense per part, streaming", "Important things first"]
+    h: ["What does the user see after 200 milliseconds?"]
+    fu: ["What happens with three awaits in a row?"]
+    m: "Load everything in useEffect."
+
+  tq_nextjs_revalidate_revalidatepath_revalidatetag_next:
+    c: [nextjs]
+    d: core
+    t: conceptual
+    f: "data fetching and caching"
+    q: "What do revalidate, revalidatePath and revalidateTag do in Next.js?"
+    a: "They decide when stored content becomes old. revalidate = 60: after a minute the next visitor still gets the old one, and in the background it's made anew. revalidatePath(\"/products/7\"): this page now. revalidateTag(\"products\"): all that was fetched with this tag, handy after an edit in the admin area. What's stored by default has changed between versions, so I look it up for mine and state it explicitly for each fetch."
+    k: ["!By time, by path, by tag", "First visitor still gets the old one", "Defaults differ by version"]
+    h: ["What does the first visitor after 60 seconds see?"]
+    fu: ["Which one would you call after changing a price?"]
+    m: "They restart the server."
+
+  tq_nextjs_server_action_look_out:
+    c: [nextjs]
+    d: core
+    t: scenario
+    f: "data fetching and caching"
+    q: "What's a server action, and what do you have to look out for?"
+    a: "A function with \"use server\" that a form or button calls, and it runs on the server: write to the database, then revalidatePath. No own API route needed, and it works even before JavaScript has loaded. But it's a public address: anybody can call it with any values. So check login, rights and input in each, as with any API. For other clients, such as an app, one still needs real routes."
+    k: ["!Function on the server, called from the page", "Publicly callable: check everything", "No replacement for an API for others"]
+    h: ["What if someone calls it with another user's id?"]
+    fu: ["What does the user see on an error?"]
+    m: "As it's in my code, only my page can call it."
+
+  tq_nextjs_pages_online_shop_make:
+    c: [nextjs]
+    d: core
+    t: scenario
+    f: "static versus dynamic pages"
+    q: "Which pages of an online shop would you make static, and which dynamic, in Next.js?"
+    a: "Static: start page, help, products, with renewal every few minutes or by tag after a change. generateStaticParams for the 1,000 most visited, the rest on first request. Dynamic: cart, account, orders, since they depend on the user. The product page can be mixed: static frame, stock and \"for you\" in Suspense or loaded in the browser. As soon as I read cookies in a page, it's dynamic, sometimes by accident through a layout."
+    k: ["!Same for all: static with renewal", "Personal: dynamic", "Mix with Suspense"]
+    h: ["What makes a page dynamic without your meaning it?"]
+    fu: ["How fresh does the stock have to be?"]
+    m: "All dynamic, so it's always right."
+
+  tq_nextjs_after_build_window_not:
+    c: [nextjs]
+    d: core
+    t: debugging
+    f: "server and client components"
+    q: "After a build, \"window is not defined\" comes. Where from, and what do you do?"
+    a: "Client components are also rendered once on the server for the first HTML, and there's no window there. So use it only in useEffect or in an event. If a library does it when it's imported, such as a map: dynamic(() => import(\"./Map\"), { ssr: false }) in a client component. Not if (typeof window !== \"undefined\") around different HTML, as this leads to hydration errors. localStorage has the same problem."
+    k: ["!Rendered on the server too", "In useEffect, or without ssr", "Different HTML gives hydration errors"]
+    h: ["When does useEffect run?"]
+    fu: ["What does the user see where the map is until it's loaded?"]
+    m: "Use a different browser."
+
+  tq_nextjs_protect_pages_next_only:
+    c: [nextjs]
+    d: core
+    t: scenario
+    f: "routing"
+    q: "How do you protect pages in Next.js so that only logged-in users see them?"
+    a: "In the page or layout on the server: read the session, redirect(\"/login\") if there's none. But above all where the data's fetched: each function checks who's asking. Middleware can redirect early but shouldn't be the only protection; there's been a hole through which it could be skipped. A layout isn't run again on every change below it. Hiding in the browser isn't protection. A test calls data addresses without a login."
+    k: ["!Check where data is fetched", "Middleware only as a first step", "Test without a login"]
+    h: ["What if somebody calls the server action directly?"]
+    fu: ["Why isn't a check in the layout enough?"]
+    m: "Hide the link in the menu."
+
+  tq_nextjs_next_pages_take_seconds:
+    c: [nextjs]
+    d: core
+    t: optimisation
+    f: "data fetching and caching"
+    q: "Your Next.js pages take two seconds until the first byte comes. How do you find the cause?"
+    a: "What's the server doing in this time? Log the duration of each fetch, or use tracing. Often it's three queries one after the other that could run side by side, a page that's dynamic without need, a function far away from the database, or a cold start. Then: Promise.all, cache what's the same for all, function in the same region as the database, Suspense for the slow part. Test in the production build, as development is far slower."
+    k: ["!Measure the fetches", "Parallel, cache, same region", "Production build"]
+    h: ["Where's your database, and where does the function run?"]
+    fu: ["Which part's the same for all visitors?"]
+    m: "More JavaScript in the browser."
+
+  tq_nextjs_image_component_next:
+    c: [nextjs]
+    d: easy
+    t: conceptual
+    f: "static versus dynamic pages"
+    q: "What does the Image component of Next.js do for you?"
+    a: "It delivers pictures in the right size for the device and in modern formats, loads them only when they come near, and reserves the space so nothing jumps. I give width and height, or fill with a sized parent, and sizes, so it chooses rightly on a phone. The main picture at the top gets priority. Foreign hosts must be permitted in the configuration. The conversion takes server time, and hosts may charge for it, so look at the quota."
+    k: ["!Right size and format, late loading, space reserved", "sizes and priority", "Costs of conversion"]
+    h: ["What happens without sizes?"]
+    fu: ["Which picture gets priority?"]
+    m: "It edits pictures."
+
+  tq_nextjs_next_plain_react_vite:
+    c: [nextjs]
+    d: core
+    t: tradeoff
+    f: "static versus dynamic pages"
+    q: "Next.js or plain React with Vite: what decides it for you?"
+    a: "Plain React with Vite: an internal tool behind a login, where search engines don't matter; simple files on any server, simple thinking. Next.js: public pages that should load quickly and be found, much content, and server and page in one project. Its price: more concepts, server and client borders, caching rules, a server to run. If there's already a backend in another language, the simple way is often enough. The team's knowledge counts too."
+    k: ["!Behind login: simple", "Public content: Next.js", "More concepts and a server"]
+    h: ["Does your page need to be found by search engines?"]
+    fu: ["Who runs the server?"]
+    m: "Next.js always, as React recommends a framework."
+
+  tq_nextjs_build_blog_next_article:
+    c: [nextjs]
+    d: core
+    t: scenario
+    f: "routing"
+    q: "How do you build a blog in Next.js in which each article has its own title and preview picture when shared?"
+    a: "export async function generateMetadata({ params }) in page.tsx fetches the article and returns title, description and openGraph with the image. The same fetch in the page isn't done twice, as it's shared within one request. The picture can be generated: opengraph-image.tsx draws the title on a background. A canonical address with it. Check with the tools of the platforms or by sending oneself the link, as chats store previews for days."
+    k: ["!generateMetadata per article", "Generated picture", "Try with a real link"]
+    h: ["What do you see now when you share an article?"]
+    fu: ["Why do you still see the old preview after a change?"]
+    m: "Set document.title in useEffect."
+
+  tq_nextjs_users_next_app_see:
+    c: [nextjs]
+    d: hard
+    t: debugging
+    f: "data fetching and caching"
+    q: "Two users of your Next.js app see each other's names in the header now and then. What's gone wrong?"
+    a: "Something personal was stored for all: a page or fetch with user data was cached without the user in the key, or a global variable in a module holds \"current user\". On the server all requests share the same process, so module variables are common to all. So: read the session per request, no-store for personal things, private in Cache-Control for the network in front. Turn the cache off at once and treat it as a data leak."
+    k: ["!Personal data in a common cache or module variable", "Per request, no-store", "Treat as a leak"]
+    h: ["Where does your code hold something at the top of a module?"]
+    fu: ["What does the CDN store?"]
+    m: "The two have the same name."
+
+  tq_rendering_strategi_server_send_page_rendered:
+    c: [rendering_strategies]
+    d: intro
+    t: conceptual
+    f: "client versus server rendering"
+    q: "What does the server send for a page that's rendered in the browser, and what for one rendered on the server?"
+    a: "In the browser: a nearly empty HTML with a script; the page appears after loading and running it and after fetching data. On the server: finished HTML with the content, which is visible at once, and the script then makes it usable. The first is simple to host, just files. The second is quicker to see and good for search engines, but needs a server that works for each request."
+    k: ["!Empty frame against finished content", "Quick to see, server needed", "Simple files"]
+    h: ["What do you see with JavaScript switched off, in each case?"]
+    fu: ["When does the button work, in each case?"]
+    m: "Both send the same."
+
+  tq_rendering_strategi_hydration_page_visible_but:
+    c: [rendering_strategies]
+    d: easy
+    t: conceptual
+    f: "hydration"
+    q: "What's hydration, and why can a page be visible but not react?"
+    a: "The HTML from the server is already there, but without behaviour. The browser loads the script, runs the components again and attaches the events to the existing HTML. Until then a click does nothing. On a slow phone with 1 MB of script that can take seconds. So less script, make only the interactive parts so (islands, server components), or hydrate the important ones first. The form should work even without script."
+    k: ["!Attach behaviour to finished HTML", "Gap between visible and usable", "Less script"]
+    h: ["How long is this gap on a cheap phone?"]
+    fu: ["Which part of your page needs no script at all?"]
+    m: "Loading the pictures afterwards."
+
+  tq_rendering_strategi_static_generation_deal_content:
+    c: [rendering_strategies]
+    d: core
+    t: scenario
+    f: "static generation"
+    q: "What's static generation, and how do you deal with content that changes?"
+    a: "Pages are made while building and lie as files on a CDN: quick everywhere, cheap, hardly breakable. For changes: build anew when the content system reports one; or renew single pages after a time (incremental regeneration), so that not 50,000 are built; or load the changeable part, such as price, in the browser. It doesn't suit personal pages, or those with endless variants such as search results."
+    k: ["!Built beforehand, on the CDN", "Rebuild, renew, or load afterwards", "Not for personal pages"]
+    h: ["How long would your build take with 50,000 pages?"]
+    fu: ["Which part of the page changes the most often?"]
+    m: "For pages that never change at all."
+
+  tq_rendering_strategi_news_site_way_rendering:
+    c: [rendering_strategies]
+    d: core
+    t: scenario
+    f: "choosing per page"
+    q: "For a news site, which way of rendering do you choose for the front page, an article, the comments and the search?"
+    a: "Article: static with renewal, as it hardly changes and is read by many. Front page: the same with renewal every minute or on a new article. Comments: loaded afterwards in the browser, they're personal and change, and few scroll that far. Search: on the server or in the browser, as each query is different. So choose for each part and not for the whole site. In front of it all a CDN, as with breaking news a hundred times as many come."
+    k: ["!Per part and not per site", "Same for all: static", "CDN for rushes"]
+    h: ["What happens with breaking news?"]
+    fu: ["How soon does a correction have to be visible?"]
+    m: "Everything on the server for each request."
+
+  tq_rendering_strategi_first_byte_rendering_server:
+    c: [rendering_strategies]
+    d: core
+    t: conceptual
+    f: "client versus server rendering"
+    q: "What does \"time to first byte\" have to do with rendering, and when is server rendering slower?"
+    a: "The server must first fetch data and make the HTML before the first byte comes. If the database takes 800 milliseconds, the user looks at a white page for that long, while a static page would be there in 50. Remedies: streaming, so the frame goes at once and the slow parts later; caching; server near the data. The user's distance counts too: from India to a server in the USA 250 milliseconds each time."
+    k: ["!Work before the first byte", "Streaming and caching", "Distance"]
+    h: ["What does the user see in these 800 milliseconds?"]
+    fu: ["What can be sent before the data are there?"]
+    m: "Server rendering is always the quickest."
+
+  tq_rendering_strategi_islands_page:
+    c: [rendering_strategies]
+    d: core
+    t: conceptual
+    f: "hydration"
+    q: "What are \"islands\" in a page?"
+    a: "Most of the page is plain HTML without any script, and only single parts are interactive: a cart, a search. Each island is hydrated by itself, some only when they come into view. Astro works like this, and React server components follow a similar idea. For content pages it saves most of the JavaScript. It fits less for an app in which everything's connected with everything, such as a mail program: there islands would have to talk to each other all the time."
+    k: ["!Static page, a few live parts", "Hydrated one by one", "For content, less for apps"]
+    h: ["Which parts of your page would be islands?"]
+    fu: ["How do two islands talk to each other?"]
+    m: "Pages for each country."
+
+  tq_rendering_strategi_page_shows_minutes_ago:
+    c: [rendering_strategies]
+    d: core
+    t: debugging
+    f: "hydration"
+    q: "Your page shows \"3 minutes ago\" and gives a hydration error. Why, and what do you do?"
+    a: "The server calculated at 10:00:59, the browser at 10:01:02, and now it says 4: the HTML differs. The same with time zones, random numbers, and the language of numbers. Remedies: put out the fixed time in a time element, and calculate the relative one in useEffect; or suppressHydrationWarning for just this one text. The language is taken from the request for both. Extensions in the browser that change the page can also bring such errors."
+    k: ["!Server and browser calculate differently", "Fixed value first, relative later", "Same for zones and random numbers"]
+    h: ["What else differs between server and browser?"]
+    fu: ["What does the user see for a moment?"]
+    m: "Set the server's clock."
+
+  tq_rendering_strategi_true_search_engines_read:
+    c: [rendering_strategies]
+    d: easy
+    t: conceptual
+    f: "choosing per page"
+    q: "Is it true that search engines can't read pages rendered in the browser?"
+    a: "Google runs JavaScript, but later and not for ever; other search engines, chat previews and many AI crawlers often read only the HTML. So for pages that are to be found, the content should be in the HTML. For an app behind a login it doesn't matter. I check with curl or \"view source\": is the text there? A loading time of ten seconds also harms, quite apart from the way of rendering."
+    k: ["!Google does, late; others often don't", "Content in the HTML for public pages", "Check with curl"]
+    h: ["What does curl show for your product page?"]
+    fu: ["Who reads your page besides Google?"]
+    m: "Yes, so never use React for public pages."
+
+  tq_rendering_strategi_single_page_app_shows:
+    c: [rendering_strategies]
+    d: core
+    t: scenario
+    f: "client versus server rendering"
+    q: "Your single-page app shows a white page for four seconds on phones. What are your options without rewriting everything?"
+    a: "First make smaller: split by route, throw out large libraries, compress. Show something at once: a simple frame directly in the HTML instead of an empty div. Start the first data request at the same time as the script and not only after it. Render the public start page beforehand into static HTML. Only if that isn't enough, server rendering with a framework, for the entry pages first. After each step, measure on a cheap phone."
+    k: ["!Less script", "Frame in the HTML, data earlier", "Entry pages static, then more"]
+    h: ["How large is your script, compressed?"]
+    fu: ["What waits for what in the network tab?"]
+    m: "A nicer loading animation."
+
+  tq_rendering_strategi_difference_between_ssg_isr:
+    c: [rendering_strategies]
+    d: core
+    t: conceptual
+    f: "static generation"
+    q: "What's the difference between SSG, ISR and SSR, using a page with 100,000 products?"
+    a: "SSG: all 100,000 made while building; perhaps an hour, and each change of price needs a new build. ISR: the 1,000 most visited made beforehand, the rest at the first visit, all renewed after a time or on a signal. SSR: made for each request, always fresh, but the server works each time. For products ISR is mostly the best mix, with stock loaded afterwards. SSR plus a CDN with a short time comes close to it."
+    k: ["!All before, in part and renewed, for each request", "ISR for many products", "SSR with a CDN is similar"]
+    h: ["What does the very first visitor to a rare product feel?"]
+    fu: ["How long would 100,000 take at 50 a second?"]
+    m: "SSG is always right, as it's the fastest."
+
+  tq_rendering_strategi_move_app_streaming_server:
+    c: [rendering_strategies]
+    d: hard
+    t: scenario
+    f: "hydration"
+    q: "You move an app to streaming server rendering. Which new problems should you expect?"
+    a: "The status is already sent when the first byte goes: if something fails afterwards, it's no longer a 500, so the error must be shown in the page. Redirects have to happen before. Proxies may collect the stream, and then nothing's gained: switch buffering off. Titles must be known early. Parts arriving in another order can make the page jump, so placeholders of the right size. And tests must wait for the end."
+    k: ["!Status is gone already", "Proxies buffer", "Placeholders of the right size"]
+    h: ["What do you do if the third part fails?"]
+    fu: ["How do you notice that a proxy is collecting?"]
+    m: "None, it only gets faster."
+
+  tq_rendering_strategi_page_change_feel_classical:
+    c: [rendering_strategies]
+    d: easy
+    t: scenario
+    f: "client versus server rendering"
+    q: "How does a page change feel in a classical site and in a single-page app, and what do you have to take care of in the app?"
+    a: "Classical: the browser loads a new page, shows progress, scrolls to the top, sets the title, remembers the position on going back. In an app the script exchanges the content: quicker, no flash, but all these things one has to do oneself or by the router. Also: what if the network's gone, or a new version was released and the old file no longer exists? View transitions today also give classical sites soft changes."
+    k: ["!Browser does much by itself", "App must do title, scrolling, focus", "Missing files after a release"]
+    h: ["What does \"back\" do in your app?"]
+    fu: ["What happens after a release for someone with an open tab?"]
+    m: "There's no difference for the user."
+
+  tq_rendering_strategi_dashboard_behind_login_much:
+    c: [rendering_strategies]
+    d: core
+    t: scenario
+    f: "choosing per page"
+    q: "A dashboard behind a login with much interaction: which rendering, and why?"
+    a: "In the browser. No search engine sees it, each user has other data, and people stay for a long time, so the first load counts less than quick reactions afterwards. Static files on a CDN, and an API. Load by areas so that the first view's small, and keep the shell in the cache. Server rendering would bring a bit faster a first picture at the cost of a server and more complexity. If it's opened for seconds only, it looks different."
+    k: ["!Personal, long use, no search", "Files plus API", "First view small"]
+    h: ["How long does a user stay on it?"]
+    fu: ["What would make you choose differently?"]
+    m: "Server rendering, as it's more modern."
+
+  tq_rendering_strategi_someone_suggests_rendering_all:
+    c: [rendering_strategies]
+    d: core
+    t: tradeoff
+    f: "static generation"
+    q: "Someone suggests rendering all pages \"at the edge\", close to the user. What do you think of the idea?"
+    a: "Good if the page needs little data or it's cached nearby: redirects, language, personal header on a stored page. If each page asks a database in Mumbai three times, the edge in Paris makes it slower: three long ways rather than one. So compute near the data or bring the data near. Limits also: little time, not all Node functions. First check if a CDN with static pages already does the job."
+    k: ["!Good with little or nearby data", "Several trips to a far database are slower", "Limits of the runtime"]
+    h: ["How many queries does your page make?"]
+    fu: ["Where's your database?"]
+    m: "Edge is always faster, as it's nearer."
+
+  tq_rendering_strategi_after_correction_static_page:
+    c: [rendering_strategies]
+    d: core
+    t: debugging
+    f: "static generation"
+    q: "After a correction, the static page still shows the old text for some visitors. Where can it still be?"
+    a: "At several levels: in the page's own renewal, at the CDN, in a service worker, in the browser. I look at the headers of the answer: age, cache-control, x-cache. HTML should be kept briefly by the browser or always checked (no-cache), and longer at the CDN, where I can delete it on purpose. Files with a hash in the name may stay for a year. A forgotten service worker is the most stubborn case."
+    k: ["!Several levels of cache", "Look at the headers", "HTML short, hashed files long"]
+    h: ["What does the age header tell you?"]
+    fu: ["Which level can you not empty yourself?"]
+    m: "The visitors are looking at the wrong page."

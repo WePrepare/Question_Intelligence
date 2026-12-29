@@ -1,0 +1,493 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_classes_and_object_enum_better_text_numbers:
+    c: [classes_and_objects]
+    d: easy
+    t: conceptual
+    q: "What's an enum, and why is it better than text or numbers for a day of the week?"
+    a: "A type with a fixed list of values. With text, \"Mnoday\" compiles and fails somewhere later; with numbers, nobody knows if 0 is Sunday or Monday. With an enum, the compiler accepts only the seven, the editor offers them, and a switch can be checked for completeness. In Java an enum can also carry data and methods, such as isWeekend()."
+    k: ["!Fixed list of values", "Mistakes found when compiling", "Can carry data or methods"]
+    h: ["What happens with \"Mnoday\" in each case?"]
+    fu: ["What do you do when a new value arrives from another system?"]
+    m: "It saves memory, that's the reason."
+
+  tq_classes_and_object_records_java_data_classes:
+    c: [classes_and_objects]
+    d: core
+    t: conceptual
+    q: "What are records in Java or data classes in Python and Kotlin?"
+    a: "A short way to write classes that mainly hold data. You name the fields, and get a constructor, equals, hashCode and a readable print for free. Java's records can't be changed after creation. You may add checks and methods. They fit for coordinates, results and messages; not for things with a life of their own, such as a bank account that changes."
+    k: ["!Short form for data", "equals, hashCode and print come free", "Not for objects with changing state"]
+    h: ["How many lines does a point with x and y need without it?"]
+    fu: ["Why are two records with the same values equal?"]
+    m: "A record writes to a file."
+
+  tq_classes_and_object_model_deck_cards_hand:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "How would you model a deck of cards and a hand of a player?"
+    a: "A Card has a suit and a rank, both enums, and can't be changed. A Deck starts with 52, can shuffle and deal, and never gives the same card twice, since it removes what it deals. A Hand holds a player's cards and can work out its value; what a hand is worth depends on the game, so that rule sits with the game. For tests the shuffle takes a fixed seed."
+    k: ["!Card unchangeable with enums", "Deck deals and removes", "Value depends on the game's rules"]
+    h: ["Who makes sure that no card comes twice?"]
+    fu: ["How do you add jokers?"]
+    m: "52 variables with names."
+
+  tq_classes_and_object_print_object_java_get:
+    c: [classes_and_objects]
+    d: core
+    t: debugging
+    q: "You print an object in Java and get \"Order@1b6d3586\". What's this, and what do you change?"
+    a: "The default text: the class's name and its hash code in hex. The class has no toString of its own. I write one with the number, the state and the total, so that logs and the debugger tell me something. No passwords or card numbers in it, as such texts end up in logs. A record brings one along by itself."
+    k: ["!Default from Object: name and hash", "Writes its own toString", "No secrets in it"]
+    h: ["What would you like to see in the log?"]
+    fu: ["What if toString loads linked data from the database?"]
+    m: "It's the address in memory, so an error."
+
+  tq_classes_and_object_teams_word_customer_different:
+    c: [classes_and_objects]
+    d: core
+    t: scenario
+    q: "Two teams use the word \"customer\" with different meanings: sales and support. Do you make one class or two?"
+    a: "Two, one in each part of the program. For sales a customer has offers and a credit limit, for support open tickets and a contract. A common class would get all fields from both, and each change would need both teams. They share only the number. At the border one is translated into the other. It's the idea of bounded contexts."
+    k: ["!Own class in each area", "Only the number is shared", "Translated at the border"]
+    h: ["What does support need to know about the credit limit?"]
+    fu: ["What if a third team needs both?"]
+    m: "One, since a customer is a customer."
+
+  tq_classes_and_object_write_plain_function_rather:
+    c: [classes_and_objects]
+    d: core
+    t: tradeoff
+    q: "When would you write a plain function rather than a class?"
+    a: "If there's no state: put something in, get something out, like converting units. A class with one method and no fields is only a function in a costume. As soon as several functions pass the same data around, or something must be remembered between calls, a class helps. In Python and Kotlin a function can stand alone; in Java it's a static method."
+    k: ["!No state means function", "Shared data or memory means class", "A class with one method is suspicious"]
+    h: ["What must be remembered between two calls?"]
+    fu: ["What about a function with ten parameters?"]
+    m: "Never, everything has to be a class."
+
+  tq_encapsulation_module_package_hide_class:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "What does a module or package hide that a class can't?"
+    a: "Whole classes. A package can offer three classes to the outside and keep twenty helpers to itself. In Java, a class without \"public\" is seen only in its package, and modules name what they export. So you can rebuild the inside of a package without asking anyone. In large programs that border is more useful than private fields, as it separates teams."
+    k: ["!Hides whole classes", "Only a few are offered", "A border between teams"]
+    h: ["How many classes of your package do others need?"]
+    fu: ["How do you see who breaks the rule?"]
+    m: "A package is only a folder for order."
+
+  tq_encapsulation_bank_account_needs_deposits:
+    c: [encapsulation]
+    d: core
+    t: scenario
+    q: "A bank account needs deposits, withdrawals and a history. Which methods are public, and which aren't there on purpose?"
+    a: "Public: deposit, withdraw, balance and a list of bookings to read. Not there: setBalance, and nothing to change or delete a booking. A mistake is corrected with a second booking, as in real accounting. So the balance always equals the sum of the bookings, and a test can check exactly this. Internally, one private method writes the booking, so that both ways are the same."
+    k: ["!Few operations from the business", "No setBalance, no deleting", "Balance equals the sum of bookings"]
+    h: ["How do you correct a wrong booking?"]
+    fu: ["Would you store the balance or work it out each time?"]
+    m: "All fields with get and set, so it's complete."
+
+  tq_encapsulation_date_object_out_getter:
+    c: [encapsulation]
+    d: core
+    t: debugging
+    q: "A date object is given out by a getter, and a caller changes it with setYear. Now the contract is wrong. What went wrong?"
+    a: "java.util.Date can be changed, and the getter gave out the original. Give a copy, or better, use LocalDate, which can't be changed. The same goes for the way in: the constructor must copy as well, or the caller keeps the original in hand and changes it later. With unchangeable types both problems are gone at once."
+    k: ["!The getter gave out a changeable original", "Copy, or an unchangeable type", "Applies to the constructor too"]
+    h: ["Who else holds this date object?"]
+    fu: ["Which other types in Java have this trap?"]
+    m: "The year was private, so it can't have happened."
+
+  tq_encapsulation_invariant_class_give:
+    c: [encapsulation]
+    d: core
+    t: conceptual
+    q: "What's an invariant of a class? Give one."
+    a: "A rule that's true whenever nobody's inside a method: in a sorted list the elements are in order; in a period the end isn't before the start; in an account the balance equals the bookings. Every public method finds it true and leaves it true. It's the best reason for private fields, since only so can the class guarantee it. I write it down and check it in tests."
+    k: ["!A rule that always holds from outside", "Every public method keeps it", "Private fields make it possible"]
+    h: ["What must always be true for your class?"]
+    fu: ["May it be broken for a moment inside a method?"]
+    m: "A variable that isn't changed."
+
+  tq_inheritance_happens_order_object_subclass:
+    c: [inheritance]
+    d: core
+    t: conceptual
+    q: "What happens in which order when an object of a subclass is created?"
+    a: "Memory for all fields is reserved and set to zero or null. Then the parent's part comes first: its fields and constructor, then the child's fields, then the child's constructor. So the child can rely on a finished parent, but not the other way round. In C++, destroying goes backwards: child first, then parent. It explains why calling child methods in the parent's constructor is dangerous."
+    k: ["!Parent first, then child", "Fields before the constructor's body", "Destroying goes in reverse"]
+    h: ["Which part is ready when the child's constructor starts?"]
+    fu: ["What value does a child's field have during the parent's constructor?"]
+    m: "All constructors run at the same time."
+
+  tq_inheritance_framework_demands_class_inherits:
+    c: [inheritance]
+    d: core
+    t: scenario
+    q: "A framework demands that your class inherits from its base class. How do you keep your own logic free from it?"
+    a: "The class for the framework stays thin: it takes the request, calls my own class and gives back the answer. My logic is in normal classes without the framework's name. So I can test them without starting it, and a new version or another framework touches only the thin layer. As a class can have only one parent, this also leaves me free."
+    k: ["!Thin class for the framework", "Own logic in normal classes", "Tests without the framework"]
+    h: ["What would you have to rewrite with another framework?"]
+    fu: ["How do you keep the thin layer thin over time?"]
+    m: "Put everything in the subclass, that's how it's meant."
+
+  tq_inheritance_call_child_name_get:
+    c: [inheritance]
+    d: core
+    t: debugging
+    q: "You call child.name and get the parent's value, though the child has a field \"name\" too. How can this be in Java?"
+    a: "Fields aren't overridden, only hidden. Which one you get depends on the type of the variable, not on the object: with a variable of the parent's type you see the parent's field. Methods work the other way round. So two fields with the same name are nearly always a mistake. Make them private and go through a method, and the problem disappears."
+    k: ["!Fields are chosen by the variable's type", "Methods by the object", "Avoids equal names, uses methods"]
+    h: ["What type does your variable have?"]
+    fu: ["What does the debugger show in such an object?"]
+    m: "The child wasn't created correctly."
+
+  tq_inheritance_need_employees_hourly_wage:
+    c: [inheritance]
+    d: core
+    t: design
+    q: "You need employees with an hourly wage, a fixed salary and commission; some change from one to another. How do you design it?"
+    a: "Not three subclasses, as an object can't change its class. An Employee has a pay rule: hourly, fixed or fixed plus commission, each with a method for the amount of a month. On changing, it gets a new rule from a date on, and the old one stays for the history. So a bonus is another part. The employee's number and past remain the same."
+    k: ["!Pay rule as its own object", "Change by exchanging the rule from a date", "History stays"]
+    h: ["What happens to the object when someone changes from hourly to fixed?"]
+    fu: ["How do you handle a change in the middle of a month?"]
+    m: "Delete the object and create one of the other class."
+
+  tq_polymorphism_game_loop_calls_update:
+    c: [polymorphism]
+    d: core
+    t: scenario
+    q: "A game's loop calls update() on everything: players, enemies, clouds. What are the advantages, and where does it get difficult?"
+    a: "The loop is three lines and never changes; a new thing just joins in. It gets difficult when order counts: does the bullet move before or after the enemy? And with things that depend on each other, such as collisions, which one object alone can't settle. Then you make phases: all move, then all collide, then all draw. Clouds may have an empty update."
+    k: ["!Loop doesn't change with new things", "Order between objects matters", "Phases solve it"]
+    h: ["What does the loop know about a cloud?"]
+    fu: ["What if an object is removed in the middle of the loop?"]
+    m: "Every object needs its own loop."
+
+  tq_polymorphism_cast_say_design:
+    c: [polymorphism]
+    d: core
+    t: conceptual
+    q: "What does a cast do, and what does it say about the design?"
+    a: "Upwards, from Circle to Shape, it's always safe and needs no writing. Downwards, you claim \"this Shape is a Circle\", and if not, there's an error at run time. It doesn't change the object, only the view of it. Many casts down show that the common type is missing a method, or that things were thrown together which don't belong together. At borders, such as reading JSON, it's normal."
+    k: ["!Up is safe, down is a claim", "Doesn't change the object", "Many of them point to a design problem"]
+    h: ["What happens if the claim is wrong?"]
+    fu: ["How do generics help to avoid casts?"]
+    m: "A cast turns a circle into a square."
+
+  tq_polymorphism_python_function_works_list:
+    c: [polymorphism]
+    d: core
+    t: debugging
+    q: "A Python function works with a list, but if you pass a generator, the second loop finds nothing. Why?"
+    a: "A generator gives each value once and is then empty. Both can be used in \"for\", so they look the same, but a list can be gone through again and a generator can't. Either turn it into a list at the start, if it fits in memory, or do everything in one pass. The type hint should say Sequence rather than Iterable if you need it twice."
+    k: ["!A generator can be used only once", "Looks like a list in \"for\"", "Makes a list or one pass, says so in the hint"]
+    h: ["What's left in the generator after the first loop?"]
+    fu: ["Why use generators at all?"]
+    m: "The generator is faster than the loop."
+
+  tq_abstraction_and_in_write_interface_storage_save:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: scenario
+    q: "You write to an interface \"Storage\" with save(name, bytes). A colleague implements it for a cloud store, and saving suddenly takes a second. What was missing from the design?"
+    a: "The cost was hidden. My code called save in a loop for 300 small files, which is fine on a disk. An interface that can go over the network should allow for that: several at once, a progress, a time limit, errors that can happen. So before designing it, I ask for the slowest thing it'll ever stand for. Now: add saveAll, or let them run in parallel."
+    k: ["!Slow and failing cases weren't considered", "Offers several at once", "Designs for the slowest version"]
+    h: ["How long do 300 calls of a second take?"]
+    fu: ["What does the caller see while waiting?"]
+    m: "The colleague should make the cloud faster."
+
+  tq_abstraction_and_in_program_interface_not_implementation:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: conceptual
+    q: "What does \"program to an interface, not an implementation\" mean in daily code?"
+    a: "Say List<Order> orders = new ArrayList<>(), and take List as a parameter, not ArrayList. Then the caller may bring any list, and I can change my mind. It's about using the least that I need: if I only loop, Iterable is enough. For a local variable in ten lines it makes no difference. More important are the borders between parts of the program."
+    k: ["!Uses the general type for parameters", "Asks only for what's needed", "Matters most at borders"]
+    h: ["What do you need from the list?"]
+    fu: ["When do you need to name the exact class?"]
+    m: "Write an interface for each class."
+
+  tq_abstraction_and_in_mock_test_returns_want:
+    c: [abstraction_and_interfaces]
+    d: core
+    t: debugging
+    q: "A mock in your test returns what you want, everything's green, and with the real service it fails. What's the cause, and what do you do?"
+    a: "The mock shows what I believe about the service, not what it does: perhaps the real one gives null, or a date as text. I check my belief with a few tests against the real one or its test system, and take real recorded answers for the fake. If both sides are ours, a contract test does it. Mocks for my own simple classes I'd rather leave out."
+    k: ["!A mock repeats my own belief", "Tests against the real one or recorded answers", "Contract tests between teams"]
+    h: ["Where did the mock's answer come from?"]
+    fu: ["How do you notice that the service has changed?"]
+    m: "Mocks are bad, so never use them."
+
+  tq_abstraction_and_in_interface_implementations_more_example:
+    c: [abstraction_and_interfaces]
+    d: hard
+    t: scenario
+    q: "An interface has two implementations, and one can do more, for example search by content. How do you offer this without breaking the idea?"
+    a: "A second interface, ContentSearch, that only one implements. Whoever needs it asks for it: at the start of the program, not with a cast in the middle. The page shows the search only if it's there. An alternative is a method capabilities() if there are many such extras. I wouldn't add search() to the common one and throw \"not supported\" in the other."
+    k: ["!A second interface for the extra", "Asked for clearly, not by a hidden cast", "No method that only throws"]
+    h: ["Who really needs the search?"]
+    fu: ["What happens on the page if it's missing?"]
+    m: "Take the smaller one's abilities, the rest is lost."
+
+  tq_solid_principles_report_class_reads_database:
+    c: [solid_principles]
+    d: core
+    t: scenario
+    q: "A report class reads from the database, and now it should also run on a file. Which principles help, and what do you do?"
+    a: "Separate \"where the data comes from\" from \"what's worked out\". The report gets rows from a RowSource that it's given; there's one for the database and one for the file. So it's open for a third source, and it depends on an interface and not on the database. In the test, it's a list with four rows. I'd do it now, as the second source is really here."
+    k: ["!Source separate from calculation", "Passed in from outside", "Done when the second source is really needed"]
+    h: ["What does the report need: a database or rows?"]
+    fu: ["How do you deal with a file too large for memory?"]
+    m: "A flag useFile in the constructor."
+
+  tq_solid_principles_change_class_breaks_class:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "A change in class A breaks class Z, though they have nothing to do with each other. How do you find the link, and which principle is hurt?"
+    a: "Something hidden joins them: a global variable, a shared table, the same static settings, or the order in which things start. I look for what A writes and Z reads. Then I make the link visible: Z gets the value passed in. It's dependency inversion in a wide sense: whoever needs something says so in the constructor. A test that runs Z alone and first often shows it."
+    k: ["!A hidden shared state", "Looks for what one writes and the other reads", "Makes the dependency visible"]
+    h: ["What does A change that isn't its own?"]
+    fu: ["How do you prevent new ones of this kind?"]
+    m: "The compiler has made a mistake."
+
+  tq_solid_principles_interface_segregation_principle_bring:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "What does the interface segregation principle bring for tests?"
+    a: "A class that needs only \"find a user by number\" asks for just this. In the test I write a stand-in with one method in two lines. If it asked for the full UserService with 25 methods, I'd need a mock library or 24 empty methods, and nobody could see which one is really used. So a small interface also documents what the class needs."
+    k: ["!Small stand-ins", "Shows what's really used", "No mock with 25 methods"]
+    h: ["How many methods does the class call?"]
+    fu: ["Where would you write this small interface?"]
+    m: "Tests must use the whole interface."
+
+  tq_solid_principles_apply_open_closed_principle:
+    c: [solid_principles]
+    d: core
+    t: practical
+    q: "How do you apply the open-closed principle to code that already exists, when a new case comes?"
+    a: "In two steps. First I rebuild without changing behaviour: I pull the cases that exist into classes or a table, and the tests stay green. That's one commit. Then I add the new case as a new piece, in a second one. So the reviewer sees clearly what's moved and what's new. If it's the first new case in three years, I just add an if and leave it."
+    k: ["!Rebuild first without new behaviour", "Then add the new case", "Only if more cases are likely"]
+    h: ["What do the tests say after the first step?"]
+    fu: ["What if there are no tests?"]
+    m: "Rewrite the module on a separate branch."
+
+  tq_design_patterns_program_must_read_orders:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "Your program must read orders from three partners: XML, CSV and JSON, each with other field names. Which patterns do you combine?"
+    a: "An adapter for each partner that turns their format into our Order. A simple factory or table picks the right one by partner. After this, the rest of the program knows only Order. What's odd about a partner, such as dates the American way, stays in their adapter. For testing I keep three real files from each. A fourth partner is a new class and a line."
+    k: ["!Adapter for each partner to one common form", "Table chooses the adapter", "Oddities stay inside it"]
+    h: ["What does the rest of the program see of the XML?"]
+    fu: ["Who tells the partner about a broken file?"]
+    m: "One large parser with many ifs."
+
+  tq_design_patterns_mvc_mean_point:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What does MVC mean, and what's the point of it?"
+    a: "Model: data and rules. View: what's shown. Controller: takes the input and tells the model what to do. The point is the separation: the same rules can serve a web page, an app and a test, and a new design doesn't touch the calculation. Frameworks interpret it differently. A common mistake is putting the rules into the controller, so that it grows and can't be tested without the web."
+    k: ["!Model, view, controller and their tasks", "Rules independent of the display", "No rules in the controller"]
+    h: ["Where does \"discount from 100 euros\" belong?"]
+    fu: ["What's different in MVVM?"]
+    m: "Three files for each page."
+
+  tq_design_patterns_python_decorator_function_suddenly:
+    c: [design_patterns]
+    d: core
+    t: debugging
+    q: "A Python decorator is on a function, and suddenly its name and documentation are gone in the help. Why?"
+    a: "The decorator returns another function, usually called \"wrapper\", which has replaced yours. So help shows the wrapper's name. functools.wraps copies name, documentation and more to it. That's not only for looks: logs, tests and web frameworks use the name; two routes both called \"wrapper\" can clash. It's one line, and it belongs in every decorator."
+    k: ["!The wrapper replaces the function", "functools.wraps copies the details", "Frameworks rely on the name"]
+    h: ["What does the name of your function point to now?"]
+    fu: ["How do you get at the original function?"]
+    m: "Decorators delete comments to save memory."
+
+  tq_design_patterns_form_fields_appear_only:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "A form with 12 fields: some appear only if others are filled in. The fields talk to each other wildly. Which pattern brings order?"
+    a: "A mediator: the form itself knows the rules between the fields, and each field only reports \"I've changed\". The form decides what's shown. So a field can be used elsewhere, and the rules are in one place. Without it, 12 fields may have up to 66 links with each other. In modern web frameworks, a common state with the display worked out from it does the same."
+    k: ["!Fields report to one coordinator", "Rules in one place", "A shared state is the modern form"]
+    h: ["Who needs to know that field 3 depends on field 1?"]
+    fu: ["What's the danger if the mediator grows?"]
+    m: "Each field gets a list of all the others."
+
+  tq_design_patterns_difference_between_inversion_control:
+    c: [design_patterns]
+    d: hard
+    t: conceptual
+    q: "What's the difference between inversion of control and dependency injection?"
+    a: "Inversion of control is the wide idea: not my code calls the library, but the framework calls my code when it's time, as with a web handler or a test runner. Dependency injection is one case of it: I don't fetch my helpers, they're handed to me. You can have the first without the second. \"Don't call us, we call you\" sums up the wide one."
+    k: ["!Inversion: the framework calls my code", "Injection: helpers are handed in", "One is a special case of the other"]
+    h: ["Who calls the handler for a web page?"]
+    fu: ["What do you give up with inversion of control?"]
+    m: "Two names for Spring."
+
+  tq_design_patterns_need_send_order_through:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "You need to send each order through ten steps, some of them only for certain customers. How do you keep this readable?"
+    a: "A pipeline: a list of steps with the same form, each takes the order and returns it, or stops. For each kind of customer, the list is put together at the start, so there's no if inside the steps. One look at the list tells you what happens. Each step logs its name and time. If steps wait for days or need to be undone, a workflow tool fits better."
+    k: ["!Steps with the same form in a list", "The list depends on the customer", "Long waiting steps need more than this"]
+    h: ["Where do you see what happens for a customer?"]
+    fu: ["What do you do if step seven fails?"]
+    m: "One method with ten ifs."
+
+  tq_design_patterns_standard_library_language_know:
+    c: [design_patterns]
+    d: easy
+    t: scenario
+    q: "Where in the standard library of a language you know do you find design patterns?"
+    a: "In Java: iterators in every for loop, BufferedReader around a FileReader is a decorator, Comparator is a strategy, StringBuilder is a builder of sorts, and Runtime.getRuntime() a singleton. In Python: \"with\" and iterators are built in, sorted(key=...) is a strategy as a function. It shows that patterns are often small, and that languages absorb some of them."
+    k: ["!Names at least two correctly", "Says why it's this pattern", "Some are part of the language"]
+    h: ["What does sorted get as \"key\"?"]
+    fu: ["Which pattern has disappeared because the language can do it?"]
+    m: "Patterns are only in frameworks."
+
+  tq_exception_handling_program_reads_settings_file:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "A program reads a settings file that may be missing. What do you do with this case?"
+    a: "It depends on whether there are sensible defaults. If yes: use them and write one line in the log, \"no file at this path, using defaults\". If something's necessary, such as the address of the database: stop at the start with a clear message that names the file and the missing entry. What I don't do is start and fail an hour later at the first query."
+    k: ["!Defaults with a note", "Stops at once if something necessary is missing", "Names the path and the entry"]
+    h: ["Can it work without the file?"]
+    fu: ["What if the file is there but has a typing error?"]
+    m: "Create an empty file and go on."
+
+  tq_exception_handling_finally_return_errors_method:
+    c: [exception_handling]
+    d: core
+    t: debugging
+    q: "In \"finally\" there's a return, and errors from the method vanish. Why?"
+    a: "A return in finally wins over everything: it replaces both the normal value and the error that was on its way. The caller sees a normal result. Java and Python both do that, and the compiler at best warns. Finally is for tidying up only: no return, and errors when closing should be caught and logged there, so that they don't cover the first one."
+    k: ["!Return in finally swallows the exception", "finally only for tidying up", "Errors on closing must not cover the first"]
+    h: ["What was on its way out when finally ran?"]
+    fu: ["What happens if closing the file throws?"]
+    m: "finally isn't run after an error."
+
+  tq_exception_handling_place_exceptions_people_like:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What does Go do in place of exceptions, and what do people like and dislike about it?"
+    a: "A function returns the result and an error, and the caller checks \"if err != nil\". What's liked: you see every place where something can fail, and nothing jumps past you. What's disliked: three lines after each call, and you can forget the check. There's panic for truly impossible states. Wrapping with %w keeps the chain. Rust does the same with a type the compiler makes you look at."
+    k: ["!Error as a second return value", "Visible but wordy", "panic only for the impossible"]
+    h: ["How do you see in Java that a call may fail?"]
+    fu: ["What does Rust's question mark do?"]
+    m: "Go has no errors."
+
+  tq_exception_handling_deleting_user_takes_four:
+    c: [exception_handling]
+    d: core
+    t: scenario
+    q: "Deleting a user takes four steps in different systems, and the third fails. How do you handle that?"
+    a: "There's no transaction over all four. So I note the task with its state: steps one and two done, three open. A job repeats the open ones until they work; each must be safe to repeat, \"already deleted\" counts as success. The user sees \"is being deleted\". If it still fails after a day, a person gets a message. Undoing would be wrong here, as deleting is what's wanted."
+    k: ["!State for each step", "Repeats what's open, steps can be repeated safely", "A person is informed in the end"]
+    h: ["What does \"delete\" return if it's gone already?"]
+    fu: ["In which case would you undo the first steps?"]
+    m: "Ignore step three, nobody will notice."
+
+  tq_exception_handling_difference_between_assertion_exception:
+    c: [exception_handling]
+    d: core
+    t: conceptual
+    q: "What's the difference between an assertion and an exception?"
+    a: "An assertion says: \"this can't be otherwise, or I've made a mistake\". It's for developers, can be switched off in production in many languages, and must have no effect of its own. An exception is for things that really happen: wrong input, a missing file. So never check user input with assert: in Python, \"python -O\" removes it, and the check is gone."
+    k: ["!Assertion: finds own mistakes", "Exception: for real situations", "Assert can be switched off, not for input"]
+    h: ["Who's to blame if the condition is false?"]
+    fu: ["What does \"python -O\" do with assert?"]
+    m: "assert is a shorter if."
+
+  tq_memory_model_gc_generation_idea_weak_point:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What's the \"generation\" idea's weak point: what if an old object points to a young one?"
+    a: "When only the young area is searched, this pointer from outside might be missed, and a living object would be freed. So each write of a pointer into an old object is noted, in a so-called card table, and those places are looked at as well. This little extra work on each write is called a write barrier. That's why changing a large old list costs more than it seems."
+    k: ["!A pointer from old to young could be missed", "Writes are noted", "Extra work on each write"]
+    h: ["Where does the search for young objects start?"]
+    fu: ["What does it mean for a cache with millions of entries that change all the time?"]
+    m: "Old objects can't point to young ones."
+
+  tq_memory_model_gc_mobile_game_stutters_every:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "A mobile game stutters every few seconds for a moment. You suspect the collector. How do you check, and what do you do?"
+    a: "The profiler shows memory as a saw-tooth, and if the drops coincide with the stutter, it's that. Then I look at what's created in each picture: texts for the score, lists, lambdas. I reuse them, update the score's text only when it changes, and keep bullets in a pool. The aim is nearly zero new objects per picture. At 60 pictures a second I've only 16 milliseconds."
+    k: ["!Compares the saw-tooth with the stutter", "Removes new objects in each picture", "Knows the 16 milliseconds"]
+    h: ["What do you create 60 times a second?"]
+    fu: ["What else could cause a stutter every few seconds?"]
+    m: "Write to the players that they need a better phone."
+
+  tq_memory_model_gc_vector_holds_pointers_own:
+    c: [memory_model_gc]
+    d: core
+    t: debugging
+    q: "A C++ vector holds pointers to its own elements elsewhere. After a push_back, they point to nonsense. Why?"
+    a: "When the vector is full, it gets a larger place, moves all elements there and frees the old one. All pointers and iterators to the old place are worthless. Keep the index and not a pointer, or reserve enough beforehand, or use a deque or a vector of unique_ptr, whose objects stay put. It's a classic, as it works in tests with few elements."
+    k: ["!The vector moves when it grows", "Old pointers become invalid", "Uses an index, reserve or stable objects"]
+    h: ["What does the vector do when it's full?"]
+    fu: ["Why does it work with a small test?"]
+    m: "push_back sorts the elements."
+
+  tq_memory_model_gc_copy_elision_move_save:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What does \"copy elision\" or \"move\" in C++ save?"
+    a: "A large vector used to be copied when a function returned it. With move, the new object just takes over the pointer to the data, and the old one is left empty: three small values and not a million. Often the compiler builds the result directly at its destination, and there's nothing to move at all. So returning large objects by value is fine today."
+    k: ["!Move takes over the data, no copying", "The source is left empty", "Returning by value is cheap"]
+    h: ["What's inside a vector: the data or a pointer?"]
+    fu: ["What may you do with an object after it's been moved from?"]
+    m: "It moves the object to the disk."
+
+  tq_memory_model_gc_difference_between_passing_value:
+    c: [memory_model_gc]
+    d: easy
+    t: scenario
+    q: "What's the difference between passing by value and by reference? What does Java do?"
+    a: "By value: the function gets a copy, and changes stay inside. By reference: it works on the original. Java always passes by value, but for objects the value is a reference. So a method can change the object, for example add to a list, but if it assigns a new list to its parameter, the caller doesn't see that. Python works the same way."
+    k: ["!Value: copy", "Java copies the reference", "Changing the object is visible, assigning isn't"]
+    h: ["What does the caller see after list.add, and after list = new ...?"]
+    fu: ["How do you give back two results?"]
+    m: "Java passes objects by reference and numbers by value, that's all there is."
+
+  tq_memory_model_gc_keep_pictures_dictionary_cache:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "You keep pictures in a dictionary as a cache, by file name. How do you stop it from eating all the memory?"
+    a: "Set a limit by size, not by number, as pictures differ: say 200 megabytes. When it's full, the longest unused goes. There are ready classes for this, such as Caffeine or cachetools, and I'd take one. Then I measure the share of hits: if 50 megabytes give nearly as many, take 50. And I think about what happens if the file changes under the same name."
+    k: ["!Limit by size", "Throws out the longest unused", "Measures the hits"]
+    h: ["How large is the largest picture?"]
+    fu: ["How do you notice that a file has changed?"]
+    m: "Empty it completely once an hour."
+
+  tq_memory_model_gc_build_pool_reusable_objects:
+    c: [memory_model_gc]
+    d: core
+    t: tradeoff
+    q: "Would you build a pool of reusable objects in a normal Java web service?"
+    a: "Not for small objects: creating one costs some nanoseconds, and young garbage is nearly free. A pool needs locks, keeps objects alive until they get old, and brings mistakes with leftover data. For expensive things, yes: database connections, threads, large buffers. So the question is what creating costs, 20 nanoseconds or 20 milliseconds. For games without a pause it's different."
+    k: ["!No pool for small objects", "Yes for connections, threads, large buffers", "Decides by the cost of creating"]
+    h: ["How long does it take to open a database connection?"]
+    fu: ["What faults do you easily bring in with a pool?"]
+    m: "Yes, since \"new\" is always expensive."

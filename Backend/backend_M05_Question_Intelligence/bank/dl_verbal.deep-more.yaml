@@ -1,0 +1,1032 @@
+# =============================================================================
+#  DEEP BANK: Deep learning, more (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dl_verbal
+provenance: generated
+items:
+  tq_backpropagation_neuron_sigmoid_output_large:
+    c: [backpropagation]
+    d: easy
+    t: scenario
+    q: "A neuron has a sigmoid output of 0.9. How large is the slope there, and what does this mean for learning?"
+    a: "The slope of the sigmoid is output times (1 - output): 0.9 x 0.1 = 0.09. In the middle, at 0.5, it's largest with 0.25; at 0.99 only about 0.01. So a neuron that's nearly sure passes back hardly any gradient, even if it's wrong: it's \"saturated\". Through several such layers the values multiply, so 0.09 three times is 0.0007. Hence ReLU inside, and at the output sigmoid together with cross-entropy, where this factor cancels out."
+    k: ["!0.9 x 0.1 = 0.09", "At most 0.25", "Saturated neurons learn slowly"]
+    h: ["Why does it cancel out with cross-entropy?"]
+    fu: ["What's the slope at 0.5?"]
+    m: "The slope is 0.9, since that's the output."
+
+  tq_backpropagation_softmax_cross_entropy_gradient:
+    c: [backpropagation]
+    d: core
+    t: scenario
+    q: "With softmax and cross-entropy, the gradient for the scores is surprisingly simple. What is it, with an example?"
+    a: "Probability minus target. If the network says 0.7, 0.2, 0.1 and the first class is right, the gradient is -0.3, 0.2, 0.1. So the right score is raised, the others lowered, each by how wrong it is. If it's quite sure and right, nearly nothing happens; if it's sure and wrong, a lot. The values add up to zero. That's one reason why the two are always used together and combined into one function."
+    k: ["!Prediction minus target", "-0.3, 0.2, 0.1", "Large when confidently wrong"]
+    h: ["What's the gradient if the second class were right?"]
+    fu: ["Why do the values add up to zero?"]
+    m: "It's the negative logarithm of 0.7."
+
+  tq_backpropagation_relu_gradient_way_back:
+    c: [backpropagation]
+    d: hard
+    t: conceptual
+    q: "What does a ReLU do to the gradient on its way back, and what is a \"dead\" neuron?"
+    a: "For positive input it lets the gradient through unchanged (slope 1), for negative it blocks it entirely (slope 0). If a neuron's sum is negative for all examples, for instance after a step that was too large, it always gives 0, gets no gradient and never recovers. Measure what share of the units is 0 for all examples. Remedies: lower learning rate, He initialisation, normalisation, or Leaky ReLU and GELU, which let a little through on the negative side."
+    k: ["!Passes or blocks", "Always negative: no gradient, no recovery", "Lower rate, Leaky ReLU or GELU"]
+    h: ["How would you count dead neurons?"]
+    fu: ["Is a zero for some examples a problem?"]
+    m: "A dead neuron has the weight 0."
+
+  tq_backpropagation_three_things_training_step:
+    c: [backpropagation]
+    d: intro
+    t: debugging
+    q: "Which three things does a training step need from backpropagation's point of view: forward, loss, backward. What does each deliver?"
+    a: "Forward: the network calculates its answer from the inputs, and the intermediate values are kept. Loss: a single number saying how wrong the answer is. Backward: from this number the influence of each weight is calculated, going from the last layer to the first, using the kept values. Afterwards the optimiser changes the weights. If the network has only just made a forward pass, there are no gradients yet; and without a loss there's nothing to go back from."
+    k: ["!Forward: answer and stored values", "Loss: one number", "Backward: influence of each weight"]
+    h: ["Why must the loss be a single number?"]
+    fu: ["What's kept from the forward pass?"]
+    m: "Backward calculates the inputs from the answer."
+
+  tq_backpropagation_gradients_network_first_layers:
+    c: [backpropagation]
+    d: core
+    t: debugging
+    q: "Gradients in your network's first layers are about 1,000 times smaller than in the last. How do you find out why, and what do you do?"
+    a: "Draw the size of the gradient per layer. If it falls evenly from the back to the front, each layer multiplies by a factor below 1: sigmoid or tanh, or weights that are too small. If it falls suddenly at one layer, there's something special there: saturated units, or a bug. Remedies: ReLU or GELU, fitting initialisation, normalisation layers, residual connections. Adam hides the effect partly, as it scales per weight. Better compare the size of the update with that of the weight: about 0.001 is healthy."
+    k: ["!Plot gradient size per layer", "Even fall: activation or initialisation", "Residuals, normalisation"]
+    h: ["What does an update-to-weight ratio of 0.00001 tell you?"]
+    fu: ["Why does Adam hide it partly?"]
+    m: "The first layers are less important, so it's fine."
+
+  tq_backpropagation_gradient_flow_through_max:
+    c: [backpropagation]
+    d: core
+    t: conceptual
+    q: "How does the gradient flow through max pooling and through a plus?"
+    a: "Max pooling: only the place with the largest value gets the gradient, the others zero, since they didn't influence the result. A plus: both inputs get the full gradient unchanged, it's a distributor. A product: each gets the gradient times the other's value; so if one is 0, the other gets nothing. With these three rules one can go back through most networks by hand. The plus is why residual connections work so well."
+    k: ["!Max: only the winner", "Plus: passes to both", "Times: scaled by the other input"]
+    h: ["What happens if two values in the pool are equal?"]
+    fu: ["Which rule explains a gate with value 0?"]
+    m: "The gradient is split evenly among all inputs."
+
+  tq_backpropagation_need_gradients_through_step:
+    c: [backpropagation]
+    d: hard
+    t: scenario
+    q: "You need gradients through a step that isn't differentiable, such as rounding to whole numbers. What can you do?"
+    a: "The slope of rounding is zero nearly everywhere, so nothing would be learned. Straight-through estimator: round when going forward, and pretend it was the identity when going back; that's how training for quantisation works. For choosing one of several: Gumbel-softmax, a soft choice that gets harder. Or replace the step by a smooth one, such as a steep sigmoid. Or do without gradients and use reinforcement learning, which scatters more. In PyTorch: x + (x.round() - x).detach()."
+    k: ["!Slope is zero", "Straight-through", "Soft replacement such as Gumbel-softmax"]
+    h: ["Why does the PyTorch line work?"]
+    fu: ["What's the price of pretending?"]
+    m: "Rounding is only a small error, so it does no harm."
+
+  tq_backpropagation_reset_gradients_step_deliberately:
+    c: [backpropagation]
+    d: easy
+    t: scenario
+    q: "Why do you reset gradients in each step, and when do you deliberately not do so?"
+    a: "Frameworks add new gradients to the existing ones. Without resetting, step 10 would contain the sum of all steps before, pointing partly in outdated directions, and the steps get larger and larger. One leaves it out on purpose to imitate a large batch: four small batches, add up, then one step and reset. In PyTorch zero_grad() sets them to None by default, which saves memory and shows clearly when a weight got no gradient at all."
+    k: ["!Gradients accumulate", "Old ones distort the step", "On purpose for larger effective batches"]
+    h: ["What do you see in the loss if it's forgotten?"]
+    fu: ["What's the advantage of None over 0?"]
+    m: "So that the memory isn't full."
+
+  tq_backpropagation_numerical_gradients_backpropagation_nobody:
+    c: [backpropagation]
+    d: hard
+    t: tradeoff
+    q: "Numerical gradients or backpropagation: why does nobody train with the first?"
+    a: "Numerically one changes each weight a little and looks at the loss: for 1 million weights that's at least 1 million forward passes for one step, against roughly the cost of two or three with backpropagation. It's also inaccurate: too large a change measures the wrong thing, too small gets lost in rounding. It remains useful for checking own layers on small examples. If no gradient exists at all, such as with a simulator, there are methods that estimate a direction from random tries."
+    k: ["!One pass per weight", "Inaccurate as well", "Only for checking"]
+    h: ["How long would it take at 10 ms per pass?"]
+    fu: ["What do you do if there's no gradient?"]
+    m: "Numerical gradients are more exact."
+
+  tq_backpropagation_chain_rule_say_everyday:
+    c: [backpropagation]
+    d: intro
+    t: debugging
+    q: "What does the \"chain rule\" say in everyday words? Use a gearbox."
+    a: "If I turn the first wheel once, the second turns 3 times; if the second turns once, the third turns 2 times. So the third turns 3 x 2 = 6 times for each turn of the first. Effects one after the other are multiplied. In a network the wheels are the layers: how much does the loss change if I turn at a weight far in front? Multiply all the ratios in between. And if several ways lead from the weight to the loss, one adds them."
+    k: ["!Effects in a row multiply", "3 x 2 = 6", "Several paths add up"]
+    h: ["What happens if one of the ratios is 0?"]
+    fu: ["What corresponds to several ways in the gearbox?"]
+    m: "The effects are added: 5."
+
+  tq_backpropagation_loss_combines_parts_training:
+    c: [backpropagation]
+    d: hard
+    t: debugging
+    q: "Your loss combines two parts, and training only improves one. How do gradients help you to find the reason?"
+    a: "Calculate the gradient of each part separately for the shared layers and compare: if one is 100 times larger, it determines the direction and the other hardly counts. Then set weights so that both are of similar size, and check that both losses fall. Also look at the angle: if they point in opposite directions, the tasks conflict, and more separate layers or alternating training help. The size of the losses themselves deceives: a large loss can have a small gradient."
+    k: ["!Compare gradient sizes per loss", "Balance the weights", "Opposite directions mean conflict"]
+    h: ["How do you measure the angle?"]
+    fu: ["Why doesn't the size of the loss suffice?"]
+    m: "Add a third part."
+
+  tq_attention_and_tran_transformer_train_faster_recurrent:
+    c: [attention_and_transformers]
+    d: intro
+    t: debugging
+    q: "Why does a transformer train faster than a recurrent network?"
+    a: "The recurrent one has to read word by word, as each step needs the result of the one before: 1,000 words are 1,000 steps in a row. A transformer looks at all words at once, so the graphics card can use its many units in parallel. In training that also holds for predicting: all positions are calculated in one go, with the mask hiding what comes later. When writing a new text, it too goes word by word."
+    k: ["!RNN: one after another", "Transformer: all positions at once", "Generation is still step by step"]
+    h: ["What does the mask do here?"]
+    fu: ["What does the transformer pay for this?"]
+    m: "It has fewer weights."
+
+  tq_attention_and_tran_multi_head_attention_numbers:
+    c: [attention_and_transformers]
+    d: easy
+    t: scenario
+    q: "What is multi-head attention, with numbers: 512 dimensions and 8 heads?"
+    a: "Instead of one large attention there are 8 small ones, each with 64 dimensions, as 512 / 8 = 64. Each has its own projections and can look for something else: one for the verb belonging to the subject, one for the previous word. The results are put together to 512 again and mixed by a further matrix. The effort is about the same as with one large head. Not every head learns something of its own; one can often remove several without much loss."
+    k: ["!8 heads of 64", "Each looks for something else", "Joined and mixed again"]
+    h: ["Why must 512 be divisible by 8?"]
+    fu: ["How would you find useless heads?"]
+    m: "Eight models that vote."
+
+  tq_attention_and_tran_kinds_position_information_many:
+    c: [attention_and_transformers]
+    d: core
+    t: conceptual
+    q: "What kinds of position information are there, and why do many models now use rotary embeddings (RoPE)?"
+    a: "Fixed sine waves (the original), learned vectors per position (BERT, limited to the trained length), and relative kinds. RoPE turns query and key by an angle that depends on the position; in the product only the difference between the two positions remains, so what counts is \"3 words apart\" and not \"word 512\". It needs no additional weights and can be extended to longer texts by stretching the angles, though it usually needs some further training. ALiBi subtracts a penalty for distance instead."
+    k: ["!Sine, learned, relative", "RoPE: rotation, only the difference counts", "Easier to extend"]
+    h: ["Why is the distance more useful than the absolute place?"]
+    fu: ["What happens with learned positions beyond the trained length?"]
+    m: "RoPE makes the text go round in a circle."
+
+  tq_attention_and_tran_encoder_decoder_both_kind:
+    c: [attention_and_transformers]
+    d: core
+    t: scenario
+    q: "Encoder, decoder, or both: which kind of transformer do you use for sorting mails, writing texts and translating?"
+    a: "Sorting mails: an encoder such as BERT, which sees the whole text in both directions and is small and quick. Writing: a decoder such as GPT, which only looks back. Translating: classically both (T5, NLLB): the encoder reads the source, the decoder writes and looks at it by cross-attention. Large decoder models can do all three today through a prompt, at higher cost. For a million mails a day, the small encoder remains the sensible choice."
+    k: ["!Encoder to understand", "Decoder to write", "Both to transform one text into another"]
+    h: ["What is cross-attention?"]
+    fu: ["Why is the encoder cheaper here?"]
+    m: "A decoder decodes encrypted texts."
+
+  tq_attention_and_tran_self_built_transformer_learns:
+    c: [attention_and_transformers]
+    d: core
+    t: debugging
+    q: "Your self-built transformer learns nothing beyond the frequency of single words. What would you check?"
+    a: "Whether attention has any effect at all. Is the mask the right way round (True may mean \"hide\" or \"keep\", depending on the function)? If only the own word is visible, just frequencies can be learned. Are positions added? Is softmax over the right dimension, so do the weights of each word add up to 1? Are targets shifted by exactly one? Test: teach it a tiny task, such as repeating the previous word; it needs just what's broken. Then compare with a library's layer using the same weights."
+    k: ["!Mask direction", "Softmax axis, positions, target shift", "Tiny copy task as a test"]
+    h: ["What would the loss be if it only knew frequencies?"]
+    fu: ["How do you compare with the library?"]
+    m: "It needs more layers and data."
+
+  tq_attention_and_tran_feed_forward_part_transformer:
+    c: [attention_and_transformers]
+    d: easy
+    t: scenario
+    q: "What is the feed-forward part of a transformer block for, and how many weights does it have with a width of 512?"
+    a: "After attention has mixed information between words, this part processes each word on its own: widen from 512 to 2,048, activation, back to 512. That's 2 x 512 x 2,048, so about 2.1 million weights, against about 1 million in attention (4 x 512 x 512). So two thirds of the weights lie here, and research suggests that much factual knowledge is stored in them. For all words the same weights are used."
+    k: ["!Per word, widen and shrink", "2.1 million against 1 million", "Same weights for each position"]
+    h: ["Why does attention have 4 x 512 x 512?"]
+    fu: ["What would be missing without the activation?"]
+    m: "It passes the text on to the next block unchanged."
+
+  tq_attention_and_tran_make_transformer_cope_much:
+    c: [attention_and_transformers]
+    d: hard
+    t: scenario
+    q: "How do you make a transformer cope with much longer texts than those it was trained on?"
+    a: "Several steps. Positions: stretch RoPE's angles, and train further on some long texts. Memory: FlashAttention, a smaller cache through grouped queries, sliding windows in some layers. Speed: process the beginning in pieces. Then test that it really uses the length: hidden facts at various places, and questions that need several places, since accepting a length isn't the same as using it. And ask whether one needs it: a search for the relevant sections is often cheaper and better."
+    k: ["!Extend positions, train on long texts", "Memory-saving attention", "Test real use of the length"]
+    h: ["Why isn't it enough to just raise the limit?"]
+    fu: ["How do you test with several facts?"]
+    m: "Cut the text into pieces and append the results."
+
+  tq_attention_and_tran_read_off_attention_weights:
+    c: [attention_and_transformers]
+    d: hard
+    t: conceptual
+    q: "Can you read off from attention weights why a model decided as it did?"
+    a: "Only with caution. They show where information was fetched in one layer, not whether it was decisive. There are dozens of layers and heads, the values are mixed further each time, and one has found quite different weights that give the same answer. Better: remove or change a word and see whether the answer changes; methods based on gradients; or patching inner values from another run. A nice coloured picture of attention is a hint for a guess, not a proof."
+    k: ["!Shows where, not why", "Many layers mix further", "Test by changing the input"]
+    h: ["How would you test whether a word was decisive?"]
+    fu: ["What is such a picture good for nevertheless?"]
+    m: "Yes, the highest weight is the reason."
+
+  tq_attention_and_tran_special_tokens_models_such:
+    c: [attention_and_transformers]
+    d: intro
+    t: debugging
+    q: "What are the special tokens in models such as BERT, for example [CLS], [SEP], [PAD] and [MASK]?"
+    a: "Marks that aren't words. [CLS] stands at the beginning; its vector serves for judging the whole text. [SEP] separates two texts, such as question and paragraph. [PAD] fills short texts up to the same length and must be ignored. [MASK] is the gap that the model learned to fill. Other models have others, such as end of text or the marks for user and assistant. The tokeniser inserts them by itself; if one adds them twice or leaves them out, quality falls without an error."
+    k: ["!Start, separator, filler, gap", "Inserted by the tokeniser", "Wrong use harms silently"]
+    h: ["Which one must be left out when averaging?"]
+    fu: ["What do chat models have in addition?"]
+    m: "Words that the model doesn't know."
+
+  tq_attention_and_tran_transformer_reads_long_input:
+    c: [attention_and_transformers]
+    d: hard
+    t: optimisation
+    q: "Where does the time go when a transformer reads a long input and then writes a long answer, and how do you speed up each?"
+    a: "Reading: all tokens at once, limited by computing power; quicker with more or faster GPUs, a shorter input, or a stored beginning (prefix cache). Writing: one token at a time, limited by memory bandwidth; quicker with 4 or 8 bits, speculative decoding, shorter answers. On a server both disturb each other: a long input makes others wait, so it's cut into pieces or done on separate GPUs. Requests join running batches at any time (continuous batching), which raises the total a lot."
+    k: ["!Reading: compute-bound", "Writing: bandwidth-bound", "Prefix cache, quantisation, continuous batching"]
+    h: ["Which part does a chat user feel first?"]
+    fu: ["What does continuous batching change for one single user?"]
+    m: "Both take the same time per token."
+
+  tq_attention_and_tran_fine_tune_encoder_judge:
+    c: [attention_and_transformers]
+    d: core
+    t: scenario
+    q: "How would you fine-tune an encoder to judge whether two questions mean the same? Two designs, with trade-offs."
+    a: "Together: both questions in one input, separated by a mark; the model compares word by word. More accurate, but each pair needs its own run: comparing one with 100,000 is impossible. Separately: each question gets a vector, and one compares by cosine; the vectors are stored, and a search takes milliseconds, but it's less exact. So combine: find 50 candidates by vector and judge these together. Train both with pairs, including nearly equal ones with another meaning."
+    k: ["!Joint input: accurate, slow", "Separate vectors: fast, coarser", "Combine: retrieve, then judge"]
+    h: ["Which design suits finding duplicates among 100,000?"]
+    fu: ["Where do you get the difficult pairs?"]
+    m: "Compare how many words are the same."
+
+  tq_neural_network_bas_network_without_activation_functions:
+    c: [neural_network_basics]
+    d: intro
+    t: debugging
+    q: "Why does a network without activation functions stay as weak as a single layer? Show it with numbers."
+    a: "Because straight steps one after the other are again a straight step: first times 2, then times 3 is just times 6; one layer could have done it. The same holds for matrices: the product of two is one matrix. So ten layers without activation can only draw straight lines. A bend such as ReLU in between breaks this up, and many bends together form any curve. XOR is the well-known example that a straight line can't solve."
+    k: ["!Linear after linear is linear", "2 then 3 is 6", "Bends allow curves, e.g. XOR"]
+    h: ["How would you draw XOR on paper?"]
+    fu: ["Is one hidden layer enough for XOR?"]
+    m: "Without activation the network can't be trained at all."
+
+  tq_neural_network_bas_softmax_calculate_scores_happens:
+    c: [neural_network_basics]
+    d: easy
+    t: scenario
+    q: "Softmax: calculate it for scores 1, 2 and 3. What happens if you add 100 to each?"
+    a: "e¹ = 2.72, e² = 7.39, e³ = 20.1; sum 30.2; so 0.09, 0.24 and 0.67. If one adds 100 to each, the result stays exactly the same, as only differences matter. In the computer that's used: one subtracts the largest score first, since e to the power of 1000 would be too large. If all are doubled, it changes: 0.02, 0.12, 0.87, so more decided."
+    k: ["!0.09, 0.24, 0.67", "Only differences count", "Subtract the maximum for stability"]
+    h: ["What comes out with three equal scores?"]
+    fu: ["What does doubling the scores do?"]
+    m: "1/6, 2/6 and 3/6."
+
+  tq_neural_network_bas_set_neural_network_ordinary:
+    c: [neural_network_basics]
+    d: core
+    t: scenario
+    q: "How do you set up a neural network for ordinary table data, and is it worth it?"
+    a: "Scale numbers, turn categories into small learned vectors, put all together, two or three layers of 64 to 256 with ReLU, normalisation and dropout, AdamW, early stopping. Compare with gradient boosting, which wins on medium-sized tables mostly, with less effort. The network is worth it with very many rows, if text or pictures come in as well, if several goals are learned at once, or if the vectors are to be used elsewhere. Pretrained table models such as TabPFN are worth a try with small data."
+    k: ["!Scale, embed categories, 2 to 3 layers", "Compare with boosting", "Worth it with mixed data or several goals"]
+    h: ["How would you add a text column?"]
+    fu: ["What would make you stay with boosting?"]
+    m: "Networks always beat trees."
+
+  tq_neural_network_bas_regression_network_always_predicts:
+    c: [neural_network_basics]
+    d: core
+    t: debugging
+    q: "Your regression network always predicts nearly the same value, about the mean. What are the reasons?"
+    a: "The mean is the best answer if the network sees nothing useful in the inputs. Check: are the inputs scaled? With values in the thousands, units saturate or die. Is the target huge, such as prices in rupees? Then scale it, or the output only creeps there. Is there a ReLU at the output that cuts everything to 0? Are labels and inputs shuffled apart, so there's no connection? Test with 20 examples to learn by heart: if this works, regularisation or missing information is the reason."
+    k: ["!Mean is the fallback", "Scale inputs and target", "Output activation, mismatched labels"]
+    h: ["How do you check that labels and inputs belong together?"]
+    fu: ["How do you turn the scaled prediction back?"]
+    m: "The mean is a good result."
+
+  tq_neural_network_bas_bias_weights_draw_line:
+    c: [neural_network_basics]
+    d: core
+    t: conceptual
+    q: "What does a bias do that weights can't? Draw it as a line."
+    a: "Without a bias, the output is always 0 when all inputs are 0, so the line must go through the origin: y = w x. With it, y = w x + b, the line can be moved up or down. For a neuron with ReLU it shifts the point at which it begins to react: with weight 1 and bias -5 only from 5 on. If normalisation follows directly, one can leave it out, as that subtracts the mean anyway and has its own shift. It's one number per neuron, so it costs almost nothing."
+    k: ["!Shifts the line or threshold", "Without it, through the origin", "Superfluous before normalisation"]
+    h: ["At which input does a neuron with weight 2 and bias -6 begin?"]
+    fu: ["Why is it left out before batch normalisation?"]
+    m: "Bias means that the network is prejudiced."
+
+  tq_neural_network_bas_find_out_inputs_matter:
+    c: [neural_network_basics]
+    d: hard
+    t: scenario
+    q: "How do you find out which inputs matter to a trained network?"
+    a: "Permutation: shuffle one column in the validation data and see how much the score falls; simple and honest, but it deceives with related columns. Gradients with respect to the input, or integrated gradients, for a single prediction. SHAP values share a prediction among the inputs, at greater cost. With pictures, cover areas. Check a method on a case whose answer I know, for example with an additional random column, which must come out at zero. And it only says what the model uses, not what causes something in reality."
+    k: ["!Permutation", "Gradients or SHAP for single cases", "Model use isn't cause"]
+    h: ["Why does permutation deceive with related columns?"]
+    fu: ["What is the random column good for?"]
+    m: "Look at the largest weights of the first layer."
+
+  tq_neural_network_bas_small_batches_large_more:
+    c: [neural_network_basics]
+    d: hard
+    t: tradeoff
+    q: "Small batches or large, more layers or more data: you have a week of GPU time. How do you spend it?"
+    a: "First a small, complete run with 10% of the data in an hour, to find mistakes. Then a baseline from a proven architecture with its recommended settings. Then tune the learning rate, since it matters most, with some short runs. Then a learning curve: does more data help? If so, better spend time on data than on layers. Try size last, with one doubled model. Keep a day for repeats with other seeds and for the final run. Write down each run."
+    k: ["!Small complete run first", "Baseline, learning rate, learning curve", "Reserve for the final run and seeds"]
+    h: ["What would you skip if you only had two days?"]
+    fu: ["Why the learning rate before the size?"]
+    m: "One long run with the largest model that fits."
+
+  tq_neural_network_bas_difference_between_deep_learning:
+    c: [neural_network_basics]
+    d: intro
+    t: debugging
+    q: "What's the difference between deep learning and machine learning?"
+    a: "Machine learning is the whole field: programs that learn from examples, also with trees or lines. Deep learning is the part that uses neural networks with many layers. The great difference: with classical methods, people think up the features, such as \"number of capital letters\"; a deep network learns them from raw data such as pixels or sound. For that it needs more data and computing power. For a table of 5,000 customers a classical method is usually the better choice."
+    k: ["!Part of machine learning", "Learns features itself", "Needs more data; tables: classical"]
+    h: ["Which one would you use for photos?"]
+    fu: ["What does \"deep\" refer to?"]
+    m: "Deep learning understands the data more deeply."
+
+  tq_neural_network_bas_normalise_inputs_neural_network:
+    c: [neural_network_basics]
+    d: easy
+    t: scenario
+    q: "Why do you normalise the inputs of a neural network, and what goes wrong without it?"
+    a: "If one input lies between 0 and 1 and another between 0 and 100,000, the second dominates the sums, and its weights get huge gradients. The learning rate that's right for one is wrong for the other, and training swings or creeps. So subtract the mean and divide by the deviation, with values from the training data, and use the same later. Pictures: divide by 255 and normalise. Strongly skewed amounts: logarithm first. Layers for normalisation inside help later, but don't replace this at the beginning."
+    k: ["!Equal scale for all inputs", "Gradients of similar size", "Mean and deviation from training data"]
+    h: ["Which values do you use for new data?"]
+    fu: ["What do you do with a column that's nearly always 0?"]
+    m: "So that the numbers take up less memory."
+
+  tq_neural_network_bas_trainings_same_settings_but:
+    c: [neural_network_basics]
+    d: hard
+    t: debugging
+    q: "Two trainings with the same settings but different seeds give 91% and 86%. What does this tell you, and how do you report the result?"
+    a: "That chance matters here: start weights, order of data, dropout. One number says little. Run five or more seeds and report mean and spread, for example 89 ± 2. If a new idea brings 1 point, it's not shown by this. Reduce the scatter: more or cleaner validation data, a longer warm-up, a lower rate, averaging the weights over the last steps. Sometimes one start fails entirely: then look at its curve. And don't choose the best seed on the test set."
+    k: ["!Report mean and spread over seeds", "Small gains need many runs", "Reduce scatter, don't pick the best seed"]
+    h: ["How many seeds do you need for a gain of 1 point?"]
+    fu: ["What can one do with the five models?"]
+    m: "Take the one with 91%."
+
+  tq_neural_network_bas_recognise_handwritten_postcodes_build:
+    c: [neural_network_basics]
+    d: core
+    t: design
+    q: "You're to recognise handwritten postcodes. How would you build the whole solution, from photo to number?"
+    a: "Find the field and straighten it, separate the digits or read the line as a whole; bring each to 28 x 28, grey, light on dark; a small convolutional network with 10 outputs. Data: public digits plus some thousand own ones, since writing differs by country. Say \"unsure\" below a limit and give these to people. Then check with the list of valid postcodes and the town's name. Measure whole codes: with 99% per digit, six digits are right together only in about 94%."
+    k: ["!Locate, normalise, classify", "Unsure ones to people, check with valid codes", "Measure whole codes: 94%"]
+    h: ["Why isn't public data enough?"]
+    fu: ["How good must a digit be for 99% of the codes?"]
+    m: "One network that gets the photo and gives the number, trained on 100 photos."
+
+  tq_optimisers_stochastic_mean_stochastic_gradient:
+    c: [optimisers]
+    d: intro
+    t: scenario
+    q: "What does \"stochastic\" mean in stochastic gradient descent?"
+    a: "By chance: one doesn't calculate the direction from all examples but from a small random part, for example 32 of a million. That's like asking 32 passers-by for the way rather than the whole town: not exact, but good enough, and one can take a step at once. So one makes thousands of small steps in the time of one exact one. The slight inaccuracy even helps to get out of bad places. The order is mixed afresh in each epoch."
+    k: ["!Random part of the data", "Many quick steps instead of one exact", "Noise can help"]
+    h: ["What happens if the data aren't shuffled?"]
+    fu: ["What would the exact way be called?"]
+    m: "The weights are changed at random."
+
+  tq_optimisers_calculate_steps_momentum_learning:
+    c: [optimisers]
+    d: easy
+    t: scenario
+    q: "Calculate two steps with momentum 0.9: learning rate 0.1, gradient 1 in both steps, velocity 0 at first."
+    a: "Step one: velocity 0.9 x 0 + 1 = 1, the weight changes by -0.1. Step two: 0.9 x 1 + 1 = 1.9, so by -0.19. If the gradient stays 1, the velocity approaches 1 / (1 - 0.9) = 10, so ten times faster than without momentum. If the gradient changes its sign each time, the contributions nearly cancel out. So it's quick along steady directions and calm across. When adding momentum one usually has to lower the learning rate."
+    k: ["!1, then 1.9", "Up to 10 times with a steady gradient", "Changing signs cancel out"]
+    h: ["What's the velocity in step three?"]
+    fu: ["Why lower the learning rate when adding momentum?"]
+    m: "Both steps are equal: -0.1."
+
+  tq_optimisers_adam_bias_correction_first:
+    c: [optimisers]
+    d: core
+    t: conceptual
+    q: "What does Adam's bias correction do in the first steps?"
+    a: "Adam's running averages begin at 0 and are therefore too small at first: with a factor of 0.999, the average of the squares after one step holds only 0.1% of the true value. Dividing by a value 30 times too small would make steps that are too large. So one divides by (1 - 0.999 to the power of t): in step 1 that restores the full value, and later it hardly matters. In its absence a warm-up is even more important. After some thousand steps the correction is practically 1."
+    k: ["!Averages start at zero", "Divide by 1 - beta^t", "Matters only at the start"]
+    h: ["What's the correction after 1,000 steps for 0.999?"]
+    fu: ["Why does a warm-up have a similar effect?"]
+    m: "It corrects the biases of the neurons."
+
+  tq_optimisers_validation_loss_stands_still:
+    c: [optimisers]
+    d: core
+    t: scenario
+    q: "Your validation loss stands still. Lower the learning rate, stop, or carry on: how do you decide?"
+    a: "Look at both curves. If the training loss stands still as well and swings, the rate is too large to get further down: divide it by 3 to 10, and there's often a clear step downwards. If training falls and validation rises, it's learning by heart: stop and take the best state, or regularise. If both fall very slowly, carry on or raise the rate. A schedule planned from the start, such as cosine, makes most of these decisions unnecessary. Wait some epochs, since a single value scatters."
+    k: ["!Both flat: lower the rate", "Only training falls: stop", "Wait a few epochs"]
+    h: ["What does patience do in such a rule?"]
+    fu: ["How does it look if the rate was too small from the start?"]
+    m: "Always stop at once, to save electricity."
+
+  tq_optimisers_changed_batch_size_training:
+    c: [optimisers]
+    d: core
+    t: debugging
+    q: "You changed the batch size from 32 to 512 so that training runs faster, and the result got worse. Why, and what do you adjust?"
+    a: "Each epoch now has 16 times fewer steps, so with the same number of epochs the weights move less. Raise the learning rate, by the rule of thumb in proportion or by the root (with Adam rather the root, so 4 times), with a warm-up, and train for more epochs. Very large batches can also generalise slightly worse, as the helpful noise is missing. Compare at the same number of steps or the same time, not the same number of epochs. If it stays worse, take a middle size."
+    k: ["!16 times fewer steps", "Raise the rate, warm-up, more epochs", "Compare fairly"]
+    h: ["Which rate would you try with Adam at 0.001 before?"]
+    fu: ["When is a large batch right nevertheless?"]
+    m: "Large batches are inaccurate."
+
+  tq_optimisers_training_model_takes_most:
+    c: [optimisers]
+    d: hard
+    t: optimisation
+    q: "Training a model takes most of your GPU's memory for optimiser states. What are the options?"
+    a: "Count: weights 4 bytes, gradients 4, Adam's two averages 8, so 16 bytes per weight in full precision; for 1 billion weights 16 GB before any data. Options: optimisers with 8-bit states; Adafactor, which stores only row and column sums; SGD with one state; move states to main memory (offloading), which is slower; share them among GPUs (ZeRO, FSDP); or train only a small part with LoRA, whose states are tiny. Choose first what changes the result least: 8-bit states or LoRA."
+    k: ["!16 bytes per weight with Adam", "8-bit, Adafactor, sharding, offloading", "LoRA: few trained weights"]
+    h: ["How much is it with 8-bit states?"]
+    fu: ["What does offloading cost?"]
+    m: "Leave out the gradients."
+
+  tq_optimisers_people_keep_copy_best:
+    c: [optimisers]
+    d: intro
+    t: debugging
+    q: "Why do people keep a copy of the best weights during training rather than just the last?"
+    a: "The validation loss doesn't fall evenly: it can be lowest at epoch 12 and rise until 20. The last state would then be worse than an earlier one. So after each epoch one compares and saves if it's better; that also protects against a crash. In the end one loads the best. One should know that this \"best\" is a bit lucky, since it was chosen from many, and so the final number must come from the test data."
+    k: ["!Validation loss isn't monotonic", "Save when better, load at the end", "Final number from the test set"]
+    h: ["How often would you save with an epoch of 10 hours?"]
+    fu: ["Why is the best value a bit too good?"]
+    m: "The last weights are always the best."
+
+  tq_optimisers_saddle_point_bad_local:
+    c: [optimisers]
+    d: hard
+    t: conceptual
+    q: "What is a saddle point, and why are bad local minima less of a problem in large networks than one might think?"
+    a: "A saddle: down in one direction, up in another, like a mountain pass; the gradient is zero there though it isn't a minimum. For a real local minimum, it must go up in all directions, and with millions of them that's unlikely as long as the loss is high. So one mostly meets saddles and flat areas, which momentum and noise get through. Many minima found are about equally good. More important in practice are learning rate, data and whether the minimum is flat, so that small shifts do no harm."
+    k: ["!Up in some, down in other directions", "True bad minima are rare in high dimensions", "Momentum and noise escape"]
+    h: ["How would a saddle look in the loss curve?"]
+    fu: ["Why might flat minima be better?"]
+    m: "Training always gets stuck in the first local minimum."
+
+  tq_optimisers_exponential_moving_average_ema:
+    c: [optimisers]
+    d: easy
+    t: scenario
+    q: "What is an exponential moving average (EMA) of the weights, and where is it used?"
+    a: "Beside the weights, one keeps a second copy that slowly follows: after each step 0.999 x copy + 0.001 x new weights. So it averages roughly over the last 1,000 steps, and the jitter of single steps disappears. For testing and use, one takes the copy; it's often slightly better and more even. It's standard with image generators, detectors and some self-supervised methods. It costs memory for one more copy. With short trainings choose a smaller factor, or the poor beginning still counts."
+    k: ["!Slowly following copy", "Averages about 1,000 steps", "Use the copy for evaluation"]
+    h: ["Which factor averages about 100 steps?"]
+    fu: ["What goes wrong with 0.9999 and only 2,000 steps?"]
+    m: "It averages the losses of the epochs."
+
+  tq_optimisers_loss_falls_nicely_steps:
+    c: [optimisers]
+    d: easy
+    t: debugging
+    q: "The loss falls nicely for 1,000 steps and then jumps up and stays high. Which settings do you suspect first?"
+    a: "The learning rate, above all if the jump comes at the end of the warm-up, when it reaches its full value. Lower it 3 times, or lengthen the warm-up. Then missing gradient clipping: one odd batch can throw the weights far away. Then a too small epsilon or 16-bit numbers. Look at the gradient's size and the rate at this step; if both rise shortly before, it's clear. Continue from a state before the jump with a lower rate, rather than hoping that it recovers."
+    k: ["!Learning rate at the end of warm-up", "Missing clipping, odd batch", "Resume before the jump with a lower rate"]
+    h: ["What would the gradient's size show you?"]
+    fu: ["How do you find the odd batch?"]
+    m: "The network has learned everything."
+
+  tq_optimisers_tuning_short_optimiser_settings:
+    c: [optimisers]
+    d: hard
+    t: tradeoff
+    q: "Tuning time is short: which optimiser settings do you touch, and which do you leave?"
+    a: "Touch the learning rate first, in factors of 3. Then weight decay, for example 0.01, 0.05, 0.1, and the length of the training with a fitting schedule. Warm-up of 1 to 5% of the steps is usually fine. Leave: Adam's betas (0.9 and 0.999), epsilon, momentum 0.9, as they rarely bring much; exceptions such as beta2 = 0.95 for large language models are known from recipes. If the batch size changes, tune the rate again. So 6 to 10 short runs are often enough."
+    k: ["!Learning rate first", "Then weight decay and length", "Leave betas and epsilon"]
+    h: ["When would you change epsilon after all?"]
+    fu: ["Why tune again after changing the batch size?"]
+    m: "Tune all in one large grid."
+
+  tq_optimisers_weight_decay_choose_value:
+    c: [optimisers]
+    d: core
+    t: scenario
+    q: "What does weight decay do, and how do you choose its value?"
+    a: "After each step it shrinks the weights a tiny bit towards zero, so only those that are really used stay large. That makes for smoother functions and less learning by heart. Usual with AdamW: 0.01 to 0.1; with SGD on pictures 0.0001 to 0.0005. More with little data, less with much. Test three values a factor of 3 apart by the validation score. If training doesn't even fit the training data, it's too strong. It interacts with the learning rate, as the real shrinking is the product of the two."
+    k: ["!Shrinks weights towards zero", "0.01 to 0.1 with AdamW", "Effect is rate times decay"]
+    h: ["How much does a weight shrink per step at 0.001 and 0.01?"]
+    fu: ["How do you notice that it's too strong?"]
+    m: "It deletes weights that are too small."
+
+  tq_training_deep_netw_look_first_loss_curves:
+    c: [training_deep_networks]
+    d: intro
+    t: debugging
+    q: "What do you look at first in the loss curves of a training?"
+    a: "Two lines, training and validation. Both fall: fine, go on. Training falls, validation rises: learning by heart, so stop earlier or regularise. Both flat at a high level: it isn't learning, so check the rate, data or code. Strongly jagged: rate too high or batch too small. Validation better than training: often dropout or augmentation, which only act in training, or data in the validation that are too easy. A look every few minutes at the beginning saves hours."
+    k: ["!Compare both lines", "Gap, flat, jagged", "Validation better: dropout or augmentation"]
+    h: ["What do you do with a jagged curve?"]
+    fu: ["Why is the validation line often smoother?"]
+    m: "Only the last number counts."
+
+  tq_training_deep_netw_calculate_long_training_take:
+    c: [training_deep_networks]
+    d: easy
+    t: scenario
+    q: "How do you calculate how long a training will take, before you begin?"
+    a: "Measure 100 steps after the first 20, as those are slower. Say 0.25 seconds per step, 200,000 examples, batch 64: 3,125 steps per epoch, so 13 minutes; with 30 epochs 6.5 hours. Add the validation and saving. Look at the GPU's use at the same time: if it's at 40%, the data loading is the brake, and more workers could halve the time. Then calculate the cost, before starting on rented machines, and set an alarm for a run that fails."
+    k: ["!Time per step x steps per epoch x epochs", "3,125 steps, 13 minutes, 6.5 hours", "Check GPU use first"]
+    h: ["How does the time change with batch 128?"]
+    fu: ["What do you do at 40% use?"]
+    m: "One can't know beforehand."
+
+  tq_training_deep_netw_batch_normalisation_layer_normalisation:
+    c: [training_deep_networks]
+    d: core
+    t: conceptual
+    q: "Batch normalisation or layer normalisation: what's averaged, and which is used where?"
+    a: "Batch: for each feature over all examples in the batch; good for image networks with batches of 32 or more; different in training and use, since stored averages are used then. Layer: for each example over all its features; independent of the batch, the same in training and use, so good for texts of different lengths, small batches and writing word by word. That's why transformers use it, often as the simpler RMSNorm, without subtracting the mean. Group normalisation lies between them, for pictures with tiny batches."
+    k: ["!Batch: over examples", "Layer: over features of one example", "Images against sequences"]
+    h: ["Why does batch norm have a problem with texts of different lengths?"]
+    fu: ["What does RMSNorm leave out?"]
+    m: "Both normalise the weights."
+
+  tq_training_deep_netw_label_smoothing_leave_out:
+    c: [training_deep_networks]
+    d: core
+    t: scenario
+    q: "What does label smoothing do, and when would you leave it out?"
+    a: "Instead of \"100% cat\", the target is, for example, 90% cat and 10% shared among all classes. So the network isn't driven to ever larger scores, and becomes less overconfident; accuracy often rises a little. With slightly wrong labels it softens the harm. Leave it out if the model is to teach a smaller one, as it blurs the fine differences between classes; or if the probabilities are needed exactly, since it shifts them. With 0.1 and ten classes, the right one gets 0.91."
+    k: ["!Softer targets", "Less overconfidence", "Not for a teacher model"]
+    h: ["What does each wrong class get here?"]
+    fu: ["How does the lowest possible loss change?"]
+    m: "It makes neighbouring labels equal."
+
+  tq_training_deep_netw_validation_loss_excellent_but:
+    c: [training_deep_networks]
+    d: core
+    t: debugging
+    q: "Your validation loss is excellent, but the results in use are poor. What could be wrong in training?"
+    a: "The split: the same patients, videos or near-equal pictures in both parts. The preparation: in use a different size, colour order or normalisation. The mode: model.eval() forgotten in the service. The world: other cameras or users than in the data. The metric: the average hides the important cases. Check in this order, beginning with what's quick: send ten validation examples through the live service. If the results there are as good, it's the data; if not, the code."
+    k: ["!Leak in the split", "Different preprocessing or mode", "Send validation examples through the service"]
+    h: ["What would the test with ten examples show?"]
+    fu: ["How do you split videos properly?"]
+    m: "Real users give wrong inputs."
+
+  tq_training_deep_netw_must_train_network_examples:
+    c: [training_deep_networks]
+    d: hard
+    t: scenario
+    q: "You must train a network on 5,000 examples from scratch, as no pretrained one fits. How do you avoid overfitting?"
+    a: "A small network, since capacity should fit the data. Much sensible augmentation: with sound, shifting and noise; with sensors, scaling. Build knowledge in: convolution for signals, symmetries. Dropout, weight decay, early stopping. Learn from unlabelled data of the same kind first, if there are any. Five-fold cross-validation, as a single part with 500 scatters strongly, and average the five models at the end. And as a comparison boosting on hand-made features: with 5,000 examples it often wins."
+    k: ["!Small model, augmentation", "Pre-train on unlabelled data", "Cross-validate, average, compare with classic"]
+    h: ["How do you find out whether a change of augmentation is allowed?"]
+    fu: ["What would you do with 50,000 unlabelled examples?"]
+    m: "A large network with much dropout."
+
+  tq_training_deep_netw_half_precision_training_gives:
+    c: [training_deep_networks]
+    d: hard
+    t: debugging
+    q: "In half precision your training gives NaN after an hour, in full precision it doesn't. How do you narrow it down?"
+    a: "Find the first tensor that isn't finite: hooks on layers, or torch.autograd.set_detect_anomaly for a short time. Suspects: values over 65,504 in float16, in attention scores or sums; an epsilon such as 1e-8, which becomes 0 in float16; softmax or a loss calculated in 16 bits; a division by a small number. Remedies: use bfloat16 if the card can, calculate those places in 32 bits, larger epsilon, clip gradients. If the loss scaler skips steps now and then, that's normal; if always, it isn't."
+    k: ["!Find the first non-finite tensor", "Overflow at 65,504, epsilon becomes 0", "bfloat16 or 32 bits there"]
+    h: ["Why does 1e-8 become 0 in float16?"]
+    fu: ["When is a skipped step normal?"]
+    m: "Half precision doesn't work for training."
+
+  tq_training_deep_netw_deep_networks_trained_graphics:
+    c: [training_deep_networks]
+    d: intro
+    t: scenario
+    q: "Why are deep networks trained on graphics cards?"
+    a: "Training consists almost entirely of multiplying large tables of numbers. A processor has perhaps 16 strong cores, a graphics card thousands of simple ones that all do the same at once, and memory that's ten times quicker. So a training that takes a week on the processor is done in a few hours. For small networks or table data the difference is small, as moving the data also takes time. One can try it for free in many online notebooks before buying anything."
+    k: ["!Large matrix products", "Thousands of units at once, fast memory", "Little gain with small models"]
+    h: ["What's the brake if the GPU has nothing to do?"]
+    fu: ["When would you train on the processor?"]
+    m: "Because the pictures are shown on it."
+
+  tq_training_deep_netw_gradient_checkpointing_cost:
+    c: [training_deep_networks]
+    d: easy
+    t: scenario
+    q: "What is gradient checkpointing, and what does it cost?"
+    a: "For the way back, one normally keeps the results of all layers. With checkpointing one keeps only some, for example every tenth, and calculates the ones in between again when needed. The memory for intermediate results falls strongly, with 100 layers and 10 stored ones to roughly a fifth; the time rises by about 20 to 40%. It's worth it if the model or batch wouldn't fit otherwise. If a larger batch then uses the GPU better, one even gets part of the time back."
+    k: ["!Keep some, recompute others", "Memory falls strongly, 20 to 40% slower", "When it wouldn't fit otherwise"]
+    h: ["Why must a random dropout be the same when recalculating?"]
+    fu: ["What else saves memory first?"]
+    m: "It saves the weights every ten minutes."
+
+  tq_training_deep_netw_train_large_model_five:
+    c: [training_deep_networks]
+    d: easy
+    t: tradeoff
+    q: "Train one large model or five small ones and average them?"
+    a: "Five averaged usually gain 1 to 2 points and give a good measure of uncertainty, as one sees where they disagree. But in use they cost five times the time and memory. One large one with the same total cost is often about as good and simpler to look after. Ways in between: average the weights of several states of one training (SWA); or let the five teach a single one. For a competition the five; for a live service one, perhaps taught by the five."
+    k: ["!Ensemble: better, uncertainty, five times the cost", "One large model: simpler", "Distil or average weights"]
+    h: ["How do you use the disagreement?"]
+    fu: ["Why can't one simply average the weights of five separate trainings?"]
+    m: "Five small ones are always worse than one large one."
+
+  tq_training_deep_netw_overconfidence_neural_networks_should:
+    c: [training_deep_networks]
+    d: intro
+    t: debugging
+    q: "What is overconfidence in neural networks, and why should it interest you?"
+    a: "A network says \"99% sure\" but is right in only 85% of such cases. If a person decides by this number, for instance whether to check a finding, they trust it too much. One measures it by putting predictions into groups: of those with about 90%, are 90% right? The simplest remedy is temperature scaling: divide all scores by one number found on validation data; the order stays, and the probabilities fit better. After each new training, do it again."
+    k: ["!Said certainty against real hits", "Reliability by groups", "Temperature scaling"]
+    h: ["Does accuracy change with temperature scaling?"]
+    fu: ["What does a temperature of 2 do?"]
+    m: "A network with 99% is right in 99% of cases."
+
+  tq_training_deep_netw_train_noisy_labels_wrong:
+    c: [training_deep_networks]
+    d: hard
+    t: scenario
+    q: "How do you train with noisy labels, where about 10% are wrong?"
+    a: "First estimate: check 200 by hand. Then find the suspicious ones: examples with a high loss, or where out-of-fold predictions confidently contradict the label; correct these by hand, since a few hundred corrections often bring more than any trick. In training: label smoothing, early stopping, as networks first learn the clean pattern and the mistakes later, a more robust loss, or two networks that choose clean examples for each other. The test set must be clean, or one measures nonsense."
+    k: ["!Estimate, find suspicious ones, correct", "Early stopping, smoothing", "Clean test set"]
+    h: ["How do you find the suspicious examples?"]
+    fu: ["Why does stopping early help here?"]
+    m: "10% doesn't matter, the network averages it out."
+
+  tq_convolutional_netw_filter_convolutional_network_show:
+    c: [convolutional_networks]
+    d: intro
+    t: scenario
+    q: "What is a filter in a convolutional network? Show it with a small example."
+    a: "A small window of numbers, such as 3 x 3, that slides over the picture. At each place, the numbers are multiplied by the pixels below and added. A window with -1 on the left, 0 in the middle and 1 on the right gives a large number where it gets brighter from left to right, so at an upright edge, and 0 on an even area. The network learns these numbers by itself and has many such windows, each for another pattern. The result of each is a new picture, a feature map."
+    k: ["!Small window slides over the picture", "Multiply and add", "Learned, many per layer"]
+    h: ["What does the filter give on an even area, and why?"]
+    fu: ["What's a feature map?"]
+    m: "A filter removes unwanted colours."
+
+  tq_convolutional_netw_many_weights_convolution_filters:
+    c: [convolutional_networks]
+    d: easy
+    t: scenario
+    q: "How many weights does a convolution have with 3 x 3 filters, 64 channels in, 128 out? Does it depend on the picture size?"
+    a: "Each of the 128 filters looks at all 64 channels: 3 x 3 x 64 = 576 weights and one bias, so 577 x 128 = 73,856. The picture size doesn't matter, as the same filter is used everywhere. But the effort does: for a map of 56 x 56 it's about 231 million multiplications, for one twice as wide and high four times as many. So weights and computing time are two different things, and in a CNN the early layers with large pictures cost much time with few weights."
+    k: ["!(3 x 3 x 64 + 1) x 128 = 73,856", "Independent of picture size", "Effort grows with the area"]
+    h: ["How many weights are there with a 1 x 1 filter?"]
+    fu: ["Why do early layers cost so much time?"]
+    m: "3 x 3 x 128 = 1,152."
+
+  tq_convolutional_netw_receptive_field_matter:
+    c: [convolutional_networks]
+    d: core
+    t: conceptual
+    q: "What is the receptive field, and why does it matter?"
+    a: "The area of the picture that a value in a later layer can \"see\". After one 3 x 3 layer 3 x 3, after two 5 x 5; with a stride of 2 in between it grows much faster. If the object is larger than this area, the network never sees it whole. So for large objects: more layers, pooling or stride, or dilated filters with gaps, which see more without more weights. In practice the middle counts far more than the edge, so plan generously. With attention, everything is seen at once."
+    k: ["!Area that influences a value", "Grows with depth and stride", "Must cover the object"]
+    h: ["How large is it after 3 x 3, stride 2, then 3 x 3?"]
+    fu: ["What do dilated filters lose?"]
+    m: "The area where the camera is pointed."
+
+  tq_convolutional_netw_net_differently_popular_medical:
+    c: [convolutional_networks]
+    d: core
+    t: scenario
+    q: "What does U-Net do differently, and why is it so popular for medical pictures?"
+    a: "It first makes the picture smaller to understand what's there, then larger again, in order to say for each pixel what it is. The trick is the bridges: the fine details from the way down are handed directly to the way up, so edges come out sharp. It works even with few hundred pictures and strong augmentation, which fits medicine, where labels are dear. Today one often takes a pretrained network for the way down. The same form is used inside many image generators."
+    k: ["!Down, up, with skip bridges", "Sharp borders per pixel", "Works with little data"]
+    h: ["What would be missing without the bridges?"]
+    fu: ["Which loss would you use for tiny structures?"]
+    m: "It's a network in the shape of a U on the chip."
+
+  tq_convolutional_netw_cnn_always_needs_pictures:
+    c: [convolutional_networks]
+    d: core
+    t: debugging
+    q: "Your CNN always needs pictures of 224 x 224, and with 300 x 300 it crashes at the last layer. Why, and how do you change it?"
+    a: "Convolutions take any size, but the dense layer at the end has a fixed number of inputs: 7 x 7 x 512 = 25,088 at 224. At 300, more arrive. Put global average pooling before it: each of the 512 channels becomes one number, whatever the size. It also saves millions of weights and overfitting. The network then runs with 300, but works best near the sizes it was trained on, so include several sizes in training."
+    k: ["!Dense layer has a fixed input size", "Global average pooling", "Still best near the trained size"]
+    h: ["How many weights does the dense layer save with 1,000 classes?"]
+    fu: ["What does pooling lose?"]
+    m: "Cut each picture to 224."
+
+  tq_convolutional_netw_detect_very_small_objects:
+    c: [convolutional_networks]
+    d: hard
+    t: scenario
+    q: "How would you detect very small objects, such as people in drone photos, with a CNN?"
+    a: "The problem: after five halvings a person of 20 pixels is less than one pixel. So keep resolution: cut the photo into overlapping tiles and detect in each; use early, fine feature maps (feature pyramid) with an additional level for small things; larger input. Adjust the sizes of the anchors, if there are any. In training more pictures with small ones, and copy-paste augmentation. When joining tiles, remove doubles at the edges. Measure the score for small objects separately, since the average deceives."
+    k: ["!20 pixels vanish after five halvings", "Tiles, fine feature levels", "Separate score for small objects"]
+    h: ["How much overlap do the tiles need?"]
+    fu: ["What does it cost in time?"]
+    m: "Enlarge the finished boxes."
+
+  tq_convolutional_netw_network_classifies_same_photo:
+    c: [convolutional_networks]
+    d: easy
+    t: debugging
+    q: "Your network classifies the same photo differently when it's shifted by three pixels. Shouldn't a CNN be immune to this?"
+    a: "Only roughly. A shifted input gives shifted feature maps, but steps with stride 2 keep only every second pixel, so the result depends on where the edge falls. Also padding at the border and the crop matter. So small jumps are normal if the class was on the border anyway. Remedies: random crops in training, blur before halving (anti-aliasing), average over several crops. In a video, smooth over several frames. Look at how sure it was: 51 to 49 turns easily."
+    k: ["!Stride breaks exact shift invariance", "Augment with crops, blur before downsampling", "Average several views"]
+    h: ["How do you measure how often this happens?"]
+    fu: ["What's the difference between equivariance and invariance?"]
+    m: "A CNN must give exactly the same, so there's a bug."
+
+  tq_convolutional_netw_resnet_efficientnet_convnext_vision:
+    c: [convolutional_networks]
+    d: hard
+    t: tradeoff
+    q: "ResNet, EfficientNet, ConvNeXt or a vision transformer: how do you choose for 10,000 product photos?"
+    a: "All pretrained, so the choice matters less than data and training. ResNet-50: well understood, runs everywhere, a good baseline. EfficientNet or MobileNet: few weights, for devices. ConvNeXt: modern, stronger, still a CNN. Vision transformer: strong with good pre-training (such as DINO), more demanding with small data from scratch. I'd test three of about the same speed with the same recipe for two hours each and measure time on the target device, not the number of operations. If they lie within 1%, take the simplest."
+    k: ["!Pretrained; data matter more", "Compare at equal speed", "Simplest within 1%"]
+    h: ["What do you measure on the device?"]
+    fu: ["Why isn't the number of operations enough?"]
+    m: "Always the newest one from the paper."
+
+  tq_convolutional_netw_design_network_counts_people:
+    c: [convolutional_networks]
+    d: core
+    t: design
+    q: "Design a network that counts the people in a photo of a crowd. What would the output be?"
+    a: "Not a class and hardly boxes, since in dense crowds people hide each other. Instead a density map: for each small area, how many people; the sum over the picture is the number. The target is made from points on the heads, blurred to little spots that each add up to 1. An encoder-decoder network, loss on the map and on the total. For few people a detector is better. Measure the mean error in people and in percent, by size of the crowd. Consider what it's used for and protect faces."
+    k: ["!Density map, sum = count", "Point labels, encoder-decoder", "Detector for few people"]
+    h: ["Why are points cheaper to label than boxes?"]
+    fu: ["How do you deal with perspective, far heads being smaller?"]
+    m: "A classifier with the classes 1 to 10,000."
+
+  tq_convolutional_netw_padding_convolution:
+    c: [convolutional_networks]
+    d: intro
+    t: scenario
+    q: "What does padding do in a convolution?"
+    a: "It puts a frame, usually of zeros, around the picture. Without it, a 3 x 3 filter can't be placed on the edge pixels, so each layer makes the picture two pixels smaller: from 32 to 30, 28 and so on, and the edge is seen less often than the middle. With a frame of 1, the size stays at 32. In frameworks \"same\" means \"keep the size\" and \"valid\" means \"no frame\". Zeros can disturb slightly at the edge; mirroring is another way."
+    k: ["!Frame around the picture", "Keeps the size, 32 stays 32", "Same against valid"]
+    h: ["How large is it after ten layers without padding?"]
+    fu: ["Which padding does a 5 x 5 filter need?"]
+    m: "It makes the picture sharper."
+
+  tq_convolutional_netw_convolutions_help_things_other:
+    c: [convolutional_networks]
+    d: easy
+    t: scenario
+    q: "How do convolutions help with things other than photos, such as sound or sensor data?"
+    a: "What matters is that neighbours belong together and patterns can occur anywhere. In a sensor signal a 1D filter slides along time and finds jumps or rhythms, no matter when. Sound can be turned into a picture of time and pitch (spectrogram) and then treated like a photo; though a shift in pitch means something else than one in time. Heartbeats, vibration of machines, even texts work. For tables, where the order of columns means nothing, convolution makes no sense."
+    k: ["!Neighbourhood and repeated patterns", "1D along time, spectrograms", "Not for unordered columns"]
+    h: ["Which augmentation would you use for sound?"]
+    fu: ["Why don't they fit tables?"]
+    m: "Convolutions only work with pixels."
+
+  tq_convolutional_netw_pneumonia_classifier_works_rays:
+    c: [convolutional_networks]
+    d: hard
+    t: debugging
+    q: "A pneumonia classifier works with X-rays, and the heat map lights up in the corner where the hospital's label is. What do you conclude and do?"
+    a: "It recognises the hospital, not the disease: in one hospital many more patients were ill, so the label predicts well. The good score is worth nothing. Cut away or cover the corners, but don't stop there, as other traces remain: size, brightness, machine. Balance the data so that sick and healthy come from each hospital. Test with a hospital not seen in training, and with a control: a model that only gets the corners should then do no better than chance."
+    k: ["!Learned the hospital, not the disease", "Mask, balance per hospital", "Test on an unseen hospital and a corner-only control"]
+    h: ["What would it mean if the corner-only model still did well?"]
+    fu: ["Are heat maps enough as proof afterwards?"]
+    m: "The heat map is wrong, as the score is high."
+
+  tq_sequence_models_order_words_matter_model:
+    c: [sequence_models]
+    d: intro
+    t: debugging
+    q: "Why does the order of words matter to a model? Give an example and say which models see it."
+    a: "\"Dog bites man\" and \"man bites dog\" have the same words and opposite meanings. A model that only counts words sees no difference. A recurrent network reads one after the other, so the order is built in. A convolution sees it within its window. A transformer would be blind to it without position information, and therefore gets it added. For some tasks, such as finding a topic, order hardly matters, and counting is enough."
+    k: ["!Same words, other meaning", "RNN: built in, transformer: position added", "Counting is blind"]
+    h: ["For which tasks is counting enough?"]
+    fu: ["How would you test whether a model uses the order?"]
+    m: "All models see the order automatically."
+
+  tq_sequence_models_bidirectional_network:
+    c: [sequence_models]
+    d: easy
+    t: scenario
+    q: "What is a bidirectional network, and when can't you use one?"
+    a: "Two recurrent networks: one reads from left to right, one from right to left, and both results are joined. So each word knows what comes before and after: in \"He sat on the bank and fished\", the end explains the \"bank\". Good for finding names, classifying and speech recognition of finished recordings. Impossible where the future isn't there yet: live subtitles, forecasts, writing texts. There it would be cheating in training. In between: wait for a few words, for a little delay."
+    k: ["!Reads both ways", "For finished sequences", "Not for live or forecasting"]
+    h: ["What does \"wait for a few words\" cost?"]
+    fu: ["How many weights does it have compared with one direction?"]
+    m: "It understands two languages."
+
+  tq_sequence_models_problem_first_translation_networks:
+    c: [sequence_models]
+    d: core
+    t: conceptual
+    q: "What was the problem with the first translation networks without attention, and how did attention solve it?"
+    a: "The encoder had to press the entire sentence into a single vector of, say, 1,000 numbers. With 10 words that worked, with 40 details got lost, and quality fell with length. Attention lets the decoder look at all the encoder's states for each word it writes, and weight them: for \"house\" it looks at \"Haus\". So nothing has to go through the narrow place, and one can even see which words belong together. From this idea came the transformer, which does without recurrence altogether."
+    k: ["!One vector as a bottleneck", "Look back at all states", "Led to the transformer"]
+    h: ["How did the problem show in the measurements?"]
+    fu: ["What do the weights look like for a word-by-word translation?"]
+    m: "Attention made the encoder larger."
+
+  tq_sequence_models_beam_search_better_worse:
+    c: [sequence_models]
+    d: core
+    t: scenario
+    q: "What is beam search, and when is it better or worse than simple sampling?"
+    a: "When writing, it doesn't just follow the best word but keeps, say, the five best beginnings at each step, extends all, and keeps the best five again. So it finds sentences that are better as a whole. Good for translation and speech recognition, where there's one right answer. For stories or chat it's worse: the most probable text is dull and repeats itself; there one samples with temperature. It costs five times the calculation. Without correction for length, it prefers short sentences."
+    k: ["!Keeps several best beginnings", "Good for translation and speech", "Dull for free text; correct for length"]
+    h: ["Why does it prefer short sentences?"]
+    fu: ["What does a width of 1 correspond to?"]
+    m: "It looks up beams of words in a dictionary."
+
+  tq_sequence_models_rnn_gives_good_results:
+    c: [sequence_models]
+    d: core
+    t: debugging
+    q: "Your RNN gives good results in training with sequences of 50 steps, but poor ones in use with 500. What could be wrong?"
+    a: "It never learned what happens after 50 steps: its state drifts to values it hasn't seen. Or the state is reset in training every 50 steps, but not in use, or the other way round. Train with different lengths, also some of 500, or pass the state on between the pieces (detached, so that the gradient stops). Check the state's size over time in a chart. Or reset in use every 50 steps, if nothing older is needed. The evaluation should use the lengths of real use from the beginning."
+    k: ["!Lengths beyond training", "State handling differs", "Train with long and varied lengths"]
+    h: ["What would you see in the chart of the state?"]
+    fu: ["Why detach the state between the pieces?"]
+    m: "RNNs can only remember 50 steps."
+
+  tq_sequence_models_build_speech_recognition_shows:
+    c: [sequence_models]
+    d: hard
+    t: scenario
+    q: "How would you build speech recognition that shows words while someone is still speaking?"
+    a: "Sound in short pieces of 10 to 25 ms as a spectrogram. An encoder that only looks back, or a few hundred ms ahead, such as a streaming Conformer. For the output a transducer (RNN-T) or CTC, which can give a word at any moment and need no exact times in the training data. Show provisional words and correct them. Detect the end of speech by pauses. Trade: more look-ahead gives fewer mistakes and more delay. Measure word error rate and delay together, with noise and various accents."
+    k: ["!Streaming encoder with limited look-ahead", "Transducer or CTC", "Delay against accuracy"]
+    h: ["What does CTC do about the missing times?"]
+    fu: ["How long may the delay be for subtitles?"]
+    m: "Record until the end, then transcribe quickly."
+
+  tq_sequence_models_state_space_models_such:
+    c: [sequence_models]
+    d: hard
+    t: conceptual
+    q: "What do state space models such as Mamba promise compared with transformers?"
+    a: "They carry a state of fixed size along, like a recurrent network, but can be trained in parallel over the whole sequence. The effort grows linearly with length and not with the square, and when writing, memory stays the same however long the text is. That's attractive for very long texts, sound and small devices. The weakness: since everything has to fit into the state, they're less exact at finding a certain earlier detail word for word. Hence mixtures with a few attention layers. For ordinary lengths transformers remain the standard."
+    k: ["!Fixed state, linear effort", "Constant memory when generating", "Weaker exact recall; hybrids"]
+    h: ["Why is exact recall difficult with a fixed state?"]
+    fu: ["Where would you try such a model first?"]
+    m: "They need no training."
+
+  tq_sequence_models_gru_lstm_difference_take:
+    c: [sequence_models]
+    d: easy
+    t: tradeoff
+    q: "GRU or LSTM: what's the difference, and which one do you take?"
+    a: "The LSTM has three gates and a separate memory; the GRU two gates and only one state, so about a quarter fewer weights and somewhat faster. In quality they're usually equal; with very long relations or counting, the LSTM is sometimes ahead. With little data or on a small device I'd begin with the GRU, otherwise try both, as it's one line. More important than this choice are length of sequences, learning rate and the amount of data. And check whether a small convolution doesn't do it too."
+    k: ["!Two gates against three", "About a quarter fewer weights", "Quality usually equal"]
+    h: ["How many weight blocks does each have?"]
+    fu: ["What would you try before both?"]
+    m: "GRU is the newer one, so always better."
+
+  tq_sequence_models_model_predict_next_word:
+    c: [sequence_models]
+    d: intro
+    t: scenario
+    q: "How can a model predict the next word on your phone's keyboard? Which data does it need?"
+    a: "It has learned from many texts which words often follow each other: after \"see you\" comes \"tomorrow\" or \"soon\". A small network reads the last words and gives the three most likely ones. It must be small, a few MB, and answer in milliseconds, on the phone itself. For my own words it can go on learning on the device, without the texts leaving it; only changes of the weights are sent, mixed with those of others (federated learning). It must never suggest passwords or numbers."
+    k: ["!Learned word sequences", "Small and on the device", "Learn without sending texts"]
+    h: ["What does federated learning not protect fully?"]
+    fu: ["How do you measure whether the suggestions help?"]
+    m: "It sends each letter to a server that looks it up."
+
+  tq_sequence_models_prepare_sensor_signal_values:
+    c: [sequence_models]
+    d: core
+    t: scenario
+    q: "How do you prepare a sensor signal with 100 values per second for a sequence model?"
+    a: "Cut it into windows, for example 2 seconds, so 200 values, with half overlap. Scale each sensor with mean and deviation from training. Fill short gaps by interpolation and mark long ones. Remove noise only if it does harm. Decide the label of a window: the most frequent or the last one. Split by person or machine, not by window, as neighbouring windows are almost the same and would leak. Then begin with simple features and boosting as a comparison before the network."
+    k: ["!Windows with overlap", "Scale, handle gaps", "Split by person or machine"]
+    h: ["How many windows does a minute give?"]
+    fu: ["Why is a random split of windows a leak?"]
+    m: "Feed the whole recording in at once."
+
+  tq_sequence_models_sequence_model_machine_failures:
+    c: [sequence_models]
+    d: hard
+    t: debugging
+    q: "Your sequence model for machine failures reports nothing, as failures are so rare. How do you change data and training?"
+    a: "With one failure in 10,000 windows, \"never\" is the easiest answer. Label more usefully: \"failure within the next 24 hours\", which makes many windows positive and is what the workshop needs. Weight the positive ones or show them more often in training, but test with the real ratio. Measure recall at a fixed number of false alarms per week. With very few failures, learn normal behaviour and report deviations. Split in time, and by machine, so no failure is in both parts."
+    k: ["!Relabel: failure within 24 hours", "Weighting, real ratio in the test", "Recall at fixed false alarms"]
+    h: ["Why is 24 hours a sensible window?"]
+    fu: ["How many false alarms per week are acceptable?"]
+    m: "Lower the threshold until it reports something."
+
+  tq_sequence_models_decoder_same_sentence_repeated:
+    c: [sequence_models]
+    d: easy
+    t: debugging
+    q: "In your decoder, the same sentence is repeated until the limit is reached. What do you check in the training data and in decoding?"
+    a: "In the data: is the end mark there in each example, and does it count in the loss? If it's masked like padding, which often happens if both have the same number, the model never learns to stop. In decoding: does the program watch for the right end mark? Greedy choice leads into loops; sample, or add a penalty for repeats, moderately, as it can also hinder names and numbers. Are there many repeats in the training data themselves? Then clean these. Test with ten examples whether it ends properly."
+    k: ["!End token present and in the loss", "Stop condition in decoding", "Sampling or mild repetition penalty"]
+    h: ["Why is it a problem if the end mark equals padding?"]
+    fu: ["What harm can a strong penalty do?"]
+    m: "Set the limit lower."
+
+  tq_embeddings_famous_example_king_man:
+    c: [embeddings]
+    d: intro
+    t: debugging
+    q: "What does the famous example \"king - man + woman ≈ queen\" show, and what doesn't it?"
+    a: "That directions in the space can have a meaning: the step from \"man\" to \"woman\" is similar to that from \"king\" to \"queen\". The model learned this from texts alone. It works well for some relations, such as countries and capitals, and badly for many others. Also one leaves out the three starting words when searching, or \"king\" itself often comes first. And the same directions contain prejudices: \"doctor - man + woman\" may give \"nurse\". So it's a nice picture, not a reliable method."
+    k: ["!Directions carry meaning", "Works only for some relations", "Contains prejudices"]
+    h: ["Why are the starting words left out?"]
+    fu: ["How would you check for such prejudices?"]
+    m: "The model has understood what a king is."
+
+  tq_embeddings_create_vectors_whole_documents:
+    c: [embeddings]
+    d: core
+    t: scenario
+    q: "How do you create vectors for whole documents of 50 pages?"
+    a: "Not one vector for everything: the meanings blur, and most models cut off after some hundred or thousand tokens without a message. For searching, cut into sections and store one vector each, with the title; the document's rank follows from its best section. If one is needed for the whole, for example for grouping, take the average of the sections' vectors, or one of a good summary. Try both on 50 documents whose similarity I know. Store the section's place, so one can jump there."
+    k: ["!Vectors per section", "Average or summary for the whole", "Watch silent truncation"]
+    h: ["How do you notice that text was cut off?"]
+    fu: ["Which way would you use for finding duplicates?"]
+    m: "Take the longest model and put everything in."
+
+  tq_embeddings_nearly_all_pairs_sentence:
+    c: [embeddings]
+    d: core
+    t: debugging
+    q: "Nearly all pairs of your sentence vectors have a cosine between 0.7 and 0.9, even unrelated ones. Is the model broken?"
+    a: "Not necessarily. In many models, the vectors lie in a narrow cone, so there's a high base value. What counts is the order: is the related one above the unrelated one? Check with 100 pairs whether they can be separated, and set the limit from them, not from intuition. If the separation is poor: is it a model trained for similarity? Does it want a prefix such as \"query:\"? Was padding averaged in? Subtracting the mean vector sometimes helps."
+    k: ["!Vectors lie in a narrow cone", "Order matters, calibrate the limit", "Check pooling and required prefixes"]
+    h: ["How do you choose the limit from the 100 pairs?"]
+    fu: ["What does a missing prefix do?"]
+    m: "0.7 means that they're related after all."
+
+  tq_embeddings_approximate_nearest_neighbour_indexes:
+    c: [embeddings]
+    d: hard
+    t: conceptual
+    q: "How do approximate nearest-neighbour indexes such as HNSW and IVF work, and what do you set?"
+    a: "IVF: divide the vectors into, say, 1,000 groups, and search only the 10 groups nearest to the query; more groups searched, more exact and slower. HNSW: a net with several levels; one starts on the coarse one with long jumps and gets finer below; quick and rarely misses a neighbour, but needs more memory and slow building. One sets how many candidates are examined (nprobe or efSearch), and measures the recall against an exact search on 1,000 queries: for instance 95% at 5 ms. Compression (PQ) saves memory."
+    k: ["!IVF: search a few cells", "HNSW: layered graph", "Tune by recall against exact search"]
+    h: ["What share of the vectors does IVF look at here?"]
+    fu: ["When is an exact search enough?"]
+    m: "They sort the vectors alphabetically."
+
+  tq_embeddings_embeddings_products_recommendations_without:
+    c: [embeddings]
+    d: easy
+    t: scenario
+    q: "How do you use embeddings of products for recommendations, without a complicated model?"
+    a: "Learn vectors from shopping baskets as in word2vec: products are words, a basket is a sentence. What's often bought together gets similar vectors. For \"customers also liked\", take the nearest ones to the product viewed. For a person, average the vectors of the last five things viewed, the newest weighted more, and search the nearest. Filter what's sold out or already bought. That's built in a day, works well, and is the measure a larger model has to beat."
+    k: ["!Baskets as sentences", "Nearest to the product or to the average", "Filter; strong baseline"]
+    h: ["What do you do with products nobody has bought yet?"]
+    fu: ["Why weight the newest more?"]
+    m: "Compare the product names letter by letter."
+
+  tq_embeddings_must_search_million_vectors:
+    c: [embeddings]
+    d: hard
+    t: scenario
+    q: "You must search 200 million vectors with 768 numbers. How do you get by with affordable memory?"
+    a: "Raw as float32: 200 million x 768 x 4 bytes = 614 GB. Shorten: 8 bits instead of 32 gives 154 GB; one bit per number (binary) 19 GB; product quantisation similar. Search roughly in the compressed ones and sort the best 200 again with the exact vectors from an SSD. Perhaps fewer dimensions, if the model allows it. Divide among several machines and filter beforehand, such as by language. Measure at each step what recall it costs, on real queries. Often 95% at a tenth of the cost is enough."
+    k: ["!614 GB raw", "Quantise, then rescore exactly", "Shard, filter, measure recall"]
+    h: ["How much is it with 256 dimensions in 8 bits?"]
+    fu: ["Why does rescoring rescue most of the quality?"]
+    m: "Buy 1 TB of memory."
+
+  tq_embeddings_app_find_photos_type:
+    c: [embeddings]
+    d: intro
+    t: scenario
+    q: "How does an app find photos when you type \"beach at sunset\", although no photo has a description?"
+    a: "A model has learned from millions of pictures with captions to put pictures and texts into the same space: a photo of a beach at sunset lies close to these words. The app calculates a vector for each photo once and stores it. When I type something, the words become a vector too, and the nearest photos are shown. That takes milliseconds. It can run entirely on the phone, so the photos stay private. It doesn't always work for names of people or special places."
+    k: ["!Pictures and text in one space", "Photo vectors stored beforehand", "Nearest to the words"]
+    h: ["What happens when a new photo is added?"]
+    fu: ["Why does it fail with \"Aunt Meera\"?"]
+    m: "Someone has written hidden descriptions for the photos."
+
+  tq_embeddings_model_learned_vector_per:
+    c: [embeddings]
+    d: easy
+    t: debugging
+    q: "In your model with a learned vector per user, users with few actions get odd recommendations. Why, and what helps?"
+    a: "Their vectors were hardly trained: they still lie near their random start, or a single action pulled them far away. So use stronger regularisation, so rare ones stay near the average; or put all users with fewer than five actions under one common \"new\" vector; or calculate the vector from what they viewed, instead of storing one per ID. Show popular things until there's enough. Measure by number of actions: under 5, 5 to 50, more. The overall average hides this."
+    k: ["!Barely trained vectors", "Regularise, shared vector, or compute from actions", "Measure by activity"]
+    h: ["How would you choose the limit of five?"]
+    fu: ["What's the advantage of computing from actions?"]
+    m: "These users have odd tastes."
+
+  tq_embeddings_embedding_table_million_product:
+    c: [embeddings]
+    d: hard
+    t: optimisation
+    q: "An embedding table for 100 million product IDs with 64 numbers doesn't fit on your GPU. What are the options?"
+    a: "Size: 100 million x 64 x 4 bytes = 25.6 GB, with Adam three times that. Options: hashing: several IDs share a vector, best by two hash functions, whose vectors are added. Only popular ones their own vector, the rare ones a common one per category; often 5% of the IDs make up 90% of the traffic. Fewer numbers for rare ones. 16 or 8 bits. The table in main memory, with only the needed rows on the GPU. Or replace IDs by vectors from content, which also helps with new products."
+    k: ["!25.6 GB, tripled with Adam", "Hashing, shared vectors for rare IDs", "Main memory or content-based vectors"]
+    h: ["What do collisions in hashing do?"]
+    fu: ["Which option also helps with new products?"]
+    m: "Train with half of the products."
+
+  tq_embeddings_often_normalise_vectors_length:
+    c: [embeddings]
+    d: core
+    t: conceptual
+    q: "Why do you often normalise vectors to length 1 before comparing them?"
+    a: "Then the simple product equals the cosine, and order by product, cosine and Euclidean distance is the same, so any index can be used. Without it, long vectors win with the product, whatever their direction; with recommendations the length often stands for popularity, which one may want on purpose. With similarity of meaning one usually doesn't. So use what the model was trained with: the description says cosine or dot product. A frequent bug is to normalise the stored ones but not the query, or the other way round."
+    k: ["!Product equals cosine", "Length may encode popularity", "Follow the model's training; both sides alike"]
+    h: ["Does it matter if only the query isn't normalised?"]
+    fu: ["When would you want the length to count?"]
+    m: "It makes all vectors the same."
+
+  tq_embeddings_train_own_embeddings_take:
+    c: [embeddings]
+    d: easy
+    t: tradeoff
+    q: "Train your own embeddings or take ready-made ones from a provider?"
+    a: "Ready-made: works at once, good for general texts; cost per text, data leaves the house, and if the model is switched off, everything must be calculated again. Open models on own machines: no outflow, fixed version, a small server does. Train further: worth it if my field uses its own language, such as legal or product codes, and I have some thousand pairs of query and hit; that often brings several points. From scratch almost never. Decide by a test with 200 of my own queries, not by public ranking lists."
+    k: ["!Ready-made: quick, dependence", "Open: control", "Fine-tune with own pairs for special language"]
+    h: ["Where would you get the pairs from?"]
+    fu: ["What does it cost if the provider changes the model?"]
+    m: "Own ones from scratch, as only then do they fit."
+
+  tq_embeddings_draw_embeddings_sne_three:
+    c: [embeddings]
+    d: core
+    t: debugging
+    q: "You draw your embeddings with t-SNE, and there are three clean islands. Your boss wants to announce \"three customer types\". What do you say?"
+    a: "Careful: t-SNE likes to make islands, even in random data, and distances and sizes in the picture mean little. Check: do the islands stay with other settings and seeds? Does a clustering in the original vectors find the same groups? What distinguishes them: perhaps only the language or the date of the record? Do they behave differently in something I didn't put in, such as buying? If all that holds, one can speak of types. Until then it's an idea worth examining, and I'd say so."
+    k: ["!Islands can be artefacts", "Check in the original space and with other seeds", "Find what distinguishes them"]
+    h: ["What would you check in half an hour?"]
+    fu: ["How does the picture look with random data?"]
+    m: "Three islands prove three types."

@@ -1,0 +1,504 @@
+# =============================================================================
+#  DEEP BANK: Operating systems, files (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: os_verbal
+provenance: generated
+items:
+  tq_system_calls_system_call_sentences_name:
+    c: [system_calls]
+    d: easy
+    t: conceptual
+    q: "What's a system call, in one or two sentences, and can you name five?"
+    a: "A request from a program to the kernel for something it may not do itself, such as touching a file, the network or another process. Open, read, write, fork and connect are examples. The program puts a number and arguments into registers and runs a special instruction; the processor switches to kernel mode, and the kernel checks and carries it out."
+    k: ["!A request to the kernel", "Examples such as open, read, fork", "The kernel checks before it acts"]
+    h: ["Why can't the program talk to the disk directly?"]
+    fu: ["Is printf a system call?"]
+    m: "A call from the system to the program."
+
+  tq_system_calls_difference_between_library_function:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What's the difference between a library function and a system call? Take printf and write."
+    a: "Printf is normal code in the C library: it formats the text and collects it in a buffer in your own program. Only when the buffer is full, or at a line end on a terminal, does it call write, which goes to the kernel. So ten printf calls may lead to one write. Library calls stay in your program; system calls cross a border and cost more."
+    k: ["!Printf formats and buffers in the program", "Write goes into the kernel", "Many library calls can become one system call"]
+    h: ["Where's the text after printf and before write?"]
+    fu: ["Why is the last printf before a crash sometimes missing?"]
+    m: "They're the same, just different names."
+
+  tq_system_calls_find_out_file_program:
+    c: [system_calls]
+    d: core
+    t: scenario
+    q: "How do you find out which file a program is looking for when it only says \"file not found\"?"
+    a: "I run it under strace and filter for opening files: strace -f -e trace=openat. Each attempt appears with its path and result, and the one with ENOENT just before the message is it. Often it's a relative path, seen from another folder than I thought. On a Mac there's fs_usage, on Windows Process Monitor."
+    k: ["!Uses strace or a similar tool", "Filters for open and looks for ENOENT", "Often a relative path"]
+    h: ["What must the program ask the kernel for in any case?"]
+    fu: ["How do you attach to a program that's already running?"]
+    m: "Read the whole source code."
+
+  tq_system_calls_system_call_fails_program:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "A system call fails. How does the program learn why?"
+    a: "In C the call returns minus 1 and sets errno to a number such as ENOENT, \"no such file\", or EACCES, \"no permission\". You must look at once, as the next call may overwrite it. Languages such as Python turn it into an exception. Two aren't real failures: EINTR means a signal came in between, and EAGAIN means \"nothing there yet, try later\"."
+    k: ["!Returns -1 and sets errno", "Must be read at once", "EINTR and EAGAIN mean try again"]
+    h: ["What does the number 2 mean for errno?"]
+    fu: ["Is errno shared by all threads?"]
+    m: "The kernel prints a message on the screen."
+
+  tq_system_calls_program_calls_read_bytes:
+    c: [system_calls]
+    d: core
+    t: debugging
+    q: "A program calls read for 1,000 bytes and gets 400. Is this an error?"
+    a: "No. Read may give less than asked: the file ends, or a socket or pipe has only that much at the moment. Zero means the end, minus 1 an error. So you read in a loop until you have enough or get zero. The same holds for write, which may take only part. Programs that ignore this work for months and then lose data with a slow network."
+    k: ["!Less than asked is allowed", "Zero is the end, -1 an error", "Loops until complete"]
+    h: ["What would a slow network connection give you?"]
+    fu: ["What does write return if the disk gets full halfway?"]
+    m: "Yes, the file is damaged."
+
+  tq_system_calls_file_descriptor:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What's a file descriptor?"
+    a: "A small number that stands for something open in a process: a file, a socket, a pipe. The kernel keeps a table for each process, and the number is the place in it. 0, 1 and 2 are input, output and errors by custom. Children inherit them after fork. If you don't close them, you run out: the limit is often 1,024."
+    k: ["!A number for an open file, socket or pipe", "Index into a table for each process", "Limited, so close them"]
+    h: ["Which number does the first file you open usually get?"]
+    fu: ["What does \"2>&1\" in the shell do with these numbers?"]
+    m: "The address of the file on the disk."
+
+  tq_system_calls_server_says_too_many:
+    c: [system_calls]
+    d: core
+    t: debugging
+    q: "A server says \"Too many open files\" after three days. How do you find the cause?"
+    a: "I count the entries under /proc/PID/fd and look at what they point to: a thousand times the same log, or sockets in CLOSE_WAIT. That shows which place forgets to close, usually an error path that returns early. Raising the limit only moves the day. In code, \"with\" in Python or defer in Go closes it in every case."
+    k: ["!Looks at /proc/PID/fd for what's open", "Finds the place that doesn't close", "Raising the limit only delays it"]
+    h: ["What happens to the file if an exception comes before close?"]
+    fu: ["What does CLOSE_WAIT say about who should have closed?"]
+    m: "Delete old files from the disk."
+
+  tq_system_calls_event_loop_wait_connections:
+    c: [system_calls]
+    d: hard
+    t: conceptual
+    q: "How does an event loop wait for 10,000 connections at once with one system call?"
+    a: "It registers all sockets with the kernel once, through epoll on Linux, and then asks \"which are ready?\". The call sleeps until something happens and returns only those that are ready. The older select had to pass the whole list each time and look through all of it. So the cost follows the active connections, not all of them."
+    k: ["!Registers the sockets once with epoll", "Gets back only those that are ready", "Cost follows the active ones"]
+    h: ["How many of the 10,000 are sending something right now?"]
+    fu: ["What's the difference between \"level\" and \"edge\" triggered?"]
+    m: "One thread for each connection."
+
+  tq_system_calls_ioctl_system_call_people:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What does the ioctl system call do, and why do some people dislike it?"
+    a: "It's the drawer for everything that doesn't fit read and write: setting the speed of a serial port, asking for the window's size, ejecting a disc. Each device defines its own numbers and structures. That's flexible, but there's no common form, it's hard to check, and faults in drivers often sit there. Newer interfaces use files under /sys or their own calls."
+    k: ["!Special commands for devices", "Each device defines its own", "Hard to check and document"]
+    h: ["How would you eject a disc with only read and write?"]
+    fu: ["Why is it a common place for security holes?"]
+    m: "It counts input and output."
+
+  tq_system_calls_seccomp_containers:
+    c: [system_calls]
+    d: hard
+    t: scenario
+    q: "What is seccomp, and why do containers use it?"
+    a: "A filter in the kernel that says which system calls a process may make. If it tries another, it's refused or ended. A normal web server needs perhaps 60 of over 300. All containers share one kernel, so each call that's left out is one less way to attack it. Docker blocks some dozens by default, for example loading kernel modules."
+    k: ["!Limits which system calls are allowed", "Containers share a kernel, so it matters", "Default filters block dangerous ones"]
+    h: ["Which calls does a web server surely not need?"]
+    fu: ["How do you find out which calls a program uses?"]
+    m: "It makes system calls faster."
+
+  tq_system_calls_vdso_calls_such:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What does the vDSO do for calls such as \"what time is it\"?"
+    a: "The kernel places a small page of code and data into each process. The function for the time reads it from there, without switching into kernel mode. So asking for the time takes about 20 nanoseconds and not several hundred. It works only for things that are safe for everybody to read. Such calls don't show up in strace either."
+    k: ["!Code from the kernel in the process itself", "No switch into kernel mode", "Only for harmless reading"]
+    h: ["Why is asking for the time not a secret?"]
+    fu: ["What happens in some virtual machines, where the clock can't be read this way?"]
+    m: "It's a video driver."
+
+  tq_system_calls_system_calls_very_simple:
+    c: [system_calls]
+    d: easy
+    t: scenario
+    q: "Which system calls does a very simple web server make, from the start until it has answered one request?"
+    a: "Socket, bind to a port, listen. Then accept waits for a client and gives a new descriptor. Read takes the request, open and read or sendfile fetch the page, write sends it, close ends it, and back to accept. Everything else, such as understanding the request, happens in the program itself. With strace you can watch exactly this order."
+    k: ["!Socket, bind, listen, accept", "Read, write and close for each client", "Understanding HTTP isn't the kernel's job"]
+    h: ["What does the server do before a client comes?"]
+    fu: ["What does \"address already in use\" mean, and which call gives it?"]
+    m: "The browser calls the server's functions directly."
+
+  tq_system_calls_file_server_copies_files:
+    c: [system_calls]
+    d: hard
+    t: optimisation
+    q: "A file server copies files from disk to the network with read and write. How can the kernel make it faster?"
+    a: "Read copies from the file cache into the program, write copies it back into the kernel, though the program never looks at it. With sendfile, the kernel passes it straight from the cache to the network: two copies and two mode switches fewer for each block. If it's encrypted by the program, that doesn't work so easily, unless the kernel or the card does it."
+    k: ["!Read and write copy it twice for nothing", "Sendfile leaves it in the kernel", "Encryption in the program prevents it"]
+    h: ["What does the program do with the data in between?"]
+    fu: ["What must be possible for this to work with HTTPS?"]
+    m: "Use a larger buffer; copying can't be avoided."
+
+  tq_system_calls_happens_end_program_need:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What happens at the end of a program: does it need to close files and free memory?"
+    a: "The kernel takes everything back: memory, descriptors, locks on files. What it can't know is what's still in the program's own buffers, such as printf text, so a hard end loses it. Temporary files and shared memory stay as well. For a short tool, not freeing is fine; in a service that runs for months, it isn't."
+    k: ["!The kernel takes back memory and descriptors", "Text in own buffers can be lost", "Temporary files and shared memory stay"]
+    h: ["Who writes the last lines of the log if the process is killed?"]
+    fu: ["What does exit do that _exit doesn't?"]
+    m: "All of it stays reserved until the next restart."
+
+  tq_system_calls_program_hangs_strace_shows:
+    c: [system_calls]
+    d: core
+    t: debugging
+    q: "A program hangs, and strace shows only one line: \"read(3, \". What does this tell you?"
+    a: "It's waiting inside a read on descriptor 3, and nothing comes. Under /proc/PID/fd/3 I see what it is: a socket, a pipe or a terminal. If it's a socket, ss shows who's at the other end. So the fault is probably there, or a time limit is missing here. A program that calculates endlessly would show no calls at all."
+    k: ["!It waits for data on descriptor 3", "Finds out what this is through /proc", "Looks at the other side or a missing time limit"]
+    h: ["What's number 3 connected to?"]
+    fu: ["What would you see if it were stuck in a loop?"]
+    m: "The program has crashed."
+
+  tq_system_calls_uring_problem_older_input:
+    c: [system_calls]
+    d: hard
+    t: conceptual
+    q: "io_uring: which problem of older input and output calls does it solve?"
+    a: "Each read or write used to be a call of its own, and for normal files it blocked. With io_uring, the program and kernel share two rings in memory: one for orders, one for results. The program puts in many orders and tells the kernel once, or not at all if the kernel is watching. That saves mode switches and works for files and network alike. It's had several security holes, so some block it."
+    k: ["!Two shared rings for orders and results", "Many orders with one call or none", "Works for files as well as the network"]
+    h: ["What does one call for each small read cost?"]
+    fu: ["Why have some companies switched it off?"]
+    m: "It's a new kind of disk."
+
+  tq_system_calls_program_needs_port_but:
+    c: [system_calls]
+    d: core
+    t: scenario
+    q: "A program needs port 80 but shouldn't run as root. What are your choices?"
+    a: "Let a proxy such as nginx or the load balancer take port 80 and pass it on to 8080. Or give the program just this one right with setcap cap_net_bind_service. Systemd can also open the port and hand it over. Or start as root, open the port and then give up the rights, as older servers do. I'd take the proxy, as it's usually there anyway."
+    k: ["!Proxy in front, program on a high port", "Gives only the single right", "Or opens the port first and drops root"]
+    h: ["Which part of the program needs the special right?"]
+    fu: ["Why are ports below 1,024 protected at all?"]
+    m: "Run it as root, it's only a small program."
+
+  tq_system_calls_system_call_check_arguments:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "Why does each system call have to check its arguments so carefully?"
+    a: "Because any program may call it with anything: a pointer into the kernel's memory, a length of minus 1, a closed descriptor. If the kernel trusted this, a normal program could overwrite the kernel and take over the machine. It also copies arguments first and then checks the copy, as another thread could change them after the check."
+    k: ["!Any program can pass anything", "A false pointer could overwrite the kernel", "Copies first and then checks"]
+    h: ["What would happen with a pointer into the kernel?"]
+    fu: ["What's the attack called in which a value changes between check and use?"]
+    m: "The compiler has checked them already."
+
+  tq_system_calls_microkernel_large_kernel_difference:
+    c: [system_calls]
+    d: core
+    t: tradeoff
+    q: "Microkernel or one large kernel: what's the difference and who uses what?"
+    a: "In a large kernel such as Linux, drivers, file systems and network run together in kernel mode; calls between them are quick, but a bad driver can bring everything down. A microkernel holds only the essentials, and the rest runs as normal processes; a crashed driver is restarted. That costs messages between them. QNX in cars works that way. macOS and Windows are mixtures."
+    k: ["!Large: everything in kernel mode, quick, risky", "Micro: small core, drivers as processes", "Examples such as Linux and QNX"]
+    h: ["What happens when the driver for sound crashes in each case?"]
+    fu: ["Why has the cost of messages become less of an argument?"]
+    m: "Microkernels are for small computers."
+
+  tq_file_systems_file_system_without:
+    c: [file_systems]
+    d: easy
+    t: conceptual
+    q: "What does a file system do? What would you have without one?"
+    a: "It turns a disk full of numbered blocks into named files in folders. It notes which blocks belong to which file, which are free, who may read it, and when it was changed. Without it, you'd have to remember that your letter is in blocks 7,012 to 7,019. It also has to stay in order when the power fails."
+    k: ["!Maps names to blocks", "Knows free blocks, rights and times", "Must survive a power cut"]
+    h: ["How does it know which blocks are free?"]
+    fu: ["What does \"formatting\" write to the disk?"]
+    m: "It cleans up the disk."
+
+  tq_file_systems_difference_between_hard_link:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What's the difference between a hard link and a symbolic link?"
+    a: "A hard link is another name for the same inode: both are equal, and the content lives until the last name is gone. It works only within one file system and not for folders. A symbolic link is a small file with a path in it. It can point anywhere, even to nothing if the target has been removed."
+    k: ["!Hard: second name for the same inode", "Symbolic: a file that holds a path", "A symbolic one can point to nothing"]
+    h: ["What happens to each if you delete the original?"]
+    fu: ["Why are hard links to folders forbidden?"]
+    m: "A hard link is a copy."
+
+  tq_file_systems_mean_file_rights_rwxr:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does it mean when a file has the rights rwxr-x---?"
+    a: "Three groups of three. The owner may read, write and execute; the group may read and execute; all others may do nothing. In numbers, 750, since r is 4, w is 2 and x is 1. For a folder, x means you may go into it, and r that you may list its names. So \"x without r\" lets you open a file only if you know its name."
+    k: ["!Owner, group, others", "750 in numbers", "For folders, x means entering"]
+    h: ["What does 4 plus 1 stand for?"]
+    fu: ["Who may delete a file: whoever has rights on the file or on the folder?"]
+    m: "The file may be read by everyone."
+
+  tq_file_systems_space_left_device_but:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "\"No space left on device\", but df shows 40 percent free. What do you check?"
+    a: "The inodes: df -i. Each file needs one, and on ext4 their number is fixed when formatting. Millions of tiny files, such as sessions or mail, use them up. I look for the folder with the most entries and clean up. Other causes: a limit for the user, blocks reserved for root, or another disk is meant than I'm looking at."
+    k: ["!Inodes used up, df -i", "Many tiny files", "Also quotas or another disk"]
+    h: ["What does each file need apart from its content?"]
+    fu: ["How do you find the folder with the most files?"]
+    m: "The disk is broken."
+
+  tq_file_systems_journal_file_system_step:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does a journal in a file system do, step by step?"
+    a: "Before it changes anything in place, it writes to a separate area what it's about to do, with an end mark. Then it makes the change. After a power cut, it reads the journal: complete entries are carried out again, incomplete ones thrown away. So the structure is always in order, in seconds and not after hours of checking. Usually only the structure is noted, not your content."
+    k: ["!Notes the change first with an end mark", "Repeats complete entries after a crash", "Usually protects structure, not content"]
+    h: ["What does it do with an entry without an end mark?"]
+    fu: ["Why don't many systems journal the content too?"]
+    m: "It keeps a history of old versions of files."
+
+  tq_file_systems_program_replace_settings_file:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "How does a program replace a settings file so that nobody ever sees half a file?"
+    a: "It writes a new file in the same folder, forces it to the disk with fsync, and then renames it over the old one. Renaming within a file system is atomic: readers see either the old or the new one. For full safety, it also calls fsync on the folder. It has to be the same folder, as moving across disks is a copy."
+    k: ["!Writes a new file and syncs it", "Renames it over the old one", "Must be on the same file system"]
+    h: ["What does a reader see during the renaming?"]
+    fu: ["What happens to a program that still has the old file open?"]
+    m: "Open the file and overwrite it quickly."
+
+  tq_file_systems_file_system_find_billionth:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "How does a file system find the 5 billionth byte of a large file without reading all before it?"
+    a: "It works out the block: 5 billion divided by 4,096. Then it looks in the file's map. Older systems had tables of block numbers, with tables of tables for large files. Newer ones such as ext4 store ranges: \"blocks 0 to 30,000 lie from 81,000 on\". So two or three steps are enough. In the FAT system, it had to follow a chain from the start."
+    k: ["!Computes the block number", "Looks it up in the file's map or ranges", "A chain as in FAT would be slow"]
+    h: ["How do you get from byte to block?"]
+    fu: ["What makes ranges shorter than lists of blocks?"]
+    m: "It reads from the start, only very fast."
+
+  tq_file_systems_fsync_don_programs_call:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does fsync do, and why don't programs call it after every write?"
+    a: "It waits until the data has really reached the disk. Write alone only puts it in memory, and the system writes it seconds later. Fsync costs from half a millisecond on a good SSD to 10 milliseconds on a disk, so after each line it'd be far too slow. Databases collect several transactions and sync them together."
+    k: ["!Waits until it's on the disk", "Write only goes to memory", "Expensive, so it's shared by several changes"]
+    h: ["Where's the data right after write returns?"]
+    fu: ["How many transactions a second can you get with 10 milliseconds each?"]
+    m: "It synchronises two folders."
+
+  tq_file_systems_move_file_within_disk:
+    c: [file_systems]
+    d: easy
+    t: scenario
+    q: "You move a 10 GB file within a disk in an instant, but to a USB stick it takes minutes. Why?"
+    a: "Within one file system, only the name moves to another folder; the content stays where it is. To another disk, all 10 gigabytes have to be copied and the original deleted afterwards. At 50 megabytes a second that's a bit over three minutes. If it's broken off, both should be left as they were, or you have half a file at the target."
+    k: ["!Same disk: only the entry changes", "Other disk: copy and delete", "Computes a plausible time"]
+    h: ["What does the folder entry point to?"]
+    fu: ["What does \"mv\" do if the stick is pulled out halfway?"]
+    m: "USB sticks are slow; that's the only reason."
+
+  tq_file_systems_difference_between_file_system:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What's the difference between a file system with copy-on-write, such as ZFS or Btrfs, and one that writes in place?"
+    a: "It never overwrites old blocks. A change goes to a new place, and at the end the root points to the new version. So the state on disk is always complete, without a journal, and a snapshot is free: just keep the old root. It adds check sums that notice silent damage. The price is scattered files, which hurts databases, and it wants more memory."
+    k: ["!Writes changes to new places", "Snapshots nearly free, always complete", "Files get scattered"]
+    h: ["What does a snapshot need to store at first?"]
+    fu: ["Why do databases often do badly on it?"]
+    m: "It keeps two copies of each file."
+
+  tq_file_systems_accidentally_deleted_file_sometimes:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "You accidentally deleted a file. Why can it sometimes be recovered, and what must you do at once?"
+    a: "Deleting only removes the name and marks the blocks as free; the content stays until something new is written there. So stop using the disk at once, mount it read-only and run a recovery tool from another one. On an SSD the chances are poor, as TRIM tells it to erase free blocks soon. A backup is the only reliable way."
+    k: ["!Only the name goes, blocks are marked free", "Stops writing to the disk", "Poor chances on SSDs with TRIM"]
+    h: ["What could overwrite the blocks while you search?"]
+    fu: ["How do you delete something so that nobody can recover it?"]
+    m: "The file is in the recycle bin in any case."
+
+  tq_file_systems_mean_linux_everything_file:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does it mean on Linux that \"everything is a file\"?"
+    a: "Devices, pipes, sockets and information from the kernel are used with the same calls: open, read, write, close. So \"cat /proc/cpuinfo\" shows the processor, and /dev/null swallows what you write. Tools made for files work with all of it. It isn't perfectly true: the network needs its own calls to connect, and devices need special commands."
+    k: ["!Same calls for devices, pipes and files", "Examples such as /proc and /dev/null", "Has exceptions"]
+    h: ["What can you do with \"cat\" that isn't a normal file?"]
+    fu: ["Where does the idea reach its limits?"]
+    m: "All of it is stored on the disk."
+
+  tq_file_systems_folder_proc_shows_files:
+    c: [file_systems]
+    d: core
+    t: debugging
+    q: "A folder in /proc shows files with size 0, but cat prints lots of text. How can that be?"
+    a: "They aren't on a disk. The kernel makes the text in the moment you read it, so it doesn't know its length beforehand and reports 0. Every read can give something different. That's why programs that first ask for the size and then read exactly that much get nothing here. Read until the end instead."
+    k: ["!The kernel creates the content on reading", "Size isn't known, so 0", "Reads until the end"]
+    h: ["Where would the text be stored, if at all?"]
+    fu: ["Which other folders work like this?"]
+    m: "The files are damaged."
+
+  tq_file_systems_mounting_disk_mean:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does mounting a disk mean?"
+    a: "Hanging its folder tree into the existing one at a certain point, such as /mnt/data. From then on, everything under this path belongs to the other disk. What was in this folder before is hidden, not gone, until you unmount. Before pulling out a stick, unmount it: that writes what's still in memory."
+    k: ["!Adds the tree at a point in the existing one", "Hides what was in the folder", "Unmounting writes the rest from memory"]
+    h: ["What happens to files that were in the folder before?"]
+    fu: ["Why does \"device is busy\" appear when unmounting?"]
+    m: "Screwing the disk into the case."
+
+  tq_file_systems_service_fills_var_log:
+    c: [file_systems]
+    d: core
+    t: debugging
+    q: "A service fills /var/log on the main disk until nothing works any more. What do you do now, and what later?"
+    a: "Now: find the largest file with du, empty it with truncate, as deleting doesn't help while the service has it open. Check that the services run again. Later: rotate logs with a limit on size and age, put them on their own partition so that they can't fill the main one, add an alarm at 80 percent, and ask why it wrote so much. Usually it's an error in a loop."
+    k: ["!Empties the open file, not just deletes it", "Rotates, own partition, alarm", "Asks why so much was written"]
+    h: ["Why doesn't deleting free the space here?"]
+    fu: ["How would you limit the amount of logging in the program?"]
+    m: "Buy a larger disk."
+
+  tq_file_systems_network_file_systems_such:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "How do network file systems such as NFS differ from a local disk for a program?"
+    a: "The calls are the same, but each may cross the network, so listing 10,000 files takes seconds. If the server's gone, a program can hang in a read without an error. Two machines may see different states for a few seconds, as each keeps a cache. Locks are unreliable in some set-ups. So don't put a database such as SQLite on it."
+    k: ["!Same calls, slower and can hang", "Caches make machines see different states", "Not suited to databases such as SQLite"]
+    h: ["What happens if the cable is pulled out?"]
+    fu: ["What do you do instead for files many servers need?"]
+    m: "There's no difference, that's the point."
+
+  tq_file_systems_ssd_need_trim_file:
+    c: [file_systems]
+    d: hard
+    t: conceptual
+    q: "Why does an SSD need TRIM, and what does the file system have to do with it?"
+    a: "An SSD can't overwrite; it must first erase whole large blocks. The file system knows that a file has been deleted, but the SSD doesn't, so it keeps moving useless data when it tidies up. TRIM tells it which blocks are free. That keeps writing fast and saves wear. Linux often does it once a week with fstrim."
+    k: ["!SSDs erase in large blocks before writing", "Doesn't know which data is deleted", "TRIM tells it, saving time and wear"]
+    h: ["What does the disk know about your files?"]
+    fu: ["What does it mean for recovering deleted files?"]
+    m: "It defragments the SSD."
+
+  tq_file_systems_defragmenting_disk_still_useful:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "Is defragmenting a disk still useful?"
+    a: "On a spinning disk, yes: a file in 500 pieces costs 500 movements of the head at some 8 milliseconds each, four seconds for nothing. On an SSD every place is equally quick, so it brings almost nothing and wears it out. Modern file systems avoid it from the start by reserving room behind a file. It gets worse when the disk is nearly full."
+    k: ["!Useful on spinning disks", "Useless and wearing on SSDs", "Modern systems avoid fragmentation"]
+    h: ["What does the head have to do between two pieces?"]
+    fu: ["Why does it get worse with a full disk?"]
+    m: "Yes, once a month on every computer."
+
+  tq_file_systems_file_system_check_after:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does a file system check do after a crash, and why does it hardly ever run for long now?"
+    a: "It compares the notes with each other: does every inode have a name, does any block belong to two files, does the list of free blocks fit? On a large disk without a journal that took hours, as it had to read everything. With a journal, only the last changes are looked at. A full check is still needed if the disk itself has faults."
+    k: ["!Checks if inodes, names and free lists agree", "A journal shortens it to the last changes", "Full check with faulty hardware"]
+    h: ["What could contradict each other in the notes?"]
+    fu: ["What does it do with blocks that belong to no file?"]
+    m: "It checks if the files contain viruses."
+
+  tq_file_systems_block_kilobytes_much_space:
+    c: [file_systems]
+    d: easy
+    t: scenario
+    q: "A block is 4 kilobytes. How much space do 100,000 files of 100 bytes each really need?"
+    a: "Each takes at least one block, so 100,000 times 4,096 bytes: about 410 megabytes for 10 megabytes of content. Plus an inode each, 256 bytes, 25 megabytes more. If you have many tiny things, put them together in one file or in a database. Some file systems place very small files directly in the inode."
+    k: ["!One block at least for each file", "About 410 megabytes for 10", "Combines small things in one file"]
+    h: ["How many files fit into one block?"]
+    fu: ["What do \"size\" and \"size on disk\" show?"]
+    m: "10 megabytes."
+
+  tq_file_systems_programs_write_same_log:
+    c: [file_systems]
+    d: core
+    t: scenario
+    q: "Two programs write to the same log file at once. Do the lines get mixed up?"
+    a: "If both open it for appending, each write goes to the end as one step, so on a local disk, short lines written with one call stay whole. If a program writes a line in several calls, pieces of the other can get in between. Without append mode, they overwrite each other. On a network drive it isn't guaranteed. A log service that collects from all of them is cleaner."
+    k: ["!Append mode writes at the end in one step", "One call for each line", "Without it they overwrite each other"]
+    h: ["What does the kernel do with two writes in append mode?"]
+    fu: ["How does rotation of the log disturb a program that has it open?"]
+    m: "The system locks the file by itself."
+
+  tq_file_systems_store_users_pictures_file:
+    c: [file_systems]
+    d: core
+    t: tradeoff
+    q: "Would you store users' pictures in the file system, in the database or in an object store?"
+    a: "An object store for a normal web app: any server can reach it, it's cheap and it's copied several times. The database holds only the name and owner. The local disk is fine for one server and small amounts, but in the way as soon as there are two. In the database, they make backups heavy, though everything's in one transaction. For small icons it's fine."
+    k: ["!Object store plus reference in the database", "Local disk ties you to one server", "In the database: consistent but heavy"]
+    h: ["What happens when you add a second server?"]
+    fu: ["What do you do with pictures whose entry has been deleted?"]
+    m: "In the database, since that's what it's for."
+
+  tq_file_systems_disk_reports_errors_but:
+    c: [file_systems]
+    d: hard
+    t: scenario
+    q: "A disk reports no errors, but one picture in a million has changed by a single bit. How can that be, and who'd notice?"
+    a: "Disks, cables and memory make rare faults that their own checks miss. A normal file system passes on what it gets. ZFS and Btrfs keep a check sum for each block, notice the difference and fetch the good copy from the second disk. In other systems you store a hash of each file yourself and check it regularly. Without this, the damage quietly goes into the backups."
+    k: ["!Silent faults that the disk doesn't report", "Check sums for each block or file", "Repairs from a second copy"]
+    h: ["How would you prove that a file hasn't changed in a year?"]
+    fu: ["Why aren't two copies without check sums enough?"]
+    m: "It can't be, as the disk would report it."
+
+  tq_file_systems_raid_isn_backup:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What is a RAID, and why isn't it a backup?"
+    a: "Several disks that work as one. RAID 1 writes everything twice; RAID 5 spreads the data with a check part, so one disk may fail. It keeps the server running. But if you delete a file, it's gone from all disks at once, and fire, theft or a virus hits all of them. A backup is a separate copy, from another time, in another place."
+    k: ["!Survives the failure of a disk", "Deletes and faults hit all disks at once", "A backup is separate in time and place"]
+    h: ["What happens on both disks when you delete a file?"]
+    fu: ["How much space is left with four disks of 4 terabytes in RAID 5?"]
+    m: "With RAID 1 you have a backup automatically."
+
+  tq_file_systems_program_opens_report_txt:
+    c: [file_systems]
+    d: core
+    t: debugging
+    q: "Your program opens \"Report.txt\" and works on your Mac, but on the Linux server it says \"not found\". Why?"
+    a: "The file is probably called \"report.txt\". Linux treats large and small letters as different, the Mac and Windows normally don't. Other suspects: another current folder, or a German letter that's stored in two ways that look the same. I'd write all names in small letters and run the tests on Linux as well."
+    k: ["!Linux distinguishes large and small letters", "Checks the current folder as well", "Uses small letters throughout and tests on Linux"]
+    h: ["What does \"ls\" on the server show exactly?"]
+    fu: ["How can two names look the same and yet differ?"]
+    m: "The server has no rights."
+
+  tq_file_systems_kernel_keep_memory_files:
+    c: [file_systems]
+    d: core
+    t: conceptual
+    q: "What does the kernel keep in memory about files, apart from their content?"
+    a: "Names it has already looked up, so that a path such as /home/a/b/c needn't be read from the disk again piece by piece, and the inodes with size, rights and times. It even remembers that a file does not exist, since programs look for libraries in many places. That's why the second \"find\" over a folder is so much faster."
+    k: ["!Cache for names and paths", "Cache for inodes", "Even remembers missing files"]
+    h: ["How many folders must be read for /home/a/b/c?"]
+    fu: ["What happens to this cache when memory gets short?"]
+    m: "Only the open files."

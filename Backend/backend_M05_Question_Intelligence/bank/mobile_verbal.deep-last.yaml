@@ -1,0 +1,417 @@
+# =============================================================================
+#  DEEP BANK: Mobile development, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: mobile_verbal
+provenance: generated
+items:
+  tq_swift_ios_mean_swift_type_safe:
+    c: [swift_ios]
+    d: intro
+    t: scenario
+    f: "optionals and value types"
+    q: "What does it mean that Swift is a type-safe language with type inference?"
+    a: "Every value has a fixed type, checked while building: I can't add a number to a text by accident. Inference means I needn't write the type if it's clear: let age = 21 is an Int. That's not the same as having no type; age = \"x\" stays an error. Int and Double aren't mixed silently either: Double(age) * 1.5. In long expressions, writing the type helps readers and speeds up the compiler."
+    k: ["!Fixed types, checked at build time", "Inference saves writing", "Conversions are explicit"]
+    h: ["What type does let x = 5.0 have?"]
+    fu: ["Why does Int + Double not compile?"]
+    m: "Inference means the type can change later."
+
+  tq_swift_ios_closure_swift_mean_captures:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "optionals and value types"
+    q: "What's a closure in Swift, and what does it mean that it \"captures\" something?"
+    a: "A function without a name that I can pass on or store: numbers.map { $0 * 2 }. It captures variables from around it: it keeps access to them, even when the surrounding function has long finished. For a class object it holds a strong reference, which is where memory leaks come from. A captured var is shared, so a later change is seen; with [count] in the capture list, the value of that moment is kept."
+    k: ["!Function that can be stored", "Keeps access to outer variables", "Holds objects strongly"]
+    h: ["What does [count] in the capture list change?"]
+    fu: ["When does a closure outlive its function?"]
+    m: "A closure closes the app."
+
+  tq_swift_ios_difference_between_map_compactmap:
+    c: [swift_ios]
+    d: easy
+    t: conceptual
+    f: "optionals and value types"
+    q: "What's the difference between map, compactMap, filter and reduce in Swift?"
+    a: "map changes each element: names from users. compactMap does the same and drops nil: [\"1\", \"x\"].compactMap { Int($0) } gives [1]. filter keeps those that match. reduce makes one value out of all: a sum. They say what's happening, whereas a loop has to be read. Three in a row over a large list run through it three times; .lazy avoids building lists in between. If the chain's hard to read, a loop is all right."
+    k: ["!map changes, compactMap drops nil", "filter keeps, reduce combines", "Chain only while readable"]
+    h: ["What does map { Int($0) } give for [\"1\", \"x\"]?"]
+    fu: ["When would you write a loop?"]
+    m: "filter removes the elements from the original array."
+
+  tq_swift_ios_escaping_mean_closure_parameter:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "optionals and value types"
+    q: "What does escaping mean for a closure parameter in Swift?"
+    a: "Normally a closure passed in is used during the call and then done with. @escaping says: it may be called later, for example when the network answers, so it's stored. Then self must be written out inside, as a reminder that the object's being held. Without the word, the compiler refuses to store it. With async and await, many escaping closures vanish, and with them the question of who calls the callback, and how often."
+    k: ["!May be called after the function has ended", "Holds what it captures", "async replaces many"]
+    h: ["Why must you write self in it?"]
+    fu: ["What happens if a callback is forgotten in one branch?"]
+    m: "The closure runs away from errors."
+
+  tq_swift_ios_turn_old_callback_function:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "How would you turn an old callback function into an async one in Swift?"
+    a: "With a continuation: try await withCheckedThrowingContinuation { c in oldLoad { result in c.resume(with: result) } }. The rule: resume exactly once, on every way. Never means it waits for ever; twice crashes. The checked version warns about both. For delegates that report several times, AsyncStream fits. Think of cancelling too: withTaskCancellationHandler passes it on to the old request. So the old code can stay while the rest is written in a modern way."
+    k: ["!Continuation, resume exactly once", "AsyncStream for several values", "Pass on cancelling"]
+    h: ["What happens if resume is never called?"]
+    fu: ["What fits a delegate that reports ten times?"]
+    m: "Put await in front of the old function."
+
+  tq_swift_ios_swiftui_app_shows_old:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "the app lifecycle on iOS"
+    q: "A SwiftUI app shows old data after being in the background overnight. How do you make it refresh?"
+    a: "Observe scenePhase: on .active, check how old the data is, and refresh if it's older than, say, 15 minutes. Not at every switch, as people jump to and fro. Also think of time itself: \"today\" was yesterday, so listen for NSCalendarDayChanged or calculate anew on returning. Timers have stood still in the meantime. A background refresh can prepare fresh data, but there's no guarantee that it ran."
+    k: ["!scenePhase active, by age", "\"Today\" has changed", "Background refresh isn't guaranteed"]
+    h: ["What in your app depends on the date?"]
+    fu: ["How old may the data be?"]
+    m: "Data in memory refreshes by itself."
+
+  tq_swift_ios_show_confirmation_before_deleting:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "How do you show a confirmation before deleting in SwiftUI, and how do you make the row disappear nicely?"
+    a: ".confirmationDialog or .alert bound to the item to be deleted, with a button of role .destructive. On confirming: withAnimation { items.removeAll { $0.id == item.id } }. For frequent small things, deleting at once with \"Undo\" is more pleasant than asking each time. Swiping with .swipeActions. If the server refuses, put the row back and say why. The ids must be stable, or the animation goes wrong."
+    k: ["!Bound to the item, destructive role", "withAnimation on removing", "Undo rather than asking for small things"]
+    h: ["When would you prefer \"Undo\"?"]
+    fu: ["What if the server refuses?"]
+    m: "Set the row's opacity to zero."
+
+  tq_swift_ios_swiftui_view_frame_width:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "SwiftUI and UIKit"
+    q: "Your SwiftUI view with .frame(width: 100).background(.red).padding() looks different from .padding().background(.red). Why does the order matter?"
+    a: "Each modifier wraps the view before it in a new one. .padding().background(.red): first space, then colour behind all of it, so the space is red. The other way: colour behind the text, then transparent space around it. So one reads from the inside out. The same applies to .onTapGesture, which only covers what came before, and to .cornerRadius before or after a shadow. It isn't a list of properties, as in CSS."
+    k: ["!Each modifier wraps the previous one", "Read from the inside out", "Also counts for taps and shadows"]
+    h: ["Which area reacts if onTapGesture stands before padding?"]
+    fu: ["How do you give a red border outside the space?"]
+    m: "The order never matters."
+
+  tq_swift_ios_retain_cycle_hide_swiftui:
+    c: [swift_ios]
+    d: core
+    t: conceptual
+    f: "memory and ARC"
+    q: "Where can a retain cycle hide in SwiftUI if views are structs?"
+    a: "Not in the views themselves but in the classes behind them: a view model storing a closure that uses self; a Timer or NotificationCenter observer holding the model; a Combine sink without [weak self] whose cancellable is kept in the same object; a Task with an endless loop. The view passes away, the model stays. Check with deinit in the model. Views as structs merely remove one of the usual places."
+    k: ["!In model classes", "Closure, timer, sink, endless task", "deinit as a check"]
+    h: ["How does a sink create the circle?"]
+    fu: ["Does [weak self] help in an endless Task loop?"]
+    m: "With SwiftUI there are no more leaks."
+
+  tq_swift_ios_difference_between_navigationstack_sheet:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "SwiftUI and UIKit"
+    q: "What's the difference between a NavigationStack and a sheet, and when do you use which?"
+    a: "NavigationStack goes deeper into the same thing: list, detail, detail of the detail, with \"back\". A sheet is a task of its own that interrupts and is finished: write something new, filter, settings, with \"Cancel\" and \"Done\". It can be closed by swiping down, so ask first if something's been typed (interactiveDismissDisabled). A sheet out of a sheet out of a sheet confuses. With a path as state, one can jump to a certain page, for example from a link."
+    k: ["!Stack: deeper, with back", "Sheet: own task, with cancel", "Path as state for links"]
+    h: ["What happens to typed text on swiping the sheet down?"]
+    fu: ["How do you open the third level straight from a link?"]
+    m: "They differ only in the animation."
+
+  tq_swift_ios_make_widget_ios_home:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "How do you make a widget for the iOS home screen, and what are its limits?"
+    a: "With WidgetKit: a timeline provider gives entries with a time, and the system shows them. It isn't a running program: it's drawn beforehand, and refreshed perhaps some dozens of times a day. Data comes from the app through a shared container (app group). Since iOS 17, buttons can trigger App Intents. No scrolling, no video. So \"next lesson at 14:00\" is good, a live price by the second isn't; for ongoing things there are Live Activities."
+    k: ["!Timeline of finished pictures", "Limited refreshes", "Shared container with the app"]
+    h: ["How does the widget get your app's data?"]
+    fu: ["What would you use for a running delivery?"]
+    m: "A widget is a small app that keeps running."
+
+  tq_swift_ios_autorelease_pool_swift_developer:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "memory and ARC"
+    q: "What is an autorelease pool, and when would a Swift developer need it?"
+    a: "Objects from older Objective-C functions are often only freed at the end of the current round and not at once. In a loop over 1,000 pictures, all of them pile up until then, and the memory swells. for url in urls { autoreleasepool { process(url) } } frees after each round. In pure Swift it's hardly needed. One notices the need when Allocations in Instruments shows a tooth pattern or a steep hill during a loop."
+    k: ["!Freed only at the end of the round", "Pool in each pass of a loop", "Mostly with old frameworks"]
+    h: ["What does the memory curve look like without it?"]
+    fu: ["Why's it rarely needed in pure Swift?"]
+    m: "It frees memory of other apps."
+
+  tq_swift_ios_property_wrappers_swift_name:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "optionals and value types"
+    q: "What are property wrappers in Swift? Name two you use and what they do."
+    a: "They pack repeating behaviour around a property into a type. @State keeps a value outside the view struct; @AppStorage(\"dark\") reads and writes UserDefaults and redraws; @Published announces changes. One can write one's own, such as @Clamped(0...100), which keeps values in a range. Behind it is a type with wrappedValue; $name gives the projected value, in SwiftUI a Binding. Don't hide much behind them, as the reader sees only a small word."
+    k: ["!Reusable behaviour around a property", "Examples with effect", "$ gives the projected value"]
+    h: ["What do you get with $isOn?"]
+    fu: ["When would an own one be too clever?"]
+    m: "They encrypt the property."
+
+  tq_swift_ios_ios_app_keyboard_covers:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "the app lifecycle on iOS"
+    q: "In your iOS app, the keyboard covers the field that's being typed in. How do you solve it?"
+    a: "In SwiftUI fields in a ScrollView or Form are moved by themselves; if that doesn't work, something with a fixed height or ignoresSafeArea is stopping it. In UIKit, tie the bottom to keyboardLayoutGuide, instead of calculating heights from notifications. Put the button \"Next\" above the keyboard, and @FocusState jumps to the next field. Closing by dragging: scrollDismissesKeyboard. Test on the small SE and with an external keyboard."
+    k: ["!ScrollView or Form moves by itself", "keyboardLayoutGuide", "Next field with FocusState"]
+    h: ["What's fixed in height in your layout?"]
+    fu: ["What does the user do to reach the button below?"]
+    m: "Make the field larger."
+
+  tq_swift_ios_team_wants_switch_app:
+    c: [swift_ios]
+    d: hard
+    t: scenario
+    f: "optionals and value types"
+    q: "Your team wants to switch an app to Swift 6 with strict concurrency checking. How do you plan it?"
+    a: "Module by module: first complete checking as warnings in Swift 5 mode, starting with the ones at the bottom, such as models and network. Models as structs and Sendable; view models @MainActor; shared mutable things into an actor. Global variables are the usual finds: make them let. @unchecked Sendable only with a proof in the comment. When a module is free of warnings, switch it to 6. No big bang, as hundreds of errors at once lead to hasty muzzling."
+    k: ["!Module by module, warnings first", "Sendable, MainActor, actor", "No silent exceptions"]
+    h: ["Which global variables does your app have?"]
+    fu: ["When is @unchecked Sendable acceptable?"]
+    m: "Switch it on and mark everything as unchecked."
+
+  tq_swift_ios_store_token_keychain_ios:
+    c: [swift_ios]
+    d: core
+    t: scenario
+    f: "memory and ARC"
+    q: "How do you store a token in the keychain on iOS, and which settings matter?"
+    a: "SecItemAdd with class, service, account and the data, or a small tested wrapper. kSecAttrAccessible decides when it can be read: AfterFirstUnlockThisDeviceOnly if background tasks need it, WhenUnlockedThisDeviceOnly if not. \"ThisDeviceOnly\" keeps it out of backups to other devices. For special things, access control with Face ID. If it exists already, Add fails with \"duplicate item\", so update. It can survive deleting the app."
+    k: ["!Accessibility setting", "ThisDeviceOnly", "Duplicate: update"]
+    h: ["Why does a background task sometimes fail to read it?"]
+    fu: ["What happens on adding a second time?"]
+    m: "Base64 in UserDefaults is as good."
+
+  tq_swift_ios_info_plist_entries_had:
+    c: [swift_ios]
+    d: easy
+    t: scenario
+    f: "the app lifecycle on iOS"
+    q: "What is the Info.plist, and which entries have you had to add?"
+    a: "A file with facts about the app that the system reads before starting it: name, version, supported directions, and above all reasons for permissions, such as NSCameraUsageDescription. If that's missing, the app crashes on access. The text is seen by the user, so \"To scan the ticket's code\" rather than \"Needs camera\". Also URL schemes, fonts, background modes. In new projects Xcode keeps many of these in the build settings."
+    k: ["!Facts for the system", "Reasons for permissions, seen by the user", "Missing: crash"]
+    h: ["What does the user think on reading your reason?"]
+    fu: ["What happens without the entry for the camera?"]
+    m: "A list of all users."
+
+  tq_swift_ios_ios_app_takes_three:
+    c: [swift_ios]
+    d: core
+    t: optimisation
+    f: "the app lifecycle on iOS"
+    q: "Your iOS app takes three seconds until the first screen on an old iPhone. What do you examine?"
+    a: "Instruments with the App Launch template, on this device in the release build. Before main: many dynamic libraries cost time, so fewer or static ones. After it: what's done in didFinishLaunching: starting analytics, opening a database, reading files on the main thread. Move everything that the first picture doesn't need to later. Show stored content at once. MetricKit and the Xcode Organizer give launch times from real users."
+    k: ["!App Launch template on an old device", "Fewer libraries, less at the start", "Real values from MetricKit"]
+    h: ["What does the first screen really need?"]
+    fu: ["How many libraries does the app load?"]
+    m: "A longer launch picture."
+
+  tq_swift_ios_swiftui_preview_works_but:
+    c: [swift_ios]
+    d: core
+    t: debugging
+    f: "memory and ARC"
+    q: "A SwiftUI preview works, but the app crashes with \"No Observable object of type Session found\". What's missing?"
+    a: "The view reads @Environment(Session.self), and nobody above it has put one in. In the preview it's there because I wrote .environment(Session()) there. Put it in the app's root: ContentView().environment(session). Sheets inherit it, but a view in an own UIHostingController doesn't, there one has to pass it by hand. If a view can live without it, make it optional. The compiler can't check this, hence the crash only while running."
+    k: ["!Not provided above", "At the root, and extra for hosting controllers", "Only noticed while running"]
+    h: ["Which ways to this view are there?"]
+    fu: ["Why can't the compiler find it?"]
+    m: "Restart Xcode."
+
+  tq_swift_ios_plain_struct_functions_enough:
+    c: [swift_ios]
+    d: core
+    t: tradeoff
+    f: "SwiftUI and UIKit"
+    q: "When is a plain struct with functions enough in SwiftUI, and when do you need a view model class?"
+    a: "If a screen only shows what it's given and holds two small states, @State in the view is enough, and an extra class is just paper. If there's loading, errors, rules or several states that hang together, I want to test them without a surface: then an @Observable class. In between: pull the pure calculation out as functions of a struct and test those. \"Every view has a view model\" as a rule makes many empty classes."
+    k: ["!Small states in the view", "Logic to be tested into a class", "Pure calculation as functions"]
+    h: ["Which of your screens has logic worth testing?"]
+    fu: ["What does an empty view model cost?"]
+    m: "Always, as MVVM demands it."
+
+  tq_react_native_and_f_store_small_larger_data:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "widgets and components"
+    q: "How do you store small and larger data in a React Native app?"
+    a: "Small settings: AsyncStorage, or MMKV, which is far quicker and readable at once. Tokens: expo-secure-store or react-native-keychain, as AsyncStorage isn't encrypted. Lists with searching: SQLite, for example by expo-sqlite or WatermelonDB. Server data as a cache by React Query with persistence. A common mistake: the whole Redux store as one JSON in AsyncStorage, written on each change, which slows typing down and has a size limit on Android."
+    k: ["!Settings, secrets, lists separately", "AsyncStorage isn't encrypted", "Not everything as one JSON"]
+    h: ["What does it cost to write 2 MB of JSON on each change?"]
+    fu: ["Where's the login token in your app?"]
+    m: "localStorage, as in the browser."
+
+  tq_react_native_and_f_flutter_app_shows_renderflex:
+    c: [react_native_and_flutter]
+    d: core
+    t: debugging
+    f: "widgets and components"
+    q: "A Flutter app shows \"A RenderFlex...\" no longer, but a text field loses its contents when the parent rebuilds. What's the mistake?"
+    a: "The TextEditingController is created in build, so with every rebuild there's a new, empty one. Create it in a State's initState or as a field of the State, and release it in dispose. The same for ScrollController, AnimationController and FocusNode. If the widget's type or key changes, the State is new as well, so check for a changing key above it. With flutter_hooks, useTextEditingController does this."
+    k: ["!Controller made in build", "Belongs in the State, with dispose", "Changing key also resets"]
+    h: ["What happens to the cursor in this mistake?"]
+    fu: ["Which other objects follow the same rule?"]
+    m: "Text fields can't be used in changing screens."
+
+  tq_react_native_and_f_styling_react_native_different:
+    c: [react_native_and_flutter]
+    d: easy
+    t: conceptual
+    f: "how cross-platform rendering works"
+    q: "How is styling in React Native different from CSS on the web?"
+    a: "Styles are JavaScript objects with names such as backgroundColor, and belong to one component; nothing is inherited, apart from text inside text. Flexbox is the default, with direction column rather than row. Numbers are density-independent points without \"px\". No hover, no media queries; for the size there's useWindowDimensions. No :first-child either. StyleSheet.create collects them; NativeWind brings Tailwind's class names if a team's used to those."
+    k: ["!Objects per component, no inheritance", "Column is the default", "Points, no media queries"]
+    h: ["Which direction does a View have by default?"]
+    fu: ["How do you react to a tablet's width?"]
+    m: "It uses normal CSS files."
+
+  tq_react_native_and_f_add_push_notifications_flutter:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "How do you add push notifications to a Flutter app?"
+    a: "Firebase Cloud Messaging with firebase_messaging, for iOS an APNs key in the Firebase console. Ask for permission at a sensible moment. Send the device's token to the server under the user, and again when it changes (onTokenRefresh); delete it on logout. Three cases on receiving: app in front (show it yourself, e.g. with flutter_local_notifications), in the background, ended (getInitialMessage). The background handler must be a top-level function, as it runs in its own isolate."
+    k: ["!Token to the server, renew, delete", "Three cases", "Background handler at the top level"]
+    h: ["What happens to the token after reinstalling?"]
+    fu: ["Why does nothing show when the app is in front?"]
+    m: "Flutter gets them without any setup."
+
+  tq_react_native_and_f_measure_react_native_component:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "How do you measure in React Native which component renders too often?"
+    a: "React DevTools' Profiler: record, do the action, look at which ones rendered and why. For a hint in the code, a counter by console.count or why-did-you-render. For native things and frames: the performance monitor in the app, Perfetto on Android, Instruments on iOS. Always check the final result in a release build, as development mode is several times slower. Then change one thing: move state down, React.memo, stable functions."
+    k: ["!Profiler with reasons", "Release build for the truth", "One change at a time"]
+    h: ["What does \"props changed: onPress\" tell you?"]
+    fu: ["Why's development mode so much slower?"]
+    m: "Count by eye."
+
+  tq_react_native_and_f_native_module_react_native:
+    c: [react_native_and_flutter]
+    d: hard
+    t: debugging
+    f: "platform channels and native modules"
+    q: "Your native module in React Native crashes only sometimes, with \"UI API called on a background thread\". What's the background?"
+    a: "Native modules run on their own queue and not on the main thread. If one opens a window or changes a view there, it's undefined: it often works and now and then crashes. On iOS DispatchQueue.main.async, or have methodQueue return the main queue; on Android runOnUiThread or a UiThreadUtil. Heavy work stays off it. Switch on the Main Thread Checker in Xcode, which reports each such case, even if it doesn't crash."
+    k: ["!Module runs on its own queue", "Surface only on the main thread", "Main Thread Checker"]
+    h: ["Why does it often go well?"]
+    fu: ["What must not be done on the main thread?"]
+    m: "JavaScript has too many threads."
+
+  tq_react_native_and_f_navigator_push_style_lack:
+    c: [react_native_and_flutter]
+    d: easy
+    t: scenario
+    f: "widgets and components"
+    q: "What does the Navigator 1.0 push style lack that go_router provides in Flutter?"
+    a: "With push, each place decides by itself what's opened, and the way there is only in memory. For links from outside, the web's address bar, and restoring after an ending, one needs an address for each screen. go_router has a table: /orders/:id leads to this screen, with redirection if not signed in, and nested areas with their own history (StatefulShellRoute). For an app with six screens and no links, push is enough."
+    k: ["!Addresses for screens", "Redirect on login, nested areas", "Small apps: push is enough"]
+    h: ["What address does your detail screen have?"]
+    fu: ["Where would you put the login check?"]
+    m: "Nothing, they're the same."
+
+  tq_react_native_and_f_should_flutter_app_follow:
+    c: [react_native_and_flutter]
+    d: core
+    t: tradeoff
+    f: "widgets and components"
+    q: "Should a Flutter app follow Material on iPhones, or use Cupertino widgets?"
+    a: "Neither fully. Most well-known apps have their own look on both systems and only follow habits where people notice: swiping back, date picker, the feel of scrolling, share symbols. Two complete surfaces cost double. Flutter's .adaptive constructors, such as Switch.adaptive, take over small things. Text size setting and reachable buttons matter more to users than the shape of a switch. For an app for a system's settings, one would stick closer."
+    k: ["!Own look, habits of the system", ".adaptive for small things", "Two full surfaces cost double"]
+    h: ["Which habit would your iPhone users miss first?"]
+    fu: ["What does an own look cost you?"]
+    m: "Material everywhere, iPhone users get used to it."
+
+  tq_react_native_and_f_tree_shaking_flutter_deferred:
+    c: [react_native_and_flutter]
+    d: core
+    t: conceptual
+    f: "performance on a phone"
+    q: "What is tree shaking in Flutter, and what does \"deferred loading\" bring?"
+    a: "When building the release, code that's never called is left out, also unused icons from the icon font. That's why a release is far smaller than a debug build. It only works if use can be recognised: icons with codes made while running are lost, so the build complains. Deferred components load parts later, on Android through Play and on the web as own files; iOS doesn't allow it. For most apps, pictures and native libraries matter more: look at --analyze-size."
+    k: ["!Unused code and icons left out", "Must be recognisable at build time", "Look at --analyze-size"]
+    h: ["Why does the app shrink from debug to release?"]
+    fu: ["What's the largest part of your app?"]
+    m: "It removes widgets the user doesn't like."
+
+  tq_react_native_and_f_handle_android_back_button:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "How do you handle the Android back button in a React Native app?"
+    a: "React Navigation takes care of it: one page back, and at the first page the app closes. For special cases, such as \"Discard changes?\", use the beforeRemove event or usePreventRemove, which also covers the swipe and the button in the header, whereas BackHandler only catches the hardware button. Close an open menu or dialog first. With the predictive back gesture of new Android versions, the target must be known beforehand. iPhones have no such button, so there has to be a visible way back everywhere."
+    k: ["!Navigation does the standard", "Prevent leaving for all ways", "Visible way back on iPhone"]
+    h: ["Which ways back does BackHandler not catch?"]
+    fu: ["What should back do with an open menu?"]
+    m: "Switch it off, it only causes trouble."
+
+  tq_react_native_and_f_flutter_app_animation_stutters:
+    c: [react_native_and_flutter]
+    d: core
+    t: optimisation
+    f: "platform channels and native modules"
+    q: "A Flutter app's animation stutters only the first time it runs. Why, and what helps?"
+    a: "The graphics card's small programs, shaders, were compiled at first use, in the middle of the animation. Impeller, the newer engine, has them prepared at build time, so this stutter disappears; it's the default on iOS and on current Android versions. So first update Flutter and see if Impeller's active. Another cause at the first time: a large picture is decoded; precacheImage loads it beforehand. Measure in profile mode after a fresh start."
+    k: ["!Shaders compiled at first use", "Impeller prepares them", "Preload pictures"]
+    h: ["How do you tell shader stutter from a picture being decoded?"]
+    fu: ["Why's it gone the second time?"]
+    m: "Run the animation twice, the first time invisibly."
+
+  tq_react_native_and_f_react_native_app_must:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "platform channels and native modules"
+    q: "Your React Native app must work in Arabic too. What changes?"
+    a: "The direction: I18nManager turns the layout round, if I've written marginStart and marginEnd and not left and right. Arrows must be mirrored, but not logos, clocks or play buttons. Changing the direction needs a restart of the app. Texts with plural forms, as Arabic has six, so a proper i18n library. A font that contains the letters. Mixed text with numbers and English names looks odd, so have someone who reads it check."
+    k: ["!start and end rather than left and right", "Mirror arrows, not everything", "Six plural forms, checked by a reader"]
+    h: ["Which icons must not be mirrored?"]
+    fu: ["How many forms does \"1 day, 2 days, 5 days\" need?"]
+    m: "Only translate the texts."
+
+  tq_react_native_and_f_keep_react_native_app:
+    c: [react_native_and_flutter]
+    d: hard
+    t: scenario
+    f: "how cross-platform rendering works"
+    q: "How do you keep a React Native app up to date over years without stopping everything twice a year?"
+    a: "Update often in small steps: with each new version of React Native or Expo, at the latest every second one, as the jump grows more than in proportion. Few native packages, each with an owner in the team who watches whether it's kept up. Automatic updates for small ones, with tests on both systems. No changes by hand in the native folders without a note, best by config plugins. Plan a fixed day a month for it, or it never happens."
+    k: ["!Small, frequent steps", "Few native packages with an owner", "Fixed time for it"]
+    h: ["Which package hasn't had a release for two years?"]
+    fu: ["What does a jump over four versions cost?"]
+    m: "Never change a running system."
+
+  tq_react_native_and_f_find_out_flutter_app:
+    c: [react_native_and_flutter]
+    d: core
+    t: scenario
+    f: "performance on a phone"
+    q: "How do you find out why your Flutter app is 60 MB, and what do you do?"
+    a: "flutter build appbundle --analyze-size and open the file in DevTools: which part is pictures, fonts, native libraries, Dart code? With the app bundle each phone gets only its processor type, so the download's much smaller than the file for all. Then: pictures as WebP, no unused fonts, large videos from the server, drop plugins with heavy native libraries, --split-debug-info. Compare the download size in the Play Console, since that's what the user sees."
+    k: ["!analyze-size", "App bundle per processor type", "Pictures, fonts, libraries"]
+    h: ["What's the difference between file size and download size?"]
+    fu: ["Which plugin brings the largest library?"]
+    m: "Zip the app."

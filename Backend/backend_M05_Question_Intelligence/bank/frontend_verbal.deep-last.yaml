@@ -1,0 +1,105 @@
+# =============================================================================
+#  DEEP BANK: Frontend engineering, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: frontend_verbal
+provenance: generated
+items:
+  tq_web_accessibility_add_copied_message_appears:
+    c: [web_accessibility]
+    d: core
+    t: scenario
+    f: "semantic structure for assistive technology"
+    q: "You add a \"copied!\" message that appears for three seconds after a click. How does someone using a screen reader learn of it?"
+    a: "Put it in an element with role=\"status\", which is already on the page before the text changes. The screen reader then reads the new text without moving the focus. role=\"alert\" interrupts at once and is for real problems. Three seconds is short for reading, so leave it longer or let the button's own label change to \"Copied\". Never show it by colour or an icon alone, and don't move the focus to it."
+    k: ["!Live region with role=\"status\"", "Must exist before the text changes", "Alert only for real problems"]
+    h: ["What happens if you add the element and its text at the same moment?"]
+    fu: ["When would role=\"alert\" be right?"]
+    m: "A screen reader reads everything new by itself."
+
+  tq_state_management_store_holds_list_orders:
+    c: [state_management]
+    d: core
+    t: debugging
+    f: "avoiding needless re-renders"
+    q: "Your store holds a list of orders and also the \"selected order\" as a full copy. After an update, the detail view shows old data. How do you repair this?"
+    a: "Store only the id of the selected order, selectedId, and look the order up in the list when showing it. Then there's one copy, and an update of the list is visible everywhere. With large lists, keep them as an object by id, so looking up is quick: orders.byId[selectedId]. Also handle the case in which the selected order has been deleted: then the lookup returns nothing and the view should say so."
+    k: ["!Store the id, not a copy", "Look it up when showing", "Handle a deleted order"]
+    h: ["What does the view show if the order was deleted?"]
+    fu: ["Why does a list stored by id help?"]
+    m: "Update both copies in each action."
+
+  tq_state_management_staletime_refetching_background_library:
+    c: [state_management]
+    d: easy
+    t: scenario
+    f: "server state versus UI state"
+    q: "What are staleTime and refetching in the background, in a library such as React Query?"
+    a: "staleTime says how long data counts as fresh. Within it, a component gets the stored answer and no request is sent. After it, the component still gets the stored answer at once, but a request runs in the background and the page updates when it arrives. The default is 0, so many people wonder about frequent requests. A list of countries can have an hour, stock levels a few seconds. It's about how wrong the data may be, so it's a question for the business."
+    k: ["!Fresh for so long, no request", "Afterwards old data plus a background request", "Set by how old data may be"]
+    h: ["What staleTime would you give to a list of countries?"]
+    fu: ["What does the user see while the background request runs?"]
+    m: "staleTime deletes the data after that time."
+
+  tq_nextjs_need_address_next_app:
+    c: [nextjs]
+    d: core
+    t: practical
+    f: "server and client components"
+    q: "You need an address in your Next.js app that a payment provider can call when an order is paid. How do you build it?"
+    a: "A route handler: app/api/payments/route.ts with export async function POST(request). Read the raw text of the body first, since the signature is calculated over it, and check the signature with the secret from an environment variable. Then store the event's id so that a repeated call does nothing, mark the order as paid, and answer 200 quickly. Anything slow, such as the email, goes to a queue. A server action isn't suitable, as an outside service can't call it."
+    k: ["!Route handler with POST", "Check the signature on the raw body", "Repeated calls do nothing"]
+    h: ["Why does the provider call the same event twice?"]
+    fu: ["What happens if your answer takes 30 seconds?"]
+    m: "Trust it, as only the provider knows the address."
+
+  tq_nextjs_difference_between_next_public:
+    c: [nextjs]
+    d: easy
+    t: scenario
+    f: "server and client components"
+    q: "What's the difference between NEXT_PUBLIC_API_URL and DATABASE_URL in a Next.js project?"
+    a: "Variables starting with NEXT_PUBLIC_ are written into the JavaScript for the browser while building, so anyone can read them. All others exist only on the server; in a client component they're simply undefined. So a database address or secret key never gets the prefix. Because the public ones are fixed at build time, changing them on the server later does nothing until the next build, which surprises people who use one image for several environments."
+    k: ["!Prefix puts it into the browser code", "Without it, server only", "Fixed at build time"]
+    h: ["What does a client component see if you read DATABASE_URL?"]
+    fu: ["How do you use one build for test and production?"]
+    m: "The prefix only makes it easier to find."
+
+  tq_rendering_strategi_page_rendered_server_fast:
+    c: [rendering_strategies]
+    d: core
+    t: debugging
+    f: "choosing per page"
+    q: "A page rendered on the server is fast in India but slow for users in Brazil. The server and database are in Mumbai. What are your options?"
+    a: "Each visit makes the long trip, roughly 300 milliseconds and more there and back. For pages that are the same for everyone: a CDN that keeps the finished HTML near the user, renewed in the background. For personal pages: send a stored frame from nearby and load only the personal part from Mumbai. Rendering in Brazil with the database still in Mumbai makes it worse if a page needs several queries. A copy of the data for reading there comes last."
+    k: ["!Distance costs each trip", "CDN for common pages, load the personal part", "Rendering far from the data is worse"]
+    h: ["How many trips does the page make to the database?"]
+    fu: ["What part of the page is the same for everyone?"]
+    m: "A bigger server in Mumbai."
+
+  tq_component_architec_modal_component_fetches_customer:
+    c: [component_architecture]
+    d: core
+    t: debugging
+    f: "props state and data flow"
+    q: "A Modal component fetches the customer by itself when it opens. Now a second page wants the same modal for a supplier. What do you change?"
+    a: "Take the fetching out. The modal should know only about opening, closing, title and content. Then CustomerDialog fetches the customer and puts the form inside the modal, and SupplierDialog does the same for a supplier. Each stays small, and the modal can be tested without a network. A prop type=\"supplier\" with an if inside would work today, but with the fifth type the modal knows half the business."
+    k: ["!Modal knows only frame and content", "Fetching in the outer component", "No type switch inside"]
+    h: ["What would the modal look like after five types?"]
+    fu: ["Which of the parts can now be tested without a server?"]
+    m: "Copy the modal and rename it."
+
+  tq_component_architec_teams_build_parts_same:
+    c: [component_architecture]
+    d: core
+    t: scenario
+    f: "reusable versus one-off"
+    q: "Two teams build parts of the same web app and want to release independently. Would you split it into micro front ends?"
+    a: "Only if the releases really block each other, as the price is high: several copies of React to download, differences in look, version trouble, harder testing across the borders. First try the simpler things: one repository with clear folders and owners, separate routes loaded on demand, feature flags so unfinished work can be released switched off. If it must be split, then by whole pages rather than by pieces of one page, with a shared design library."
+    k: ["!High price: size, look, versions", "First flags, owners, routes", "Split by whole pages"]
+    h: ["What exactly blocks the teams at present?"]
+    fu: ["What does the user download twice?"]
+    m: "Yes, each team should choose its own framework."

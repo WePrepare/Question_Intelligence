@@ -1,0 +1,691 @@
+# =============================================================================
+#  DEEP BANK: Operating systems, memory (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: os_verbal
+provenance: generated
+items:
+  tq_memory_management_difference_between_stack_heap:
+    c: [memory_management]
+    d: easy
+    t: conceptual
+    q: "What's the difference between the stack and the heap?"
+    a: "The stack holds the local variables and return addresses of functions. It grows and shrinks by itself with each call and is very fast, but small, often 8 megabytes. The heap is for data that must live longer or is large; you ask for it and give it back, or a garbage collector does. A pointer to a local variable is worthless once the function has ended."
+    k: ["!Stack: local data, managed by calls", "Heap: longer-lived or large data", "The stack is small and quick"]
+    h: ["Where does a list with a million entries belong?"]
+    fu: ["What happens to the stack in endless recursion?"]
+    m: "The stack is on the disk."
+
+  tq_memory_management_malloc_ask_bytes:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "What does malloc do when you ask for 20 bytes?"
+    a: "It looks for a free piece in memory it already has, sorted by size, and returns a pointer; a small note beside it holds the size, so you use a bit more than 20. Only if nothing fits does it ask the kernel for more, in larger blocks. Free gives the piece back to the allocator, not always to the system. That's why a process often stays large after freeing."
+    k: ["!Takes a piece from memory it already holds", "Asks the kernel only when needed", "Free doesn't always return it to the system"]
+    h: ["How does free know how large the piece is?"]
+    fu: ["Why does the process's size not fall after free?"]
+    m: "Each malloc is a system call."
+
+  tq_memory_management_internal_external_fragmentation:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "What's internal and what's external fragmentation?"
+    a: "Internal: you get more than you asked for, such as a 4-kilobyte page for 100 bytes, and the rest is wasted inside. External: there's enough free memory in total, but in pieces that are too small. Fixed-size pages remove external fragmentation for processes, at the price of the internal kind. Allocators with size classes keep both small."
+    k: ["!Internal: waste inside a block", "External: free pieces too small", "Pages trade one for the other"]
+    h: ["How much is wasted with 100 bytes in a page of 4,096?"]
+    fu: ["Why can't a C program simply push its blocks together?"]
+    m: "Internal is in the memory, external on the disk."
+
+  tq_memory_management_program_crashes_only_after:
+    c: [memory_management]
+    d: core
+    t: debugging
+    q: "A C program crashes only after hours, in malloc, though malloc surely has no bug. What do you suspect?"
+    a: "The heap's own notes were destroyed earlier: writing past the end of a block, freeing twice, or using a block after freeing it. Malloc only notices later. I'd build it with AddressSanitizer or run it under Valgrind, which stop at the first wrong access. Searching near the crash is a waste of time, since the cause is somewhere else."
+    k: ["!Damage to the heap happened earlier", "Overflow, double free or use after free", "Uses a tool that stops at the first wrong access"]
+    h: ["What lies between two blocks on the heap?"]
+    fu: ["Why does the program sometimes run fine with the same fault?"]
+    m: "Too little memory was left."
+
+  tq_memory_management_linux_oom_killer_deal:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "What does the Linux OOM killer do, and how do you deal with it?"
+    a: "If memory runs out, the kernel ends a process to save the rest. It picks mostly by how much memory each uses, adjusted by a setting. So the database may be killed though a small script caused the shortage. You see it in the kernel log. Set limits for each service, protect the important one, and find out who grew. In containers, the limit of the container triggers it."
+    k: ["!Ends a process when memory is gone", "Chooses mainly by size, adjustable", "Uses limits and looks in the kernel log"]
+    h: ["Which process is the largest on your server?"]
+    fu: ["Why does Linux promise more memory than it has?"]
+    m: "It deletes files to make room."
+
+  tq_memory_management_server_gigabytes_free_shows:
+    c: [memory_management]
+    d: core
+    t: scenario
+    q: "A server has 32 gigabytes, and \"free\" shows only 500 megabytes. Is it short of memory?"
+    a: "Probably not. Linux uses unused memory to cache files, and gives it back at once when programs need it. The column \"available\" counts, not \"free\". If that's low too, or if the machine swaps pages in and out, it's short. Memory that's empty is of no use to anyone, so a full cache is a good sign."
+    k: ["!Free memory is used as a file cache", "Looks at \"available\"", "Swapping in and out is the real warning"]
+    h: ["What does the system do with memory that nobody needs?"]
+    fu: ["How would you empty the cache for a measurement?"]
+    m: "Yes, more memory must be bought."
+
+  tq_memory_management_buddy_allocator_slab_allocator:
+    c: [memory_management]
+    d: hard
+    t: conceptual
+    q: "What is a buddy allocator, and what is a slab allocator for?"
+    a: "The buddy system hands out blocks in powers of two pages. A block that's too large is halved; when both halves are free again, they're joined, which is quick to check. For many small objects of one kind, such as inodes, that wastes a lot. So the slab allocator takes pages from it and divides them into slots of exactly that size, and reuses them without preparing them again."
+    k: ["!Blocks in powers of two, halved and joined", "Slabs hold many objects of the same size", "Slabs take their pages from the buddy system"]
+    h: ["What does a request for 5 pages get?"]
+    fu: ["How does the system find a block's buddy?"]
+    m: "Two names for malloc."
+
+  tq_memory_management_find_out_part_program:
+    c: [memory_management]
+    d: core
+    t: scenario
+    q: "How do you find out which part of your program uses so much memory?"
+    a: "With a heap profiler that shows which place in the code asked for what's still in use: heaptrack or massif for C, a heap dump for Java, tracemalloc for Python. I take two pictures, an hour apart, and compare what has grown. The difference shows a leak better than the total. Then I ask who still holds these objects."
+    k: ["!A heap profiler by place in the code", "Compares two points in time", "Asks who still holds the objects"]
+    h: ["What has grown between ten and eleven o'clock?"]
+    fu: ["How much does such a tool slow the program down?"]
+    m: "Look at the process in top."
+
+  tq_memory_management_write_own_memory_allocator:
+    c: [memory_management]
+    d: core
+    t: tradeoff
+    q: "Would you write your own memory allocator for a game? What do you gain?"
+    a: "Only for certain parts. For things that live for one picture, a simple block with a pointer that moves on: asking costs nearly nothing, and at the end of the picture everything is free at once. For bullets, a pool of fixed slots. You gain predictable times and data that lies close together. For the rest, the normal one is better than what I'd write in a month."
+    k: ["!A block for each frame that's emptied at once", "Pools for equal objects", "Uses the normal one for the rest"]
+    h: ["How long does most data in a game live?"]
+    fu: ["What fault do you easily make with a pool?"]
+    m: "Yes, since malloc is badly written."
+
+  tq_memory_management_happens_function_returns_pointer:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "What happens if a function returns a pointer to its own local variable?"
+    a: "The variable lived on the stack, and that place is used again by the next call. The pointer still points there, so it may show the right value for a while and then nonsense. It's undefined behaviour, and most compilers warn. Return the value itself, let the caller pass in the place, or put it on the heap."
+    k: ["!The place is reused by the next call", "May look right for a while", "Returns the value or uses other storage"]
+    h: ["Who uses that part of the stack next?"]
+    fu: ["Why does it work with \"static\" in front of the variable?"]
+    m: "The variable is kept as long as a pointer exists."
+
+  tq_memory_management_mobile_app_closed_system:
+    c: [memory_management]
+    d: core
+    t: scenario
+    q: "A mobile app is closed by the system when you take a photo. Why, and how should the app prepare?"
+    a: "The camera needs much memory, and the system makes room by ending apps in the background, without asking. That's normal, not a fault. The app should save what the user typed when it goes to the background, and restore it when it's opened again. It can also drop caches when the system warns it. Hoping to stay alive isn't a plan."
+    k: ["!The system ends background apps for memory", "Saves its state when leaving the front", "Gives up caches on a warning"]
+    h: ["What does the user expect when they come back?"]
+    fu: ["How do you test this on purpose?"]
+    m: "The camera has a fault."
+
+  tq_memory_management_program_garbage_collected_language:
+    c: [memory_management]
+    d: hard
+    t: scenario
+    q: "How can a program in a garbage-collected language still run out of memory?"
+    a: "Things that are still reachable aren't freed: a list that only grows, a cache without a limit, listeners that are never removed, a thread's own data. Or one request loads a million rows at once. Memory outside the heap, such as buffers and threads, isn't seen by the collector either. The heap dump shows who holds the largest amount."
+    k: ["!Reachable data isn't freed", "Caches, lists and listeners that only grow", "Memory outside the heap counts too"]
+    h: ["Who still has a pointer to the old objects?"]
+    fu: ["What would you do with a cache that has no limit?"]
+    m: "It can't, since the collector frees everything."
+
+  tq_paging_and_segment_system_bit_addresses_pages:
+    c: [paging_and_segmentation]
+    d: easy
+    t: scenario
+    q: "A system has 32-bit addresses and pages of 4 kilobytes. How many bits are the offset, and how many entries would a simple page table have?"
+    a: "4 kilobytes is 2 to the 12, so 12 bits are the offset and 20 the page number. That makes 2 to the 20, about a million entries. With 4 bytes each, 4 megabytes for every process, even a tiny one. That's why tables are split into levels, of which only the needed parts exist."
+    k: ["!12 bits for the offset", "20 bits, about a million entries", "4 megabytes per process, hence levels"]
+    h: ["How many bits do you need to count to 4,096?"]
+    fu: ["How large would it be with 48-bit addresses?"]
+    m: "32 bits make 32 entries."
+
+  tq_paging_and_segment_page_tables_several_levels:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "Why do page tables have several levels?"
+    a: "Most of the address space is empty. A flat table would need an entry for each page, used or not. With levels, the top table points to smaller ones, and a whole region without memory costs a single empty entry. The price: a translation has to look in four places on a 64-bit machine. The TLB hides that, as it remembers the last results."
+    k: ["!Saves space for unused regions", "Costs several looks in memory", "The TLB hides most of that cost"]
+    h: ["How much of its address space does a small program use?"]
+    fu: ["How many memory accesses does one load need without the TLB?"]
+    m: "More levels are faster than one."
+
+  tq_paging_and_segment_tlb_matter_much:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "What is the TLB, and why does it matter so much?"
+    a: "A small, very quick memory in the processor for the latest translations from virtual to real pages. Without it, each access would first need several others to walk through the tables. It holds perhaps 1,500 entries; with 4-kilobyte pages that covers 6 megabytes. A program that jumps around in gigabytes misses all the time. Larger pages stretch what it covers."
+    k: ["!A cache for translated addresses", "Saves walking the page tables", "Covers only a few megabytes with small pages"]
+    h: ["How much memory do 1,500 entries of 4 kilobytes cover?"]
+    fu: ["What happens to the TLB when another process runs?"]
+    m: "It stores the most recent data."
+
+  tq_paging_and_segment_tlb_access_takes_nanosecond:
+    c: [paging_and_segmentation]
+    d: easy
+    t: scenario
+    q: "TLB access takes 1 nanosecond, memory 100. With 98 percent hits and a one-level table, how long does an access take on average?"
+    a: "On a hit, 1 plus 100, so 101. On a miss, 1 plus 100 for the table plus 100 for the data, 201. Average: 0.98 times 101 plus 0.02 times 201, 103 nanoseconds. With 80 percent hits it'd be 121. So a few percent matter, and with four levels a miss costs far more."
+    k: ["!101 on a hit, 201 on a miss", "Weighs them to get 103", "Sees the effect of a lower hit rate"]
+    h: ["How many times do you go to memory on a miss?"]
+    fu: ["What does it become with four levels?"]
+    m: "0.98 times 1 plus 0.02 times 100, about 3."
+
+  tq_paging_and_segment_page_table_entry_apart:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "What's in a page table entry apart from the number of the frame?"
+    a: "Bits that say if the page is in memory, if it may be written, if user programs may use it, if it may be executed, if it was used lately, and if it was changed. The hardware sets the last two, and the system uses them to choose what to throw out. A changed page must be written to disk first; an unchanged one can just be dropped."
+    k: ["!Present, writable, user and execute bits", "Used and changed bits", "The changed bit decides about writing back"]
+    h: ["What does the system do with a page that hasn't changed?"]
+    fu: ["How does the \"no execute\" bit help against attacks?"]
+    m: "The name of the process it belongs to."
+
+  tq_paging_and_segment_segmentation_differ_paging_left:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "How does segmentation differ from paging, and what's left of it today?"
+    a: "Segments are pieces with a meaning, such as code, data and stack, each with its own length. That fits the program's structure but leaves gaps of odd sizes in memory. Pages are all the same size and have no meaning, so any free frame fits. On 64-bit Intel machines, segments are practically switched off, apart from two that point to a thread's own data."
+    k: ["!Segments have meaning and different lengths", "Pages are equal and fill any gap", "Hardly used on modern machines"]
+    h: ["Which of them leaves gaps of odd sizes?"]
+    fu: ["Why does \"segmentation fault\" still exist as a name?"]
+    m: "Segmentation is the newer method."
+
+  tq_paging_and_segment_program_reads_large_matrix:
+    c: [paging_and_segmentation]
+    d: core
+    t: debugging
+    q: "Your program reads a large matrix column by column and is ten times slower than row by row. How do pages come into it?"
+    a: "In C, rows lie one after another in memory. Going down a column jumps a whole row each time, so with large rows each access is on another page and in another cache line. The TLB and caches miss nearly every time. Swap the loops, or work in small blocks. The number of calculations is the same; only the way through memory differs."
+    k: ["!Rows are stored one after another", "Each step hits a new page and cache line", "Swaps the loops or works in blocks"]
+    h: ["How far apart are two neighbours in a column?"]
+    fu: ["Which language stores columns together?"]
+    m: "Columns are longer than rows."
+
+  tq_paging_and_segment_processes_share_library_memory:
+    c: [paging_and_segmentation]
+    d: hard
+    t: conceptual
+    q: "How do two processes share one library in memory?"
+    a: "The library's code is in memory once, and both page tables point to the same frames, read-only. The addresses may differ in each process, so the code must work wherever it lies. Its changeable data is copied for each process at the first write. With 200 processes using the same C library, that saves a lot of memory."
+    k: ["!Both tables point to the same frames", "Code is read-only and works at any address", "Changed data gets its own copy"]
+    h: ["What would it cost to load it 200 times?"]
+    fu: ["What happens to running programs when the library is updated?"]
+    m: "One process asks the other for the library."
+
+  tq_paging_and_segment_accessing_address_crashes_program:
+    c: [paging_and_segmentation]
+    d: core
+    t: scenario
+    q: "Accessing address 0 crashes a program with a segmentation fault. How does the system notice it?"
+    a: "The first page is left out of the table on purpose. The processor finds no valid entry, raises a page fault, and the kernel sees that this address belongs to no region of the process, so it sends the signal SIGSEGV. It isn't a check in the program, and it costs nothing. A null pointer plus a large offset can still hit valid memory."
+    k: ["!The first page isn't mapped", "The processor raises a fault, the kernel decides", "Costs nothing in normal operation"]
+    h: ["Who notices it first, the program or the processor?"]
+    fu: ["Why can a null pointer to a large array be dangerous?"]
+    m: "The compiler puts in a check for zero."
+
+  tq_paging_and_segment_speaks_large_small_pages:
+    c: [paging_and_segmentation]
+    d: core
+    t: tradeoff
+    q: "What speaks for large and what for small pages in general?"
+    a: "Large pages: fewer entries, better use of the TLB, fewer faults for big data. Small ones: less waste at the end of each region, finer protection, and less to copy or load for a single byte. So systems use 4 kilobytes, or 16 on Apple's processors, and offer 2-megabyte pages for special cases such as databases and virtual machines."
+    k: ["!Large: fewer entries and better TLB use", "Small: less waste and finer control", "Mixed use in practice"]
+    h: ["How much is wasted on average at the end of a region?"]
+    fu: ["What does copy-on-write cost with a 2-megabyte page?"]
+    m: "Large pages are always better with much memory."
+
+  tq_virtual_memory_program_more_memory_computer:
+    c: [virtual_memory]
+    d: easy
+    t: conceptual
+    q: "How can a program use more memory than the computer has?"
+    a: "Not all of it has to be in memory at once. Parts that aren't used right now lie on the disk, and the system brings them in when they're touched. As long as the part in use fits, it runs well. If the program touches more than fits all the time, it waits for the disk, which is thousands of times slower."
+    k: ["!Only the used part is in memory", "The rest lies on the disk", "Gets very slow if the part in use doesn't fit"]
+    h: ["Which part does it need right now?"]
+    fu: ["How much slower is an SSD than memory?"]
+    m: "The computer makes the memory larger by compressing the program."
+
+  tq_virtual_memory_difference_between_minor_major:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What's the difference between a minor and a major page fault?"
+    a: "Minor: the page is in memory already, only not yet in this process's table, for example a shared library or a fresh, empty page. It takes about a microsecond. Major: the page has to come from the disk, 100 microseconds with an SSD, or 10 milliseconds with an old disk. Thousands of minor ones at the start of a program are normal; major ones during work are a warning."
+    k: ["!Minor: no disk needed", "Major: loaded from the disk", "Only many major ones are a warning"]
+    h: ["Where's the page in each case?"]
+    fu: ["How do you count them on Linux?"]
+    m: "A major one ends the program."
+
+  tq_virtual_memory_mean_memory_out_lazily:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What does it mean that memory is given out lazily?"
+    a: "When a program asks for a gigabyte, the kernel only notes the promise. A real page is given at the first touch, filled with zeros. So a program can ask for far more than it uses, and starting is quick. The surprise: malloc works, and the program is ended much later, on writing, because the promise can't be kept."
+    k: ["!Only a promise at first", "A real page at the first touch", "The failure can come later, when writing"]
+    h: ["What does \"resident\" show just after a large malloc?"]
+    fu: ["How do you make sure that the memory is really there?"]
+    m: "The kernel is slow at giving out memory."
+
+  tq_virtual_memory_top_process_shows_virt:
+    c: [virtual_memory]
+    d: core
+    t: scenario
+    q: "In top, a process shows 20 GB \"VIRT\" and 300 MB \"RES\". Is it using too much memory?"
+    a: "No. VIRT is all of the address space it has reserved, including libraries, mapped files and parts never touched. RES is what really lies in memory, 300 megabytes. Part of that is shared with others too. For the question \"who fills the machine?\" I look at RES, or more exactly at PSS, which divides shared pages among their users."
+    k: ["!VIRT is reserved address space", "RES is really in memory", "Shared pages are counted several times"]
+    h: ["What does the machine lose if this process ends?"]
+    fu: ["Why do Go and Java programs show a large VIRT?"]
+    m: "Yes, 20 gigabytes are in use."
+
+  tq_virtual_memory_mmap_better_reading_file:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What does mmap do, and when is it better than reading a file normally?"
+    a: "It lets a file appear as part of memory: you read an address, and the system loads the page when needed. It's good for jumping around in large files and for sharing them between processes, without copying into a buffer. For reading once from start to end, normal reading is as fast. Errors are awkward: a read error comes as a signal and not as a return value."
+    k: ["!The file appears as memory", "Good for random access and sharing", "Read errors come as signals"]
+    h: ["What happens at the first access to a page of the file?"]
+    fu: ["When are changes written back?"]
+    m: "It loads the whole file into memory at once."
+
+  tq_virtual_memory_switch_swap_off_server:
+    c: [virtual_memory]
+    d: core
+    t: scenario
+    q: "Would you switch swap off on a server that runs a database?"
+    a: "Not completely, as a rule. Without it, a small shortage ends in killed processes at once. With a lot of it, the database gets so slow that it's worse than being gone. A small swap plus a low swappiness lets unused parts move out and gives time for an alarm. More important is to set the database's memory so that it fits with a reserve."
+    k: ["!Without swap, processes are killed quickly", "Too much makes it unusably slow", "A small one and well-planned memory"]
+    h: ["What would you rather have, a slow or a dead database?"]
+    fu: ["What does Kubernetes do about swap?"]
+    m: "Yes, swap is always bad."
+
+  tq_virtual_memory_kernel_protect_own_memory:
+    c: [virtual_memory]
+    d: hard
+    t: scenario
+    q: "How does the kernel protect its own memory from programs if both share one address space?"
+    a: "The kernel's pages are in the table but marked as not usable in user mode, so any access ends in a fault. Since the Meltdown flaw, by which their content could be guessed through timing, many systems keep a separate, nearly empty table while the program runs. This makes each system call a little dearer, as the tables are switched."
+    k: ["!Pages are marked as kernel only", "Meltdown got round it by timing", "Separate tables cost some time for each call"]
+    h: ["Which bit in the entry decides this?"]
+    fu: ["Why does the kernel share the address space at all?"]
+    m: "The kernel is stored on another chip."
+
+  tq_virtual_memory_working_set_program_more:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What's the working set of a program, and why is it more important than its size?"
+    a: "The pages it has really used in the last while. If they fit into memory, the program runs at full speed, even if it's ten times as large in total. If they don't, it throws out what it needs next. So for capacity you ask: what's the sum of the working sets? Loops over a lot of data make it large, good order in memory makes it small."
+    k: ["!Pages used recently", "Must fit into memory for good speed", "Planning goes by the sum of working sets"]
+    h: ["What does a text editor of 500 megabytes really touch?"]
+    fu: ["How could you measure it?"]
+    m: "The set of programs that are working."
+
+  tq_virtual_memory_program_quick_second_start:
+    c: [virtual_memory]
+    d: core
+    t: debugging
+    q: "Your program is quick the second time you start it, and slow the first time after a restart of the computer. Why?"
+    a: "The first time, its code, libraries and data come from the disk. They then stay in the file cache in memory, so the second start finds them there. For a fair measurement, I either empty the cache each time or do a warm-up run. To speed up the first start, load less: fewer libraries, and data only when it's needed."
+    k: ["!First start loads from disk", "Then they're in the file cache", "Measures cold and warm separately"]
+    h: ["Where are the files the second time?"]
+    fu: ["How does a phone make apps start faster?"]
+    m: "The program learns from the first run."
+
+  tq_virtual_memory_address_space_layout_randomisation:
+    c: [virtual_memory]
+    d: hard
+    t: conceptual
+    q: "Address space layout randomisation: what is it and what does it protect against?"
+    a: "At each start, the stack, heap and libraries lie at other addresses. An attacker who can overwrite a return address doesn't know where to jump to. It doesn't remove the fault, it makes using it harder. If one address leaks, for example in an error message, the protection is largely gone. The program must be built so that it can run at any address."
+    k: ["!Places parts at random addresses", "An attacker can't know where to jump", "A leaked address weakens it"]
+    h: ["What does an attacker need to know to jump to a function?"]
+    fu: ["Why is it weaker on 32-bit systems?"]
+    m: "It encrypts the memory."
+
+  tq_page_replacement_three_frames_pages_asked:
+    c: [page_replacement]
+    d: easy
+    t: scenario
+    q: "Three frames, pages asked for in the order 1, 2, 3, 1, 4, 2. How many page faults with LRU, and how many with FIFO?"
+    a: "Both start with three faults for 1, 2 and 3; then 1 is a hit. At 4, LRU throws out 2, as it was used longest ago, and then 2 is missing: five faults. FIFO throws out 1, the oldest, so 2 is still there: four faults. Here FIFO wins, which shows that a rule that's good in general isn't best in each case."
+    k: ["!LRU throws out 2 and has five faults", "FIFO throws out 1 and has four", "Sees that no rule always wins"]
+    h: ["Which page was used longest ago when 4 arrives?"]
+    fu: ["What would the optimal rule do at 4?"]
+    m: "LRU is always at least as good as FIFO."
+
+  tq_page_replacement_don_real_systems_exact:
+    c: [page_replacement]
+    d: core
+    t: conceptual
+    q: "Why don't real systems use exact LRU?"
+    a: "They'd have to note the time or move a list entry at each memory access, billions of times a second. So they come close: the hardware sets a \"used\" bit, and the system looks at it now and then. The clock method goes round, clears set bits and takes a page whose bit is still clear. It finds a page that hasn't been used lately, which is good enough."
+    k: ["!Noting each access is too expensive", "Uses a \"used\" bit set by hardware", "The clock method comes close to LRU"]
+    h: ["How often is memory accessed in a second?"]
+    fu: ["What happens if all bits are set?"]
+    m: "LRU has been proved wrong."
+
+  tq_page_replacement_clock_algorithm_also_called:
+    c: [page_replacement]
+    d: core
+    t: conceptual
+    q: "How does the clock algorithm, also called second chance, work?"
+    a: "The pages stand in a circle with a hand. If a page is needed, the hand looks at the next one: if its \"used\" bit is set, clear it and go on; if it's clear, throw this page out. So a page that was used since the last round gets a second chance. If all were used, it goes all the way round once and then acts like FIFO."
+    k: ["!A circle with a hand", "Clears a set bit and moves on", "Throws out the first with a clear bit"]
+    h: ["What does the hand do with a page used recently?"]
+    fu: ["How can it take changed pages into account?"]
+    m: "It throws out pages at fixed times of day."
+
+  tq_page_replacement_backup_reads_every_file:
+    c: [page_replacement]
+    d: hard
+    t: scenario
+    q: "A backup reads every file once and thereby pushes the useful pages out of memory. How do systems protect themselves?"
+    a: "Pages used once must not push out those used often. Linux keeps two lists: new pages come into the inactive one, and only a second use moves them to the active one. A backup's pages pass through the first and vanish. Programs can also say \"I won't need this again\". Databases have similar tricks, such as entering new pages in the middle of the list."
+    k: ["!Separates pages used once from often-used ones", "Two lists in Linux", "Programs can give hints"]
+    h: ["How often does the backup use each page?"]
+    fu: ["Why isn't pure LRU suited here?"]
+    m: "More memory is the only help."
+
+  tq_page_replacement_difference_between_local_global:
+    c: [page_replacement]
+    d: core
+    t: conceptual
+    q: "What's the difference between local and global page replacement?"
+    a: "Local: a process may only throw out its own pages, so its share is fixed, and a greedy one harms only itself. Global: any page may go, so memory flows to whoever needs it, but one process can push out all the others. Linux works globally by default; with control groups, as in containers, each group gets a limit and so acts locally."
+    k: ["!Local: only its own pages", "Global: any page, flexible but unfair", "Containers add limits for each group"]
+    h: ["Who suffers from a greedy process in each case?"]
+    fu: ["Which would you choose for a server with several customers?"]
+    m: "Local means in memory, global on the disk."
+
+  tq_page_replacement_changed_page_unchanged_both:
+    c: [page_replacement]
+    d: core
+    t: scenario
+    q: "A changed page and an unchanged one were both unused for a long time. Which one do you throw out first, and why?"
+    a: "The unchanged one. Its content is on the disk already, so it can be dropped at once. The changed one has to be written first, which takes time and wears an SSD. Systems also write changed pages in the background early, so that there are always some clean ones to hand. That's why a sudden power cut can lose the last few seconds."
+    k: ["!Unchanged ones can be dropped at once", "Changed ones must be written first", "Writes ahead in the background"]
+    h: ["What must be done before a changed page can go?"]
+    fu: ["How long does Linux wait before it writes changed pages?"]
+    m: "The changed one, as it's outdated."
+
+  tq_page_replacement_belady_optimal_algorithm_good:
+    c: [page_replacement]
+    d: core
+    t: conceptual
+    q: "What's Belady's optimal algorithm good for if nobody can carry it out?"
+    a: "It throws out the page that won't be needed for the longest time, so it needs to know the future. It's the measure for the others: with a recorded list of accesses you can work out afterwards what would have been possible. If LRU has 12 percent misses and the best possible is 11, it isn't worth looking for a better rule. Some learn to guess from the past."
+    k: ["!Looks into the future, so can't be used live", "Shows the best possible result", "Tells if improving is worthwhile"]
+    h: ["What does it need to know?"]
+    fu: ["Where could a program know its future accesses?"]
+    m: "It's used in all modern systems."
+
+  tq_page_replacement_program_runs_well_data:
+    c: [page_replacement]
+    d: hard
+    t: debugging
+    q: "A program runs well with 1 GB of data and falls apart at 1.1 GB on a machine with 1 GB free. Why so suddenly?"
+    a: "It goes over its data in a loop. With LRU, the page that's needed next is always the one that was used longest ago, so it's just been thrown out. With 1.1 gigabytes, not a tenth but nearly all accesses miss. Processing in pieces that fit solves it. Throwing out the newest page would be better here, which is why databases choose the rule by the kind of query."
+    k: ["!A loop slightly larger than memory misses every time with LRU", "Not just a tenth", "Works in pieces that fit"]
+    h: ["Which page does LRU throw out just before it's needed?"]
+    fu: ["Which rule would be better for this loop?"]
+    m: "10 percent more data is 10 percent slower."
+
+  tq_page_replacement_choose_throw_out_cache:
+    c: [page_replacement]
+    d: core
+    t: scenario
+    q: "How would you choose what to throw out of a cache for web pages, compared with memory pages?"
+    a: "Pages in memory are all the same size and cost the same to load. Web pages differ: one is 2 kilobytes and needs a second to build, another is 5 megabytes and comes quickly. So weigh use, size and cost to rebuild. There's also an end date. A simple LRU with a limit on the size of single entries is often enough; measure the hit rate first."
+    k: ["!Size and cost to rebuild differ", "Has an expiry date as well", "Starts simple and measures"]
+    h: ["What does a miss cost in each case?"]
+    fu: ["When is a rarely used entry worth keeping?"]
+    m: "The same as with pages, always LRU."
+
+  tq_page_replacement_happens_step_step_page:
+    c: [page_replacement]
+    d: core
+    t: conceptual
+    q: "What happens step by step at a page fault that has to load from the disk?"
+    a: "The processor stops the instruction and calls the kernel. It checks if the address is valid, finds a free frame or empties one, starts reading from the disk and lets another process run. When the disk is done, an interrupt comes, the table gets the entry, and the first process goes back to ready. Then the same instruction runs again, and the program has noticed nothing."
+    k: ["!Checks the address and finds a frame", "Another process runs during the read", "Updates the table and repeats the instruction"]
+    h: ["What does the processor do while the disk works?"]
+    fu: ["Why is the instruction repeated and not continued?"]
+    m: "The program loads the page itself."
+
+  tq_deadlocks_draw_resource_graph_words:
+    c: [deadlocks]
+    d: easy
+    t: scenario
+    q: "Draw a resource graph in words: P1 holds R1 and wants R2, P2 holds R2 and wants R3, P3 holds R3. Is there a deadlock?"
+    a: "No. P3 doesn't wait for anything, so it finishes and gives R3 back. Then P2 can go on, then P1. There's a chain but no circle. If P3 now wants R1, the circle closes, and all three wait for ever. With one copy of each resource, a circle means a deadlock; with several copies, it only means that one is possible."
+    k: ["!P3 can finish, so the chain dissolves", "A request for R1 by P3 closes the circle", "A circle proves it only with single resources"]
+    h: ["Who isn't waiting for anybody?"]
+    fu: ["What changes if there are two copies of R1?"]
+    m: "Yes, as two processes are waiting."
+
+  tq_deadlocks_database_reports_deadlock_detected:
+    c: [deadlocks]
+    d: core
+    t: scenario
+    q: "Your database reports \"deadlock detected\" and ends one transaction. Is that a fault of the database? What do you do?"
+    a: "No, it has done its job: it found two transactions waiting for each other and chose one to give up, so the other can go on. The program should repeat the one that was ended, from the start. If it happens often, change rows always in the same order, keep transactions short and add indexes, so that fewer rows are locked."
+    k: ["!The database resolved it as intended", "Repeats the transaction", "Same order, short transactions, indexes"]
+    h: ["What did both transactions wait for?"]
+    fu: ["In which order would you update rows?"]
+    m: "Yes, change the database."
+
+  tq_deadlocks_prevention_avoidance_detection_three:
+    c: [deadlocks]
+    d: core
+    t: conceptual
+    q: "Prevention, avoidance, detection: what are the three ways of dealing with deadlocks?"
+    a: "Prevention breaks one of the four conditions by a rule, such as a fixed order of locks. Avoidance checks before each request whether a safe way remains, as the banker's algorithm does; it needs to know all future needs, so it's rare. Detection lets it happen, looks for a circle and ends someone; databases do that. Desktop systems mostly ignore it and leave it to you."
+    k: ["!Prevention: a rule breaks a condition", "Avoidance: checks if it's still safe", "Detection: finds the circle and ends one"]
+    h: ["Which one do databases use?"]
+    fu: ["Why is the banker's algorithm hardly used in practice?"]
+    m: "Restarting, waiting and shutting down."
+
+  tq_deadlocks_java_program_hangs_processor:
+    c: [deadlocks]
+    d: core
+    t: debugging
+    q: "A Java program hangs, with no processor use. How do you find out if it's a deadlock?"
+    a: "Take a thread dump, with jstack or kill -3. Java looks for deadlocks itself and prints at the end \"Found one Java-level deadlock\", with the threads, the locks and the lines. If there's none, the threads may wait for a database or a queue. I take two dumps ten seconds apart: what stands at the same place in both is stuck."
+    k: ["!Takes a thread dump", "Java names the deadlock and the lines", "Compares two dumps"]
+    h: ["What's each thread waiting for?"]
+    fu: ["What do you do in production once you know it's one?"]
+    m: "Look at the memory use."
+
+  tq_deadlocks_single_thread_deadlock_itself:
+    c: [deadlocks]
+    d: core
+    t: scenario
+    q: "Can a single thread have a deadlock with itself?"
+    a: "Yes, if it takes a lock that it already holds and the lock isn't re-entrant: it waits for itself for ever. It happens when a public method takes the lock and calls another public method that does so too. Java's locks allow taking them again, a plain mutex in C or Go doesn't. A clean way is an inner method without a lock, for use by those who hold it."
+    k: ["!Taking the same non-re-entrant lock twice", "Happens with methods that call each other", "Inner methods without locking"]
+    h: ["What happens in the second call to lock?"]
+    fu: ["Why did Go's designers leave out re-entrant locks?"]
+    m: "No, it takes at least two."
+
+  tq_deadlocks_check_automatically_large_program:
+    c: [deadlocks]
+    d: hard
+    t: scenario
+    q: "How would you check automatically that a large program always takes its locks in the same order?"
+    a: "Record at run time which lock is taken while which others are held, and draw an arrow for each pair. If the arrows form a circle, a deadlock is possible, even if it has never happened in the test. The Linux kernel does this with lockdep, and ThreadSanitizer has it too. Another way is to give each lock a level and stop the program if a lower one is taken after a higher one."
+    k: ["!Records pairs of locks in order", "A circle shows a possible deadlock", "Or gives locks fixed levels"]
+    h: ["What does an arrow from A to B mean?"]
+    fu: ["Why does it find faults that a test doesn't trigger?"]
+    m: "Read all the code once a month."
+
+  tq_deadlocks_timeout_lock_good_cure:
+    c: [deadlocks]
+    d: core
+    t: tradeoff
+    q: "Is a timeout on a lock a good cure for deadlocks?"
+    a: "It's a safety net, not a cure. After five seconds the thread gives up, releases everything and tries again after a random wait, so the program survives. But it hides the wrong order, costs those five seconds, and a slow but healthy case is broken off too. Both may also give up at the same time and collide again. First the order, then the timeout with an entry in the log."
+    k: ["!Keeps the program alive", "Hides the cause and may hit healthy cases", "Fixes the order first and logs timeouts"]
+    h: ["What must the thread do with the locks it already holds?"]
+    fu: ["How long would you set it?"]
+    m: "Yes, then no deadlock can occur."
+
+  tq_deadlocks_hold_wait_mean_break:
+    c: [deadlocks]
+    d: core
+    t: conceptual
+    q: "What does \"hold and wait\" mean, and how do you break it?"
+    a: "A thread keeps what it has while it waits for more. To break it, take all at once or nothing: ask for both locks together, and if one isn't free, let go of the other. C++ offers this with scoped_lock for several mutexes. The price: you must know beforehand what you'll need, and hold some things longer than necessary."
+    k: ["!Keeps resources while waiting for others", "Takes all or none", "Needs to know everything beforehand"]
+    h: ["What does the thread give back if the second one is taken?"]
+    fu: ["Where in daily life does \"all or nothing\" work well?"]
+    m: "It means waiting politely."
+
+  tq_deadlocks_services_call_other_both:
+    c: [deadlocks]
+    d: core
+    t: scenario
+    q: "Two services call each other and both have a pool of ten threads. Under load, everything hangs. Is that a deadlock?"
+    a: "Yes, across machines. All ten threads of A wait for B, all ten of B wait for A, and no thread is left to answer. There's no lock to be seen in a dump, just waiting for the network. A time limit frees it. Better: no calls in a circle, separate pools for incoming and outgoing calls, or a message in place of the call back."
+    k: ["!All threads of both wait for each other", "Not visible as a lock", "Avoids circles, adds limits or separate pools"]
+    h: ["Which resource has run out here?"]
+    fu: ["How would you find such circles between 30 services?"]
+    m: "No, since they're different machines."
+
+  tq_inter_process_comm_difference_between_pipe_named:
+    c: [inter_process_communication]
+    d: easy
+    t: conceptual
+    q: "What's the difference between a pipe and a named pipe?"
+    a: "A normal pipe exists only between related processes, such as those a shell starts with the bar sign, and disappears with them. A named pipe, a FIFO, has a name in the file system, so any two programs that know it and have the rights can use it. Both carry bytes in one direction and in order, without marking where a message ends."
+    k: ["!A pipe connects related processes", "A named one can be opened by anyone with rights", "Both are streams of bytes in one direction"]
+    h: ["How does the second program find the pipe?"]
+    fu: ["What happens if nobody reads from it?"]
+    m: "A named pipe stores the data on the disk for good."
+
+  tq_inter_process_comm_happens_program_writes_full:
+    c: [inter_process_communication]
+    d: core
+    t: conceptual
+    q: "What happens when a program writes to a full pipe, and what if nobody reads any more?"
+    a: "A pipe holds 64 kilobytes on Linux by default. If it's full, the writer waits until someone reads; that slows a fast producer to the reader's speed, without extra code. If the reader has gone, the writer gets the signal SIGPIPE and usually ends. That's why \"yes | head\" stops by itself."
+    k: ["!The writer waits when it's full", "It adapts to the reader's speed", "Without a reader comes SIGPIPE"]
+    h: ["What would happen without this waiting?"]
+    fu: ["Why does \"yes | head -3\" end?"]
+    m: "The data is thrown away."
+
+  tq_inter_process_comm_parent_starts_child_pipes:
+    c: [inter_process_communication]
+    d: core
+    t: scenario
+    q: "A parent starts a child with two pipes, writes a lot and then reads the answer. Both hang. Why?"
+    a: "The child writes answers while it reads. Its output pipe gets full because the parent isn't reading yet, so the child stops and no longer reads its input. Then the input pipe fills, and the parent stops too. Each waits for the other. Read and write at the same time, with two threads or non-blocking calls, or use the library's function for it."
+    k: ["!Both pipes fill up", "Each waits for the other", "Reads and writes at the same time"]
+    h: ["What does the child do when nobody takes its output?"]
+    fu: ["Which function in Python's subprocess solves this?"]
+    m: "The child has crashed."
+
+  tq_inter_process_comm_add_shared_memory_still:
+    c: [inter_process_communication]
+    d: core
+    t: conceptual
+    q: "What do you have to add when you use shared memory, and why is it still popular?"
+    a: "Protection: the kernel doesn't order the accesses, so you need a semaphore or a lock that works across processes, and a plan for what happens if one dies while holding it. It's popular because nothing's copied: once set up, writing and reading is as fast as normal memory. For pictures, sound or market data that matters."
+    k: ["!Needs its own synchronisation", "Must handle a process that dies", "No copying, so very fast"]
+    h: ["Who stops both from writing at once?"]
+    fu: ["What must not be stored in it, although it's in memory? Think of pointers?"]
+    m: "Nothing, the system does the rest."
+
+  tq_inter_process_comm_programs_written_different_languages:
+    c: [inter_process_communication]
+    d: easy
+    t: scenario
+    q: "How can two programs written in different languages on one machine exchange data?"
+    a: "Through anything that carries bytes: a pipe, a local socket, a file, or HTTP on localhost. Then they need an agreed form for the content, such as JSON or Protocol Buffers, as each language stores its objects differently. A Unix socket with JSON is a good start. If it has to go over the network later, only the address changes."
+    k: ["!A channel for bytes, such as a socket", "An agreed format", "Easy to move to a network later"]
+    h: ["What does the other program see of your object?"]
+    fu: ["When would you choose a binary format?"]
+    m: "They can't without the same language."
+
+  tq_inter_process_comm_unix_domain_sockets_tcp:
+    c: [inter_process_communication]
+    d: core
+    t: conceptual
+    q: "Unix domain sockets or TCP on localhost: what's the difference?"
+    a: "A Unix socket is a file on the same machine. It skips the network layers, so it's somewhat faster, and access is ruled by file rights; it can even tell who's calling. TCP on localhost works the same as between machines, so moving later is easy, but any program on the machine can connect. For a database on the same server, I take the Unix socket."
+    k: ["!Unix socket: same machine only, file rights", "TCP: ready for the network", "A bit less work without network layers"]
+    h: ["Who may open the file of the socket?"]
+    fu: ["Why should a database not listen on all addresses?"]
+    m: "Localhost traffic goes through the network card."
+
+  tq_inter_process_comm_phone_app_hand_picture:
+    c: [inter_process_communication]
+    d: core
+    t: scenario
+    q: "How does a phone app hand a picture to another app without giving it access to all your files?"
+    a: "The system stands between them. The first app offers it through a provider, with permission for this one picture and this one receiver. The other gets a reference, not a path, and the system opens it for it. Each app runs as its own user in a closed area. So it's communication between processes with a guard who checks each step."
+    k: ["!The system passes it on", "Permission for one item and one receiver", "Apps are separated from each other"]
+    h: ["What would happen if apps could read each other's folders?"]
+    fu: ["How long should such a permission last?"]
+    m: "The app copies the picture into a public folder."
+
+  tq_inter_process_comm_worker_process_dies_holds:
+    c: [inter_process_communication]
+    d: hard
+    t: scenario
+    q: "A worker process dies while it holds a lock in shared memory. What happens, and how do you prepare?"
+    a: "The lock is never released, so all others wait for ever. Robust mutexes help: the next one gets the lock along with the note that the owner has died, and must check whether the data is half finished. File locks are released by the kernel when a process ends. Or a watcher notices the death and repairs. The data itself needs a sign that shows if it's complete."
+    k: ["!Others wait for ever", "Robust locks or file locks report or release it", "Checks if the data is half finished"]
+    h: ["Who could notice that it has died?"]
+    fu: ["How do you see that a data set is only half written?"]
+    m: "The system releases all locks by itself."
+
+  tq_inter_process_comm_send_work_between_processes:
+    c: [inter_process_communication]
+    d: core
+    t: tradeoff
+    q: "Would you send work between processes through a file, a queue in memory or a message broker?"
+    a: "A file if it's once a day and must survive a restart. A queue in memory or a socket if both live on one machine and a loss is acceptable. A broker if several machines are involved, work mustn't get lost, or the receiver may be away for a while. Each step adds something to run. I start with the smallest that meets the need, often a table in the database."
+    k: ["!File for rare, durable exchange", "Memory or socket on one machine", "A broker for several machines and safety"]
+    h: ["What may happen to the work if the machine restarts?"]
+    fu: ["What does a broker cost that a file doesn't?"]
+    m: "Always a broker, since it's professional."
+
+  tq_inter_process_comm_signals_good_way_communicating:
+    c: [inter_process_communication]
+    d: core
+    t: conceptual
+    q: "What are signals good for as a way of communicating, and where are their limits?"
+    a: "For short notices: end yourself, read your settings again, a child has finished. They carry hardly any data, may arrive at any moment, and several of the same kind can melt into one. In the handler you may call only a few safe functions, so usually you just set a flag. For real data use a pipe or socket."
+    k: ["!Short notices without data", "May arrive at any time and merge", "The handler only sets a flag"]
+    h: ["What does a server do by custom on SIGHUP?"]
+    fu: ["Why is printf in a handler dangerous?"]
+    m: "You can send texts of any length with them."
+
+  tq_inter_process_comm_programs_exchange_messages_socket:
+    c: [inter_process_communication]
+    d: core
+    t: debugging
+    q: "Two programs exchange messages over a socket. Sometimes one gets half a message, sometimes two at once. What's wrong?"
+    a: "Nothing with the socket: it's a stream of bytes and knows no messages. One send can arrive in two reads, and two sends in one. The programs need borders: send the length first and read until that many bytes are there, or end each message with a line break. On your own machine it often seems to work, which is why it fails later."
+    k: ["!A stream has no message borders", "Sends the length or an end mark", "Reads until the message is complete"]
+    h: ["What does one call to read promise?"]
+    fu: ["How would you protect yourself against a length of 4 gigabytes?"]
+    m: "The network is losing data."

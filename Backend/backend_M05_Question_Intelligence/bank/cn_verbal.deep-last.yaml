@@ -1,0 +1,649 @@
+# =============================================================================
+#  DEEP BANK: Computer networks, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: cn_verbal
+provenance: generated
+items:
+  tq_dns_point_both_example_com:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "How do you point both example.com and www.example.com to a cloud load balancer that gives you only a name and no fixed address?"
+    a: "www gets a CNAME to that name. The bare domain can't have a CNAME, as other records stand there too. Many providers offer ALIAS or ANAME: their server looks up the target itself and answers with the addresses. Then one of the two should redirect to the other, so search engines and cookies see just one. The certificate must contain both names."
+    k: ["!CNAME for www", "ALIAS at the bare domain", "Redirect one to the other, both in the certificate"]
+    h: ["Why is a CNAME not allowed at the bare domain?"]
+    fu: ["What if your DNS provider has no ALIAS?"]
+    m: "Ask the cloud for the address and enter it as A."
+
+  tq_dns_negative_caching_dns:
+    c: [dns]
+    d: core
+    t: conceptual
+    q: "What's negative caching in DNS?"
+    a: "The answer \"this name doesn't exist\" is kept too, for as long as the zone's SOA record says, perhaps an hour. So if you test a new name before creating it, your resolver remembers \"not there\", and you see nothing for an hour, while others do. So create first and test afterwards, or ask the responsible server directly with dig @server. Without it, typing errors would hit the root servers constantly."
+    k: ["!\"Doesn't exist\" is stored as well", "Time comes from the SOA record", "Create first, test later"]
+    h: ["What did your resolver learn from the first test?"]
+    fu: ["How do you ask past the cache?"]
+    m: "Bad answers are never stored."
+
+  tq_dns_service_inside_cluster_makes:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "A service inside your cluster makes 5,000 DNS queries a second. Why, and what do you do?"
+    a: "Probably no reuse of connections, so each call looks the name up again, and in Kubernetes each short name is tried with several endings first, so five queries for one. Keep connections open, write the full name with a dot at the end or lower ndots, and run a small cache on each machine. Then watch the time for lookups: a slow DNS makes everything slow without anyone suspecting it."
+    k: ["!No reuse and many endings tried", "Pool, full names, local cache", "Measures the lookup time"]
+    h: ["How many queries does one name cause in Kubernetes?"]
+    fu: ["How would you notice that DNS is the slow part?"]
+    m: "More DNS servers."
+
+  tq_dns_happens_forget_renew_domain:
+    c: [dns]
+    d: easy
+    t: scenario
+    q: "What happens if you forget to renew your domain?"
+    a: "After the end date, the site and mail stop working, as the registrar takes the name out. There's usually a grace period of some weeks in which you can get it back, dearer. After that anybody can buy it, and with it they can receive your mail and reset passwords. So switch on automatic renewal, keep the card up to date, and use a contact address that doesn't lie in the same domain."
+    k: ["!Site and mail fail", "Strangers can take it over", "Automatic renewal and an outside contact address"]
+    h: ["What could a new owner do with your mail?"]
+    fu: ["How do you check the end date?"]
+    m: "Nothing, a domain is bought for ever."
+
+  tq_dns_find_out_part_slow:
+    c: [dns]
+    d: core
+    t: scenario
+    q: "How do you find out from which part the slow DNS comes: your network, the resolver or the domain's own servers?"
+    a: "I measure each with dig. First the usual resolver, twice: the second time comes from its cache and shows the way to it. Then the same question to 8.8.8.8 for comparison. Then the domain's servers directly, with dig @ns1.... If only the first uncached one is slow, it's the domain's servers. dig +trace goes from the root down and shows each step. I note the times and not my feeling."
+    k: ["!Same question to different servers", "Second time shows the cache", "+trace shows each step"]
+    h: ["What does the second identical query tell you?"]
+    fu: ["What do you do if the domain's servers are slow?"]
+    m: "Restart the router and see."
+
+  tq_tcp_vs_udp_company_firewall_blocks_udp:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "Your company's firewall blocks UDP except for DNS. What stops working or gets worse?"
+    a: "HTTP/3 falls back to HTTP/2 over TCP, which most people don't notice. Video calls look for a way over TCP and get worse, with delay after losses. VPNs such as WireGuard don't connect at all. Games neither. Clocks can't be set by NTP, and wrong clocks break logins and certificates. I'd open it for what's needed and not in general."
+    k: ["!HTTP/3 falls back", "Calls get worse, WireGuard fails", "NTP is easily forgotten"]
+    h: ["What does a browser do if QUIC doesn't get through?"]
+    fu: ["Why do firewalls treat UDP with suspicion?"]
+    m: "Nothing, everything important is TCP."
+
+  tq_tcp_vs_udp_quic_differently_walk_out:
+    c: [tcp_vs_udp]
+    d: core
+    t: conceptual
+    q: "What does QUIC do differently when you walk out of the house and your phone changes from Wi-Fi to mobile?"
+    a: "A TCP connection is tied to both addresses and ports. With a new address it's dead, and the app has to connect again. QUIC has its own connection number in the packets, so the server recognises it though the address has changed. After a short check of the new way, the download goes on. The server's balancers must be able to deal with this number too."
+    k: ["!TCP is tied to the addresses", "QUIC has a connection number", "Balancers must understand it"]
+    h: ["What changes for the server when you switch networks?"]
+    fu: ["Why does it check the new address first?"]
+    m: "It keeps the Wi-Fi switched on."
+
+  tq_tcp_vs_udp_want_send_message_all:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "You want to send one message to all devices in the office network. Is this possible with TCP?"
+    a: "No, TCP is always between two. UDP can: broadcast reaches all in the local network, multicast just those who've joined a group, such as printers that announce themselves. Nobody confirms, so some may not get it. If each must get it, a server sends it to each one by TCP, or devices fetch it from there. Broadcasts don't pass the router."
+    k: ["!TCP only between two", "UDP broadcast or multicast", "No confirmation, only locally"]
+    h: ["Who would confirm to whom with TCP?"]
+    fu: ["How does your laptop find a printer?"]
+    m: "Yes, with the address 255.255.255.255 in TCP."
+
+  tq_tcp_vs_udp_ping_server_shows_percent:
+    c: [tcp_vs_udp]
+    d: core
+    t: debugging
+    q: "Ping to a server shows 5 percent loss, but the website works without problems. Is that a contradiction?"
+    a: "No. Ping uses ICMP, which some routers answer last or limit when they're busy, so loss there says little. And TCP repeats lost packets, so the page would still work, only slower. I measure with real traffic: TCP connections to port 443, or mtr in TCP mode, over several minutes. If the last hop has no loss, loss at one in the middle doesn't matter."
+    k: ["!ICMP is often limited", "TCP hides real loss", "Measures with TCP over time"]
+    h: ["What does the router do with pings under load?"]
+    fu: ["From how much loss do you feel it on web pages?"]
+    m: "Yes, one of the two is wrong."
+
+  tq_osi_and_tcp_ip_mod_user_says_website_slow:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: scenario
+    q: "A user says \"the website is slow\". Go through the layers: what do you measure on each?"
+    a: "Bottom up: Wi-Fi signal and errors on the port. Then ping to the router and to the outside: delay and loss. Then the time to connect by TCP, then for TLS. Then HTTP: the time to the first byte shows the server, the rest the size. The browser's network tab shows all of it for each file. Usually the first byte is late, so it's the server or its database and not the network."
+    k: ["!Measures each layer apart", "Time for DNS, TCP, TLS, first byte", "Often it's the server"]
+    h: ["Which number points to the server?"]
+    fu: ["What if it's slow only for this one user?"]
+    m: "Order a faster line."
+
+  tq_osi_and_tcp_ip_mod_encapsulation_overhead_much_full:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: conceptual
+    q: "What's encapsulation overhead? How much of a full Ethernet frame is real data with TCP?"
+    a: "Of 1,500 bytes, 20 go to IP and 20 to TCP, so 1,460 remain. The frame itself adds 38 bytes round it, with gaps. So 1,460 of 1,538, 95 percent. For a message of one byte, as in typing over SSH, it's over 80 bytes for one. That's why you collect small things. A VPN takes away another 60 or so."
+    k: ["!1,460 of 1,538 bytes, 95 percent", "Tiny messages are very wasteful", "VPN takes more"]
+    h: ["How much do IP and TCP take?"]
+    fu: ["What's a jumbo frame?"]
+    m: "100 percent, as headers are sent separately."
+
+  tq_osi_and_tcp_ip_mod_correct_layer_never_needs:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: scenario
+    q: "Is it correct that a layer never needs to know anything about the others? Name a counter-example."
+    a: "As an idea, yes; in practice, no. TCP takes each loss for congestion, though in Wi-Fi it's often interference, so a lower layer hides its repeats. Address translation on layer 3 changes ports of layer 4. A video app adapts its picture to the line's speed. TLS needs the name of the site early, so SNI. Such breaks are useful but make it hard to exchange a layer."
+    k: ["!Loss in Wi-Fi misread by TCP", "NAT changes ports", "Breaks have a price"]
+    h: ["What does TCP think when Wi-Fi loses a packet?"]
+    fu: ["What becomes difficult because of NAT?"]
+    m: "Correct, the layers are strictly separate."
+
+  tq_osi_and_tcp_ip_mod_open_pages_address_name:
+    c: [osi_and_tcp_ip_model]
+    d: core
+    t: debugging
+    q: "You can open pages by IP address and by name, but one app says \"no internet\". Name some reasons by layer."
+    a: "The app may use another port that a firewall blocks: layer 4. It may insist on its own certificate, and a company proxy opens the TLS: between 4 and 7. It may check a certain address to test for internet, and just that's blocked. Or it uses IPv6, which is half set up here. Or the clock is wrong. I capture what it tries: which name, which port, and what comes back."
+    k: ["!Blocked port", "TLS opened by a proxy", "Own connection test or IPv6; captures what happens"]
+    h: ["To which address does the app want to go?"]
+    fu: ["How do you see that without the app's source code?"]
+    m: "The app needs to be bought again."
+
+  tq_ip_addressing_find_all_devices_home:
+    c: [ip_addressing]
+    d: core
+    t: scenario
+    q: "How do you find all devices in your home network, and why would you want to?"
+    a: "In the router's list of given addresses, or with a scan such as nmap -sn 192.168.1.0/24. I compare with what I know: phones, TV, printer. The maker can be seen from the start of the hardware address, though phones now use random ones. An unknown device may be a guest or someone who has the password. Then change it, and put cheap smart devices into the guest network."
+    k: ["!Router's list or a scan", "Compares with known devices", "Random hardware addresses make it harder"]
+    h: ["Which devices do you expect?"]
+    fu: ["What do you do with one that you can't explain?"]
+    m: "There are only as many as there are people."
+
+  tq_ip_addressing_difference_between_static_dynamic:
+    c: [ip_addressing]
+    d: core
+    t: conceptual
+    q: "What's the difference between a static and a dynamic IP address, and who needs a static one?"
+    a: "Dynamic: given by DHCP and may change. Static: always the same. Servers, printers and routers need one, as others must find them. For laptops, dynamic is right. Public ones: home lines mostly get changing ones, companies pay for fixed ones, for example since partners allow access only from that address. In the cloud, a server gets a new one after a restart unless you reserve one."
+    k: ["!May change or stays", "For things that must be found", "Cloud: reserve it"]
+    h: ["Who has to find your laptop?"]
+    fu: ["How do you do without a fixed address for a small server at home?"]
+    m: "Static addresses are faster."
+
+  tq_ip_addressing_service_must_reachable_ipv6:
+    c: [ip_addressing]
+    d: core
+    t: scenario
+    q: "Your service must be reachable by IPv6 as well. What do you have to do and check?"
+    a: "Give the balancer an IPv6 address and publish an AAAA record. Then check everything that stores or compares addresses: columns too short for 39 characters, limits by address, block lists, logs. The firewall needs its own rules for IPv6, often forgotten. A half-working IPv6 is worse than none, as clients try it first; browsers switch quickly, programs may hang. Test from a line that has only IPv6."
+    k: ["!Address and AAAA record", "Code and lists that deal with addresses", "Own firewall rules, tested from outside"]
+    h: ["How long can an IPv6 address be as text?"]
+    fu: ["By what do you limit requests if each home has billions of addresses?"]
+    m: "Enter the AAAA record, that's all."
+
+  tq_subnetting_need_networks_devices_plus:
+    c: [subnetting]
+    d: core
+    t: scenario
+    q: "You have 10.0.0.0/24 and need networks for 100, 50 and 20 devices, plus a link between two routers. How do you divide it?"
+    a: "The largest first, so that the borders fit. 100: 10.0.0.0/25, 126 usable. 50: 10.0.0.128/26, 62. 20: 10.0.0.192/27, 30. The link: 10.0.0.224/30, 2. From .228 on it's free for later. If you begin with the small ones, gaps arise that are no longer usable. Different sizes in one network are called VLSM."
+    k: ["!Largest first", "/25, /26, /27 and /30", "Rest stays free"]
+    h: ["Why not begin with the smallest?"]
+    fu: ["What if the 100 grow to 130?"]
+    m: "Four networks of /26, all the same."
+
+  tq_subnetting_device_address_mask_but:
+    c: [subnetting]
+    d: core
+    t: debugging
+    q: "A device has the address 10.1.5.7 with the mask 255.255.0.0, but the network is really /24. What works and what doesn't?"
+    a: "It thinks everything in 10.1.x.x is its neighbour. With 10.1.5.x all is fine. For 10.1.6.9 it calls \"who has it?\" locally, nobody answers, and it doesn't reach it, though the router could. The internet works, as that's outside in any case. So \"some inner servers don't work\" is the typical sign. Some routers answer for others by proxy ARP and hide the mistake."
+    k: ["!Takes others for neighbours", "Internet works, other inner networks don't", "Compares the mask with neighbours"]
+    h: ["Whom does it ask for 10.1.6.9?"]
+    fu: ["What if the mask were too narrow?"]
+    m: "Nothing works at all."
+
+  tq_subnetting_useful_though_seems_leave:
+    c: [subnetting]
+    d: core
+    t: conceptual
+    q: "Why is /31 or /32 useful, though it seems to leave no room for devices?"
+    a: "/32 is exactly one address: for a rule such as \"allow only this server\", or for a router's own address that isn't tied to a cable. /31 has two, and since on a link between two routers nobody needs a broadcast, both may be used by an agreed exception. This saves half compared with /30. In firewall rules, \"/0\" is the opposite: everybody."
+    k: ["!/32: a single address", "/31: links between two routers", "/0 means all"]
+    h: ["How many addresses has a /30?"]
+    fu: ["What does a rule with 0.0.0.0/0 on port 22 mean?"]
+    m: "They're typing mistakes."
+
+  tq_https_and_tls_phone_app_checks_exactly:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "Your phone app checks for exactly one certificate of your server (pinning). What are the advantages and the risk?"
+    a: "Even a false certificate from a trusted authority, or a proxy that opens the traffic, doesn't get through. The risk: if you change the certificate without an update of the app, everybody is locked out, and not all update. So pin the public key and not the certificate, have a second key in reserve in the app, and a way to switch it off. For most apps, the normal check is enough."
+    k: ["!Protects from false certificates", "Danger of locking out all users", "Pins keys with a reserve"]
+    h: ["What happens on the day of the change?"]
+    fu: ["For which kind of app is it worth the risk?"]
+    m: "No risk, only more security."
+
+  tq_https_and_tls_hsts:
+    c: [https_and_tls]
+    d: core
+    t: conceptual
+    q: "What does HSTS do?"
+    a: "A header that tells the browser \"for the next year, only https for this site\". Then it changes http links itself before anything goes out, and the user can't click a certificate warning away. It closes the gap in which someone in the middle keeps you on http. The first visit is still open, unless the domain is on the browsers' built-in list. Start with a short time, since it can't be taken back quickly."
+    k: ["!Browser uses only https from then on", "Warning can't be skipped", "First visit and undoing are the limits"]
+    h: ["What happens when someone types your name without https?"]
+    fu: ["What if a subdomain has no https yet?"]
+    m: "It makes the handshake faster."
+
+  tq_https_and_tls_private_key_put_public:
+    c: [https_and_tls]
+    d: core
+    t: scenario
+    q: "A private key was put into a public repository by mistake. What do you do, in which order?"
+    a: "Treat it as stolen, even if it was there for a minute: programs search for such things. Create a new key and certificate and install them, then revoke the old one. Check for other secrets in the same commit. Removing it from the history comes last and doesn't undo anything. Then prevent it: a scan before each commit, and keys in a store and not in files. Write down what happened."
+    k: ["!Counts as stolen at once", "New key first, then revoke the old", "Scan and a store for the future"]
+    h: ["Is deleting the commit enough?"]
+    fu: ["How do browsers learn that a certificate is revoked?"]
+    m: "Delete the file quickly, nobody saw it."
+
+  tq_tcp_reliability_capture_see_many_retransmissions:
+    c: [tcp_reliability]
+    d: core
+    t: scenario
+    q: "In a capture you see many retransmissions for one user. What does this tell you, and where do you look next?"
+    a: "Packets or their confirmations get lost, or come too late. I look at the pattern: single ones all the time point to a bad cable or Wi-Fi; bunches under load to a full line; always the large packets to a problem with the size. Then where: capture on both sides at the same time. If a packet leaves the server and doesn't arrive, it's the way between. Under 0.1 percent nobody notices."
+    k: ["!Loss or delay", "Pattern hints at the cause", "Capture on both sides"]
+    h: ["Do the packets leave the server?"]
+    fu: ["What's a \"spurious\" retransmission?"]
+    m: "The user's computer is too slow."
+
+  tq_tcp_reliability_tcp_hand_wrong_data:
+    c: [tcp_reliability]
+    d: core
+    t: conceptual
+    q: "Can TCP hand over wrong data without noticing?"
+    a: "Rarely, but yes. Its check sum has only 16 bits and misses some errors, such as two swapped words. Ethernet has a better one for each cable, but in between, faulty memory in a router can damage a packet and compute a fresh check sum. So large transfers are checked with a hash at the end. With TLS each record is protected by a strong check, and any change ends the connection."
+    k: ["!Weak 16-bit sum", "Damage inside devices goes unnoticed", "Hash or TLS gives certainty"]
+    h: ["What does adding up miss when two words are swapped?"]
+    fu: ["How often does this happen in practice?"]
+    m: "No, that's what \"reliable\" means."
+
+  tq_tcp_reliability_program_reads_answer_calls:
+    c: [tcp_reliability]
+    d: core
+    t: scenario
+    q: "A program reads a 10 MB answer and calls recv(10,000,000) once. Sometimes the end is missing. What's the mistake?"
+    a: "recv returns what's there at the moment, up to the given size: perhaps 64 kilobytes. TCP is a stream, not a parcel. So read in a loop until the expected length is reached; the length must be known, from a header or an end mark. On your own machine it often comes in one go, so the test is green. Most libraries do that for you, and I'd use one."
+    k: ["!recv gives what's there", "Loop until the length", "Test on one machine hides it"]
+    h: ["What does the return value tell you?"]
+    fu: ["How do you know how much is coming?"]
+    m: "The buffer is too small."
+
+  tq_congestion_control_servers_answer_question_same:
+    c: [congestion_control]
+    d: core
+    t: scenario
+    q: "100 servers answer one question at the same moment, and the switch in front of the asking one drops packets. What's this, and what helps?"
+    a: "Incast: all answers meet at one port whose buffer holds only a few hundred kilobytes. Whole windows are lost, and the senders wait 200 milliseconds for the timer. What helps: ask in smaller groups, shift the answers by some random milliseconds, smaller answers, a shorter minimum time for the timer, or switches that mark early with ECN. You see it as strange jumps of 200 milliseconds."
+    k: ["!Many answers at the same port", "Timer waits cause jumps of 200 ms", "Groups, spreading, ECN"]
+    h: ["Where's the narrow place?"]
+    fu: ["Which systems have this pattern?"]
+    m: "A faster processor in the asking server."
+
+  tq_congestion_control_bandwidth_delay_product_need:
+    c: [congestion_control]
+    d: core
+    t: conceptual
+    q: "What's the \"bandwidth-delay product\", and what do you need it for?"
+    a: "Bandwidth times round trip: how much data is under way when the pipe is full. 100 megabits and 80 milliseconds are 1 megabyte. If the window or the buffers are smaller, you can't use the line, however good it is. It also tells how large a router's buffer should be, roughly. On short ways inside a data centre it's small, between continents large."
+    k: ["!Bandwidth times round trip", "1 megabyte in the example", "Window must be at least that"]
+    h: ["How much fits in the pipe?"]
+    fu: ["What do you do if the window is too small?"]
+    m: "The price of a line by distance."
+
+  tq_congestion_control_nightly_backup_makes_daytime:
+    c: [congestion_control]
+    d: core
+    t: scenario
+    q: "A nightly backup makes the daytime users' connection slow because it runs until ten in the morning. How do you handle it without a new line?"
+    a: "Give it a lower priority: mark its packets, and the router serves them only when there's room. Or a fixed limit during the day. Some senders use LEDBAT, a method that steps back as soon as delay rises. Then ask why it takes so long: send only changes, compress. The limit should be on the slowest line, usually the way out of the office."
+    k: ["!Lower priority or a limit by day", "Method that steps back", "Fewer data through changes only"]
+    h: ["Where's the narrow place: upload or download?"]
+    fu: ["How do you make sure that it still finishes?"]
+    m: "Stop the backup."
+
+  tq_congestion_control_test_shows_megabits_ten:
+    c: [congestion_control]
+    d: core
+    t: debugging
+    q: "Your test shows 900 megabits with ten connections but only 90 with one. What do you conclude?"
+    a: "The line is fine; a single connection is limited by something: a window that's too small for the distance, loss, or a processor core that encrypts for this one connection. I work out window divided by round trip and compare with 90. Then I look at the loss and the load of each core. For users, this matters, since a download is usually a single connection."
+    k: ["!Line is good, single connection is limited", "Window, loss or a core", "Works out the limit"]
+    h: ["What do ten connections have ten times?"]
+    fu: ["How would you raise the limit for one connection?"]
+    m: "Always test with ten, that's the real speed."
+
+  tq_routing_blackhole_routing_mean_find:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "What does a \"blackhole\" in routing mean, and how do you find one?"
+    a: "A router announces a way to a target but throws the packets away, for example since the link behind it is down or a route is missing. Everything looks reachable in the tables, and nothing arrives. I follow it with traceroute from both sides; the last one that answers stands before the hole. Then I look at the route in that router and the next. Sometimes it's on purpose: attack traffic is sent into one."
+    k: ["!Route exists, packets vanish", "Traceroute from both sides", "Also used on purpose against attacks"]
+    h: ["What does the last router believe?"]
+    fu: ["How do you notice a hole that swallows only large packets?"]
+    m: "The fibre cable has been cut."
+
+  tq_routing_difference_between_default_gateway:
+    c: [routing]
+    d: core
+    t: conceptual
+    q: "What's the difference between a default gateway and a default route?"
+    a: "Practically the same thing, seen from two sides. The default route is the line in the table: \"everything that has no better line goes there\". The gateway is the device named in it. A laptop has one, from DHCP. With two, for example cable and Wi-Fi, the one with the lower metric wins. If it's missing, you reach your own network and nothing beyond."
+    k: ["!Line in the table and the device named", "Lower metric wins", "Missing: only the own network"]
+    h: ["What can you reach without it?"]
+    fu: ["Which one is used if the cable is plugged in as well?"]
+    m: "The gateway is for IPv4, the route for IPv6."
+
+  tq_routing_traffic_mumbai_chennai_runs:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "Traffic from Mumbai to Chennai runs through Singapore. How can that be, and what can you do?"
+    a: "Providers exchange traffic where they have contracts, not where it's near. If your provider and theirs don't meet in India, it goes by the place where they do. Traceroute shows it, and the delay jumps to 80 milliseconds or more. As a customer: another provider or a second line; as an operator: join a local exchange point or use a content network with places in both cities."
+    k: ["!Contracts decide, not distance", "Seen in traceroute and delay", "Exchange point or a content network"]
+    h: ["Where do the two providers meet?"]
+    fu: ["What's an internet exchange?"]
+    m: "The sea route is faster."
+
+  tq_routing_containers_different_machines_reach:
+    c: [routing]
+    d: core
+    t: scenario
+    q: "How do containers on different machines reach each other, though each machine has its own network of containers?"
+    a: "Either the network knows the ways: each machine gets a range, such as 10.244.3.0/24, and routes say which machine has which range, by table or BGP. Or an overlay: the packet is put into another one, VXLAN over UDP, sent to the other machine and unpacked. The overlay works everywhere but takes 50 bytes of each packet, so the size must be set smaller, or large ones get stuck."
+    k: ["!Range for each machine with routes", "Or packing with VXLAN", "Smaller packet size with an overlay"]
+    h: ["Which machine has container 10.244.3.8?"]
+    fu: ["Which would you choose in your own data centre?"]
+    m: "They share one IP address."
+
+  tq_sockets_check_whether_port_another:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "How would you check whether a port on another machine is open, and what do the possible results mean?"
+    a: "nc -vz host 5432, or curl for web servers. \"Connected\": someone's listening, and the way is free. \"Refused\": the machine answers, but no program is on this port. Timeout: something drops the packets in silence, usually a firewall, or the machine is off. For UDP this doesn't work, as silence can mean anything. I try from the machine where the program runs and not from my laptop."
+    k: ["!Connected, refused, timeout with their meaning", "UDP can't be tested this way", "From the right machine"]
+    h: ["Who answers \"refused\"?"]
+    fu: ["What if it works by address but not by name?"]
+    m: "Ping the port."
+
+  tq_sockets_mean_socket_non_blocking:
+    c: [sockets]
+    d: core
+    t: conceptual
+    q: "What does it mean that a socket is non-blocking, and what do you do with EAGAIN?"
+    a: "Reading and writing return at once. If there's nothing to read or the send buffer is full, you get EAGAIN: \"not now\", which isn't an error. You go on with others and let epoll tell you when it's ready. With writing, you must remember what's left over and send it later. Trying again in a tight loop would burn a processor core for nothing."
+    k: ["!Returns at once", "EAGAIN means later, not an error", "Waits with epoll, keeps the rest"]
+    h: ["What does the program do in the meantime?"]
+    fu: ["When is a socket ready for writing?"]
+    m: "EAGAIN means that the connection is broken."
+
+  tq_sockets_server_accept_only_connections:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "Your server is to accept only connections from the same machine and from one partner. Where do you set this?"
+    a: "For the same machine, listen on 127.0.0.1. For the partner, a second one on the public address, a firewall rule for their address, and TLS with a client certificate or a token, as an address alone is weak proof and may change. A check in the program after accept comes too late against floods but is useful for the log. The firewall is the first gate, the login the second."
+    k: ["!Local address for local use", "Firewall plus real login", "Address alone isn't proof"]
+    h: ["What does someone see who tries from elsewhere?"]
+    fu: ["What do you do when the partner's address changes?"]
+    m: "Use a port number that nobody knows."
+
+  tq_network_security_b_check_first_new_server:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "What do you check first on a new server on the internet before anything runs on it?"
+    a: "Which ports are open from outside, by a scan from elsewhere. SSH only with keys, no login as root, best only from the company's address. Install updates and let them run by themselves. Firewall: only 80 and 443. No default passwords. A separate user without rights for the app. Logs go to another machine. Then the backup, with a restore tried out. A script does it, so that each server is the same."
+    k: ["!Only needed ports, SSH with keys", "Updates and no default passwords", "Automated, logs elsewhere"]
+    h: ["How long does it take until the first login attempts come?"]
+    fu: ["What would you change if it weren't reachable from outside at all?"]
+    m: "Install an antivirus program."
+
+  tq_network_security_b_dmz_network:
+    c: [network_security_basics]
+    d: core
+    t: conceptual
+    q: "What's a DMZ in a network?"
+    a: "An area between the internet and the inside. What must be reachable from outside stands there: web server, mail gateway. From outside you get only there, and from there only a few exact ways lead inside, such as to one database port. If the web server is taken over, the attacker still stands in front of a second door. In the cloud, public and private subnets play the same part."
+    k: ["!Area between outside and inside", "Only for reachable servers", "Second barrier behind it"]
+    h: ["What does an attacker reach from the web server?"]
+    fu: ["What must never stand in there?"]
+    m: "A network without any protection."
+
+  tq_network_security_b_protect_small_online_shop:
+    c: [network_security_basics]
+    d: core
+    t: scenario
+    q: "How do you protect a small online shop against a flood of requests without much money?"
+    a: "Put a content network with protection in front; the free offers absorb a lot. Hide your server's real address and accept only traffic from that network, or the attacker goes round it. Cache pages, so that a flood of page views doesn't reach the database. Limits for login and search. Prepare a simple static page. And know in advance whom to call at the provider."
+    k: ["!Service in front takes the flood", "Own address hidden and closed", "Caching and limits for expensive pages"]
+    h: ["Which of your pages is the most expensive for the server?"]
+    fu: ["What if the attacker already knows your address?"]
+    m: "A larger server."
+
+  tq_network_security_b_server_network_sends_lots:
+    c: [network_security_basics]
+    d: core
+    t: debugging
+    q: "A server in your network sends lots of data to an unknown address at night. What do you do?"
+    a: "Limit it first: cut it off from the network but don't switch it off, as the memory holds traces. Look which process sends, to where and since when. Was it a backup that nobody noted? If not, treat it as a break-in: change all secrets that were on it, check other machines for the same address, tell those responsible; if personal data are involved, there are legal deadlines. Then build it anew and don't \"clean\" it."
+    k: ["!Isolate, don't switch off", "Which process, since when", "Change secrets, report, rebuild"]
+    h: ["Could it be something harmless?"]
+    fu: ["Why isn't removing the program enough?"]
+    m: "Restart it and watch the next night."
+
+  tq_switching_and_vlan_half_office_loses_connection:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "how a switch learns"
+    q: "Half of an office loses its connection for a few seconds several times a day. How do you hunt this?"
+    a: "First the times, and who's affected: all behind one switch? Then the logs of that switch: ports going up and down, changes in spanning tree, addresses jumping between ports, which points to a loop. Someone might plug in a small switch or a dock. Bad cables show as errors on the port. I change one thing at a time and wait a day. A plan of the cables saves hours here."
+    k: ["!Who and when", "Logs: port changes, spanning tree, jumping addresses", "One change at a time"]
+    h: ["What do the affected people have in common?"]
+    fu: ["What does an address that jumps between two ports mean?"]
+    m: "Replace all switches."
+
+  tq_switching_and_vlan_layer_switch_need_rather:
+    c: [switching_and_vlans]
+    d: core
+    t: conceptual
+    f: "VLANs and trunks"
+    q: "What's a layer 3 switch, and when do you need one rather than a router?"
+    a: "A switch that can also pass packets between VLANs, in hardware at full speed. In a building with ten VLANs, traffic between them doesn't have to go to a separate router by one cable and back. For the way to the internet, with address translation, VPN and fine rules, you still need a router or firewall. If traffic between areas is to be checked, it should go through the firewall and not be short-cut by the switch."
+    k: ["!Switches and routes between VLANs in hardware", "Router or firewall for the internet", "Shortcut avoids checks"]
+    h: ["How does a packet go from VLAN 10 to VLAN 20 without it?"]
+    fu: ["Which traffic should pass the firewall on purpose?"]
+    m: "A switch with three floors."
+
+  tq_switching_and_vlan_device_another_network_see:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "ARP"
+    q: "Can a device in another network see your ARP requests? What follows for finding devices?"
+    a: "No. ARP is a call within one network, and routers don't pass it on. So you can only find hardware addresses of devices in your own network. For one behind the router, your table shows the router's address. That's why waking a sleeping PC over the network works locally but needs help from the router for other networks. In a scan from another subnet, the maker of the device can't be seen."
+    k: ["!Only within the own network", "Router's address for others", "Consequence for scans and wake-up calls"]
+    h: ["What does your table show for 8.8.8.8?"]
+    fu: ["How do you still find the hardware address of a device in another VLAN?"]
+    m: "Yes, ARP goes through the whole internet."
+
+  tq_switching_and_vlan_build_network_central_switches:
+    c: [switching_and_vlans]
+    d: core
+    t: scenario
+    f: "spanning tree"
+    q: "Why do you build a network with two central switches when one would be enough?"
+    a: "If one fails or gets an update, the other goes on. Each floor's switch has a cable to both. With spanning tree one of the two ways is blocked and takes over; newer designs combine both so that both are used. It costs double and must be tested by really pulling a plug. The power supply and the room matter as well: two switches on one socket fail together."
+    k: ["!Failure and maintenance without a break", "Two ways, blocked or combined", "Test, separate power"]
+    h: ["What happens to a floor if a cable breaks?"]
+    fu: ["What else could both have in common?"]
+    m: "So that it's twice as fast."
+
+  tq_http_and_rest_user_clicks_pay_page:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "how HTTP works"
+    q: "A user clicks \"pay\", the page turns for 30 seconds and shows an error. Was the payment made? What do you build so that they know?"
+    a: "Nobody can say from the error alone. So the order has a state on the server: open, in progress, paid, failed. The page asks for it by the order's number after an error and shows \"we're checking\". The payment provider also reports by webhook, and a job asks about open ones. Until it's clear, the button isn't offered again. The mail comes only with \"paid\"."
+    k: ["!State on the server and not in the page", "Asks for it after an error", "Webhook and job settle open cases"]
+    h: ["What does the page know after a timeout?"]
+    fu: ["What do you tell the user in the meantime?"]
+    m: "Error means not paid."
+
+  tq_http_and_rest_represent_long_work_api:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "designing resources"
+    q: "How do you represent long work in an API, such as making a report that takes five minutes?"
+    a: "POST /reports answers at once with 202 and the address of a job, /reports/17. A GET there gives the state, \"running, 40 percent\", and at the end a link to the file, valid for a while. So no connection stays open for minutes. Ask every few seconds, with Retry-After as a hint, or send a webhook. If the client asks twice for the same, the key in the request leads to the same job."
+    k: ["!202 and the address of the job", "State by GET, link at the end", "Hint for the interval or a webhook"]
+    h: ["What happens to an open connection after 60 seconds at a proxy?"]
+    fu: ["How long do you keep the result?"]
+    m: "Set the time limit to ten minutes."
+
+  tq_http_and_rest_security_headers_set_normal:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "authentication and security"
+    q: "Which security headers do you set for a normal website, and what do they do?"
+    a: "Strict-Transport-Security: only https. Content-Security-Policy: scripts only from named places, the strongest against injected scripts, but it takes work; begin with \"report only\". X-Content-Type-Options: nosniff, so a text isn't run as a script. frame-ancestors against being shown inside a foreign page. Referrer-Policy, so that addresses don't leak. They don't repair holes in the program but limit the damage."
+    k: ["!HSTS, CSP, nosniff and frames with their effect", "CSP first in report mode", "They limit, they don't repair"]
+    h: ["Which of them hinders an injected script?"]
+    fu: ["What breaks when you switch on a strict CSP?"]
+    m: "They're only for search engines."
+
+  tq_http_and_rest_versions_mobile_app_new:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "errors, versions and reliability"
+    q: "Two versions of a mobile app are in use, and a new required field is needed in \"create address\". How do you add it?"
+    a: "Old apps don't send it, and you can't force updates at once. So the server takes it as optional, fills in a sensible default or marks the address as incomplete, and asks for it later in the app. New apps send it always. Watch how many still come without it; when it's under 1 percent, you can demand it, with a clear message \"please update\". Required from today would lock out all old ones."
+    k: ["!Optional at first with a default", "Counts the old ones", "Demands it late and with a clear message"]
+    h: ["What does an app from last year send?"]
+    fu: ["How do you know which version is calling?"]
+    m: "Make it required; those who don't update have bad luck."
+
+  tq_http_and_rest_difference_between_caching_browser:
+    c: [http_and_rest]
+    d: core
+    t: conceptual
+    f: "caching and performance"
+    q: "What's the difference between caching in the browser, at a content network and on the server?"
+    a: "Browser: only for this user, no request at all, but you can't reach in to delete. Content network: shared by all users of a region, can be emptied by a command, only for things that are the same for everybody. Server, such as Redis: saves the database, also for personal data, but the request still travels the whole way. Often all three work together, with shorter times the farther they are from the source."
+    k: ["!Browser: for one, can't be deleted", "Network: shared, can be emptied", "Server: relieves the database"]
+    h: ["Which one can you empty yourself?"]
+    fu: ["Where would you never put a bank balance?"]
+    m: "All three store the same thing."
+
+  tq_http_and_rest_reviewing_api_post_getuser:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "methods and status codes"
+    q: "You're reviewing an API with POST /getUser, POST /deleteUser and GET /updateUser?id=7&name=X. What do you say?"
+    a: "The worst is the GET that changes something: browsers, search engines and previews follow links, and suddenly data are changed; also it may be cached. The names are verbs, though the method already says what to do: GET, PATCH and DELETE /users/7. Reading by POST can't be cached. If clients already exist, the new addresses run beside the old, and only the dangerous GET is changed at once."
+    k: ["!GET must not change anything", "Things in the address, action in the method", "Change step by step"]
+    h: ["Who follows links without a person clicking?"]
+    fu: ["What would you change first?"]
+    m: "It's fine as long as it's documented."
+
+  tq_http_and_rest_should_api_return_numbers:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "designing resources"
+    q: "Should an API return numbers of money as 19.99, \"19.99\" or 1999?"
+    a: "Not as 19.99 without quotes, as many languages read it as a binary fraction, and sums drift. 1999 in cents with the currency is safe for calculating, but clients must know that yen have no cents and some currencies have three places. \"19.99\" as text is readable and exact if everyone reads it as a decimal. I'd choose one, always with the currency beside it, and write it down."
+    k: ["!No binary fraction", "Smallest unit or text, with currency", "Same everywhere and documented"]
+    h: ["What does 0.1 plus 0.2 give in JavaScript?"]
+    fu: ["How many decimal places has the Kuwaiti dinar?"]
+    m: "19.99, since JSON has numbers for this."
+
+  tq_http_and_rest_browser_decide_whether_http:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "how HTTP works"
+    q: "How does your browser decide whether to use HTTP/1.1, 2 or 3 with a site?"
+    a: "In the TLS handshake it says \"I can do h2 and http/1.1\", and the server chooses: that's ALPN. HTTP/3 runs over UDP, so it isn't known at first: the server says in a header, Alt-Svc, \"you can also reach me by h3\", and the browser tries it next time, or finds it in a DNS record of type HTTPS. If UDP is blocked, it stays with 2. The page is the same in each case."
+    k: ["!ALPN in the TLS handshake", "HTTP/3 by Alt-Svc or DNS", "Falls back when UDP is blocked"]
+    h: ["When does the browser learn about HTTP/3?"]
+    fu: ["How do you see in the browser which one was used?"]
+    m: "The user chooses it in the settings."
+
+  tq_http_and_rest_api_gives_different_answers:
+    c: [http_and_rest]
+    d: core
+    t: scenario
+    f: "caching and performance"
+    q: "Your API gives different answers in German and English by the Accept-Language header. A cache in between now sends German to English users. What's missing?"
+    a: "\"Vary: Accept-Language\". It tells caches that the answer depends on this header, so each language is stored apart. As browsers send very many variants, \"de-DE,de;q=0.9\", the cache hardly ever hits; better to put the language into the address, /de/products. The same mistake with Origin or Cookie is worse, because then personal things may get to others."
+    k: ["!Vary header is missing", "Language in the address is better for caching", "Same trap with cookies"]
+    h: ["By what does the cache tell two requests apart?"]
+    fu: ["What happens with Vary: User-Agent?"]
+    m: "Caches can't store texts in several languages."
+
+  tq_osi_and_tcp_ip_mod_protocol_someone_who_never:
+    c: [osi_and_tcp_ip_model]
+    d: easy
+    t: scenario
+    q: "What's a protocol? Explain it to someone who has never programmed."
+    a: "An agreement on how to talk. On the phone: one says hello, the other answers, you take turns, you say goodbye. If one speaks before the other picks up, it doesn't work. Computers need this more exactly: who begins, how a message is built, what comes after what, and what to do if no answer comes. HTTP is one for web pages, SMTP one for mail. Both sides must know the same one."
+    k: ["!Agreement on form and order", "Includes what to do on errors", "Both sides need the same one"]
+    h: ["What do you do on the phone if nobody answers?"]
+    fu: ["Who decides what a protocol looks like?"]
+    m: "A log of everything that happened."
+
+  tq_tcp_vs_udp_see_program_uses_tcp:
+    c: [tcp_vs_udp]
+    d: core
+    t: scenario
+    q: "You see a program that uses TCP and opens a new connection for each message of 50 bytes. What do you say?"
+    a: "Each message costs a handshake, one round trip before anything is sent, another for closing, and some 300 bytes of headers for 50 of content. At a distance of 100 milliseconds, at most ten messages a second one after another. Keep one connection open and send all through it, with a border between messages. If the messages are independent and may get lost, UDP would do as well."
+    k: ["!Handshake for each message", "Keep a connection open", "Borders between messages, or UDP"]
+    h: ["How long does it take until the first byte arrives?"]
+    fu: ["How do you notice that the open connection has died?"]
+    m: "Send larger messages, then it's fine."
+
+  tq_tcp_reliability_someone_reads_phone_number:
+    c: [tcp_reliability]
+    d: easy
+    t: scenario
+    q: "Someone reads you a phone number on a bad line. What do you both do so that it arrives correctly, and which part of TCP is that?"
+    a: "They say it in groups, I repeat each group; that's the confirmation. If I say nothing, they say it again after a moment: the timer. If I miss a group, I say \"after 98 again, please\". If they're too fast, I say \"wait\": flow control. At the end I read the whole back. TCP does the same with bytes, only without politeness."
+    k: ["!Repeating is confirming", "Silence leads to a repeat", "\"Wait\" is flow control"]
+    h: ["What do they do when you say nothing?"]
+    fu: ["What on the phone would be congestion control?"]
+    m: "TCP dials the number for you."
+
+  tq_sockets_find_out_program_computer:
+    c: [sockets]
+    d: core
+    t: scenario
+    q: "How do you find out which program on your computer is using port 8080, and what do you do if you need it yourself?"
+    a: "On Linux and Mac, lsof -i :8080 or ss -lptn; on Windows, netstat -ano and then the number in the task manager. Often it's an old run of my own program that never ended. If it's something else that belongs there, I let my program use another port through a setting, which it should offer anyway. I don't kill a process without knowing what it is."
+    k: ["!Command that names the process", "Often one's own old run", "Port as a setting, no blind killing"]
+    h: ["What could be running there from yesterday?"]
+    fu: ["Why should the port never be fixed in the code?"]
+    m: "Restart the computer each time."

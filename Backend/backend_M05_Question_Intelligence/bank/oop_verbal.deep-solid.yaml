@@ -1,0 +1,735 @@
+# =============================================================================
+#  DEEP BANK: OOP and language fundamentals, solid (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: oop_verbal
+provenance: generated
+items:
+  tq_solid_principles_open_closed_principle_say:
+    c: [solid_principles]
+    d: easy
+    t: conceptual
+    q: "What does the open-closed principle say, with an example from a shop?"
+    a: "Open for extension, closed for change: you add something new without editing what works. A shop works out shipping through an interface; for \"same day\" you add a class, and the old ones and their tests stay untouched. Without it, each new way of shipping means editing one large method, with the risk of breaking the others. You need it only where new kinds really come."
+    k: ["!Add new things without changing old code", "Example with exchangeable classes", "Only where extension is expected"]
+    h: ["What do you touch when a new kind of shipping comes?"]
+    fu: ["Can you be closed against every kind of change?"]
+    m: "The code must be open source."
+
+  tq_solid_principles_class_creates_invoice_saves:
+    c: [solid_principles]
+    d: core
+    t: scenario
+    q: "A class creates an invoice, saves it, makes the PDF and mails it. How do you divide it by the first principle, and how far do you go?"
+    a: "Four reasons to change: tax rules, the database, the layout, the mail server. So a calculator, a store, a PDF maker and a sender, plus one small class that calls them in order. I don't go on to a class for each method: what changes together stays together. The test is who asks for the change: accounting, design or operations."
+    k: ["!Separates by reason for change", "A small one coordinates", "Doesn't cut into tiny pieces"]
+    h: ["Who asks for a change in each part?"]
+    fu: ["Where does the error handling go when the mail fails?"]
+    m: "One method for each, all in the same class, that's enough."
+
+  tq_solid_principles_liskov_principle_someone_without:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "How would you explain the Liskov principle to someone without the word \"substitution\"?"
+    a: "Whoever has ordered a taxi must be content with any car that comes. It may be nicer, but it can't say \"I only drive downhill\". In code: a subclass must accept what the parent accepts and deliver what the parent promised. If callers need \"if it's a ... then\" because one child is different, the promise is broken. The compiler can't check that, only tests can."
+    k: ["!Every child keeps the parent's promise", "Accepts no less, delivers no less", "A special if in the caller is the warning sign"]
+    h: ["What does the caller rely on?"]
+    fu: ["What does this mean for exceptions that a child throws?"]
+    m: "A child must have the same methods as the parent, that's all."
+
+  tq_solid_principles_readonlylist_inherits_list_throws:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "A ReadOnlyList inherits from List and throws in add(). Which principle does it break, and why does Java do exactly this?"
+    a: "Liskov: whoever gets a List may call add. Java's unmodifiable lists do throw there, since the designers didn't want twice as many interfaces, one set for reading and one for changing. They wrote \"optional operation\" in the description, which is a compromise. Kotlin separates List and MutableList. In my own code I'd take the parameter type that says what I really need."
+    k: ["!add is promised by List", "Java's compromise with \"optional\" operations", "Kotlin separates reading and changing"]
+    h: ["What may somebody do who receives a List?"]
+    fu: ["How would you design it from scratch?"]
+    m: "None, as it still compiles."
+
+  tq_solid_principles_interface_printer_print_scan:
+    c: [solid_principles]
+    d: core
+    t: scenario
+    q: "An interface \"Printer\" has print, scan, fax and staple. A cheap printer can only print. What do you do?"
+    a: "Divide it into Printer, Scanner and so on. The cheap one implements one, the office machine all four. Code that wants to print asks only for a Printer and isn't affected when fax changes. Not one interface for every method by rule, but by who uses what together. Then nobody writes empty methods or throws \"not supported\"."
+    k: ["!Smaller interfaces by use", "Classes implement what they can", "Users depend only on what they need"]
+    h: ["Who needs scan and print together?"]
+    fu: ["How do you divide it when 30 classes use the old one?"]
+    m: "Leave the other methods empty."
+
+  tq_solid_principles_dependency_inversion_gets_inverted:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "Dependency inversion: what gets inverted?"
+    a: "The direction of who knows whom. Naturally the important code calls the detail: OrderService imports MySqlStore. After inverting, OrderService says what it needs in an interface that belongs to it, and MySqlStore follows that. So the detail depends on the important part. The call still runs the same way. It's worth it at borders to databases, services and the clock, not for every small class."
+    k: ["!The important code owns the interface", "The detail depends on it", "Useful at borders to the outside"]
+    h: ["Who imports whom before and after?"]
+    fu: ["Why does it matter who owns the interface?"]
+    m: "The order of the method calls."
+
+  tq_solid_principles_class_get_current_want:
+    c: [solid_principles]
+    d: easy
+    t: scenario
+    q: "How does a class get the current time if you want to test it?"
+    a: "Pass it a clock. In the program it's the real one, in the test one that always says 1 January, 00:00. If it calls \"now\" itself, you can't test the end of a year or a leap day without waiting. The same goes for random numbers, files and the network: things from outside come in through the constructor. Java has a ready Clock class for this."
+    k: ["!Clock is passed in", "Fixed time in the test", "Same for randomness and network"]
+    h: ["How would you test New Year's Eve?"]
+    fu: ["What does a function look like that takes only the date?"]
+    m: "Change the computer's clock."
+
+  tq_solid_principles_constructor_takes_eleven_other:
+    c: [solid_principles]
+    d: core
+    t: scenario
+    q: "A constructor takes eleven other classes. What does this tell you?"
+    a: "The class does too much. Dependency injection makes it visible, and that's a service, not a fault of the injection. I look for groups: four that are only for mails, three for prices. Each group becomes its own class. If all eleven are needed in one place, it's perhaps a coordinator, and then its steps should be simple. Hiding them behind a container or a parameter object cures nothing."
+    k: ["!Too many tasks", "Finds groups and pulls them out", "Hiding the number doesn't help"]
+    h: ["Which of the eleven are used together?"]
+    fu: ["What's a normal number in your experience?"]
+    m: "Use setters in place of the constructor."
+
+  tq_solid_principles_overdo_solid_give_example:
+    c: [solid_principles]
+    d: core
+    t: tradeoff
+    q: "Can you overdo SOLID? Give an example."
+    a: "Yes. A small tool with 200 lines becomes 25 files, each with an interface, and to understand one calculation you jump through eight. The principles are about change; if something never changes, they cost only. I begin simply and split when the second reason for a change comes. For a program that five teams work on for years, I'm stricter."
+    k: ["!Too many small parts make reading hard", "Principles pay off with change", "Splits when there's a reason"]
+    h: ["What does a reader have to open to understand it?"]
+    fu: ["How do you notice that you've gone too far?"]
+    m: "No, more principles are always better."
+
+  tq_solid_principles_every_tax_changes_edit:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "Every time the tax changes, you edit six classes. Which principle is hurt, and what do you do?"
+    a: "The other side of single responsibility: one reason to change shouldn't be spread over six places. The knowledge about tax belongs in one class that the others ask. I look for the numbers and the words, collect the rule there, and replace the places one after another, with tests on known invoices. The rates themselves come from a table with dates, as old invoices need the old rate."
+    k: ["!One reason, one place", "Collects the rule and replaces step by step", "Rates with dates"]
+    h: ["Where is the 18 percent written today?"]
+    fu: ["What happens with an invoice from last year?"]
+    m: "None, taxes change all the time."
+
+  tq_solid_principles_solid_principles_show_themselves:
+    c: [solid_principles]
+    d: hard
+    t: scenario
+    q: "How do SOLID principles show themselves in a system of services, and not just in classes?"
+    a: "A service has one task that one team is responsible for. New kinds of events can be added without changing the sender. A new version of a service must keep the old promises, or its callers break: that's Liskov. Small interfaces for each user, not one giant answer. And the core doesn't depend on the format of an outside provider. Only a mistake is dearer to correct there."
+    k: ["!One task for each service", "New versions keep old promises", "Small interfaces, core free of outside formats"]
+    h: ["What breaks if a service leaves out a field in the answer?"]
+    fu: ["Which principle do teams hurt most often between services?"]
+    m: "SOLID is only for Java classes."
+
+  tq_solid_principles_review_colleague_class_see:
+    c: [solid_principles]
+    d: core
+    t: practical
+    q: "You review a colleague's class and see several principles broken. What do you write?"
+    a: "Not \"violates SRP\". I choose the one that will hurt first and describe the effect: \"If the mail text changes, we have to touch the price calculation here. Could we move sending out?\" With a small example of how it might look. The rest I leave or mention once as an idea. Principles help me to find words, but the argument is the effect."
+    k: ["!Describes the effect, not the name of the rule", "Picks the most important one", "Offers an example"]
+    h: ["What will hurt first?"]
+    fu: ["What do you do if they disagree?"]
+    m: "A list of all the letters that are broken."
+
+  tq_solid_principles_dependency_injection_container_such:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "What does a dependency injection container do, such as in Spring, and can you do without it?"
+    a: "It creates the objects, sees what each constructor needs, and passes it in; it also decides whether there's one or a new one each time. In large programs that saves pages of set-up code. Without it, you write the same by hand in the main function: new Shop(new Store(db), new Mailer()). For small programs, that's clearer, and errors show when compiling and not at the start."
+    k: ["!Creates objects and connects them", "Controls how long they live", "By hand in main also works"]
+    h: ["Who creates the store otherwise?"]
+    fu: ["Why do errors show later with a container?"]
+    m: "Without a container there's no dependency injection."
+
+  tq_solid_principles_discount_class_customer_customer:
+    c: [solid_principles]
+    d: core
+    t: scenario
+    q: "A discount class has an if for each customer: \"if customer is Meier, 5 percent\". How do you improve this?"
+    a: "These are data, not program. A table holds customer, discount and from when to when, and the code only looks it up. So sales can change it without a release. If there are different kinds of rules, such as \"every tenth free\", each kind is a class, and the table says which one applies with which number. The names of customers don't belong in the code at all."
+    k: ["!Data go into a table", "Kinds of rules as classes", "Changes without a new release"]
+    h: ["What has to be done today for a new customer?"]
+    fu: ["Who may change the table, and how do you see who did it?"]
+    m: "A switch in place of the ifs."
+
+  tq_solid_principles_single_responsibility_function_compared:
+    c: [solid_principles]
+    d: core
+    t: conceptual
+    q: "What's the \"single responsibility\" of a function, compared with a class?"
+    a: "A function should do one thing at one level: either it says the steps, \"check, save, inform\", or it does one of them. If I need \"and\" to name it, or comments such as \"now we do X\" as headings, there are several. For a class it's broader: all that belongs to one topic. A function of 40 lines that tells one clear story is better than ten pieces with vague names."
+    k: ["!Does one thing at one level", "\"And\" in the name is a sign", "Length alone isn't the measure"]
+    h: ["What would you call it without \"and\"?"]
+    fu: ["When is a long function fine?"]
+    m: "At most five lines."
+
+  tq_solid_principles_child_class_overrides_method:
+    c: [solid_principles]
+    d: core
+    t: debugging
+    q: "A child class overrides a method and adds the rule \"amount must be over 100\", which the parent doesn't have. What can break?"
+    a: "Code that works with the parent sends 50 and now gets an error it doesn't expect. A child may demand less but never more. Such a limit belongs somewhere else: in the parent as a question, minimum(), that everyone asks first, or in a rule outside. The tests written for the parent, run with the child, would have shown it at once."
+    k: ["!The child demands more than the parent", "Old callers break", "Makes the limit visible in the parent"]
+    h: ["What does a caller know who only sees the parent?"]
+    fu: ["And what if the child returns less exact results?"]
+    m: "Nothing, since children may add rules."
+
+  tq_solid_principles_easier_test_class_gets:
+    c: [solid_principles]
+    d: easy
+    t: scenario
+    q: "Why is it easier to test a class that gets its helpers from outside?"
+    a: "In the test I give it simple stand-ins: a mail sender that only notes what was sent, a store in memory. So the test needs no network, runs in a millisecond, and I can produce any case, such as \"the server is down\". If the class makes its helpers itself with new, I can't get in between, and the test sends real mails."
+    k: ["!Stand-ins in place of the real helpers", "Fast and without network", "Any error can be played"]
+    h: ["How do you test \"mail server is down\"?"]
+    fu: ["What's the danger of too many stand-ins?"]
+    m: "Because there's less code to test."
+
+  tq_solid_principles_solid_principle_cost_speed:
+    c: [solid_principles]
+    d: hard
+    t: optimisation
+    q: "Which SOLID principle can cost speed, and would you break it for that?"
+    a: "Interfaces and small objects mean more calls and data scattered in memory. In a game's inner loop over a million particles, I'd take plain arrays and one long function. That's perhaps 2 percent of the code; I measure first, keep it in one place and put a clear interface around it. In a normal web service, the database takes a thousand times longer, so it plays no part."
+    k: ["!Extra calls and scattered data", "Only in measured hot places", "Clean border around the fast part"]
+    h: ["Where does the time go in your program?"]
+    fu: ["How do you explain the ugly part to the next person?"]
+    m: "All of them; clean code is always slow."
+
+  tq_solid_principles_senior_developer_says_solid:
+    c: [solid_principles]
+    d: core
+    t: behavioural
+    q: "A senior developer says \"SOLID is outdated\". You like it. How do you talk about it?"
+    a: "I ask what they've seen: probably projects drowned in tiny classes, and there they're right. I say what I use it for: as questions, not as laws, such as \"who will want to change this?\". Then we look at a real piece of our code and decide there. If we find one rule for the team in the end, it's worth more than being right about the letters."
+    k: ["!Asks for their experience", "Uses it as questions, not laws", "Talks about real code"]
+    h: ["What bad experience is behind it?"]
+    fu: ["Which of the five would you give up first?"]
+    m: "Show them the book."
+
+  tq_solid_principles_design_small_notification_system:
+    c: [solid_principles]
+    d: core
+    t: design
+    q: "Design a small notification system so that new channels and new reasons for messages can be added without changing the old ones."
+    a: "The reasons send events: \"order shipped\" with its data. A service looks up which users want what by which channel. Each channel, mail or push, is a class with send(user, message). Texts are templates for each event and channel. So a new channel is one class and its templates, and a new event needs no change in the channels. Sending goes through a queue, so a slow channel holds up nobody."
+    k: ["!Events separate from channels", "One class for each channel, templates for texts", "Preferences and a queue between"]
+    h: ["What do you change for WhatsApp?"]
+    fu: ["What if a user wants only one message a day?"]
+    m: "One method with a parameter for each channel."
+
+  tq_design_patterns_strategy_pattern_everyday_example:
+    c: [design_patterns]
+    d: easy
+    t: conceptual
+    q: "What's the strategy pattern, in an everyday example?"
+    a: "A map app offers a way by car, on foot or by train. The app asks \"give me the way from A to B\", and the chosen strategy works it out. You can exchange it while running, and a new one, by bike, is just added. In code: an interface with one method and several classes, or simply a function that you pass in."
+    k: ["!Exchangeable ways to do one task", "Same interface", "Can be changed while running"]
+    h: ["What stays the same when you choose another way?"]
+    fu: ["When is a function enough in place of classes?"]
+    m: "A plan for the project."
+
+  tq_design_patterns_builder_pattern_good:
+    c: [design_patterns]
+    d: easy
+    t: conceptual
+    q: "What's the builder pattern good for?"
+    a: "For objects with many optional parts. In place of a constructor with nine parameters, of which four are null, you write Pizza.builder().size(30).cheese().build(). It's readable, the order doesn't matter, and build() checks at the end that it's complete. In Python or Kotlin, named arguments with defaults do the same, so there you rarely need it."
+    k: ["!For many optional parameters", "Readable, checks in build", "Named arguments replace it in some languages"]
+    h: ["What does new Pizza(30, true, false, null, true) tell the reader?"]
+    fu: ["Where do you check that a size was given?"]
+    m: "It builds the program."
+
+  tq_design_patterns_decorator_pattern_show_streams:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What does the decorator pattern do? Show it with streams or coffee."
+    a: "It wraps an object, has the same interface and adds something. A coffee costs 2; wrapped in milk it answers 2.50, wrapped again in sugar 2.60. In Java, a BufferedInputStream wraps a file stream and adds a buffer. You can combine as you like without a class for each mixture. The price: many small layers, and in debugging you go through each."
+    k: ["!Wraps with the same interface", "Adds behaviour, can be stacked", "Many layers are harder to follow"]
+    h: ["What does the outer one ask the inner one?"]
+    fu: ["Does the order of the layers matter?"]
+    m: "It makes the output prettier."
+
+  tq_design_patterns_observer_publish_subscribe_broker:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "Observer or publish and subscribe over a broker: what's the difference?"
+    a: "With observer, the sender keeps a list of listeners and calls them directly, in the same program, usually at once. With publish and subscribe, there's something in between: the sender knows only a topic, receivers can be on other machines and even be away for a while. More independence, but also delay, double messages and harder debugging. In one program, observer is enough."
+    k: ["!Observer: direct calls in one program", "Broker: sender doesn't know receivers", "More independence for more effort"]
+    h: ["Who keeps the list of listeners?"]
+    fu: ["What happens to the sender if an observer throws?"]
+    m: "Publish and subscribe is a newer name for observer."
+
+  tq_design_patterns_undo_redo_drawing_program:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "Undo and redo in a drawing program: which pattern, and how does it work?"
+    a: "Command. Each action is an object with do() and undo(): \"move circle by 10 to the right\" knows how to go back. Done ones lie on a stack; undo takes the top one, calls undo and puts it on a second stack for redo. A new action empties the second. If going back can't be worked out, such as with a blur, it keeps the old picture."
+    k: ["!Each action is an object with do and undo", "Two stacks", "Stores the old state when it can't be reversed"]
+    h: ["What must \"move\" remember to be undone?"]
+    fu: ["What do you do with 10,000 steps?"]
+    m: "Save the whole drawing after each click."
+
+  tq_design_patterns_vending_machine_behaves_differently:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "A vending machine behaves differently with no coin, with a coin, and when empty. How do you model that without an if in every method?"
+    a: "The state pattern: each state is a class with the same methods, insertCoin and pressButton. The machine passes each call to its current state, and this decides the next one. \"Empty\" gives the coin back at once. A new state, such as \"out of order\", is a new class. With three states and two actions, a small table does it too, and is shorter."
+    k: ["!A class for each state", "The machine passes calls on", "A table is enough for small cases"]
+    h: ["What happens in each state when a coin is inserted?"]
+    fu: ["How do you save the state if the power goes?"]
+    m: "Three machines, one for each case."
+
+  tq_design_patterns_facade_pattern:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What's the facade pattern?"
+    a: "One simple entrance to a complicated part. Ordering needs stock, payment, shipping and mail in the right order; the facade offers placeOrder(cart) and does it. Most callers need only that. The parts stay reachable for special cases. It isn't an adapter: that changes an interface to one that's expected, while a facade makes something simpler. The danger is that it grows into a class for everything."
+    k: ["!A simple entrance to several parts", "Doesn't forbid direct use", "Can grow too large"]
+    h: ["What does the caller need to know about shipping?"]
+    fu: ["How is it different from an adapter?"]
+    m: "A nice user interface."
+
+  tq_design_patterns_template_method_pattern_newer:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What's the template method pattern, and what's the newer alternative?"
+    a: "The parent class holds the fixed order of steps, and children fill in single ones: read, convert, write. The order can't be spoiled. The disadvantage is inheritance: only one parent, and the flow jumps between two classes. Today you often pass the steps as functions: export(rows, formatter). It's easier to test and combine. Frameworks still use the old way a lot."
+    k: ["!Fixed order in the parent, steps in children", "Tied to inheritance", "Passing functions is an alternative"]
+    h: ["Which step differs between the children?"]
+    fu: ["Which framework do you know that works this way?"]
+    m: "A file with a sample of code."
+
+  tq_design_patterns_proxy_pattern_name_three:
+    c: [design_patterns]
+    d: hard
+    t: scenario
+    q: "A proxy pattern: name three different uses, and what they have in common."
+    a: "Loading later: a picture's stand-in loads the file only when it's shown. Control: it checks rights before passing the call on. Remote: a local object that sends the call over the network. All have the same interface as the real one, so the caller doesn't notice. That's also the danger with the third: a call that looks local takes 100 milliseconds and can fail."
+    k: ["!Same interface as the real object", "Loading later, checking rights, remote calls", "Hides costs from the caller"]
+    h: ["Does the caller know it's a stand-in?"]
+    fu: ["How do ORMs use this for linked data?"]
+    m: "A proxy is only a server in the network."
+
+  tq_design_patterns_objects_register_observers_never:
+    c: [design_patterns]
+    d: core
+    t: debugging
+    q: "Objects that register as observers are never freed, and memory grows. Why, and what are the ways out?"
+    a: "The sender's list still points to them, so they stay alive though their window is closed. Sign off when closing: whoever registers must also deregister. The register call can return an object that does this, which fits \"with\" or a clean-up list. Weak references are another way, but then a listener may vanish too early. It's a common cause of leaks in user interfaces."
+    k: ["!The list of the sender keeps them alive", "Signs off at the end", "Weak references as an alternative"]
+    h: ["Who still points to the closed window?"]
+    fu: ["What happens if a listener signs off during a notification?"]
+    m: "The garbage collector is too slow."
+
+  tq_design_patterns_factory_method_abstract_factory:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "Factory method, abstract factory, simple factory: what are the differences?"
+    a: "A simple factory is a function that picks the class by a parameter. With factory method, a subclass decides what's made: a dialog calls createButton(), and the Windows version returns its own. Abstract factory makes a family that fits together: buttons, menus and windows, all for one system. In everyday work, the simple one covers most cases."
+    k: ["!Simple: one function chooses", "Factory method: subclasses decide", "Abstract: families that fit together"]
+    h: ["Who decides which class is created?"]
+    fu: ["Where have you used one without calling it that?"]
+    m: "They're the same, with more or less code."
+
+  tq_design_patterns_text_filter_steps_remove:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "A text filter has steps: remove links, check for insults, shorten. New steps come often, and each may stop the rest. Which pattern?"
+    a: "A chain of responsibility. Each step has the same method, gets the text and says \"go on\" or \"stop with this reason\". The order is a list that can be changed in the settings. Web frameworks do it the same way with middleware. Each step can be tested alone. I'd log which step stopped a text, or nobody can explain it later."
+    k: ["!Steps with the same interface in a list", "Each may stop", "Order can be changed"]
+    h: ["What does each step have to answer?"]
+    fu: ["Does the order matter here?"]
+    m: "A large method with return in between."
+
+  tq_design_patterns_repository_pattern:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What's the repository pattern?"
+    a: "An object that behaves like a collection of your things: add(order), byId(17), openOrdersOf(customer). How they get into the database is hidden behind it. The rules of the business don't contain SQL and can be tested with a version in memory. If the ORM offers this already, a further layer is often just passing on. It pays off when queries are used in several places."
+    k: ["!Behaves like a collection", "Hides the storage", "Not needed if it only passes on"]
+    h: ["What does the business code know about tables?"]
+    fu: ["Where do you put a complicated report query?"]
+    m: "A Git repository for patterns."
+
+  tq_design_patterns_singleton_passing_object_everybody:
+    c: [design_patterns]
+    d: core
+    t: tradeoff
+    q: "Singleton or passing one object to everybody: both give one instance. Why do most people prefer the second?"
+    a: "With singleton, each class fetches it itself, so nobody sees from outside what it needs, and a test can't put in another one. States from one test leak into the next. If main creates one object and passes it on, there's just one as well, but it's visible and exchangeable. \"There's only one\" is then a decision of the program and not of the class."
+    k: ["!Hidden dependency with singleton", "Tests can't exchange it", "One instance can also be created in main"]
+    h: ["How do you see from the constructor what a class uses?"]
+    fu: ["When is a singleton acceptable?"]
+    m: "Singleton is faster."
+
+  tq_design_patterns_lazily_created_singleton_java:
+    c: [design_patterns]
+    d: core
+    t: debugging
+    q: "A lazily created singleton in Java exists twice under load. What happened, and what's the simplest repair?"
+    a: "Two threads saw \"not there yet\" at the same time, and each created one. The simplest is to create it at once in a static field: Java guarantees that this happens only once. If it has to be late, a small inner class holds it, or an enum with one value. The well-known double check needs volatile, and many get it wrong."
+    k: ["!Two threads check at the same time", "Static field or enum", "Double check needs volatile"]
+    h: ["What did both threads see?"]
+    fu: ["What damage can two of them do?"]
+    m: "Java creates two for safety."
+
+  tq_design_patterns_inherit_code_every_simple:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "You inherit code in which every simple thing is wrapped in patterns: a factory for a factory. How do you simplify it?"
+    a: "I start where I have to work anyway. I follow one call to the end and see which layers do nothing but pass on, and with only one version. I remove those one by one, each in a small change with tests. I leave those which have a use, such as at the border to an outside service. I also ask why it was built; maybe a second version was planned."
+    k: ["!Removes layers that only pass on", "Small steps with tests", "Asks for the reason first"]
+    h: ["How many files do you open for one call?"]
+    fu: ["How do you convince the author?"]
+    m: "Rewrite the whole program."
+
+  tq_design_patterns_visitor_pattern_solve_many:
+    c: [design_patterns]
+    d: hard
+    t: conceptual
+    q: "What does the visitor pattern solve, and why do many people find it hard?"
+    a: "You have a fixed set of kinds, such as the nodes of a formula, and want to add operations: calculate, print, simplify. Each is a visitor with one method for each kind, and the nodes only call back. New operations are easy, new kinds are hard. The double call back and forth is confusing. With sealed types and pattern matching, a simple switch does the same more clearly."
+    k: ["!New operations without changing the kinds", "New kinds are hard", "Pattern matching often replaces it"]
+    h: ["What changes more often, kinds or operations?"]
+    fu: ["Where do compilers use it?"]
+    m: "It counts the visitors to a website."
+
+  tq_design_patterns_game_needs_hundreds_same:
+    c: [design_patterns]
+    d: core
+    t: design
+    q: "A game needs hundreds of the same bullets a second. Which patterns help, and what's the danger?"
+    a: "An object pool: used ones are put back and used again, so the garbage collector has nothing to do and nothing stutters. Flyweight: picture and size are the same for all and are stored once; each has only its position and speed. The danger with the pool: a bullet comes back with its old state, or two parts use the same one. So reset it when it's given out."
+    k: ["!Pool reuses objects", "Flyweight shares what's equal", "Old state must be reset"]
+    h: ["What differs from one bullet to another?"]
+    fu: ["How would you find out if the collector is really the problem?"]
+    m: "Singleton, as there's only one kind of bullet."
+
+  tq_design_patterns_learn_design_patterns_recognise:
+    c: [design_patterns]
+    d: core
+    t: practical
+    q: "How do you learn design patterns so that you recognise the right moment?"
+    a: "From the problem's side. I first write the simple code, and when a change hurts, I look which pattern is made for that pain. In libraries I look for them: Java's streams, middleware, event listeners. I keep a line for each: \"when you ...\". Learning all 23 by heart as class diagrams didn't help me. And I note where one made things worse."
+    k: ["!Starts from the pain, not the pattern", "Finds them in known libraries", "Notes when they don't fit"]
+    h: ["Which change hurt the last time?"]
+    fu: ["Which one do you use most?"]
+    m: "Learn all 23 diagrams."
+
+  tq_design_patterns_team_mate_wants_pattern:
+    c: [design_patterns]
+    d: core
+    t: behavioural
+    q: "Your team mate wants to use a pattern because it was in their course. You see no need. What do you say?"
+    a: "I ask which change it would make easier and when that will come. If there's a good answer, we do it. If not, I suggest the simple version now and write down at which sign we'd change, for example with the third kind. I praise that they think about structure. Trying it in a small tool is also a way to learn, without all of us having to live with it."
+    k: ["!Asks for the benefit", "Simple now, with a sign for when to change", "Stays friendly and offers room to learn"]
+    h: ["Which change will come next month?"]
+    fu: ["What if they've already built it?"]
+    m: "Say that patterns are only for books."
+
+  tq_design_patterns_anti_pattern_name_cure:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What's an anti-pattern? Name two and their cure."
+    a: "A solution that many people reach for and that does harm. God object: one class knows and does everything; cure: take out a topic at a time. Copy and paste programming: the same error in seven places; cure: one function when the third copy comes. Another is \"magic numbers\" such as 86400 in the code; give them a name. A name for it helps in talking without blame."
+    k: ["!Common solution that does harm", "Two examples with a cure", "Names help in the talk"]
+    h: ["What does the number 86400 mean?"]
+    fu: ["Which one do you catch yourself doing?"]
+    m: "A pattern against hackers."
+
+  tq_design_patterns_different_tax_rules_country:
+    c: [design_patterns]
+    d: core
+    t: scenario
+    q: "Different tax rules for each country, some with special cases. Strategy, table or both?"
+    a: "Both. What differs only in numbers belongs in a table: the rate, from when it applies. Where the way of calculating is different, such as exceptions for food or a limit, there's a strategy class. The table says for each country which strategy and which numbers. So 20 countries need perhaps 4 classes. I'd get examples from accounting and turn them into tests."
+    k: ["!Numbers in a table", "Different ways of calculating as classes", "Tests from real examples"]
+    h: ["What differs: the rate or the way of calculating?"]
+    fu: ["How do you treat a change on 1 July?"]
+    m: "A class for each country."
+
+  tq_design_patterns_decorators_encrypts_compresses_order:
+    c: [design_patterns]
+    d: core
+    t: debugging
+    q: "Two decorators, one encrypts and one compresses. In which order do you wrap them, and what happens with the wrong one?"
+    a: "First compress, then encrypt. Encrypted data looks like chance, so there's nothing left to compress, and the file stays large. Going back, you decrypt first and then unpack. The program works either way, so nobody notices the wrong order except by the size. With secrets that an attacker can partly choose, compressing before can also give something away."
+    k: ["!Compress first, then encrypt", "Encrypted data can't be compressed", "The wrong order works but is useless"]
+    h: ["What does encrypted data look like?"]
+    fu: ["How would a test notice the wrong order?"]
+    m: "The order doesn't matter with decorators."
+
+  tq_design_patterns_composition_root_main_puts:
+    c: [design_patterns]
+    d: core
+    t: conceptual
+    q: "What does \"composition root\" or \"main puts it together\" mean?"
+    a: "There's one place, near the start of the program, where all objects are created and connected: the database, the stores, the services, the web part. Everywhere else, classes just use what they've been given. So you see in one file how the program is built, and for a test or another customer you put it together differently. No class says \"new Database()\" somewhere deep inside."
+    k: ["!One place creates and connects", "The rest only uses", "Other combinations for tests"]
+    h: ["Where's the database created in your program?"]
+    fu: ["What belongs to it that's created anew for each request?"]
+    m: "The class from which all others inherit."
+
+  tq_memory_model_gc_garbage_collector_not:
+    c: [memory_model_gc]
+    d: easy
+    t: conceptual
+    q: "What does a garbage collector do for you, and what does it not do?"
+    a: "It frees memory of objects that nobody can reach any more, so you don't call free and can't free twice. It doesn't close files or connections in time, and it doesn't help if you still hold what you no longer need, such as in a list that only grows. It also takes some time and more memory than exact freeing by hand."
+    k: ["!Frees unreachable objects", "Doesn't close files and connections", "Can't help with things still held"]
+    h: ["What happens to an open file that nobody uses?"]
+    fu: ["Why does it need more memory than freeing by hand?"]
+    m: "It makes memory leaks impossible."
+
+  tq_memory_model_gc_roots:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What are \"GC roots\"?"
+    a: "The starting points from which the collector looks for everything still in use: the local variables on the stacks of all threads, static fields, and references from native code. What can be reached from there by any chain is alive; the rest is waste, even if the objects point to each other. When looking for a leak, you ask: which chain leads from a root to this object?"
+    k: ["!Starting points of the search", "Stacks, static fields, native references", "Reachable means alive"]
+    h: ["Where does the search start?"]
+    fu: ["How does a heap tool show you such a chain?"]
+    m: "The first objects that a program creates."
+
+  tq_memory_model_gc_stop_world_pause_modern:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What's a \"stop the world\" pause, and how do modern collectors shorten it?"
+    a: "The collector stops all threads so that nothing moves while it marks or tidies up. With large heaps this once took seconds. Modern ones do most of the work while the program runs and stop only briefly for the start and end. ZGC in Java stays under a millisecond even with hundreds of gigabytes. The price: a bit less throughput and more memory."
+    k: ["!All threads stop", "Modern ones work alongside", "Costs throughput and memory"]
+    h: ["Why must the program stand still at all?"]
+    fu: ["For which program are pauses of 200 milliseconds fine?"]
+    m: "The computer has crashed for a moment."
+
+  tq_memory_model_gc_trading_program_mustn_pause:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "A trading program mustn't pause for more than 5 milliseconds. It's in Java. What are your choices?"
+    a: "Choose a collector with short pauses, ZGC or Shenandoah, and measure the longest, not the average. Produce less waste: reuse objects in the hot part, use primitive types. Give it enough memory. If that isn't enough, keep the hottest data outside the heap or write that part in a language without a collector. The system can cause pauses too, for example through swapping."
+    k: ["!Collector with short pauses", "Less waste in the hot part", "Measures the longest pause"]
+    h: ["What's more important here, the mean or the maximum?"]
+    fu: ["What else could stop the program besides the collector?"]
+    m: "Call System.gc() often."
+
+  tq_memory_model_gc_after_deployment_without_restart:
+    c: [memory_model_gc]
+    d: core
+    t: debugging
+    q: "After each deployment without a restart, an application server needs more memory, until it fails. What's the usual cause?"
+    a: "The old version isn't freed. One thing still points to it: a thread it started, a driver registered globally, a ThreadLocal in a pool. Since each object points to its class and the class to its loader, one is enough to keep all of it, hundreds of megabytes. Stop threads and sign off when the app ends. Today people often simply start a new container."
+    k: ["!Something still holds the old version", "One reference keeps the whole class loader", "Tidies up when stopping, or starts anew"]
+    h: ["What did the old version start that's still running?"]
+    fu: ["How would you find this one reference?"]
+    m: "The server keeps old versions as a backup."
+
+  tq_memory_model_gc_strong_soft_weak_references:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What are strong, soft and weak references in Java good for?"
+    a: "Strong is the normal one: as long as it exists, the object lives. Weak doesn't keep it alive: if only weak ones are left, the next collection takes it. Good for extra information about objects that belong to others, as in WeakHashMap. Soft ones are kept until memory gets short, which sounds perfect for caches but is hard to predict; a cache with a limit is better."
+    k: ["!Strong keeps alive", "Weak doesn't keep alive", "Soft goes when memory is short"]
+    h: ["Who should decide how long the object lives?"]
+    fu: ["Why isn't a WeakHashMap a good cache for strings?"]
+    m: "Weak references break more often."
+
+  tq_memory_model_gc_java_memory_model_promise:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What does the Java memory model promise about volatile and synchronized?"
+    a: "Without either, a thread may see old values of another for as long as it likes, and in a different order. Writing to a volatile field makes it and everything written before it visible to whoever reads it afterwards. Leaving a synchronized block does the same for the next one who enters it. Volatile alone doesn't make \"count++\" safe, as that's three steps."
+    k: ["!Without them, no promise about visibility", "volatile shows the value and what came before", "count++ isn't safe with volatile"]
+    h: ["What may a thread see without any protection?"]
+    fu: ["What do you use for a counter?"]
+    m: "volatile makes every operation atomic."
+
+  tq_memory_model_gc_method_creates_list_fills:
+    c: [memory_model_gc]
+    d: easy
+    t: scenario
+    q: "A method creates a list, fills it and returns only its size. When is the list freed?"
+    a: "When the method has ended, nobody points to it any more, so it can be freed, but not at once: the collector comes when it needs room, perhaps in a second, perhaps never before the program ends. In CPython it's freed immediately, as the counter drops to zero. In C++, a local vector goes at the closing brace, reliably. The size is just a number and was copied."
+    k: ["!Can be freed once unreachable", "Java: some time later", "CPython and C++: at once"]
+    h: ["Who still points to the list after the return?"]
+    fu: ["Why must you not depend on the moment?"]
+    m: "As soon as size() is called."
+
+  tq_memory_model_gc_unique_ptr_shared_ptr:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "In C++, when do you use unique_ptr, shared_ptr and a plain pointer or reference?"
+    a: "unique_ptr if there's one owner, which is the normal case; it costs nothing extra. shared_ptr if several really share and nobody knows who's last; it counts, and copies cost an atomic step. A plain pointer or reference for \"I just look at it\", without owning. Most of the time you need none: a local object or a vector is enough."
+    k: ["!unique_ptr: one owner", "shared_ptr: truly shared, with a cost", "Plain ones only for looking"]
+    h: ["Who's responsible for removing it?"]
+    fu: ["What happens when two objects hold each other by shared_ptr?"]
+    m: "shared_ptr everywhere, it's the safest."
+
+  tq_memory_model_gc_objects_hold_shared_ptr:
+    c: [memory_model_gc]
+    d: core
+    t: debugging
+    q: "Two C++ objects hold shared_ptr to each other and are never deleted. How do you solve it?"
+    a: "Each keeps the other's counter at one, so neither reaches zero. Decide who owns whom: the parent holds the child with shared_ptr or unique_ptr, and the child points back with weak_ptr, which doesn't count. Before use, lock() asks if the parent is still there. In Python the same circle exists, but an extra search finds it from time to time."
+    k: ["!Counters never reach zero", "One direction becomes weak_ptr", "Decides who owns whom"]
+    h: ["Which one owns the other?"]
+    fu: ["What does lock() return if the parent is gone?"]
+    m: "Call delete on both."
+
+  tq_memory_model_gc_object_finalizer_shouldn_rely:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What's an object's finalizer, and why shouldn't you rely on it?"
+    a: "A method that the collector calls before it frees an object, finalize() in Java or __del__ in Python. You don't know when it runs, or whether at all, and it can delay the freeing. So files closed there may stay open for hours. Java has marked it as outdated. Close explicitly, with try-with-resources or \"with\". At most, it can be a safety net that logs \"you forgot to close\"."
+    k: ["!Called before freeing", "Time is unknown, may never run", "Closes explicitly instead"]
+    h: ["When will the file be closed then?"]
+    fu: ["What's Cleaner in Java for?"]
+    m: "It ends the program properly."
+
+  tq_memory_model_gc_web_service_handles_pictures:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "A web service handles pictures of 20 megabytes and has long collection pauses. What do you change?"
+    a: "Don't hold whole pictures in memory: pass them through in pieces of 64 kilobytes, from the network to the store. If you need them whole, limit how many at once, and reuse buffers. Such large objects go straight into the old area or special regions and make its collections expensive. A separate service for pictures also protects the rest. Then measure again."
+    k: ["!Works in pieces, not whole", "Limits how many at once, reuses buffers", "Large objects burden the old area"]
+    h: ["Do you need the whole picture at once?"]
+    fu: ["How many run at the same time at 2 gigabytes of heap?"]
+    m: "A larger heap, then it's rarer."
+
+  tq_memory_model_gc_python_small_numbers_short:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What does Python do with small numbers and short strings in memory, and why shouldn't you compare with \"is\"?"
+    a: "CPython keeps the numbers from -5 to 256 ready once and shares them, and many short strings as well. So \"a is b\" is true for 100 and may be false for 1,000, though both are equal. That's an internal saving, not a promise. Compare values with ==. \"is\" is right for None, as there's only one of it."
+    k: ["!Small numbers are shared", "\"is\" compares identity and may surprise", "== for values, \"is\" for None"]
+    h: ["What's the result for 100 and for 1,000?"]
+    fu: ["Why is sharing them safe?"]
+    m: "\"is\" is just a nicer way to write ==."
+
+  tq_memory_model_gc_collector_move_objects_without:
+    c: [memory_model_gc]
+    d: hard
+    t: conceptual
+    q: "How does a collector move objects without the program noticing, and what does it gain?"
+    a: "It copies the living ones to a new area, one after another, and corrects all pointers to them. Then the old area is empty as a whole. So free memory is in one piece, and creating an object is just moving a pointer on. It costs only for the living, not for the waste. If it happens while the program runs, each access has to check whether the object has already moved."
+    k: ["!Copies the living ones and corrects pointers", "Free memory in one piece, quick creation", "Cost depends on what's alive"]
+    h: ["What happens to the dead ones?"]
+    fu: ["Why can't a C program do this?"]
+    m: "It writes them to the disk."
+
+  tq_memory_model_gc_size_heap_java_service:
+    c: [memory_model_gc]
+    d: core
+    t: scenario
+    q: "How do you size the heap for a Java service in a container of 4 gigabytes?"
+    a: "Not 4, since threads, code and buffers outside the heap need room too. I start with about 70 percent, say 2.8, and look under real load: how large is the heap just after a full collection? If 1 gigabyte is alive, two to three times that is comfortable. Same values for minimum and maximum avoid growing. If the container is killed, the outside part was too large."
+    k: ["!Leaves room outside the heap", "Goes by the living amount after a collection", "Two to three times that is comfortable"]
+    h: ["What besides the heap needs memory?"]
+    fu: ["What does a heap that's too large cost?"]
+    m: "The whole 4 gigabytes, so that nothing is wasted."
+
+  tq_memory_model_gc_escape_analysis:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "What's escape analysis?"
+    a: "The compiler checks if an object leaves the method: is it returned, stored or given to others? If not, it needn't be on the heap. Its fields can simply be local variables, and there's nothing to collect. So small helper objects in a loop often cost nothing in Java or Go. You shouldn't rely on it blindly: Go tells you with a flag what escapes."
+    k: ["!Checks if an object leaves the method", "If not, no heap needed", "Can be shown by tools"]
+    h: ["Who can see the object after the method?"]
+    fu: ["What would make it escape by accident?"]
+    m: "It finds security holes."
+
+  tq_memory_model_gc_python_service_grows_week:
+    c: [memory_model_gc]
+    d: core
+    t: debugging
+    q: "A Python service grows from 200 MB to 3 GB in a week. How do you hunt this?"
+    a: "I take tracemalloc pictures an hour apart and compare which lines hold more. Common causes: a global list or dict as a cache, lru_cache on a method that holds \"self\", exceptions stored with their trace, or a C library. gc.get_referrers shows who holds an object. If Python's own numbers stay flat and the process still grows, it's outside, or memory in pieces. A nightly restart is a bandage in the meantime."
+    k: ["!Compares two pictures by line", "Typical causes such as global caches", "Checks if it's inside or outside Python"]
+    h: ["Which line holds more than an hour ago?"]
+    fu: ["Why does lru_cache on a method keep objects alive?"]
+    m: "Call gc.collect() after each request."
+
+  tq_memory_model_gc_garbage_collection_counting_managing:
+    c: [memory_model_gc]
+    d: core
+    t: tradeoff
+    q: "Garbage collection, counting or managing by hand: which would you choose for a browser, a phone app and a small controller?"
+    a: "Browser engine: C++ or Rust with owners, since speed and memory count, plus a collector for JavaScript. Phone app: what the platform has, counting on iOS, collecting on Android. Small controller with 64 kilobytes: fixed memory at the start and no freeing at all. It's always the same question: how much delay, memory and programming effort can I afford?"
+    k: ["!Fits the choice to the platform", "Fixed memory for small devices", "Weighs delay, memory and effort"]
+    h: ["How much memory is there in each case?"]
+    fu: ["Why did Apple move away from a collector?"]
+    m: "A garbage collector is best everywhere."
+
+  tq_memory_model_gc_check_change_creates_more:
+    c: [memory_model_gc]
+    d: core
+    t: practical
+    q: "How do you check if your change creates more garbage than before?"
+    a: "I measure the bytes allocated for each request before and after, under the same load; a benchmark tool such as JMH with the GC profiler, or Go's -benchmem, shows it directly. The number of collections a minute says the same more roughly. Typical culprits are joining texts in loops and boxing numbers. If the service has room to spare, I don't sacrifice readable code for it."
+    k: ["!Bytes allocated for each operation, before and after", "Tools such as JMH or -benchmem", "Only worth it where it hurts"]
+    h: ["How many bytes does one request allocate?"]
+    fu: ["What's boxing?"]
+    m: "Look at the size of the source code."
+
+  tq_memory_model_gc_joining_strings_loop_slow:
+    c: [memory_model_gc]
+    d: core
+    t: conceptual
+    q: "Why is joining strings with + in a loop slow in many languages?"
+    a: "Strings can't be changed, so each + makes a new one and copies all that's there already. For 10,000 pieces of 10 characters, that's 500 million copied characters and not 100,000. A StringBuilder, or join in Python, collects the pieces and copies them once. A single line with three plus signs is fine, as the compiler deals with that."
+    k: ["!Each step copies everything so far", "Work grows with the square", "StringBuilder or join"]
+    h: ["How much is copied in the last step?"]
+    fu: ["Why are strings unchangeable at all?"]
+    m: "The plus sign is meant for numbers."
+
+  tq_memory_model_gc_difference_between_null_empty:
+    c: [memory_model_gc]
+    d: easy
+    t: scenario
+    q: "What's the difference between null, an empty list and \"not there\" in memory and meaning?"
+    a: "Null: the variable points to nothing, and calling a method on it fails. An empty list is a real object with zero entries; you can loop over it safely. So for \"no results\", return the empty list and not null, and callers need no special case. \"We don't know\" is different from \"none\", and if that matters, use Optional or say it clearly."
+    k: ["!Null points to nothing", "Empty list is an object, safe to use", "Return empty rather than null"]
+    h: ["What happens in a loop over each of them?"]
+    fu: ["When is null the honest answer?"]
+    m: "They're the same, since all are empty."
+
+  tq_memory_model_gc_java_service_heap_but:
+    c: [memory_model_gc]
+    d: hard
+    t: debugging
+    q: "A Java service has 1 GB heap in use, but the process takes 5 GB. Where's the rest, and how do you find it?"
+    a: "Outside the heap: a megabyte or so of stack for each thread, the compiled code and class data, direct buffers of network libraries, and native libraries. Native Memory Tracking with jcmd shows what the machine itself uses. If its sum is far below 5, it's a native library or the C allocator holding on to pieces; changing the allocator to jemalloc often helps. The heap dump is no use here."
+    k: ["!Threads, code, classes, direct buffers, native code", "Native Memory Tracking", "The allocator may hold on to memory"]
+    h: ["How many threads does it have?"]
+    fu: ["Why doesn't a heap dump help here?"]
+    m: "The other 4 gigabytes are free memory."

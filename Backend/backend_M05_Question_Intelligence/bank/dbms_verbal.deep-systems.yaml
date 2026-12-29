@@ -1,0 +1,758 @@
+# =============================================================================
+#  DEEP BANK: Databases (DBMS and SQL), systems (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dbms_verbal
+provenance: generated
+items:
+  tq_joins_table_rows_table_many:
+    c: [joins]
+    d: easy
+    t: scenario
+    q: "Table A has 4 rows, table B has 3. How many rows can a join of the two give at least and at most?"
+    a: "An inner join: none if nothing matches, and up to 12 if every row matches every other, which is also what a cross join gives. A left join gives at least 4, since each row of A stays. So a join isn't \"the size of the larger one\". If the result has more rows than expected, the key isn't unique on one side."
+    k: ["!Inner join 0 to 12", "Left join at least 4", "More rows mean a key isn't unique"]
+    h: ["What if all rows have the same key?"]
+    fu: ["How many rows does a full outer join give at least?"]
+    m: "At most 4, the larger number."
+
+  tq_joins_full_outer_join_good:
+    c: [joins]
+    d: core
+    t: conceptual
+    q: "What's a full outer join good for? Give an example."
+    a: "It keeps the rows of both sides, matched where possible and with NULL where not. Useful for comparing: bank statement against our own bookings. Rows without a partner on the left are missing with us, and those on the right are missing at the bank. With WHERE a.id IS NULL OR b.id IS NULL you see only the differences. MySQL doesn't have it; there you join two left joins with UNION."
+    k: ["!Keeps unmatched rows of both sides", "Good for comparing two lists", "MySQL needs a detour"]
+    h: ["Which rows show NULL on the left?"]
+    fu: ["How do you compare amounts as well?"]
+    m: "It joins all with all."
+
+  tq_joins_need_order_exchange_rate:
+    c: [joins]
+    d: core
+    t: scenario
+    q: "You need for each order the exchange rate that was valid on that day, but rates exist only for working days. How do you join?"
+    a: "The latest rate on or before the order's day. In PostgreSQL a lateral join: for each order, \"SELECT rate FROM rates WHERE currency = o.currency AND day <= o.day ORDER BY day DESC LIMIT 1\". An index on (currency, day) makes it quick. Or give the rates a \"valid until\" column and join with between. A plain \"=\" would lose all orders on Sundays."
+    k: ["!Latest rate up to the day", "Lateral with LIMIT 1 and an index", "Equality loses weekends"]
+    h: ["Which rate counts for a Sunday?"]
+    fu: ["What if several rates are stored for one day?"]
+    m: "Join on the day, missing ones don't matter."
+
+  tq_joins_left_join_customer_status:
+    c: [joins]
+    d: core
+    t: debugging
+    q: "A LEFT JOIN with \"ON o.customer_id = c.id AND o.status = 'open'\" and one with the status in WHERE give different results. Why?"
+    a: "In ON the condition decides which orders are attached; customers without an open one stay, with NULL. In WHERE it's applied after the join, and NULL isn't 'open', so those customers disappear, and it's an inner join in effect. The rule: conditions on the right table belong in ON if you want to keep the left rows. For an inner join it makes no difference."
+    k: ["!ON decides what's attached", "WHERE filters afterwards and removes NULL rows", "No difference with an inner join"]
+    h: ["What does a customer without orders look like after the join?"]
+    fu: ["How do you list customers without any open order?"]
+    m: "They're the same, the optimiser sees to that."
+
+  tq_joins_query_joins_eight_tables:
+    c: [joins]
+    d: core
+    t: scenario
+    q: "A query joins eight tables. Is this bad, and how do you keep an overview?"
+    a: "Not in itself: with keys and indexes, eight small joins take milliseconds. I look at how many rows go in and out at each step. For reading, I name parts with WITH, use short clear names for tables, and join from the main thing outwards. If I need the same eight every time, a view helps. It gets bad if rows multiply on the way and are squeezed with DISTINCT at the end."
+    k: ["!Number isn't the problem, rows and indexes are", "Parts named with WITH or a view", "Watches for multiplied rows"]
+    h: ["From which table do you start?"]
+    fu: ["How does the planner deal with the order of so many?"]
+    m: "More than three joins are forbidden."
+
+  tq_joins_semi_join_anti_join:
+    c: [joins]
+    d: core
+    t: conceptual
+    q: "What does \"semi join\" and \"anti join\" mean, and how do you write them in SQL?"
+    a: "Semi: rows of A that have at least one partner in B, each only once, and nothing from B. You write it with EXISTS or IN. Anti: rows of A without a partner, with NOT EXISTS. Unlike a normal join, the rows don't multiply, and the database can stop at the first match. NOT IN is dangerous if NULLs may appear in the list."
+    k: ["!Semi: has a partner, EXISTS", "Anti: has none, NOT EXISTS", "Rows don't multiply"]
+    h: ["How often does a customer with five orders appear?"]
+    fu: ["Why can the database stop at the first match?"]
+    m: "Half a join and a wrong join."
+
+  tq_aggregation_and_gr_sales_table_million_rows:
+    c: [aggregation_and_grouping]
+    d: easy
+    t: scenario
+    q: "A sales table has a million rows. What does GROUP BY city give you, and what can stand in SELECT?"
+    a: "One row for each city. In SELECT you may have the city itself and summaries such as SUM, COUNT, MAX over the rows of this city. A column such as customer name isn't allowed, since a city has many: which should be shown? With GROUP BY city, month there's one row for each pair that exists. Pairs without sales are missing and not zero."
+    k: ["!One row for each group", "Only group columns and summaries", "Missing groups don't appear"]
+    h: ["Which name should it show for a city with 1,000 customers?"]
+    fu: ["How do you get months without sales too?"]
+    m: "It sorts the table by city."
+
+  tq_aggregation_and_gr_show_month_share_product:
+    c: [aggregation_and_grouping]
+    d: core
+    t: scenario
+    q: "Show for each month the share of each product group in the total sales. How do you write this?"
+    a: "First sums by month and group. Then divide by the month's total with a window: SUM(amount) / SUM(SUM(amount)) OVER (PARTITION BY month). So no second query is needed. Watch out for whole numbers: in PostgreSQL 1 / 3 is 0, so multiply by 100.0 first. The shares of a month must add up to 100, and I check that, apart from rounding."
+    k: ["!Group by month and product group", "Window for the month's total", "No whole-number division"]
+    h: ["What do you divide by?"]
+    fu: ["Why may rounded shares add up to 99.9?"]
+    m: "Two loops in the program."
+
+  tq_aggregation_and_gr_rollup_grouping_sets:
+    c: [aggregation_and_grouping]
+    d: core
+    t: conceptual
+    q: "What do ROLLUP and GROUPING SETS do?"
+    a: "Several levels of summary in one query. GROUP BY ROLLUP(country, city) gives a row for each city, one for each country, and one for all. In the summary rows the city is NULL; GROUPING(city) tells you that this is a sum and not a missing city. GROUPING SETS lets you pick exactly the groups you want. It reads the table once and not three times."
+    k: ["!Subtotals in one query", "GROUPING tells sums from real NULLs", "Reads only once"]
+    h: ["How would you do it without ROLLUP?"]
+    fu: ["How many rows for 3 countries with 4 cities each?"]
+    m: "It undoes a grouping."
+
+  tq_aggregation_and_gr_average_order_value_report:
+    c: [aggregation_and_grouping]
+    d: core
+    t: debugging
+    q: "The average order value in your report is different from the one accounting has, though both use the same table. Name possible reasons."
+    a: "An average of averages: the mean of the monthly means isn't the mean of all orders if months have different numbers. Other causes: cancelled orders or zeros in or out, tax, the time zone at the end of the month, NULLs that AVG leaves out, rows multiplied by a join. I take one day and compare order by order. Then we write down the definition, or it comes back."
+    k: ["!Mean of means is wrong", "Different filters, tax, time zone", "Compares a small part line by line"]
+    h: ["What's the average of 10 orders at 100 and 1 at 1,000?"]
+    fu: ["Who decides which definition holds?"]
+    m: "One of the two databases is broken."
+
+  tq_aggregation_and_gr_find_customer_longest_gap:
+    c: [aggregation_and_grouping]
+    d: core
+    t: scenario
+    q: "Find for each customer the longest gap between two orders. How?"
+    a: "A window function puts the previous order beside each: LAG(day) OVER (PARTITION BY customer_id ORDER BY day). The difference is the gap, and MAX over it by customer gives the answer. For a customer with one order it's NULL. If you want to know who's drifting away, also compare the last order with today, as this gap isn't in the table yet."
+    k: ["!LAG fetches the previous day", "Maximum of the differences by customer", "Gap up to today is separate"]
+    h: ["What stands in the first row of each customer?"]
+    fu: ["How do you compare with the customer's usual gap?"]
+    m: "MAX(day) minus MIN(day)."
+
+  tq_aggregation_and_gr_difference_between_count_filter:
+    c: [aggregation_and_grouping]
+    d: core
+    t: conceptual
+    q: "What's the difference between COUNT with FILTER or CASE, and several queries?"
+    a: "COUNT(*) FILTER (WHERE status = 'open') counts only some rows, so one pass over the table gives open, paid and cancelled side by side. In MySQL you write SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END). Three queries would read three times, and between them something could change, so the numbers wouldn't fit together. One query sees one state."
+    k: ["!Several counts in one pass", "CASE where FILTER is missing", "Numbers fit together"]
+    h: ["How many times is the table read?"]
+    fu: ["What does COUNT(CASE ... ELSE 0 END) give, and why is it wrong?"]
+    m: "FILTER deletes the other rows."
+
+  tq_data_modelling_ask_before_drawing_first:
+    c: [data_modelling]
+    d: easy
+    t: scenario
+    f: "entities and relationships"
+    q: "What do you ask before drawing the first table for a new application?"
+    a: "Which things are there, how do they relate, and what do people do with them each day? How many of each, how fast do they grow? Which questions must be answered quickly? What must never happen, such as two bookings for one room? What must be kept, and what deleted? I note the nouns and rules in the users' own words and check three real cases against the draft."
+    k: ["!Things, relations and amounts", "Frequent questions and rules", "Checks with real cases"]
+    h: ["What does the user do most often?"]
+    fu: ["Which question do people forget most?"]
+    m: "Which database product we'll use."
+
+  tq_data_modelling_model_hospital_appointments_patients:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "entities and relationships"
+    q: "Model a hospital's appointments: patients, doctors, rooms, times. Which rules must the model protect?"
+    a: "Patients, doctors, rooms, and an appointment with a start, an end and references to the three. Rules: a doctor and a room can't be used twice at the same time. A unique key on the start isn't enough, as times can overlap; PostgreSQL has an exclusion rule for ranges. Cancelled ones stay with a state and don't block. A patient's data need stricter rights and a record of who's looked."
+    k: ["!Appointment links the three", "Overlaps, not just equal starts", "Cancelled ones stay but don't block"]
+    h: ["Do 9:00 to 9:30 and 9:15 to 9:45 share a start?"]
+    fu: ["How do you handle an operation with two doctors?"]
+    m: "One table with a column for each doctor."
+
+  tq_data_modelling_store_tree_such_folders:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "entities and relationships"
+    q: "How do you store a tree, such as folders in folders, in a relational database?"
+    a: "Simplest: each folder has parent_id. Moving is one update, and a recursive query finds all below it. If you mostly ask \"all below\" on large trees, store the path, such as /1/7/23/, and search by its beginning; then moving is dearer. A closure table holds every pair of ancestor and descendant: quick to read, more to maintain. For normal folders parent_id does it."
+    k: ["!parent_id with recursive query", "Path or closure table for fast reading", "Chooses by reading and moving"]
+    h: ["What happens when you move a folder with 1,000 below it?"]
+    fu: ["How do you prevent a folder from being put into itself?"]
+    m: "A table for each level."
+
+  tq_data_modelling_chat_app_shows_conversation:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "modelling for how data is read"
+    q: "A chat app shows for each conversation the last message and the number of unread ones. How do you model this so that the list opens quickly?"
+    a: "Messages in their own table with (conversation, number). In the membership table, one row for each person and conversation, I store the number of the last read message. The conversation itself holds the last message's text and number, written when sending. Then unread is the difference of two numbers and needs no counting. Deleted messages make it slightly wrong, which is acceptable here."
+    k: ["!Last message copied to the conversation", "Last read number for each member", "Difference instead of counting"]
+    h: ["What would you have to count without this?"]
+    fu: ["What happens in a group with 5,000 members when someone writes?"]
+    m: "Count all messages with \"read = false\" each time."
+
+  tq_data_modelling_fact_table_dimension_table:
+    c: [data_modelling]
+    d: core
+    t: conceptual
+    f: "modelling for how data is read"
+    q: "What are a fact table and a dimension table in a star schema?"
+    a: "In the middle, facts: one row for each sale, with amounts and keys. Around it, dimensions that describe: date, product, shop, customer. They're wide and not normalised, so that a report needs only one join for each question. Facts grow by millions, dimensions slowly. It's meant for evaluating, not for the shop's daily work. The first decision is what one row of facts stands for."
+    k: ["!Facts: events with amounts", "Dimensions: descriptions around them", "Made for reports, not for daily work"]
+    h: ["What does a single row in the facts mean?"]
+    fu: ["Why is there a table for dates?"]
+    m: "A table with facts for the user's help page."
+
+  tq_data_modelling_customer_changes_city_reports:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "modelling for how data is read"
+    q: "A customer changes city, and reports for last year should still count them in the old city. How do you store that?"
+    a: "Keep history: a new row for the customer with valid_from and valid_to, and the sale points to the row that was valid then. It's called a slowly changing dimension of type 2. If only today's state matters, overwriting is enough, type 1. Which one applies is decided for each column with the people who read the reports: a corrected typing error shouldn't become history."
+    k: ["!Row for each period of validity", "Sales point to the version of that time", "Corrections are overwritten"]
+    h: ["Where did the customer live when they bought?"]
+    fu: ["How do you find the current row quickly?"]
+    m: "Change the city, reports always show today."
+
+  tq_data_modelling_products_shop_very_different:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "relational versus document models"
+    q: "Products in your shop have very different properties: shoes have sizes, phones have memory. How do you model that?"
+    a: "Common things as columns: name, price, brand. The special ones in a JSON column with a description for each kind of product, which the program checks. A table with \"property, value\" rows is flexible but makes each query a pile of joins and stores everything as text. A table for each kind is clean if there are five kinds, and hopeless with 500. What you filter by often deserves a real column."
+    k: ["!Common columns plus JSON for special ones", "Knows the cost of property-value tables", "Frequent filters as real columns"]
+    h: ["Which properties does each product have?"]
+    fu: ["How do you search for phones with at least 128 GB?"]
+    m: "One table with 300 columns, mostly empty."
+
+  tq_data_modelling_store_data_document_though:
+    c: [data_modelling]
+    d: core
+    t: conceptual
+    f: "relational versus document models"
+    q: "When would you store data as a document, though it could be split into tables?"
+    a: "If it's always read and written as a whole and nobody looks into it from outside: a filled-in form, the settings of a page, the answer of another service. Then one read brings all. As soon as others point to a part or you search across documents, \"all orders with product 7\", tables are better. Many people mix: tables for the core and a JSON column for the rest."
+    k: ["!Read and written as a whole", "Tables if parts are shared or searched", "Mixture is common"]
+    h: ["Who asks for only a part of it?"]
+    fu: ["What happens to old documents when the form changes?"]
+    m: "Documents are always faster."
+
+  tq_data_modelling_column_status_should_become:
+    c: [data_modelling]
+    d: core
+    t: scenario
+    f: "evolving a schema"
+    q: "A column \"status\" should become a table of its own with more details, while the old and the new version of the app run side by side. What are your steps?"
+    a: "Add first: the new table and a second column, nullable. Then a version of the app that writes both and still reads the old. Fill in the old rows in portions and compare. Next version reads the new one. When nothing uses the old one any more, remove it. Every step can be taken back. It takes longer than one big change at night but nobody notices it."
+    k: ["!Add, write both, fill in, switch reading, remove", "Old and new versions work at each step", "Portions and a comparison"]
+    h: ["What does the old version do with a column it doesn't know?"]
+    fu: ["How do you check that both columns agree?"]
+    m: "Stop the app, change, start again."
+
+  tq_data_modelling_keep_track_changes_database:
+    c: [data_modelling]
+    d: core
+    t: practical
+    f: "evolving a schema"
+    q: "How do you keep track of changes to the database so that every machine has the same tables?"
+    a: "Each change is a numbered file in the repository, checked with the code. A tool such as Flyway or Alembic remembers in a table which ones have run and applies the missing ones in order. A file that has run is never changed; a mistake is put right with a new one. In the build, all of them run on an empty database and once on a copy with data."
+    k: ["!Numbered files in the repository", "Tool notes what has run", "Never change old ones"]
+    h: ["How does a new colleague get their database?"]
+    fu: ["What do you do if two people take the same number?"]
+    m: "Write each other a message about what to change."
+
+  tq_nosql_vs_relationa_schemaless_mean_really_schema:
+    c: [nosql_vs_relational]
+    d: easy
+    t: conceptual
+    q: "What does \"schemaless\" mean, and is there really no schema?"
+    a: "The database doesn't check which fields a document has. But the program expects some, so the schema is there, only in the code. After two years there are three shapes of \"customer\", and the code has to deal with all of them. That's freedom at the start and work later. Many document stores can now check rules, and I'd use that for the most important fields."
+    k: ["!Database doesn't check the shape", "Schema lives in the code", "Old shapes remain and must be handled"]
+    h: ["Who notices a wrongly written field name?"]
+    fu: ["How do you change a field in ten million documents?"]
+    m: "The data have no structure at all."
+
+  tq_nosql_vs_relationa_cap_theorem_really_say:
+    c: [nosql_vs_relational]
+    d: core
+    t: conceptual
+    q: "What does the CAP theorem really say?"
+    a: "If the network between copies is broken, you have to choose: either answer everywhere and risk different answers, or refuse some requests and stay correct. It says nothing about normal times without a break; there the choice is between speed and strictness. \"Choose two of three\" is misleading, since you can't choose that networks never break. For a bank balance I'd refuse, for likes I'd answer."
+    k: ["!Choice during a network break", "Answer or stay correct", "Not \"two of three\" at any time"]
+    h: ["What do two copies do that can't reach each other?"]
+    fu: ["What would you choose for a shopping basket?"]
+    m: "A database can be fast, cheap or safe."
+
+  tq_nosql_vs_relationa_start_wants_begin_nosql:
+    c: [nosql_vs_relational]
+    d: core
+    t: scenario
+    q: "A start-up wants to begin with a NoSQL database \"because of scaling\". What do you advise?"
+    a: "I ask about amounts and questions. A relational database on one good server carries millions of users for most apps, and gives joins, transactions and changeable queries, which a young product needs, as nobody knows next month's questions. NoSQL makes sense for a clear pattern: huge streams of writes, sessions, a cache. Moving later is possible, and success is a nice reason for it."
+    k: ["!Relational is enough for a long time", "Flexible queries matter early on", "NoSQL for clear special patterns"]
+    h: ["How many writes a second do you expect in a year?"]
+    fu: ["At what sign would you change?"]
+    m: "NoSQL, since SQL databases don't scale."
+
+  tq_nosql_vs_relationa_key_value_store_good:
+    c: [nosql_vs_relational]
+    d: core
+    t: conceptual
+    q: "What's a key-value store good for, and what can't it do?"
+    a: "You give a key and get the value, in under a millisecond: sessions, caches, counters, locks. It's simple to spread over many machines, as each key lives in one place. What it can't do: \"all sessions of users from Pune\", since it doesn't look into the values. You'd have to keep your own lists for that. Redis also offers sets, sorted lists and expiry."
+    k: ["!Fast access by key", "Easy to spread", "No search by content"]
+    h: ["What do you need to know to find something?"]
+    fu: ["How would you build a ranking with Redis?"]
+    m: "It stores only one key in all."
+
+  tq_nosql_vs_relationa_friend_network_friends_friends:
+    c: [nosql_vs_relational]
+    d: core
+    t: scenario
+    q: "A friend network: \"friends of friends who like the same film\". Would you use a graph database?"
+    a: "For two steps, a relational one with good indexes manages well, even with millions. A graph database pays off when paths of unknown length are the core: \"how are these two connected?\", fraud rings, permissions over many levels. There each step costs the same, while joins grow. I'd also consider who can run it. Try the three most important questions in both with real data."
+    k: ["!Two steps are fine with joins", "Graph for deep or open paths", "Tests with real questions"]
+    h: ["How many steps does your question need?"]
+    fu: ["What gets difficult with someone who has 10 million friends?"]
+    m: "Yes, as soon as there are relations."
+
+  tq_nosql_vs_relationa_eventual_consistency_mean_user:
+    c: [nosql_vs_relational]
+    d: core
+    t: conceptual
+    q: "What does eventual consistency mean for a user, and how do you hide it?"
+    a: "After a change, some copies still answer with the old value for a moment. The user saves a name and sees the old one: that looks like a fault. Ways out: read your own changes from the main copy for a few seconds, show the new value directly in the page, or remember the version and ask only copies that are far enough. Others may see it later without harm."
+    k: ["!Copies lag behind for a short time", "Own changes must be visible at once", "Others may see them later"]
+    h: ["Who notices the old value, and who doesn't?"]
+    fu: ["How long is \"eventually\" in your system?"]
+    m: "The data are wrong for ever at some point."
+
+  tq_nosql_vs_relationa_orders_postgresql_want_search:
+    c: [nosql_vs_relational]
+    d: core
+    t: scenario
+    q: "You have orders in PostgreSQL and want to search them in Elasticsearch. How do you keep both in step?"
+    a: "Not by writing twice in the program: if the second fails, they drift apart. Better, one source: changes are noted in PostgreSQL, in an outbox table or its log, and a worker carries them over, repeating if necessary. The search is then a second or so behind. I also need a way to rebuild the index completely, and a nightly count that compares both."
+    k: ["!PostgreSQL is the only source", "Changes carried over by a worker", "Rebuild and compare"]
+    h: ["What happens if the search is down for an hour?"]
+    fu: ["How do you rebuild without stopping the search?"]
+    m: "Write to both in the same function."
+
+  tq_postgresql_postgresql_store_update_vacuum:
+    c: [postgresql]
+    d: core
+    t: conceptual
+    f: "MVCC and vacuum"
+    q: "How does PostgreSQL store an UPDATE, and what does this have to do with VACUUM?"
+    a: "It writes a new version of the row and leaves the old one, as others may still be reading it. Later nobody needs the old one, and VACUUM marks its place as free for new rows. Autovacuum does this by itself. Without it, tables and indexes swell. A transaction open for hours prevents the cleaning, since it might still see the old versions."
+    k: ["!New version for each update", "VACUUM frees old ones", "Long transactions prevent cleaning"]
+    h: ["What happens to the old version of the row?"]
+    fu: ["Why does the file not get smaller after VACUUM?"]
+    m: "It overwrites the row in place."
+
+  tq_postgresql_transaction_wraparound_problem_postgresql:
+    c: [postgresql]
+    d: hard
+    t: scenario
+    f: "MVCC and vacuum"
+    q: "What's the transaction ID wraparound problem in PostgreSQL?"
+    a: "Each transaction gets a 32-bit number, about 4 billion in all, and they're compared in a circle: 2 billion lie in the past. If a row is older than that, it would suddenly be \"in the future\" and invisible. So VACUUM marks old rows as frozen, visible to everybody. If it can't keep up, the database warns and at last refuses to write. So watch the age of the oldest one."
+    k: ["!32-bit numbers compared in a circle", "VACUUM freezes old rows", "Watches the age, or writing stops"]
+    h: ["What would happen to a row written 3 billion transactions ago?"]
+    fu: ["What could stop VACUUM from doing this?"]
+    m: "The ids of the table run out."
+
+  tq_postgresql_store_events_period_often:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "index types"
+    q: "You store events with a period and often ask \"which events overlap with this week?\". Which type and index do you take?"
+    a: "A range type, tstzrange, and a GiST index on it. The question is then \"period && week\". With two columns start and end, a B-tree helps little, since a condition on both can't be narrowed on the second. An exclusion constraint can also forbid overlaps, for example for the same room. Say clearly if the end belongs to it; usually it doesn't."
+    k: ["!Range type with GiST", "Overlap operator", "Exclusion constraint against double bookings"]
+    h: ["Why isn't an index on start and end enough?"]
+    fu: ["Does an event that ends at midnight belong to the next day?"]
+    m: "Save each day as its own row."
+
+  tq_postgresql_shows_bitmap_heap_scan:
+    c: [postgresql]
+    d: core
+    t: debugging
+    f: "reading EXPLAIN"
+    q: "EXPLAIN shows a \"Bitmap Heap Scan\" with \"lossy\" blocks. What does this tell you?"
+    a: "It first collects from the index which places have hits, sorts them and reads the table in order, so that no page is fetched twice. \"Lossy\" means the list didn't fit into work_mem, so it only notes whole pages and must check each row in them again. A larger work_mem for this query helps. Between an index scan for few and a full scan for many, it's the middle way."
+    k: ["!Collects places, then reads in order", "Lossy: memory was too small, checks again", "work_mem helps"]
+    h: ["Why does it sort the places first?"]
+    fu: ["What's dangerous about a large work_mem for everyone?"]
+    m: "Data were lost while reading."
+
+  tq_postgresql_plan_sort_method_external:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "reading EXPLAIN"
+    q: "In a plan, \"Sort Method: external merge Disk: 512MB\" appears. What do you do?"
+    a: "The sort didn't fit in memory and went to disk. First ask if it's needed: an index in this order avoids it, or a LIMIT keeps only the best few in memory. If columns with long texts are dragged along, sort without them and fetch them afterwards. Otherwise raise work_mem for this one session. It counts for each sort and each connection, so not globally to a gigabyte."
+    k: ["!Sort went to disk", "Avoid it by an index, LIMIT or fewer columns", "work_mem only for this session"]
+    h: ["Does the result have to be sorted?"]
+    fu: ["How much memory can 100 connections use then?"]
+    m: "Buy a faster disk."
+
+  tq_postgresql_store_settings_jsonb_search:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "JSONB"
+    q: "You store settings in JSONB and search for \"all users with theme dark\". How do you make this quick?"
+    a: "If it's always this one field, an index on the expression: ((settings->>'theme')). For any fields, a GIN index and the operator @>, settings @> '{\"theme\":\"dark\"}'. GIN is larger and slows writing. If half of the users have dark, no index helps. And if I filter by it all the time, a real column is more honest."
+    k: ["!Expression index for one field", "GIN with @> for any fields", "Often filtered means a real column"]
+    h: ["How many users have it?"]
+    fu: ["What's the difference between json and jsonb?"]
+    m: "JSONB is indexed completely by itself."
+
+  tq_postgresql_postgresql_extensions_know_good:
+    c: [postgresql]
+    d: core
+    t: conceptual
+    f: "extensions"
+    q: "Which PostgreSQL extensions do you know, and what's good about the idea?"
+    a: "pg_stat_statements lists the queries by total time, and I'd switch it on everywhere. PostGIS handles maps and distances, pg_trgm finds similar words, pgvector searches for similar vectors for AI. The core stays small, and special things come with types and indexes of their own. With a cloud provider, I check first which ones are allowed, as you can't install any you like."
+    k: ["!Names at least two with their use", "Own types and indexes", "Provider must allow them"]
+    h: ["Which queries cost the most time in all?"]
+    fu: ["What do you check before an upgrade?"]
+    m: "Extensions are for the browser."
+
+  tq_postgresql_table_million_sensor_values:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "index types"
+    q: "A table of 500 million sensor values only grows, and you always ask for time ranges. Which index saves space?"
+    a: "BRIN. It notes only the smallest and largest value for each block of pages, so it's some megabytes and not ten gigabytes. As new values come in time order, each block covers a short period, and most are skipped. If old values are inserted later, the ranges blur, and it gets useless. Dividing the table by month fits too, since old months can be dropped at once."
+    k: ["!Smallest and largest for each range of pages", "Tiny, needs data in order", "Partitions by month in addition"]
+    h: ["What does the index know about each block?"]
+    fu: ["Why does it fail with random order?"]
+    m: "An index on each sensor."
+
+  tq_postgresql_set_autovacuum_table_changes:
+    c: [postgresql]
+    d: core
+    t: practical
+    f: "MVCC and vacuum"
+    q: "How do you set up autovacuum for a table that changes a lot?"
+    a: "The default waits until 20 percent of the rows are dead; with 100 million rows that's 20 million, too late. For this table I set the share to 1 or 2 percent and allow it to work faster. Then I watch dead rows and the last run in pg_stat_user_tables. Turning autovacuum off \"because it disturbs\" is the start of real trouble. If a run never ends, I look for long transactions."
+    k: ["!Lower share for large tables", "Watches dead rows", "Never switches it off"]
+    h: ["How many dead rows are 20 percent here?"]
+    fu: ["What does a run cost while the shop is open?"]
+    m: "Run VACUUM FULL each night."
+
+  tq_postgresql_jsonb_postgresql:
+    c: [postgresql]
+    d: core
+    t: conceptual
+    f: "JSONB"
+    q: "What do \"?\", \"->\" and \"->>\" do with JSONB in PostgreSQL?"
+    a: "\"->\" fetches a part as JSON, \"->>\" the same part as text. \"?\" asks if a key exists. So settings->'theme' gives \"dark\" with quotation marks, settings->>'theme' without. For a number you still have to convert: (data->>'age')::int. A common mistake is comparing the JSON form with a text, which then never matches."
+    k: ["!-> gives JSON, ->> gives text", "? asks for a key", "Numbers must be converted"]
+    h: ["What's the difference in the result for a text?"]
+    fu: ["What do you get if the key is missing?"]
+    m: "All three are the same."
+
+  tq_postgresql_find_names_spelt_slightly:
+    c: [postgresql]
+    d: core
+    t: scenario
+    f: "extensions"
+    q: "How would you find names that are spelt slightly differently, such as \"Srinivasan\" and \"Shrinivasan\", in PostgreSQL?"
+    a: "The extension pg_trgm cuts words into pieces of three letters and compares how many they share. similarity(a, b) gives a value from 0 to 1, and a GIN or GiST index with this method makes it quick. A limit of about 0.4 is a start; I try it with known pairs. For sounds there's also fuzzystrmatch. The final decision \"the same person\" needs more than the name."
+    k: ["!Pieces of three letters", "Index for this method", "Name alone doesn't prove identity"]
+    h: ["Which pieces do both names share?"]
+    fu: ["How do you find a good limit?"]
+    m: "LIKE '%nivasan'."
+
+  tq_mongodb_document_size_limit_mongodb:
+    c: [mongodb]
+    d: easy
+    t: conceptual
+    f: "document modelling"
+    q: "What's the document size limit in MongoDB, and what does this mean for the model?"
+    a: "16 megabytes for each document. That sounds like a lot, but a list that grows without end, such as all comments of a post, gets there and is slow long before, as the whole document is read and moved. So lists with a known small length go inside, endless ones into their own collection, or in pieces of, say, 100 per document."
+    k: ["!16 megabytes", "Don't embed endless lists", "Own collection or pieces"]
+    h: ["How many comments could a post get?"]
+    fu: ["What happens when you add one element to a large document?"]
+    m: "There's no limit, that's the advantage."
+
+  tq_mongodb_blog_post_shows_author:
+    c: [mongodb]
+    d: core
+    t: scenario
+    f: "embedding versus referencing"
+    q: "A blog post shows its author's name. Do you store the name in the post or only the author's number?"
+    a: "Both: the number and a copy of the name. Showing 20 posts then needs one read. If someone changes their name, a job updates the posts, or you accept old names for a while. That's right because reading happens a thousand times more often than renaming. Data that must be right at once, such as rights, are always looked up."
+    k: ["!Number plus a copy of the name", "Update by a job on renaming", "Never copies for rights"]
+    h: ["How often does an author change their name?"]
+    fu: ["Which fields would you never copy?"]
+    m: "Only the number, everything else is a mistake."
+
+  tq_mongodb_indexes_mongodb_work_fields:
+    c: [mongodb]
+    d: core
+    t: conceptual
+    f: "indexes"
+    q: "How do indexes in MongoDB work on fields that are lists?"
+    a: "Each element gets its own entry in the index, called multikey. So a search for posts with the tag \"travel\" is quick. The price: a document with 1,000 tags makes 1,000 entries for each write. And in an index over two fields, only one of them may be a list. explain() shows if a query uses the index, IXSCAN, or reads all, COLLSCAN."
+    k: ["!One entry for each element", "Costly with long lists", "explain shows IXSCAN or COLLSCAN"]
+    h: ["How many entries does a post with five tags make?"]
+    fu: ["How do you order the fields in an index over several?"]
+    m: "Lists can't be indexed."
+
+  tq_mongodb_mongodb_query_filters_status:
+    c: [mongodb]
+    d: core
+    t: scenario
+    f: "indexes"
+    q: "A MongoDB query filters by status, sorts by date and has a range on price. In which order do you put the fields in the index?"
+    a: "Equality, sort, range: status, date, price. With status fixed, the entries are already in order of the date, so no sorting is needed, and the price is checked in the index on the way. If price came before date, it'd have to sort in memory, with a limit of 100 megabytes. It's a rule of thumb: if the price leaves only ten documents, the other order is better."
+    k: ["!Equality, sort, range", "Avoids sorting in memory", "Depends on how much the range narrows"]
+    h: ["What's fixed to a single value here?"]
+    fu: ["How do you see an in-memory sort in explain?"]
+    m: "Alphabetical order."
+
+  tq_mongodb_aggregation_pipeline_should_match:
+    c: [mongodb]
+    d: core
+    t: conceptual
+    f: "the aggregation pipeline"
+    q: "In the aggregation pipeline, why should $match come first?"
+    a: "Each stage hands its documents to the next. If you filter first, the rest works on 1,000 and not on 10 million, and only at the start can $match and $sort use an index. After $group or $unwind the original documents no longer exist, so no index helps. The optimiser moves some things forward itself, but I don't rely on it. $project early saves memory too."
+    k: ["!Fewer documents for later stages", "Only at the start with an index", "After grouping no index helps"]
+    h: ["What does the second stage see of the index?"]
+    fu: ["What does $lookup do, and why is it expensive?"]
+    m: "The order of stages doesn't matter."
+
+  tq_mongodb_happens_mongodb_replica_set:
+    c: [mongodb]
+    d: core
+    t: scenario
+    f: "replica sets"
+    q: "What happens in a MongoDB replica set when the primary fails?"
+    a: "The others notice after about ten seconds without a sign of life and elect a new one; a majority must agree, so three members and not two. For some seconds nobody can write; the driver repeats once by itself. Writes that only the old one had are rolled back when it returns, unless they were confirmed by a majority. So important ones use write concern majority."
+    k: ["!Election by majority", "Short time without writing", "Unconfirmed writes can be lost"]
+    h: ["How many of three must agree?"]
+    fu: ["Why is an even number of members no gain?"]
+    m: "The database is off until someone restarts it."
+
+  tq_mongodb_mongodb_accounting_system:
+    c: [mongodb]
+    d: core
+    t: scenario
+    f: "document modelling"
+    q: "Would you use MongoDB for an accounting system?"
+    a: "Rather not. Accounting lives from connections between tables, sums over everything, strict rules and bookings that touch several places at once. MongoDB has transactions over several documents too, but they're slower and not its natural way, and there are no foreign keys. A relational database gives that for free. For receipts as documents beside it, it'd be fine."
+    k: ["!Many relations and strict rules", "Transactions exist but aren't the strength", "Relational fits better"]
+    h: ["Which rules must always hold in accounting?"]
+    fu: ["What would you store in MongoDB in the same company?"]
+    m: "Yes, as it can do transactions now."
+
+  tq_mongodb_mongodb_app_gets_slower:
+    c: [mongodb]
+    d: core
+    t: debugging
+    f: "embedding versus referencing"
+    q: "A MongoDB app gets slower each month. Each user has a document with an embedded list \"events\" that keeps growing. What do you do?"
+    a: "The document grows without limit, and each change rewrites a larger one. Move events to their own collection with user and time, and an index on both. Keep the last ten in the user, if the page shows them, with $push and $slice. Moving over: new events to the new place first, then the old ones in portions. The bucket pattern, a document for each user and day, is an alternative."
+    k: ["!Unlimited list as the cause", "Own collection with an index", "Last ten stay as a copy"]
+    h: ["How large is the largest user document?"]
+    fu: ["How do you move them without stopping the app?"]
+    m: "A larger server, since the data are growing."
+
+  tq_mongodb_shard_key_mongodb_makes:
+    c: [mongodb]
+    d: core
+    t: conceptual
+    f: "replica sets"
+    q: "What's a shard key in MongoDB, and what makes a good one?"
+    a: "The field by which documents are spread over several servers. Good: many different values, evenly used, and part of most queries, so that only one server is asked. Bad: the date, as all new ones go to the same server; or the country, with few values. A combination such as customer plus month often fits. Changing it later is possible but laborious, so test it first with real data."
+    k: ["!Spreads the documents over servers", "Many values, even use, in the queries", "Rising values make one server hot"]
+    h: ["Which server gets all new documents with the date as key?"]
+    fu: ["What does a query without the shard key have to do?"]
+    m: "The password for the cluster."
+
+  tq_cassandra_difference_between_partition_key:
+    c: [cassandra]
+    d: core
+    t: conceptual
+    f: "partition and clustering keys"
+    q: "What's the difference between the partition key and the clustering columns in Cassandra?"
+    a: "The partition key decides on which servers a row lies: all rows with the same one stay together. The clustering columns sort within it. PRIMARY KEY ((sensor, day), time) means a partition for each sensor and day, in it the values by time. A query must name the whole partition key and can then take a range of time. Without the key, it'd have to ask all servers."
+    k: ["!Partition key: where", "Clustering: order within", "Queries need the whole partition key"]
+    h: ["On which server does a row lie?"]
+    fu: ["Why is the day part of the key here?"]
+    m: "Two names for the primary key."
+
+  tq_cassandra_cassandra_servers_far_busier:
+    c: [cassandra]
+    d: core
+    t: debugging
+    f: "partition and clustering keys"
+    q: "One of your Cassandra servers is far busier than the others. What's the likely cause?"
+    a: "A hot or huge partition: for example the key is the country, and most users are from India. Or a famous channel. nodetool tablehistograms and toppartitions show it. The remedy is a finer key: country plus a number from 0 to 19, or plus the day; reading then asks several. A partition should stay below about 100 megabytes. It needs a new table and copying."
+    k: ["!Uneven partition key", "Finds large or hot partitions", "Adds a part to the key"]
+    h: ["How many different values has the key?"]
+    fu: ["What does the reader have to do after splitting it?"]
+    m: "This server has the slowest disk."
+
+  tq_cassandra_cassandra_need_users_email:
+    c: [cassandra]
+    d: core
+    t: scenario
+    f: "modelling by query"
+    q: "In Cassandra, you need users by email and by phone number. How many tables do you make?"
+    a: "Two: users_by_email and users_by_phone, each with the data that this page needs. The app writes both. Doubling is normal there, as disk is cheap and joins don't exist. A logged batch makes sure that both arrive in the end, though not at the same moment. A secondary index on phone would ask all servers for each question. The list of questions comes first, then the tables."
+    k: ["!One table for each question", "Doubled data on purpose", "Secondary index asks all servers"]
+    h: ["Which questions does the app ask?"]
+    fu: ["What do you do if the user changes their phone number?"]
+    m: "One table with two indexes, as in SQL."
+
+  tq_cassandra_three_copies_cassandra_quorum:
+    c: [cassandra]
+    d: core
+    t: conceptual
+    f: "tunable consistency"
+    q: "With three copies in Cassandra, why do QUORUM writes and QUORUM reads give you the latest value?"
+    a: "Quorum is two of three. If two have written the new value and you ask two, at least one of them has it, as 2 + 2 is more than 3. The newest time stamp wins. With ONE for both, you may ask the one that doesn't know yet. The price: if two of the three are down, nothing works for those rows. ONE is quicker and stays available longer."
+    k: ["!Two of three for both", "Overlap of at least one", "Costs availability"]
+    h: ["How many copies surely know the new value?"]
+    fu: ["What's LOCAL_QUORUM for?"]
+    m: "QUORUM asks all three."
+
+  tq_cassandra_cassandra_write_quickly_later:
+    c: [cassandra]
+    d: core
+    t: conceptual
+    f: "compaction"
+    q: "How does Cassandra write so quickly, and what does it do later?"
+    a: "It appends the change to a log and puts it in memory: no searching, no reading. When memory is full, it writes a sorted file that's never changed. So a row's pieces may lie in several files, and reading has to look in all of them, helped by Bloom filters. Compaction later merges files and drops old values. So writing is cheap, and the bill comes with reading and compaction."
+    k: ["!Log and memory, then unchangeable files", "Reading may need several files", "Compaction merges them"]
+    h: ["Does it look up the old value when writing?"]
+    fu: ["How do you choose a compaction strategy for time series?"]
+    m: "It writes only to memory and hopes for the best."
+
+  tq_cassandra_delete_rows_cassandra_reading:
+    c: [cassandra]
+    d: core
+    t: debugging
+    f: "compaction"
+    q: "You delete rows in Cassandra, and reading gets slower. How can that be?"
+    a: "Deleting writes a mark, a tombstone, since the old files can't be changed. A read must go through all marks to find the living rows. A table used as a queue, insert and delete, is the worst case. They disappear only after ten days, by default, and with a compaction. Better: partitions by day, which you drop as a whole, or an expiry time, and don't use Cassandra as a queue."
+    k: ["!Deleting writes tombstones", "Reading has to pass them", "Partitions by time instead of a queue"]
+    h: ["What does the read see at a deleted place?"]
+    fu: ["Why does it wait ten days before removing them?"]
+    m: "Deleted rows are still being copied."
+
+  tq_cassandra_users_change_same_row:
+    c: [cassandra]
+    d: core
+    t: scenario
+    f: "tunable consistency"
+    q: "Two users change the same row in Cassandra at the same time. Who wins, and what do you do if that isn't acceptable?"
+    a: "The one with the later time stamp, for each column on its own; the other is gone without notice. The clocks of the machines decide, so a clock that runs fast wins wrongly. For \"only if the name is still free\", there's IF NOT EXISTS, a lightweight transaction, which needs several rounds and is much slower. If you need that often, a relational database is the better choice."
+    k: ["!Last time stamp wins per column", "Depends on clocks", "IF NOT EXISTS is safe but slow"]
+    h: ["What decides which write is later?"]
+    fu: ["Why can't you count safely by reading and writing?"]
+    m: "Cassandra locks the row."
+
+  tq_cassandra_these_choose_cassandra_bank:
+    c: [cassandra]
+    d: easy
+    t: scenario
+    f: "partition and clustering keys"
+    q: "For which of these would you choose Cassandra: a bank's accounts, readings of 2 million meters, or a small shop?"
+    a: "The meters: huge amounts of writes, always asked by meter and time, no connections between them, and a lost server mustn't stop anything. The bank needs transactions over several accounts. The shop has few data and many different questions, so PostgreSQL. Cassandra is right when you know the questions beforehand and one server isn't enough. It also needs people who can run it."
+    k: ["!Meters: many writes, fixed questions", "Bank needs transactions", "Shop needs flexible queries"]
+    h: ["Which questions are asked about the meters?"]
+    fu: ["How many readings a day is that at one every 15 minutes?"]
+    m: "All three, as it's the most powerful."
+
+  tq_oracle_plsql_cursor_sql_need_explicit:
+    c: [oracle_plsql]
+    d: core
+    t: conceptual
+    f: "cursors"
+    q: "What's a cursor in PL/SQL, and when do you need an explicit one?"
+    a: "A pointer to the result of a query, from which you fetch row by row. For a single row, SELECT INTO is enough; for a loop, \"FOR r IN (SELECT ...)\" opens and closes it by itself. You need an explicit one if you fetch in portions with BULK COLLECT LIMIT, or pass it to a caller. Forgetting to close it leads to \"maximum open cursors exceeded\"."
+    k: ["!Pointer to a query's result", "FOR loop handles it by itself", "Explicit for portions or passing on"]
+    h: ["How many rows can SELECT INTO take?"]
+    fu: ["What happens with zero rows in SELECT INTO?"]
+    m: "The blinking line in the editor."
+
+  tq_oracle_plsql_handle_errors_sql_procedure:
+    c: [oracle_plsql]
+    d: core
+    t: scenario
+    f: "stored procedures and functions"
+    q: "How do you handle errors in a PL/SQL procedure that books money?"
+    a: "Catch only what you expect, such as NO_DATA_FOUND for an unknown account, and give it a clear message with RAISE_APPLICATION_ERROR. WHEN OTHERS at most to log and then RAISE again, or the error is lost, and half a booking stays. The procedure itself doesn't commit; the caller decides, as it knows the whole. The log is written in an autonomous transaction, so that it survives the rollback."
+    k: ["!Catches known errors only", "WHEN OTHERS passes it on", "Caller commits"]
+    h: ["What happens after WHEN OTHERS THEN NULL?"]
+    fu: ["Why should the log survive a rollback?"]
+    m: "WHEN OTHERS THEN NULL, so that it never stops."
+
+  tq_oracle_plsql_package_oracle_advantages_single:
+    c: [oracle_plsql]
+    d: core
+    t: conceptual
+    f: "packages"
+    q: "What's a package in Oracle, and what are its advantages over single procedures?"
+    a: "A group of procedures, functions and types with a public part and a hidden body. Callers depend only on the public part, so you can change the body without making them invalid. Things that belong together stay together, and rights are given once. Variables in it live as long as the session, which is handy but surprising with a pool of connections, as the next user sees the old values."
+    k: ["!Public part and hidden body", "Changing the body doesn't affect callers", "Session variables are a trap with pools"]
+    h: ["What can you change without the callers noticing?"]
+    fu: ["How is it similar to a class?"]
+    m: "A file for installing Oracle."
+
+  tq_oracle_plsql_bulk_collect_forall_limit:
+    c: [oracle_plsql]
+    d: core
+    t: scenario
+    f: "performance in PL/SQL"
+    q: "What does BULK COLLECT with FORALL do, and why the LIMIT?"
+    a: "Each change between PL/SQL and SQL costs time. BULK COLLECT fetches many rows at once into a list, and FORALL sends all changes in one go, often ten times quicker than row by row. LIMIT 1000 keeps the list small, since a million rows in memory at once is dangerous. If one SQL statement can do it all, that's better still. SAVE EXCEPTIONS collects the failed rows."
+    k: ["!Fewer switches between PL/SQL and SQL", "LIMIT protects memory", "Pure SQL is better if possible"]
+    h: ["How many switches are there for a million rows one by one?"]
+    fu: ["What do you do with the rows that failed?"]
+    m: "It sorts the rows before saving."
+
+  tq_oracle_plsql_get_table_mutating_trigger:
+    c: [oracle_plsql]
+    d: core
+    t: debugging
+    f: "triggers"
+    q: "You get \"table is mutating, trigger may not see it\". What does this mean, and how do you get out of it?"
+    a: "A trigger for each row reads or changes the very table that's just being changed, and Oracle refuses, as the result would depend on the order. Use a compound trigger: note the rows in the row part, and do the check at the end of the statement. Or put the logic into a procedure that everyone calls. Often a constraint does it without any trigger. An autonomous transaction only hides the problem."
+    k: ["!Row trigger touches its own table", "Compound trigger: collect, then check at the end", "Procedure or constraint is often better"]
+    h: ["What does the table look like in the middle of an update?"]
+    fu: ["Which rule did the trigger want to protect?"]
+    m: "The table has been damaged."
+
+  tq_oracle_plsql_trigger_give_good_bad:
+    c: [oracle_plsql]
+    d: easy
+    t: scenario
+    f: "triggers"
+    q: "What's a trigger, and give one good and one bad use."
+    a: "Code that the database runs by itself on insert, update or delete. Good: writing who changed what and when into a history table, since nobody can forget it. Bad: sending a mail or changing five other tables, as the person who writes a simple update has no idea what they set off, and the mail goes out even if the transaction is undone. Keep triggers small and visible in the documentation."
+    k: ["!Runs automatically on changes", "Good for history", "Bad for hidden effects"]
+    h: ["Who knows about it when writing an UPDATE?"]
+    fu: ["How do you test a trigger?"]
+    m: "A button that starts a report."
+
+  tq_oracle_plsql_difference_between_out_out:
+    c: [oracle_plsql]
+    d: core
+    t: conceptual
+    f: "stored procedures and functions"
+    q: "What's the difference between IN, OUT and IN OUT parameters in PL/SQL?"
+    a: "IN brings a value in and can't be changed inside; it's the default. OUT gives one back; at the start it's empty. IN OUT does both. If the procedure fails with an error, OUT values normally aren't passed on. For a single result, a function reads better, and you can use it in SQL if it changes nothing. More than three OUT parameters call for a record type."
+    k: ["!IN reads, OUT returns, IN OUT both", "A function for one result", "Many OUTs: use a record"]
+    h: ["What's in an OUT parameter at the start?"]
+    fu: ["When can a function not be used in a SELECT?"]
+    m: "IN is for numbers, OUT for texts."

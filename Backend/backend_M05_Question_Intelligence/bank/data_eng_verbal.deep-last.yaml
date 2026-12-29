@@ -1,0 +1,357 @@
+# =============================================================================
+#  DEEP BANK: Data engineering, last (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: data_eng_verbal
+provenance: generated
+items:
+  tq_distributed_data_p_combiner_local_pre_aggregation:
+    c: [distributed_data_processing]
+    d: easy
+    t: conceptual
+    f: "partitions and shuffles"
+    q: "What's a \"combiner\" or local pre-aggregation, and how much can it save?"
+    a: "Before the data goes over the network, each machine adds up what it already has. In the word count a machine then doesn't send \"the\" 100,000 times but once with the number 100,000. With few different keys that saves nearly everything, with only unique keys nothing at all. DataFrames do it by themselves with sums and counts. With RDDs, reduceByKey does it, while groupByKey sends every single value and is a frequent mistake."
+    k: ["!Add up before sending", "Helps with few keys", "reduceByKey, not groupByKey"]
+    h: ["How much is saved if each key occurs only once?"]
+    fu: ["Which of your calculations can't be pre-summed?"]
+    m: "Combining all files into one."
+
+  tq_distributed_data_p_must_choose_between_parquet:
+    c: [distributed_data_processing]
+    d: core
+    t: scenario
+    f: "splitting work across machines"
+    q: "You must choose between Parquet, Avro and JSON for storing 5 TB of events. What speaks for each?"
+    a: "Parquet: by columns, compressed, reads only what's needed, best for analysis. Avro: by rows with a schema, good for writing one by one and for messages, since the schema can evolve in a controlled way. JSON: readable, no schema, large and slow, right only for the raw input. A usual way: Avro in Kafka, Parquet in the lake. 5 TB of JSON often become 500 GB or less as Parquet, and queries read a fraction of that."
+    k: ["!Parquet for reading columns", "Avro for messages", "JSON large and slow"]
+    h: ["How many columns does a typical query need?"]
+    fu: ["What happens when a new field is added?"]
+    m: "JSON, since everybody can read it."
+
+  tq_distributed_data_p_distributed_job_fails_after:
+    c: [distributed_data_processing]
+    d: core
+    t: debugging
+    f: "wide versus narrow transformations"
+    q: "A distributed job fails after two hours with \"no space left on device\", though the storage is nearly empty. What's meant?"
+    a: "The local disks of the workers: shuffles and data that don't fit in memory are written there. 3 TB of shuffle over ten machines are 300 GB each. So reduce the shuffle: filter, fewer columns, no needless sort or distinct. Then more machines or larger local disks. With skew only one is full. Old shuffle files of a long session are also still lying there. The storage where the results go isn't the problem here."
+    k: ["!Local disks for the shuffle", "Send less, more or larger disks", "Skew fills one machine"]
+    h: ["How large is the shuffle per machine?"]
+    fu: ["How do you see which stage writes so much?"]
+    m: "Delete old results in the storage."
+
+  tq_distributed_data_p_job_run_through_once:
+    c: [distributed_data_processing]
+    d: hard
+    t: scenario
+    f: "splitting work across machines"
+    q: "You have a job that has to run through once with 200 TB. How do you plan this so that it doesn't fail on day two?"
+    a: "Divide it into independent pieces, by day or customer, each with its own result and a mark \"done\", so after a failure only the rest runs. One piece first, for time and cost, times the number. Watch the largest piece on its own. Write results in such a way that repeating does no harm. Watch prices with a limit; spot machines are fine as pieces can be repeated. A check after each piece. Somebody knows what to do at night."
+    k: ["!Independent pieces with a mark", "Trial piece for time and cost", "Repeatable, spot machines"]
+    h: ["How long does one piece take?"]
+    fu: ["What do you do if piece 73 always fails?"]
+    m: "Start a big cluster and hope."
+
+  tq_distributed_data_p_difference_between_scale_scale:
+    c: [distributed_data_processing]
+    d: core
+    t: conceptual
+    f: "skewed data"
+    q: "What's the difference between \"scale up\" and \"scale out\" for data work, and which would you try first?"
+    a: "Up: a larger machine, with more memory and cores. The program stays the same, no network, simple. The limit's at some terabytes of memory, and it's dear at the top. Out: more machines, nearly without a limit, but shuffles, skew and failures come with it. First up, as today one can rent a machine with 100 cores by the hour. Out if the amount keeps growing, or if failure of a machine mustn't stop everything."
+    k: ["!Larger machine, simple", "More machines, with network and failures", "First up"]
+    h: ["How much memory does the largest machine at your provider have?"]
+    fu: ["What would you have to change in the code for out?"]
+    m: "Out is always cheaper."
+
+  tq_sap_platform_sales_report_sap_data:
+    c: [sap_platform]
+    d: easy
+    t: scenario
+    f: "modelling views"
+    q: "A sales report on SAP data must show texts instead of codes, such as the material's name. What do you watch out for?"
+    a: "Texts are in their own tables, for example MAKT for materials, with one row per language. So always join with the language (SPRAS), or rows multiply. If a text is missing in the user's language, take English in its place, and if that's missing too, the code. Left join and not inner, or materials without a text disappear with their sales. Codes such as order types also have text tables, which are often adapted by the company."
+    k: ["!Text tables by language", "Left join with a fallback", "Without language, rows multiply"]
+    h: ["What happens to sales of a material without a text?"]
+    fu: ["Which language does your user have?"]
+    m: "The names are in the sales table."
+
+  tq_sap_platform_nightly_sap_extraction_takes:
+    c: [sap_platform]
+    d: core
+    t: debugging
+    f: "extraction and BW"
+    q: "Your nightly SAP extraction takes four hours longer at the end of each month. Why, and what can be done?"
+    a: "At month's end there's far more posted, and at the same time SAP runs its own large jobs, so both compete. I look at when which job is running, and at the amount per day. Then: load only changes, in packages; move the time; don't take closing tables until the closing's done; spread over the day with a delta every hour. Coordinate with the SAP operations team, who have a job calendar. More parallel processes only with their consent, or the closing itself gets slower."
+    k: ["!More postings and SAP's own jobs", "Changes, other times, over the day", "Agree with operations"]
+    h: ["Which SAP jobs run on the last night?"]
+    fu: ["Who suffers if you take more processes?"]
+    m: "The network's full at the end of the month."
+
+  tq_sap_platform_difference_between_cds_view:
+    c: [sap_platform]
+    d: core
+    t: conceptual
+    f: "reporting on SAP data"
+    q: "What's the difference between a CDS view and a calculation view in the SAP world?"
+    a: "CDS views are written in ABAP as text, belong to S/4HANA, bring rights and meanings along, and SAP delivers hundreds of them; they're used for apps, analysis and extraction. Calculation views are built graphically or in SQL directly in HANA, without the application's rights, often for special reports or in a separate HANA. For new things in S/4HANA one mostly takes CDS, as they survive upgrades if one uses the released ones."
+    k: ["!CDS in the application, with rights", "Calculation view in the database", "New in S/4HANA: CDS"]
+    h: ["Who checks the user's rights in each case?"]
+    fu: ["What does \"released\" mean for a CDS view?"]
+    m: "They're the same, only the colour differs."
+
+  tq_apache_spark_spark_job_slow_three:
+    c: [apache_spark]
+    d: easy
+    t: scenario
+    f: "tuning a slow job"
+    q: "Your Spark job is slow. Which three things do you look at first in the UI?"
+    a: "The stage that takes the longest, as only that is worth work. In it the distribution of tasks: is the maximum far above the median, that's skew. And the amounts: how much is read, how much goes through the shuffle, and is there a spill to disk? With these three I usually know: read too much, sent too much, or badly divided. The SQL tab also shows the plan with rows per step, where a join that explodes stands out."
+    k: ["!Longest stage", "Distribution of the tasks", "Amounts: input, shuffle, spill"]
+    h: ["What would you do for each of the three findings?"]
+    fu: ["Where do you see that a join multiplies rows?"]
+    m: "The number of executors."
+
+  tq_apache_spark_read_csv_spark_properly:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "DataFrames and Spark SQL"
+    q: "How do you read a CSV in Spark properly, and why's inferSchema a problem in production?"
+    a: "With an own schema: StructType with names and types, header=True, and mode \"PERMISSIVE\" with a column for broken rows, which I then count. inferSchema reads the file an extra time and guesses: a postcode 012345 becomes a number and loses the zero, and if a column's empty today, it has another type tomorrow. That breaks what comes after. For a first look it's fine. After reading, write it as Parquet at once."
+    k: ["!Own schema", "Guessing changes from day to day", "Collect broken rows"]
+    h: ["What becomes of the phone number 0987 when guessed?"]
+    fu: ["What do you do with the broken rows?"]
+    m: "inferSchema is always right."
+
+  tq_apache_spark_after_join_spark_get:
+    c: [apache_spark]
+    d: core
+    t: debugging
+    f: "DataFrames and Spark SQL"
+    q: "After a join in Spark you get \"Reference 'id' is ambiguous\". What does it mean, and how do you avoid it?"
+    a: "Both tables have a column id, and Spark doesn't know which is meant. If one joins with on=\"id\", there's only one afterwards. With an expression, a.id == b.id, both remain; then drop one, or give the tables names: a.alias(\"o\"), and col(\"o.id\"). Best rename before joining: customer_id in place of id. When joining a table to itself, the alias is necessary. When writing, double names lead to an error as well."
+    k: ["!Two columns with the same name", "on=\"id\", alias or rename", "Clear names beforehand"]
+    h: ["How many id columns are there after on=\"id\"?"]
+    fu: ["What do you do when joining a table with itself?"]
+    m: "Spark takes the left one."
+
+  tq_apache_spark_tungsten_idea_dataframe_numbers:
+    c: [apache_spark]
+    d: hard
+    t: conceptual
+    f: "lazy evaluation and the DAG"
+    q: "What's Tungsten's idea, and why is a DataFrame of numbers smaller in memory than the same Java objects?"
+    a: "A Java Integer needs 16 bytes and a pointer to it for 4 bytes of content. Tungsten puts rows tightly packed into memory that Spark manages itself, outside Java's objects, so there's little for the garbage collector to do. In addition it generates code for a whole chain of steps, so filter, calculate and sum run in one loop without a call for each row. That's why built-in functions are so much quicker than own lambdas."
+    k: ["!Compact own memory", "Generated code for whole chains", "Lost with own functions"]
+    h: ["How much is saved with a thousand million numbers?"]
+    fu: ["What breaks the chain of generated code?"]
+    m: "It's another word for the shuffle."
+
+  tq_apache_spark_want_run_same_spark:
+    c: [apache_spark]
+    d: core
+    t: scenario
+    f: "tuning a slow job"
+    q: "You want to run the same Spark logic on yesterday's data each night and on a stream. How far does this go?"
+    a: "Structured Streaming uses the same DataFrame functions: readStream in place of read, writeStream in place of write, and the transformation in a common function. Filter, select, joining with a fixed table work the same. Different: sums need windows and a watermark, sorting everything isn't possible, joining two streams needs a time limit. With trigger(availableNow=True), the stream processes everything new and then stops, a neat way for a nightly job."
+    k: ["!Common function for the transformation", "Sums and joins need limits", "availableNow for nightly"]
+    h: ["What isn't possible with an endless table?"]
+    fu: ["Who remembers how far it's got?"]
+    m: "Stream and batch need two programs."
+
+  tq_apache_spark_should_select_needed_columns:
+    c: [apache_spark]
+    d: easy
+    t: scenario
+    f: "partitions and shuffles"
+    q: "Why should you select the needed columns early in a Spark job?"
+    a: "Parquet stores by column, so with three of 200 columns only a small part's read from storage. What isn't there doesn't have to be sent through the shuffle or held in memory. Spark often does it by itself by looking at the plan, but not if a UDF gets the entire row, or if I cache in between. SELECT * also breaks when a column's added. explain shows under ReadSchema what's really read."
+    k: ["!Less read, sent, kept", "Optimiser does it, but not always", "Check ReadSchema"]
+    h: ["What does ReadSchema say for your job?"]
+    fu: ["What happens to it with cache()?"]
+    m: "It only makes the code nicer to read."
+
+  tq_airflow_schedule_accept_airflow_besides:
+    c: [airflow]
+    d: easy
+    t: scenario
+    f: "scheduling and backfills"
+    q: "What does \"schedule\" accept in Airflow besides a cron expression?"
+    a: "Presets such as @daily, a timedelta such as \"every 45 minutes\", a list of datasets or assets, so it runs when these are updated, or None for \"only by hand or through the API\". For odd calendars, such as \"each trading day\", there are timetables that one writes oneself. Cron can't express \"every 45 minutes\" cleanly, as it begins anew each hour. One should always write a time zone next to it."
+    k: ["!Presets, timedelta, datasets, None", "Own timetables for special calendars", "Time zone"]
+    h: ["How would you express \"every last working day of the month\"?"]
+    fu: ["When would you take None?"]
+    m: "Only cron."
+
+  tq_airflow_task_been_running_nine:
+    c: [airflow]
+    d: core
+    t: debugging
+    f: "retries and idempotency"
+    q: "A task has been \"running\" for nine hours, and normally it takes ten minutes. What do you do now, and what for the future?"
+    a: "Look at the log: what's the last line, does it wait for a lock, for a network answer without a time limit? Does the process still exist, or did the worker die and Airflow hasn't noticed? Then mark it as failed, check what it left half finished, and start again. For the future: execution_timeout at about three times the usual, time limits on every request, and a message if a run's far longer than normal. A repeat only if it can be done twice."
+    k: ["!Last log line, does the process live?", "Stop and check leftovers", "execution_timeout"]
+    h: ["What might it have left behind?"]
+    fu: ["What's a sensible limit with ten minutes as normal?"]
+    m: "Wait, it'll be finished some time."
+
+  tq_airflow_branch_dag_mondays_full:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "DAGs tasks and dependencies"
+    q: "How do you branch in a DAG: on Mondays a full report, on other days a short one?"
+    a: "@task.branch: a function returns the id of the task to go on with, \"full\" or \"short\", by the weekday of the data interval and not of now. The other one is skipped. The task that joins both needs trigger_rule=\"none_failed_min_one_success\", or it's skipped as well. If it's just a small difference, an if inside one task is simpler. With two quite different courses, two DAGs with their own schedule are clearer."
+    k: ["!Function gives the next id", "Trigger rule when joining", "if or two DAGs as an alternative"]
+    h: ["Which weekday counts with a run just after midnight?"]
+    fu: ["What happens to the joining task without the rule?"]
+    m: "Two DAGs that switch each other off."
+
+  tq_airflow_team_wants_upgrade_airflow:
+    c: [airflow]
+    d: hard
+    t: scenario
+    f: "retries and idempotency"
+    q: "Your team wants to upgrade Airflow from version 2 to 3. How do you go about it?"
+    a: "Read the list of changes: what's been removed, for example direct access to the metadata database from tasks, old parameter names, changed defaults such as catchup. ruff has rules (AIR) that find such places in the DAGs. First to the last 2.x version and remove all warnings. Then a second installation with 3, all DAGs loaded, the most important run for some days, results compared. Back up the database. Move by groups, not on a Friday, and with a way back."
+    k: ["!Remove warnings on the last 2.x", "Test installation, compare", "Backup, by groups"]
+    h: ["Which DAGs use the metadata database directly?"]
+    fu: ["What's your way back?"]
+    m: "pip install --upgrade on the server."
+
+  tq_airflow_keep_test_production_airflow:
+    c: [airflow]
+    d: easy
+    t: scenario
+    f: "sensors"
+    q: "How do you keep test and production Airflow apart?"
+    a: "Two installations with their own connections, so \"warehouse\" in the test points to the test database; the DAGs are the same. Name and limits come from a variable for the environment. Test may not reach production at all: other password, other network. Schedules in the test are off or rare, to save money. The way to production leads through Git: merged, checked, rolled out. So one never needs an if env == \"prod\" around the logic."
+    k: ["!Own installations, same names of connections", "No access to production", "Same DAGs through Git"]
+    h: ["What happens if somebody starts a DAG in the test?"]
+    fu: ["Where does your environment stand?"]
+    m: "A folder \"test\" in the production Airflow."
+
+  tq_airflow_scheduler_executor_workers_web:
+    c: [airflow]
+    d: core
+    t: conceptual
+    f: "DAGs tasks and dependencies"
+    q: "What do the scheduler, the executor, the workers and the web server do in Airflow?"
+    a: "The scheduler reads the DAGs and decides which task may run now. The executor hands it over: LocalExecutor on the same machine, Celery to fixed workers through a queue, Kubernetes as its own pod for each. The workers do the work. The web server shows it. All meet in the metadata database, where states are kept; if that's down, everything stands still. For a small team, LocalExecutor on one machine is often enough."
+    k: ["!Decide, hand over, work, show", "States in the database", "LocalExecutor is often enough"]
+    h: ["What happens if only the web server is down?"]
+    fu: ["When do you need more than one machine?"]
+    m: "The web server starts the tasks."
+
+  tq_airflow_source_down_three_days:
+    c: [airflow]
+    d: core
+    t: scenario
+    f: "scheduling and backfills"
+    q: "A source was down for three days. How do you make up for it in Airflow in the cleanest way?"
+    a: "In the grid I mark the three days' failed tasks and choose \"clear\" with downstream: they run again, each for its own day. Condition: each task takes its day from the interval and replaces it. If later days build on it, clear these too, in order. Before that, check that the source really has the three days now. Meanwhile tell the users what's still missing. If it was one long gap without runs, use backfill."
+    k: ["!clear the failed ones with their successors", "Day from the interval", "Check source, inform users"]
+    h: ["What does clear do with tasks that were successful?"]
+    fu: ["Why must later days perhaps run again too?"]
+    m: "Write a script that loads the three days."
+
+  tq_airflow_dags_make_scheduler_slow:
+    c: [airflow]
+    d: hard
+    t: optimisation
+    f: "sensors"
+    q: "Your 400 DAGs make the scheduler slow. What can you do?"
+    a: "Look at how long each file takes to read: airflow dags report. Slow ones usually import pandas or ask a database at the top. Move that into the tasks. Files changed rarely can be read less often (min_file_process_interval). More parsing processes, a second scheduler. Clear out old runs in the metadata database with airflow db clean, since it grows for years. Remove DAGs that nobody needs. After each step, measure the delay between \"due\" and \"started\"."
+    k: ["!Measure reading times", "Slim files, rarer reading, second scheduler", "Clean the database"]
+    h: ["Which file takes the longest?"]
+    fu: ["How large is your metadata database?"]
+    m: "Merge all DAGs into one file."
+
+  tq_airflow_dag_owner_tags_good:
+    c: [airflow]
+    d: easy
+    t: conceptual
+    f: "DAGs tasks and dependencies"
+    q: "What's a DAG's \"owner\" and \"tags\" good for, and what else should be written there?"
+    a: "With 200 DAGs one wants to find: all of the sales team, all that touch SAP. Tags filter in the interface, the owner says whom to ask. More important still is doc_md: a few lines on what it does, who uses the result by when, and what to do if it fails. The person called at three in the morning reads that first. As it's in the file, it's reviewed along with the change. A test in the build can demand it."
+    k: ["!Find and ask", "doc_md with what to do on failure", "Demand it in the build"]
+    h: ["What would you want to know at three in the morning?"]
+    fu: ["What do you do with the owner \"airflow\"?"]
+    m: "Decoration for the interface."
+
+  tq_sap_platform_company_moves_sap_ecc:
+    c: [sap_platform]
+    d: hard
+    t: scenario
+    f: "HANA's column store"
+    q: "A company moves from SAP ECC to S/4HANA. What does that mean for the data pipelines that read from SAP?"
+    a: "Many tables have been simplified: in accounting, ACDOCA takes the place of a lot of separate tables, and stock movements are in MATDOC. Old names often still exist as views, but they can be slower or not allowed for extraction. The material number is longer, 40 instead of 18 characters, which breaks fields in the target. So list what's read, test each extraction against the new system, compare sums for one month, and plan it early in the project."
+    k: ["!Tables simplified, for example ACDOCA", "Longer material number", "List, test, compare sums"]
+    h: ["Which of your pipelines reads accounting tables?"]
+    fu: ["What happens to a field with 18 characters in the target?"]
+    m: "Nothing, SAP takes care of compatibility."
+
+  tq_sap_platform_mean_data_sap_separated:
+    c: [sap_platform]
+    d: easy
+    t: scenario
+    f: "extraction and BW"
+    q: "What does it mean that data in SAP is separated by \"client\", and what happens if you forget it?"
+    a: "One installation can hold several clients, for example 100 for production and 200 for training, in the same tables. The first column, MANDT, says which. Inside SAP, programs filter by it automatically. If I read from outside directly, I get all of them mixed, and training orders appear in the sales. So the client belongs in the condition and in the key when joining. The test and production systems are usually separate installations besides."
+    k: ["!Several clients in one table", "Automatic inside, not outside", "Condition and join key"]
+    h: ["How would you notice that training data is included?"]
+    fu: ["What would the sum be without the filter?"]
+    m: "A client is a customer."
+
+  tq_stream_processing_typical_sources_targets_streaming:
+    c: [stream_processing]
+    d: easy
+    t: conceptual
+    f: "event time versus processing time"
+    q: "What are typical sources and targets of a streaming job?"
+    a: "Sources: a log such as Kafka or Kinesis, changes from a database through CDC, events from devices by MQTT. What matters is that one can read again from an earlier point, or nothing can be recovered after a crash. Targets: a table for a dashboard, a search index, another topic, files in a lake, an alarm. What matters there is that the same can be written twice without harm. A plain web hook as a source should first be put into a log."
+    k: ["!Replayable source", "Target that bears repeats", "Web hooks into a log first"]
+    h: ["What happens after a crash if the source can't be read again?"]
+    fu: ["Which of your targets doesn't bear repeats?"]
+    m: "Only Kafka to Kafka."
+
+  tq_stream_processing_session_windows_need_more:
+    c: [stream_processing]
+    d: core
+    t: conceptual
+    f: "windows and watermarks"
+    q: "Why do session windows need more care than fixed ones?"
+    a: "Their end isn't known in advance: they end after a pause of, for example, 30 minutes. A late event can fall exactly between two finished sessions and join them into one, and then results already given out have to be corrected. The state stays open as long as the user's active; a robot that clicks without a pause has a session that never ends. So set a maximum length, and take the pause from the data and not by feeling."
+    k: ["!End depends on the data", "Late events join sessions", "Maximum length against robots"]
+    h: ["What happens with an event right between two sessions?"]
+    fu: ["How do you choose the length of the pause?"]
+    m: "They're simply longer."
+
+  tq_data_pipelines_should_log_pipeline_run:
+    c: [data_pipelines]
+    d: easy
+    t: scenario
+    f: "batch versus streaming"
+    q: "What should be in the log of a pipeline run so that you can work out later what happened?"
+    a: "Which day was processed, which version of the code, from when to when. Per step: rows read, written, put aside, and the duration. The name of the file or the mark from which it was read. In case of errors, the step and an example of a row, without personal data. All under one run number. With this, \"why are 2,000 rows missing on Tuesday?\" is answered in five minutes. \"Started\" and \"finished\" alone don't help."
+    k: ["!Day, version, numbers per step", "File or mark", "One run number"]
+    h: ["Which number would you look at first?"]
+    fu: ["What must not be in the log?"]
+    m: "Every row that was processed."
+
+  tq_data_pipelines_pipeline_nobody_dares_touch:
+    c: [data_pipelines]
+    d: hard
+    t: scenario
+    f: "orchestration"
+    q: "A pipeline that nobody dares to touch was written by someone who's left. It runs each night. What do you do?"
+    a: "First let it run and watch it: what goes in, what comes out, who uses it? I store input and output of some days as a comparison. Then a description of one page from what I've seen. Then small steps: into Git, repeatable, alarms, and after each the same input must give the same output. Only when it's safe, simplify or replace. Perhaps it turns out that nobody uses the result any more, and that's the best case. Not a rewrite on the first day."
+    k: ["!Observe and store in- and output", "Small steps with comparison", "Perhaps no longer needed"]
+    h: ["Who'd notice if it didn't run tonight?"]
+    fu: ["What would you secure first?"]
+    m: "Rewrite it from scratch."

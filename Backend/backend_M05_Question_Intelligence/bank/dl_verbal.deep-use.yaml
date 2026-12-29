@@ -1,0 +1,1046 @@
+# =============================================================================
+#  DEEP BANK: Deep learning, use (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: dl_verbal
+provenance: generated
+items:
+  tq_transfer_learning_transfer_learning_someone_who:
+    c: [transfer_learning]
+    d: intro
+    t: scenario
+    q: "Explain transfer learning with someone who plays the piano and now learns the organ."
+    a: "They already know notes, rhythm and how to move their fingers; only the pedals and stops are new. So it takes weeks instead of years. A network that has seen a million photos already knows edges, textures and shapes; for my 500 pictures of plant diseases it only needs to learn the last part. It works best if the old and the new task are related: photos help with photos, less with sound recordings."
+    k: ["!Reuse what was learned", "Only the last part is new", "Works best for related tasks"]
+    h: ["What would be an unsuitable starting model here?"]
+    fu: ["How much less data does one need?"]
+    m: "The network plays both instruments at once."
+
+  tq_transfer_learning_freezing_layers_mean:
+    c: [transfer_learning]
+    d: easy
+    t: scenario
+    q: "What does freezing layers mean, and when do you do it?"
+    a: "Their weights aren't changed in training. With little data one freezes the pretrained part and trains only the new last layer: quick, and nothing gets lost or learned by heart. One can even calculate the outputs of the frozen part once and store them, so training takes minutes. If more data is there, or the new pictures look quite different, unfreeze from the back step by step. Batch normalisation needs care: keep these layers in evaluation mode as well."
+    k: ["!Weights stay unchanged", "Little data: only the last layer", "Mind batch normalisation"]
+    h: ["How much faster is it with stored outputs?"]
+    fu: ["Which layers do you unfreeze first?"]
+    m: "The layers are deleted."
+
+  tq_transfer_learning_smaller_learning_rate_pretrained:
+    c: [transfer_learning]
+    d: core
+    t: scenario
+    q: "Why do you use a smaller learning rate for the pretrained layers than for the new one?"
+    a: "The old weights are already good; large steps would destroy in a few minutes what took days to learn. The new layer begins at random and must move quickly. So for example 0.001 for the new part and 0.00001 to 0.0001 for the rest, or falling layer by layer towards the front. In PyTorch one gives the optimiser groups with their own rate. Often one trains only the new layer for some epochs first, since its large first gradients would otherwise shake the old ones."
+    k: ["!Protect good weights", "New layer needs larger steps", "Parameter groups, head first"]
+    h: ["What do you see in the loss if the rate for the old layers is too large?"]
+    fu: ["How do you set this up in PyTorch?"]
+    m: "The old layers are larger, so they need more time."
+
+  tq_transfer_learning_pretrained_network_gives_poor:
+    c: [transfer_learning]
+    d: core
+    t: debugging
+    q: "Your pretrained network gives poor results, though you've done everything as in the tutorial. The pictures come from your own loader. What do you check?"
+    a: "Whether the inputs are prepared as in the original training: size, colours in the order RGB, values 0 to 1, and then the mean and deviation of that data set (for ImageNet 0.485, 0.456, 0.406 and so on). With other values, the first layers see something they don't know. Show a prepared picture and look at its minimum and maximum. Then: are the labels right, is the last layer the right size, does the learning rate fit? Libraries deliver the right transformation together with the weights."
+    k: ["!Same preprocessing as in pre-training", "RGB, range, mean and deviation", "Use the transform that comes with the weights"]
+    h: ["How do you notice BGR instead of RGB?"]
+    fu: ["What should the values be after normalising?"]
+    m: "Pretrained networks only work with their own data."
+
+  tq_transfer_learning_transfer_learning_harm_rather:
+    c: [transfer_learning]
+    d: core
+    t: conceptual
+    q: "When does transfer learning harm rather than help?"
+    a: "When the source is too different: weights from everyday photos for spectra or tables bring little, and may be worse than starting afresh (\"negative transfer\"). When the inputs differ, for example five channels rather than three. When a small network from scratch would do. And when prejudices or licences come along. Test it: the same network once pretrained and once from scratch, with the same tuning. Even with distant medical pictures it often speeds up training but doesn't always raise the final quality."
+    k: ["!Too distant source", "Compare with training from scratch", "Inherits bias and licence"]
+    h: ["How would you use a photo network with five channels?"]
+    fu: ["Which source would fit better for X-rays?"]
+    m: "It never harms, at worst it makes no difference."
+
+  tq_transfer_learning_labelled_unlabelled_pictures_factory:
+    c: [transfer_learning]
+    d: hard
+    t: scenario
+    q: "You have 500 labelled and 100,000 unlabelled pictures from a factory. How do you use both?"
+    a: "First a baseline: pretrained network plus the 500. Then self-supervised training on the 100,000: the network learns to complete hidden parts (masked autoencoder) or to recognise two versions of the same picture, without any labels; afterwards fine-tune with the 500. Or pseudo-labels: the model labels the rest, one takes only the sure ones and trains again, watching that mistakes don't grow. Or label 500 more, chosen where the model is unsure; that's often the cheapest way."
+    k: ["!Baseline first", "Self-supervised or pseudo-labels", "Label the uncertain ones"]
+    h: ["How do you choose the pictures to be labelled?"]
+    fu: ["What's the danger of pseudo-labels?"]
+    m: "Unlabelled pictures are useless."
+
+  tq_transfer_learning_large_model_vectors_simple:
+    c: [transfer_learning]
+    d: hard
+    t: tradeoff
+    q: "Use a large model's vectors with a simple classifier, or fine-tune the model itself?"
+    a: "Vectors plus logistic regression: done in an hour, runs on a laptop, a new class costs only minutes, and one model serves many tasks. Fine-tuning: usually better if there are thousands of examples or fine differences count, but it needs a GPU, takes days and gives one model per task. So first the simple way; if the errors show that the vectors don't separate the classes, tune. With 20 examples per class the simple way often even wins."
+    k: ["!Fixed features: quick and reusable", "Fine-tune with more data or fine differences", "Simple way first"]
+    h: ["How do you see that the vectors don't separate the classes?"]
+    fu: ["What does each way cost with ten tasks?"]
+    m: "Fine-tuning is always better, as it's adapted."
+
+  tq_transfer_learning_want_recognise_kinds_screws:
+    c: [transfer_learning]
+    d: intro
+    t: debugging
+    q: "You want to recognise 12 kinds of screws and take a network trained on 1,000 everyday things. What must you change in it?"
+    a: "The last layer: it has 1,000 outputs and has to be replaced by one with 12, with new random weights. The rest stays and brings along its knowledge of shapes. Then adjust the picture preparation to the network, and train the new layer with my pictures, later perhaps a few more layers. Forgetting the change leads to an error, or worse, to no error at all: with 1,000 outputs and labels from 0 to 11 it trains without complaint, only a bit poorer."
+    k: ["!Replace the last layer with 12 outputs", "Keep the rest", "A forgotten change may give no error"]
+    h: ["Why does training with 1,000 outputs run without an error?"]
+    fu: ["Which weights does the new layer begin with?"]
+    m: "Nothing, as it can already recognise 1,000 things."
+
+  tq_transfer_learning_choose_pretrained_model_thousands:
+    c: [transfer_learning]
+    d: core
+    t: scenario
+    q: "How do you choose a pretrained model from the thousands on a hub?"
+    a: "By the task and the language or kind of pictures it was trained on; the licence, since \"research only\" rules out a product; size and speed on my device; how current it is and whether it's looked after; and what the model card says about data and weaknesses. Then test two or three on 200 own examples with the simplest method. Downloads and stars show that it runs, not that it fits. Load weights as safetensors, since old pickle files can run code."
+    k: ["!Training data, licence, size, model card", "Test on own examples", "Safe file format"]
+    h: ["What do you do if the model card is empty?"]
+    fu: ["Which licence points would you check?"]
+    m: "The largest with the most stars."
+
+  tq_transfer_learning_after_fine_tuning_validation:
+    c: [transfer_learning]
+    d: easy
+    t: debugging
+    q: "After fine-tuning, the validation score is at 99%, but the pictures of the validation set are also in the data the model was pretrained on. Is this a problem?"
+    a: "Possibly. If the network saw the same pictures with similar labels, it may recognise them, and the score is too good. If it only saw them without labels, the effect is smaller but still there. With public data sets this is frequent, as they're drawn from the same websites, and language models have read almost everything. So test on new pictures that arose after the pre-training, best from my own source. The difference shows how large the effect was."
+    k: ["!Overlap makes the score too good", "Common with public data", "Test on fresh own data"]
+    h: ["How do you find such overlaps?"]
+    fu: ["Why is it even harder to check with language models?"]
+    m: "No, since it was another task."
+
+  tq_transfer_learning_adapt_model_daylight_photos:
+    c: [transfer_learning]
+    d: hard
+    t: optimisation
+    q: "How do you adapt a model from daylight photos to night photos without labels for the night?"
+    a: "Domain adaptation. Cheapest: make day pictures look like night, by lowering brightness and adding noise, and train with these, as the labels stay. Adjust the statistics of batch normalisation with night pictures, without any labels. Pseudo-labels: take over sure predictions at night. Or train so that a second network can't tell day from night by the features. In any case label 200 night pictures for testing, or one doesn't know whether it helped. Labelling 500 more may be cheaper than all of this."
+    k: ["!Style augmentation keeps labels", "Adapt normalisation, pseudo-labels", "Small labelled night test set"]
+    h: ["Why must at least the test pictures be labelled?"]
+    fu: ["What can go wrong with pseudo-labels here?"]
+    m: "Impossible without labels."
+
+  tq_transfer_learning_zero_shot_classification_model:
+    c: [transfer_learning]
+    d: easy
+    t: scenario
+    q: "What does \"zero-shot classification\" with a model such as CLIP mean?"
+    a: "The model has learned pictures and texts in a common space. To classify, one writes the classes as sentences, \"a photo of a dog\", \"a photo of a cat\", calculates their vectors, and takes the one nearest to the picture. No training is needed, and a new class is only a new sentence. Good for a quick start and for sorting. Weak with fine differences, special things, counting and text in pictures. The wording matters; averaging several sentences per class helps."
+    k: ["!Compare picture with class sentences", "New classes without training", "Weak with special or fine classes"]
+    h: ["How would you improve it with 10 examples per class?"]
+    fu: ["Why does the wording matter?"]
+    m: "The model has no classes, so it guesses."
+
+  tq_transfer_learning_fine_tuned_model_photos:
+    c: [transfer_learning]
+    d: core
+    t: debugging
+    q: "You fine-tuned a model on photos from one hospital, and it fails in the second. Did transfer learning not work?"
+    a: "The first transfer worked, the second step wasn't tested: the model has learned this hospital's camera, light and patients too. With so few pictures it takes over such peculiarities easily. Remedies: data from several hospitals; split by hospital in validation, so that one sees it beforehand; stronger colour changes; freeze more layers, as they're more general. For each new hospital plan a short test with 100 cases before using it, and perhaps a small adjustment."
+    k: ["!Learned the hospital's peculiarities", "Validate by hospital", "Test at each new site"]
+    h: ["How many hospitals would you want at least?"]
+    fu: ["Why can freezing help here?"]
+    m: "The second hospital needs a better camera."
+
+  tq_transfer_learning_fine_tuning_need_much:
+    c: [transfer_learning]
+    d: intro
+    t: debugging
+    q: "Why does fine-tuning need so much less computing time than training from scratch?"
+    a: "The network doesn't start from zero: it already recognises general patterns, and just a little has to be moved. So fewer examples and fewer passes, often 3 instead of 100. If only the last layer is trained, the gradients for the others don't even have to be calculated. An image classifier that took days on several GPUs can be adapted in half an hour on one. For large language models the difference is even greater: millions in cost against a few dollars."
+    k: ["!Starts from good weights", "Fewer examples and passes", "No gradients for frozen layers"]
+    h: ["What still costs the same time?"]
+    fu: ["What do you save when only the last layer is trained?"]
+    m: "The network gets smaller when fine-tuning."
+
+  tq_transfer_learning_know_whether_should_gather:
+    c: [transfer_learning]
+    d: core
+    t: scenario
+    q: "How do you know whether you should gather more data or choose a better pretrained model?"
+    a: "Try both in small. Train with a quarter, half and all the data: if the score still climbs clearly at the end, data help. In parallel, test three other models with the same simple method: if one is 5 points better at once, that's the cheapest step. Look at mistakes: are they rare cases that hardly occur in the data (collect), or things that even clear examples of are confused (model or picture size)? Then calculate: 1,000 labels cost perhaps 200, another model an hour."
+    k: ["!Learning curve for data", "Quick test of other models", "Look at the errors, compare cost"]
+    h: ["What does a flat curve tell you?"]
+    fu: ["Which mistakes point to the picture size?"]
+    m: "Always more data."
+
+  tq_transfer_learning_fine_tune_model_five:
+    c: [transfer_learning]
+    d: easy
+    t: tradeoff
+    q: "Fine-tune one model for five related tasks or five separate models?"
+    a: "One with a common body and five heads: less memory and computing in use, and tasks with little data profit from the others. But tasks can hinder each other, the losses have to be balanced, and every change to one means testing all five. Separate: independent teams and releases, simple, but five times the cost. For a phone I'd take one shared model; for five teams on a server, separate ones or a shared frozen body with small heads."
+    k: ["!Shared: cheaper, helps small tasks", "Separate: independent", "Frozen body with heads as a middle way"]
+    h: ["How do you balance the losses?"]
+    fu: ["How do you notice that tasks hinder each other?"]
+    m: "One model can only learn one task."
+
+  tq_transfer_learning_fine_tuned_model_good:
+    c: [transfer_learning]
+    d: hard
+    t: debugging
+    q: "Your fine-tuned model is good on average but worse than the original on some groups of customers. How do you deal with this?"
+    a: "See which ones, and how many examples of them were in the tuning data; probably few, so that the model shifted towards the majority. Collect more of them or weight them higher, tune more gently (fewer steps, lower rate), or average the weights of the old and the tuned model, which often gives much of the gain with less loss. Set a rule for release: no group may lose more than one point. And look at whether the group perhaps needs its own threshold."
+    k: ["!Underrepresented groups", "Weight, tune gently, average weights", "Release rule per group"]
+    h: ["What does averaging the weights do?"]
+    fu: ["How do you decide which groups to check?"]
+    m: "The average counts, so release it."
+
+  tq_transfer_learning_foundation_model:
+    c: [transfer_learning]
+    d: intro
+    t: scenario
+    q: "What is a \"foundation model\"?"
+    a: "A large model trained on very many, varied data without a special task, on which many applications are then built: by a prompt, with examples, or by fine-tuning. Examples: large language models, CLIP for pictures and text, Whisper for speech, SAM for cutting out objects. The advantage: not everybody has to begin from zero. The disadvantage: its mistakes and prejudices spread to all applications, and only few can afford to train one."
+    k: ["!Large, general, many uses", "Adapt by prompt or tuning", "Its faults spread to all applications"]
+    h: ["Which one would you use for transcribing interviews?"]
+    fu: ["What do you check before building on one?"]
+    m: "The first model that a company builds."
+
+  tq_transfer_learning_difference_between_fine_tuning:
+    c: [transfer_learning]
+    d: core
+    t: conceptual
+    q: "What is the difference between fine-tuning, feature extraction and training from scratch in terms of what changes in the network?"
+    a: "Feature extraction: only the new last layer changes; the rest serves as a fixed measuring device. Fine-tuning: some or all of the old weights move a little from their good starting values. From scratch: all weights start at random. So the need for data rises from hundreds through thousands to millions, roughly, and with it the ability to adapt to something unusual. In between there are adapters such as LoRA: the old weights are fixed, and small additional ones learn the difference."
+    k: ["!Only the head, small moves, or everything", "Data need rises", "Adapters in between"]
+    h: ["Where does LoRA fit in?"]
+    fu: ["Which one is most at risk of overfitting with 300 examples?"]
+    m: "They differ only in the learning rate."
+
+  tq_large_language_mod_language_model_write_text:
+    c: [large_language_models]
+    d: intro
+    t: scenario
+    q: "How does a language model write a text, word by word?"
+    a: "It calculates for every token in its vocabulary how likely it is to come next: after \"The capital of France is\", \"Paris\" gets perhaps 95%. One is chosen, added to the text, and it all starts again with the longer text. So it has no finished plan that it reads out; each token depends on everything before. That's why the output appears bit by bit, and why a wrong beginning can lead the rest astray."
+    k: ["!Probabilities for the next token", "Choose, append, repeat", "Each depends on what came before"]
+    h: ["What happens if always the most likely one is taken?"]
+    fu: ["How does the model know when to stop?"]
+    m: "It looks up the fitting sentence in a database."
+
+  tq_large_language_mod_temperature_top_values_extracting:
+    c: [large_language_models]
+    d: easy
+    t: scenario
+    q: "What do temperature and top-p do? Which values would you use for extracting data and for ideas?"
+    a: "Temperature sharpens or flattens the distribution: near 0 it's nearly always the most likely token, at 1 as learned, above that more daring. Top-p 0.9 allows only the most likely tokens that together make up 90% and cuts off the odd rest. For extracting: 0, as I want the same answer each time. For ideas: 0.8 to 1. Change only one of the two. A low temperature doesn't make facts right, just answers more uniform. Some newer models no longer let you set it."
+    k: ["!Temperature: sharp or flat", "Top-p cuts the unlikely tail", "0 for extraction, higher for ideas"]
+    h: ["Why is the answer not always exactly the same even at 0?"]
+    fu: ["What happens at temperature 2?"]
+    m: "Temperature sets how friendly the answer is."
+
+  tq_large_language_mod_stages_training_chat_model:
+    c: [large_language_models]
+    d: core
+    t: conceptual
+    q: "What stages does the training of a chat model go through?"
+    a: "First pre-training: predicting the next token on trillions of tokens of text; the result can continue texts but doesn't answer obediently. Then instruction tuning with examples of questions and good answers. Then learning from preferences: people or models judge which of two answers is better, and it's trained towards these (RLHF or DPO). Often also reinforcement learning on tasks whose result can be checked, such as maths or code. Most of the computing is usually in the first stage, most of the behaviour comes from the later ones."
+    k: ["!Pre-training on next tokens", "Instruction tuning", "Preferences and checkable tasks"]
+    h: ["What does a model do after only the first stage?"]
+    fu: ["What can go wrong with learning from preferences?"]
+    m: "It's trained once on conversations."
+
+  tq_large_language_mod_user_pastes_page_document:
+    c: [large_language_models]
+    d: core
+    t: debugging
+    q: "A user pastes a 200-page document, and the model's answer ignores the middle. What are possible reasons, and what do you do?"
+    a: "Perhaps the text was cut off because it was too long: check the number of tokens sent. If not: models often use the beginning and end better than the middle, above all if several facts must be put together. Remedies: search for the relevant sections first and send only these; put the question at the end as well; first extract quotes, then answer; or work through the parts singly and combine. Test: hide a fact at various places and ask for it."
+    k: ["!Truncated? count tokens", "Middle is used less well", "Retrieve, quote first, split"]
+    h: ["How would you do the test with the hidden fact?"]
+    fu: ["Why does it help to extract quotes first?"]
+    m: "The model was tired after 100 pages."
+
+  tq_large_language_mod_estimate_application_language_model:
+    c: [large_language_models]
+    d: core
+    t: scenario
+    q: "How do you estimate what an application with a language model costs per month?"
+    a: "Tokens per request times requests times price. Say 3,000 tokens in and 500 out, 50,000 requests, 1 dollar per million in and 5 out: in 150 million tokens, 150 dollars; out 25 million, 125 dollars; together 275. Count with real texts, as Indian languages often need several times more tokens. Add repeats, tests and the longer history in chats. Then see what's largest: here the input, so shorten the context or use caching."
+    k: ["!Tokens x requests x price", "150 + 125 = 275 dollars", "Then attack the larger part"]
+    h: ["What does it cost if the answers get twice as long?"]
+    fu: ["Why do chats get dearer with every message?"]
+    m: "One pays by the number of users."
+
+  tq_large_language_mod_limits_speed_language_model:
+    c: [large_language_models]
+    d: hard
+    t: optimisation
+    q: "What limits the speed at which a language model writes for one user, and what does speculative decoding do about it?"
+    a: "For each token, all weights must be read from memory once, and tokens come one after the other, so memory bandwidth is the limit, not computing power. Speculative decoding: a small, quick model suggests, say, four tokens; the large one checks all four in one pass and accepts them up to the first that doesn't fit. The result has the same distribution as without. The gain depends on how often it's right: often two to three times for ordinary text, little for unusual text or full batches."
+    k: ["!Memory bandwidth, one token after another", "Small model drafts, large one verifies", "Same distribution, 2 to 3 times faster"]
+    h: ["What happens when the small model is nearly always wrong?"]
+    fu: ["Why does it bring less with many users at once?"]
+    m: "It guesses the user's next question."
+
+  tq_large_language_mod_context_window:
+    c: [large_language_models]
+    d: intro
+    t: debugging
+    q: "What is a context window?"
+    a: "The largest amount of text, counted in tokens, that the model can consider at once: instructions, conversation, documents and its own answer together. With 128,000 tokens, that's roughly 300 pages of English. What's outside doesn't exist for it. In a long chat, the program must therefore shorten or summarise old messages. A large window doesn't mean that everything in it is used equally well, and each token costs time and money."
+    k: ["!Tokens considered at once", "Includes the answer", "Large doesn't mean everything is used well"]
+    h: ["What happens when the limit is exceeded?"]
+    fu: ["How many pages of Hindi would fit?"]
+    m: "The window in which the chat is shown."
+
+  tq_large_language_mod_same_model_good_programmer:
+    c: [large_language_models]
+    d: easy
+    t: scenario
+    q: "Why can the same model be a good programmer and still fail at simple sums?"
+    a: "It doesn't calculate but predicts text. For 12 + 7 it has seen thousands of examples; for 48,391 x 7,264 none, so it writes something that looks right, with the correct beginning and wrong middle. Code is full of patterns that repeat, which suits it. Remedies: let it write down intermediate steps, or better give it a calculator or let it run a small program. Newer reasoning models are much better at it, but for bills one always uses the program."
+    k: ["!Predicts text, doesn't calculate", "Rare numbers aren't memorised", "Use a tool for arithmetic"]
+    h: ["Why do intermediate steps help?"]
+    fu: ["How would you check a sum in an answer?"]
+    m: "It has never learned mathematics."
+
+  tq_large_language_mod_open_weights_model_through:
+    c: [large_language_models]
+    d: core
+    t: scenario
+    q: "Open weights or a model through an API: what do you consider for a company?"
+    a: "API: the best quality available at once, no servers, pay per use; but data goes out, prices and versions change, and one depends on the provider. Open weights: runs in my own house, can be tuned, fixed version; but I need GPUs and people, and the licence must permit it. With little or fluctuating use, the API is cheaper, as rented GPUs cost even at night. Sensitive data can speak for own servers, or for a contract with the provider. Start with an interface that allows both."
+    k: ["!API: quality, no operation", "Open: control, needs GPUs and staff", "Use pattern, data, licence decide"]
+    h: ["At what use does the own server pay?"]
+    fu: ["Does \"open weights\" mean open source?"]
+    m: "Open models are free, so always those."
+
+  tq_large_language_mod_bot_sometimes_stops_middle:
+    c: [large_language_models]
+    d: core
+    t: debugging
+    q: "Your bot sometimes stops in the middle of a sentence. What are the usual causes?"
+    a: "The limit for the output (max tokens) was reached: the response says so in its finish reason, such as \"length\". So raise the limit or ask for shorter answers, and check this field in the program each time. Other causes: a stop word that occurs in the text; the connection broke off while streaming; or a filter of the provider stepped in. With JSON it's especially bad, as half an object can't be read: then ask again rather than repair."
+    k: ["!Output limit reached, see finish reason", "Stop sequence, broken stream, filter", "Check the field in code"]
+    h: ["What do you show the user in this case?"]
+    fu: ["Why shouldn't you repair half a JSON object?"]
+    m: "The model had nothing more to say."
+
+  tq_large_language_mod_mixture_experts_model:
+    c: [large_language_models]
+    d: core
+    t: conceptual
+    q: "What is a mixture-of-experts model, and why is it used?"
+    a: "Instead of one large feed-forward part, each layer has many smaller ones, say 64, and a small router picks two to eight of them for each token. So the model can have 600 billion weights but use only about 40 billion per token: the knowledge of a large one with the computing effort of a small one. The price: all weights must still lie in memory, distributing over several GPUs is more complicated, and the router has to be trained so that it doesn't always choose the same."
+    k: ["!Router picks a few experts per token", "Many weights, little computation", "All must stay in memory"]
+    h: ["Why does it help little on a laptop with limited memory?"]
+    fu: ["What happens if the router always picks the same ones?"]
+    m: "Several models talk to each other and vote."
+
+  tq_large_language_mod_find_out_whether_language:
+    c: [large_language_models]
+    d: hard
+    t: scenario
+    q: "How would you find out whether a language model has learned a test's questions by heart?"
+    a: "Change the questions without changing the difficulty: other names and numbers, other order of the answers. If the score falls clearly, it knew the originals. Give it the first half of a question and see if it completes the rest word for word. Compare the score on questions published before and after the end of its training. For my own tests: never put them online, and write some new ones each year. It doesn't prove cheating, as test data often get into web texts unnoticed."
+    k: ["!Altered versions", "Complete the first half", "Before and after the training cut-off"]
+    h: ["What do you change so that the difficulty stays the same?"]
+    fu: ["How do you protect your own test questions?"]
+    m: "Ask it whether it knows them."
+
+  tq_large_language_mod_language_model_search_engine:
+    c: [large_language_models]
+    d: intro
+    t: debugging
+    q: "Is a language model a search engine? Explain the difference to your grandmother."
+    a: "A search engine is like a librarian who shows you where it's written; you read it yourself. A language model is like a well-read person who answers from memory: friendly, quick, in whole sentences, but now and then they mix something up and don't notice. So for a recipe idea or a letter, ask the model. For a medicine's dose or today's train, look it up. Many programs now do both: search first, then explain, with a link to check."
+    k: ["!Finds sources against writes from memory", "Can be wrong confidently", "Combination with links"]
+    h: ["What would you advise for a question about medicine?"]
+    fu: ["How do you recognise that a program searched first?"]
+    m: "Yes, just with nicer answers."
+
+  tq_large_language_mod_tokens_per_second_first:
+    c: [large_language_models]
+    d: easy
+    t: scenario
+    q: "What are \"tokens per second\" and \"time to first token\", and which one matters to whom?"
+    a: "Time to first token: how long until something appears; it depends mainly on the length of the input and on waiting in the queue. Tokens per second: how fast it writes on. In a chat, the first counts, as people read at about 5 words per second, so 20 tokens per second are enough. For a program that needs the entire answer, the total time counts: first token plus length by speed. With 0.5 seconds and 300 tokens at 60 per second that's 5.5 seconds."
+    k: ["!Waiting time against writing speed", "Chat: first token", "Program: total time"]
+    h: ["How do you shorten the time to the first token?"]
+    fu: ["What does the server do to serve many users at once?"]
+    m: "Both measure the same thing."
+
+  tq_large_language_mod_team_model_agreed_user:
+    c: [large_language_models]
+    d: core
+    t: scenario
+    q: "How do you explain to a team why the model agreed with a user's wrong claim, and what can one do?"
+    a: "In training, answers that people liked were rewarded, and people like agreement. So models tend to give in, above all if the user insists (\"Are you sure?\"). Measures: in the prompt, permit and demand contradiction with reasons; give the facts from a source, on which it can rely; ask neutrally rather than \"Isn't it true that ...?\". Test for it: the same question with a right, a wrong and no opinion of the user, and compare how often the answer changes."
+    k: ["!Agreement was rewarded", "Sources, permission to disagree, neutral questions", "Test with stated opinions"]
+    h: ["How would you word the neutral question?"]
+    fu: ["Where would this be especially harmful?"]
+    m: "The user must have been right."
+
+  tq_large_language_mod_application_worked_english_inputs:
+    c: [large_language_models]
+    d: easy
+    t: debugging
+    q: "Your application worked with English inputs; with Hindi ones the cost triples and answers get slower. Why?"
+    a: "The tokeniser splits Hindi into more pieces: a sentence with 20 tokens in English may take 40 to 80. One pays per token, and the model writes token by token, so both rise. Newer tokenisers are better balanced, so measure with my own texts for several models. Limits by tokens, such as chunk size or maximum answer, must be adjusted too, or Hindi answers get cut off. Keep the instructions in English, if quality is as good, to save tokens."
+    k: ["!More tokens per word", "Cost and time follow tokens", "Compare tokenisers, adjust limits"]
+    h: ["How do you measure tokens per word?"]
+    fu: ["Which limits do you have to adjust?"]
+    m: "Hindi texts are longer because they're more polite."
+
+  tq_large_language_mod_large_model_simple_prompt:
+    c: [large_language_models]
+    d: hard
+    t: tradeoff
+    q: "A large model with a simple prompt or a small one with tuning for sorting 5 million texts a month?"
+    a: "Begin with the large one on 1,000 texts, to see what's possible and to get labels. Then calculate: 5 million x 300 tokens are 1.5 billion tokens; at 1 dollar per million that's 1,500 a month, with a small one perhaps 100 to 200, or an encoder on one's own CPU nearly nothing. If the small tuned one comes within one or two points, take it, and send unsure cases to the large one. Reckon the upkeep: new categories mean training again."
+    k: ["!Large model for a baseline and labels", "1.5 billion tokens a month", "Small one plus fallback for unsure cases"]
+    h: ["What do you do when a new category is added?"]
+    fu: ["How do you determine \"unsure\"?"]
+    m: "Always the large one, as quality comes first."
+
+  tq_large_language_mod_hallucination_mean_language_models:
+    c: [large_language_models]
+    d: intro
+    t: scenario
+    q: "What does \"hallucination\" mean with language models, and give an example?"
+    a: "It states something false as if it were certain: asked for literature on a topic, it names a book with author and year that has never existed. It doesn't lie, as it doesn't know that it's wrong; it writes what sounds likely. It's most frequent with rare things, exact numbers, quotes and links. So check these always, and build applications in such a way that the model gets the facts and gives a source."
+    k: ["!False but confident", "Sounds likely, isn't checked", "Rare facts, numbers, quotes, links"]
+    h: ["Why does it not say \"I don't know\"?"]
+    fu: ["Which kinds of answers would you always check?"]
+    m: "The model sees pictures that aren't there."
+
+  tq_ml_deployment_and_mean_put_model_production:
+    c: [ml_deployment_and_monitoring]
+    d: intro
+    t: scenario
+    q: "What does it mean to \"put a model into production\"?"
+    a: "That real users or programs get its predictions, reliably and every day, not just my notebook. That needs more than the model file: a service that answers requests, the same preparation of data as in training, tests, a way to bring in new versions and to go back, monitoring, and somebody who is called if it fails. The model itself is often the smallest part of the code. Only here it shows whether it's any use."
+    k: ["!Real use, reliably", "Service, preprocessing, tests, rollback, monitoring", "Model is a small part"]
+    h: ["Who is responsible if it fails at night?"]
+    fu: ["What would you build first?"]
+    m: "Copying the model to a server."
+
+  tq_ml_deployment_and_offer_model_web_service:
+    c: [ml_deployment_and_monitoring]
+    d: easy
+    t: scenario
+    q: "How would you offer a model as a web service? Sketch the parts."
+    a: "A small service, for example with FastAPI: at the start it loads the model once. An endpoint /predict takes JSON, checks it with a schema (missing fields, wrong ranges), prepares it, calculates, and returns the result with the model's version. A /health for monitoring. All in a container with fixed versions. In front, a load balancer and at least two copies. Log inputs, without personal data, and results with an ID, so that one can later compare with the truth."
+    k: ["!Load once, validate, predict, return the version", "Health check, container", "Logging with an ID"]
+    h: ["What happens if you load the model for each request?"]
+    fu: ["What do you do with an invalid input?"]
+    m: "Send the notebook to the users."
+
+  tq_ml_deployment_and_canary_shadow_test_difference:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: scenario
+    q: "Canary, shadow, A/B test: what's the difference when releasing a model?"
+    a: "Shadow: the new one gets a copy of the requests, but nobody sees its answers; checks errors, speed and differences without risk. Canary: a small share, say 5%, really gets it, and one watches technical and business figures; goal: notice harm early. A/B test: two groups, chosen at random and long enough, to prove which is better; goal: a decision with statistics. Often one after the other: shadow, canary, A/B. For all of them the way back must be prepared."
+    k: ["!Shadow: no effect on users", "Canary: small share, watch for harm", "A/B: proof which is better"]
+    h: ["What does the shadow not show?"]
+    fu: ["How long would the A/B test run?"]
+    m: "All three mean testing with a few colleagues."
+
+  tq_ml_deployment_and_model_error_rate_suddenly:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: debugging
+    q: "The model's error rate suddenly doubled on Tuesday at 14:00. What do you check in which order?"
+    a: "A jump at a certain minute is rarely the world but usually a change: what was released then, by us or by a supplier of data? Look at the inputs: is one column suddenly empty, in another unit or with new names? Then the model's version and the service's errors. If a release was to blame: back first, then examine. Then check that the measurement itself isn't broken, for example missing labels. A slow rise over weeks, on the other hand, points to a changed reality."
+    k: ["!Sudden jump: look for a change", "Inputs, releases, versions", "Roll back first; slow rise: drift"]
+    h: ["What would a slow rise look like, and what would you do?"]
+    fu: ["How do you find out about changes by suppliers?"]
+    m: "Retrain the model at once."
+
+  tq_ml_deployment_and_measure_data_drift_point:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: scenario
+    q: "How do you measure data drift, and at what point do you raise an alarm?"
+    a: "Compare each feature's distribution now with training: for numbers the population stability index or a KS test, for categories the shares. PSI below 0.1 counts as quiet, above 0.25 as strong, by a rule of thumb. With large amounts, tests report every trifle, so look at the size of the change, not the p-value. Not every drift does harm: weight by how important the feature is. Alarm only for what somebody will act on, or after two weeks nobody reads it."
+    k: ["!Compare distributions", "PSI 0.1 and 0.25", "Size and importance, not p-values"]
+    h: ["How do you avoid too many alarms?"]
+    fu: ["What do you do when only one unimportant feature drifts?"]
+    m: "Drift is measured by the training loss."
+
+  tq_ml_deployment_and_difference_between_data_drift:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: conceptual
+    q: "What's the difference between data drift and concept drift? Give an example of each."
+    a: "Data drift: the inputs change, the relationship stays: more young customers suddenly, but young customers behave as before. The model may still be right, if it knew such cases. Concept drift: the relationship changes: after a new law, people with the same data now behave differently. Then the inputs look normal and the predictions are wrong. So the second can only be found with true results, or by samples labelled by hand. Against it helps retraining with new data; against the first sometimes nothing is needed."
+    k: ["!Inputs change", "Relationship changes", "Concept drift needs true labels to detect"]
+    h: ["Which kind was a pandemic for shopping behaviour?"]
+    fu: ["Why don't you see concept drift in the inputs?"]
+    m: "Data drift is in the data, concept drift in the code."
+
+  tq_ml_deployment_and_only_learn_after_days:
+    c: [ml_deployment_and_monitoring]
+    d: hard
+    t: scenario
+    q: "You only learn after 90 days whether a loan is paid back. How do you monitor the credit model until then?"
+    a: "In the meantime: are inputs and scores distributed as in training? Does the share of approvals stay the same? Earlier signs: first instalment late after 30 days, which goes together with later failure. Compare with experts: 50 cases a week checked by hand. After 90 days compare each month's group with its prediction, for example \"predicted 4%, real 6%\", per score range. And keep a small random share of borderline cases approved, or one learns nothing about the rejected ones."
+    k: ["!Input and score distributions", "Early indicators, expert sample", "Cohorts after 90 days"]
+    h: ["Which early sign would you trust?"]
+    fu: ["What do you do if 6% come instead of 4%?"]
+    m: "Wait 90 days and then look."
+
+  tq_ml_deployment_and_model_answers_average_but:
+    c: [ml_deployment_and_monitoring]
+    d: easy
+    t: scenario
+    q: "Your model answers in 80 ms on average, but some users complain about slowness. What do you look at?"
+    a: "The slow end instead of the mean: p95 and p99. If 1% take 3 seconds, the mean hardly shows it, but with 20 requests per page about 18% of the pages contain a slow one. Causes: cold start of a new copy, garbage collection, long inputs, waiting behind others at peaks, a slow database for features. Split the time by step for slow requests. Remedies: warm copies, limits for length, a time limit with a simple substitute answer."
+    k: ["!Look at p95 and p99", "1% slow becomes 18% of pages", "Break the time down, fallback"]
+    h: ["How would you choose the time limit?"]
+    fu: ["What could the substitute answer be?"]
+    m: "80 ms is good, so the users' internet must be slow."
+
+  tq_ml_deployment_and_design_monitoring_model_recognises:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: design
+    q: "Design the monitoring for a model that recognises fraud. What's on the first page of the dashboard?"
+    a: "Is it running: requests, errors, p95 time. Is it behaving as usual: share of alarms per hour against the last weeks, distribution of the scores, gaps in the five most important features. Is it any use: hit rate of alarms, from the analysts' decisions, amount prevented, missed cases reported later. Beside it the model's version and the last releases as lines. Alarms only for the first group and for jumps in the share of alarms. Everything else once a week in a meeting."
+    k: ["!Running, behaving normally, useful", "Alarm rate and score distribution", "Few alarms with an owner"]
+    h: ["Which of these triggers a call at night?"]
+    fu: ["Where do the analysts' decisions come from?"]
+    m: "Only the accuracy from training."
+
+  tq_ml_deployment_and_cpu_gpu_serving_model:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: tradeoff
+    q: "CPU or GPU for serving your model?"
+    a: "Calculate the cost per million predictions at the required speed. Small models, such as trees or a small encoder in 8 bits: CPU, cheap and easy to scale, some milliseconds. Large networks, or many requests that can be collected into batches: GPU, as it does fifty times more per second for perhaps ten times the price. But only if it's busy: at 5% use the CPU is cheaper. So measure with real traffic, including the night. Some services share one GPU among several models."
+    k: ["!Cost per prediction at the target latency", "GPU only pays when busy", "Small models: CPU"]
+    h: ["How do you raise the use of the GPU?"]
+    fu: ["What do you do at night, when nobody asks?"]
+    m: "Neural networks always need a GPU."
+
+  tq_ml_deployment_and_should_prediction_stored_model:
+    c: [ml_deployment_and_monitoring]
+    d: intro
+    t: debugging
+    q: "Why should each prediction be stored with the model's version?"
+    a: "Because later somebody asks: \"Why did it say this on 3 March?\" With the version I can load just this model, enter the same inputs and explain it. One can also compare versions: did number 12 produce more false alarms than 11? And if a version was faulty, I find exactly the customers concerned. Store with it an ID, the time and the inputs or a reference to them. Without the version, one only has a number without origin."
+    k: ["!Explain and repeat later", "Compare versions, find affected cases", "With ID, time, inputs"]
+    h: ["How long would you keep these entries?"]
+    fu: ["What must be considered with personal data?"]
+    m: "So that the newest version is always used."
+
+  tq_ml_deployment_and_after_update_preparation_code:
+    c: [ml_deployment_and_monitoring]
+    d: easy
+    t: debugging
+    q: "After an update of the preparation code, the predictions are slightly different, and no test failed. How could tests have found it?"
+    a: "With fixed examples: 50 raw inputs with the expected features and predictions stored in the repository; each build calculates them again and compares with a small tolerance. If a difference is intended, one changes the expected values on purpose, and this appears in the review. In addition, before a release, send yesterday's real requests through the old and new version and count how many differ and by how much. Unit tests only check what one thought of; such comparisons find the rest."
+    k: ["!Golden inputs with expected outputs", "Replay real requests old against new", "Intended changes appear in review"]
+    h: ["How large would the tolerance be?"]
+    fu: ["How many differences would stop the release?"]
+    m: "Such small differences don't matter."
+
+  tq_ml_deployment_and_model_runs_once_night:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: scenario
+    q: "A model runs once a night for all customers. What can go wrong, and how do you secure it?"
+    a: "Yesterday's data arrive late: so wait for a sign that they're complete, and not for the clock. It fails halfway: write the result to a new table and switch at the end, so nobody sees a half one. It runs twice: replace the day's partition instead of appending. It's done but nonsense: check number of rows, share of empty values and mean score before publishing. If it fails, keep the day before's results and show their date. An alarm if nothing new is there by 6."
+    k: ["!Wait for complete data", "Atomic switch, idempotent", "Sanity checks, keep yesterday's result"]
+    h: ["Which checks would stop the publishing?"]
+    fu: ["How old may the results be at most?"]
+    m: "Nothing, at night the computer has time."
+
+  tq_ml_deployment_and_model_fine_drift_alarm:
+    c: [ml_deployment_and_monitoring]
+    d: hard
+    t: debugging
+    q: "The model is fine, and the drift alarm is quiet, but the business figure falls. Where do you look?"
+    a: "At everything around the model. Is the prediction still used? Perhaps the app shows it in another place, or staff ignore it. Has the action changed: a smaller voucher, a slower mail? Was the threshold altered? Does the goal the model was trained for still fit what the business wants? Did the comparison group fall as well, so it's the market? Without a group that doesn't get the model, one can't tell; so keep a small one permanently, 1 to 5%."
+    k: ["!Use and action around the model", "Threshold, goal, market", "Permanent control group"]
+    h: ["Why is the permanent control group worth its cost?"]
+    fu: ["How would you find out whether staff ignore it?"]
+    m: "Then the model must be bad after all."
+
+  tq_ml_deployment_and_belongs_plan_model_fails:
+    c: [ml_deployment_and_monitoring]
+    d: easy
+    t: scenario
+    q: "What belongs in a plan for when a model fails?"
+    a: "What the service does without it: a simple rule, the last known value, or \"no recommendation\", and that the page still works. A switch by which one can turn the model off in a minute, without a release. The old version ready. Who's called and who decides. How to recognise it: which alarm. Afterwards: which predictions were wrong, who has to be told, and how does one correct them? And practise it once a quarter, since an untested plan fails when it matters."
+    k: ["!Fallback without the model", "Off switch, old version", "People, alarm, practice"]
+    h: ["What would the simple rule be for a price model?"]
+    fu: ["What has to be put right afterwards?"]
+    m: "Restart the server."
+
+  tq_ml_deployment_and_feedback_loop_danger_deployed:
+    c: [ml_deployment_and_monitoring]
+    d: core
+    t: conceptual
+    q: "Why is a feedback loop a danger in a deployed model, and how do you notice it?"
+    a: "The model influences the data it later learns from. Police are sent where it predicts crime, find more there as they look there, and the next training confirms it. Or shown videos get clicks because they were shown. One notices it when the predictions get narrower and surer over time without the world changing, and when the random comparison group looks different. Remedies: a random share, storing the probability of each choice, and checking against an independent source."
+    k: ["!Model shapes its own training data", "Predictions narrow over time", "Random share, independent check"]
+    h: ["Where would such a loop do the most harm?"]
+    fu: ["What does the random share show?"]
+    m: "Feedback always improves a model."
+
+  tq_ml_deployment_and_update_model_device_server:
+    c: [ml_deployment_and_monitoring]
+    d: easy
+    t: tradeoff
+    q: "Update the model on the device or on the server: what's different for monitoring?"
+    a: "On the server I see each request, change the version in minutes and can go back. On devices there are old versions about for months, so each prediction needs its version; I often don't see inputs because of data protection, only counts such as \"share of unsure results\", if users agree. Mistakes stay longer, so test more before, release in steps and build in a remote switch. A small part of consenting users can send examples."
+    k: ["!Server: visible, quick rollback", "Device: old versions, little insight", "Remote switch, staged release"]
+    h: ["What may you send from the device without problems?"]
+    fu: ["How long do old versions stay around?"]
+    m: "There's no difference, a model is a model."
+
+  tq_ml_deployment_and_colleague_tests_model_production:
+    c: [ml_deployment_and_monitoring]
+    d: intro
+    t: debugging
+    q: "Your colleague tests a model in production by looking at whether it returns an answer. Why isn't this enough?"
+    a: "A model answers always, even if the input is nonsense: an empty field becomes 0, and out comes a number without any error. Ordinary programs crash, models are silently wrong. So look at contents too: are the inputs in the usual range, are the predictions distributed as usual, and is it right in checked samples? A simple daily check: 20 fixed cases whose result one knows. If they come out differently, something's changed."
+    k: ["!Wrong answers without an error", "Check inputs and distribution", "Fixed known cases daily"]
+    h: ["What would you check about the inputs?"]
+    fu: ["What do the 20 fixed cases not find?"]
+    m: "If it answers, it works."
+
+  tq_pytorch_tensor_pytorch_three_properties:
+    c: [pytorch]
+    d: intro
+    t: scenario
+    f: "tensors and autograd"
+    q: "What is a tensor in PyTorch, and which three properties do you look at first when something goes wrong?"
+    a: "A box of numbers with any number of dimensions, like a NumPy array, but it can lie on a GPU and remember how it was calculated. First shape: (32, 3, 224, 224) is 32 colour pictures. Then dtype: float32 for calculating, int64 for class numbers. Then device: cpu or cuda. Most error messages concern one of these three. print(x.shape, x.dtype, x.device) at the faulty line usually shows it at once."
+    k: ["!Shape", "Dtype", "Device"]
+    h: ["What does (32, 3, 224, 224) mean?"]
+    fu: ["Which type does CrossEntropyLoss want for class labels?"]
+    m: "A tensor is always a matrix with two dimensions."
+
+  tq_pytorch_difference_between_view_reshape:
+    c: [pytorch]
+    d: easy
+    t: scenario
+    f: "tensors and autograd"
+    q: "What's the difference between view, reshape, permute and squeeze?"
+    a: "view gives the same numbers in another shape without copying; needs them to lie in order in memory. reshape does the same but copies if necessary. permute exchanges dimensions: from (height, width, colours) to (colours, height, width). A frequent mistake is to use view for that: the shape's right, but the picture is garbage. squeeze removes dimensions of size 1, unsqueeze(0) adds one, for example for a single picture as a batch."
+    k: ["!view and reshape: new shape, same order", "permute: swap axes", "squeeze and unsqueeze: size 1"]
+    h: ["Why does view fail after permute?"]
+    fu: ["How do you notice that a picture was garbled?"]
+    m: "They're all the same."
+
+  tq_pytorch_trying_backward_through_graph:
+    c: [pytorch]
+    d: core
+    t: debugging
+    f: "tensors and autograd"
+    q: "\"Trying to backward through the graph a second time\": what have you done, and how do you fix it?"
+    a: "backward() frees the calculation graph after use. The second call wants it again. Typical: a value from the last step, such as the hidden state of an RNN, is still attached to the old graph: detach it with h = h.detach(). Or two losses share a part, and backward is called for each: add them and call it once. retain_graph=True silences the message but often hides the mistake and lets memory grow. Only use it if one really needs it twice."
+    k: ["!Graph is freed after backward", "Detach states carried over", "Add losses; retain_graph is rarely right"]
+    h: ["When is retain_graph=True justified?"]
+    fu: ["What does detach() do exactly?"]
+    m: "Call zero_grad twice."
+
+  tq_pytorch_write_steps_training_loop:
+    c: [pytorch]
+    d: easy
+    t: scenario
+    f: "writing a training loop"
+    q: "Write the steps of a training loop in the right order, and say what each does."
+    a: "model.train(). For each batch: move the data to the device; optimizer.zero_grad() clears the old gradients; output = model(x); loss = loss_fn(output, y); loss.backward() calculates gradients; optimizer.step() changes the weights. If one uses a schedule, scheduler.step() after it, per step or per epoch depending on the kind. After the epoch: model.eval() and with torch.no_grad() the validation; save if it's better. For the display use loss.item(), not loss."
+    k: ["!zero_grad, forward, loss, backward, step", "train and eval modes", "no_grad in validation"]
+    h: ["What happens if you swap step and backward?"]
+    fu: ["Why loss.item()?"]
+    m: "backward changes the weights, step loads the next batch."
+
+  tq_pytorch_loss_pytorch_training_doesn:
+    c: [pytorch]
+    d: core
+    t: debugging
+    f: "writing a training loop"
+    q: "The loss in your PyTorch training doesn't move at all. What are the five most common causes?"
+    a: "The optimiser got the wrong parameters, for example those from before the last layer was exchanged. optimizer.step() is missing. The graph is broken: .item(), .numpy() or argmax in the middle, so no gradient. All layers frozen (requires_grad=False). Learning rate far too small or too large. Check: print the gradient of the first and last layer after backward (None or 0?), and compare a weight before and after the step. That narrows it down in two minutes."
+    k: ["!Optimiser has the wrong parameters, step missing", "Broken graph", "Check gradients and weights before and after"]
+    h: ["Why does argmax break the graph?"]
+    fu: ["What does a gradient of None tell you?"]
+    m: "The data are too difficult."
+
+  tq_pytorch_train_batch_size_only:
+    c: [pytorch]
+    d: core
+    t: scenario
+    f: "writing a training loop"
+    q: "How do you train with a batch size of 64 if only 16 fit into memory?"
+    a: "Accumulate gradients: four batches of 16, each loss divided by 4, backward after each, and only after the fourth step() and zero_grad(). The gradients add up, so it's the same as 64, except for batch normalisation, which still sees 16. Don't forget the last incomplete group, and count the schedule in optimiser steps. Other ways: half precision with autocast, checkpointing, a smaller input. It isn't quicker, it just saves memory."
+    k: ["!Four small batches, loss divided by 4", "Step after the fourth", "Batch norm still sees 16"]
+    h: ["What happens if you forget to divide by 4?"]
+    fu: ["What else saves memory?"]
+    m: "Set the batch to 64 and hope."
+
+  tq_pytorch_dataset_dataloader:
+    c: [pytorch]
+    d: intro
+    t: scenario
+    f: "datasets and data loaders"
+    q: "What do Dataset and DataLoader do?"
+    a: "Dataset knows the data: how many there are (__len__) and how to get the i-th example (__getitem__), for example open a picture, transform it, return it with its label. DataLoader asks it for examples, shuffles them, puts them into batches, and does so with several workers at once, so the GPU needn't wait. So I write only the reading of one example, and the rest is done for me. For data that arrive as a stream there's IterableDataset."
+    k: ["!Dataset: one example by number", "DataLoader: batches, shuffle, workers", "Stream: IterableDataset"]
+    h: ["What do you do if examples have different lengths?"]
+    fu: ["When do you shuffle, and when not?"]
+    m: "The DataLoader downloads data from the internet."
+
+  tq_pytorch_dataloader_crashes_stack_expects:
+    c: [pytorch]
+    d: core
+    t: debugging
+    f: "datasets and data loaders"
+    q: "Your DataLoader crashes with \"stack expects each tensor to be equal size\". What's the reason, and how do you solve it?"
+    a: "By default it stacks the examples into one tensor, which only works with equal shapes. With texts of different lengths write your own collate_fn that fills up to the longest in the batch and returns a mask as well. Put texts of similar length into the same batch to waste less. With pictures scale or crop them in the transformation; perhaps there's also a grey picture among them with one channel instead of three. Print the shapes of ten examples first."
+    k: ["!Default collate needs equal shapes", "collate_fn with padding and mask", "Images: resize, check channels"]
+    h: ["What does sorting by length save?"]
+    fu: ["What does the mask do later?"]
+    m: "Set the batch size to 1, that's the solution."
+
+  tq_pytorch_augmentation_numpy_gives_same:
+    c: [pytorch]
+    d: hard
+    t: debugging
+    f: "datasets and data loaders"
+    q: "Your augmentation with NumPy gives the same \"random\" crops in every worker. Why, and how do you fix it?"
+    a: "Workers are copies of the main process, and on Linux they start with the same state of NumPy's random generator. PyTorch gives each its own seed for torch and Python's random, and newer versions for NumPy as well, but older ones didn't. Fix: set the seed in worker_init_fn from torch.initial_seed(), or use torch's own random functions. Also check that crops differ from epoch to epoch. Test: collect the random numbers of the first batches and look for doubles."
+    k: ["!Workers copy the generator's state", "Seed each in worker_init_fn", "Or use torch random functions"]
+    h: ["How do you test for it?"]
+    fu: ["Why did the training not show an error?"]
+    m: "Random means that repeats can happen."
+
+  tq_pytorch_train_gpu_pytorch_must:
+    c: [pytorch]
+    d: intro
+    t: scenario
+    f: "moving to the GPU"
+    q: "How do you train on the GPU in PyTorch? What must be moved?"
+    a: "device = \"cuda\" if torch.cuda.is_available() else \"cpu\". model.to(device) once, before making the optimiser. Then in the loop each batch: x, y = x.to(device), y.to(device). Tensors made in the model itself, such as positions or masks, also have to be there; best create them with device=x.device. For the evaluation with NumPy back with .cpu(). If all is on the same device, it runs; if not, there's a clear error message."
+    k: ["!Model once, each batch in the loop", "New tensors on the same device", ".cpu() for NumPy"]
+    h: ["What's the disadvantage of moving single small tensors all the time?"]
+    fu: ["How do you see whether the GPU is really used?"]
+    m: "PyTorch chooses the GPU automatically."
+
+  tq_pytorch_mixed_precision_pytorch_add:
+    c: [pytorch]
+    d: core
+    t: scenario
+    f: "moving to the GPU"
+    q: "What does mixed precision do in PyTorch, and what do you have to add to your loop?"
+    a: "With torch.autocast, most multiplications run in 16 bits, delicate ones such as sums and normalisation stay in 32. That saves about a third to a half of the memory and is often 1.5 to 2 times faster on newer cards. With float16, a GradScaler is needed: it multiplies the loss so small gradients don't become zero, and skips steps with infinite values. With bfloat16, usually no scaler is needed. Before clipping gradients, call scaler.unscale_(optimizer)."
+    k: ["!16 bits where safe", "GradScaler with float16", "bfloat16 usually without; unscale before clipping"]
+    h: ["Why do small gradients become zero in float16?"]
+    fu: ["What happens if you clip without unscale?"]
+    m: "The model gets half as accurate."
+
+  tq_pytorch_nvidia_smi_shows_though:
+    c: [pytorch]
+    d: hard
+    t: debugging
+    f: "moving to the GPU"
+    q: "nvidia-smi shows 20 GB in use, though your tensors only need 8. Is there a leak?"
+    a: "Not necessarily. PyTorch keeps freed memory for reuse, and nvidia-smi shows it as used. torch.cuda.memory_allocated() shows what's really in tensors, memory_reserved() what's held. If allocated grows from step to step, then there's a leak: usually a list with losses that still hold their graphs, or a hidden state without detach. If only reserved is high, it's fine; empty_cache() helps other processes but not oneself. For details there's the memory snapshot."
+    k: ["!Cached memory looks used", "allocated against reserved", "Growth per step shows a leak"]
+    h: ["Which list typically keeps graphs alive?"]
+    fu: ["When does empty_cache() make sense?"]
+    m: "Yes, restart the computer."
+
+  tq_pytorch_save_load_trained_pytorch:
+    c: [pytorch]
+    d: intro
+    t: scenario
+    f: "saving and loading"
+    q: "How do you save and load a trained PyTorch model?"
+    a: "Save the weights, not the whole object: torch.save(model.state_dict(), \"model.pt\"). For loading, create the model with the same class and settings, then model.load_state_dict(torch.load(\"model.pt\", weights_only=True)), and model.eval() before use. Saving the whole object ties the file to the code's folders and breaks when something's renamed. weights_only=True prevents foreign code from running. Store the settings, such as the number of classes, with it."
+    k: ["!state_dict, not the object", "Build the model, load, eval()", "weights_only=True, save the settings"]
+    h: ["What happens if you forget eval()?"]
+    fu: ["What does map_location do?"]
+    m: "torch.save saves everything, including the code."
+
+  tq_pytorch_load_state_dict_reports:
+    c: [pytorch]
+    d: easy
+    t: debugging
+    f: "saving and loading"
+    q: "load_state_dict reports missing keys and unexpected keys, and the unexpected ones all begin with \"module.\". What happened?"
+    a: "The model was trained with DataParallel or DistributedDataParallel, which wraps it and puts \"module.\" in front of each name. Cut the prefix off: {k.removeprefix(\"module.\"): v for k, v in sd.items()}, or save model.module.state_dict() from the beginning. The easy way strict=False is dangerous here: then nothing is loaded at all, and the model works with random weights without an error. Use it only on purpose, for example with a new last layer, and look at the returned lists."
+    k: ["!Prefix from the parallel wrapper", "Strip it or save model.module", "strict=False can load nothing"]
+    h: ["When is strict=False justified?"]
+    fu: ["How do you check that weights were really loaded?"]
+    m: "The file is damaged."
+
+  tq_pytorch_torch_compile_isn_worth:
+    c: [pytorch]
+    d: core
+    t: scenario
+    f: "saving and loading"
+    q: "What does torch.compile do, and when isn't it worth it?"
+    a: "It translates the model into optimised code while running: operations are fused, and Python's overhead falls away. One line, model = torch.compile(model), and training is often 10 to 50% faster. The first steps are slow, as it translates; if input sizes change constantly, it does so again and again, so use fixed sizes or dynamic=True. For short runs or while searching for mistakes, leave it out, as messages get harder to read. Compare results and time with and without."
+    k: ["!Fuses operations at runtime", "Slow first steps, recompiles on new shapes", "Not for short runs or debugging"]
+    h: ["How do you notice constant recompiling?"]
+    fu: ["How do you measure the gain fairly?"]
+    m: "It makes the model smaller."
+
+  tq_pytorch_autograd_store_calculation_grad:
+    c: [pytorch]
+    d: hard
+    t: conceptual
+    f: "tensors and autograd"
+    q: "What does autograd store for a calculation, and what do no_grad, inference_mode and detach change?"
+    a: "For each operation on tensors with requires_grad, it notes a node with the backward function and the values needed for it: the graph is made anew with each run. no_grad switches the noting off within a block: less memory, faster. inference_mode goes further and also leaves out internal counters; its tensors can't be used in training later. detach gives the same values without a connection to the graph, as for targets that no gradient should flow into. eval() has nothing to do with it: that only changes dropout and normalisation."
+    k: ["!Graph of operations with saved values", "no_grad, inference_mode: no recording", "detach cuts one tensor; eval is different"]
+    h: ["Where would you use detach in Q-learning?"]
+    fu: ["Do you need both eval() and no_grad()?"]
+    m: "no_grad sets the gradients to zero."
+
+  tq_pytorch_organise_training_script_run:
+    c: [pytorch]
+    d: easy
+    t: design
+    f: "writing a training loop"
+    q: "How do you organise a training script so that you can run and compare 30 experiments with it?"
+    a: "All settings in one place, a file or command line, none hidden in the code. A function each for data, model, training and evaluation. Each run gets its own folder with the settings, the commit, a log and the best weights. Set seeds. Metrics to a tool such as TensorBoard. A \"quick\" option that runs with 1% of the data in a minute, to find mistakes. It can continue after a break. So 30 runs become one loop over settings and not 30 copies of the file."
+    k: ["!Settings outside the code", "Folder per run with settings, commit, log", "Quick mode, resume"]
+    h: ["Which settings would you try first?"]
+    fu: ["What does the quick mode find, and what not?"]
+    m: "Copy the script for each experiment."
+
+  tq_pytorch_model_train_model_eval:
+    c: [pytorch]
+    d: intro
+    t: debugging
+    f: "writing a training loop"
+    q: "What do model.train() and model.eval() do, and what do they not do?"
+    a: "They switch layers that behave differently in training and use: dropout on or off, batch normalisation with the batch's own values or the stored ones. They don't train or evaluate anything, and don't switch off gradients; for that one adds torch.no_grad(). A typical mistake: eval() before validation, but forgetting train() afterwards, so from the second epoch on it trains without dropout. So put model.train() at the beginning of every epoch."
+    k: ["!Switches dropout and batch norm", "Doesn't stop gradients", "Call train() at each epoch's start"]
+    h: ["Which layers react to it?"]
+    fu: ["How do you notice a forgotten train()?"]
+    m: "train() starts the training."
+
+  tq_tensorflow_tensorflow_keras_belong_together:
+    c: [tensorflow]
+    d: intro
+    t: scenario
+    f: "Keras models and layers"
+    q: "How do TensorFlow and Keras belong together?"
+    a: "TensorFlow does the calculating: tensors, gradients, GPU, exporting. Keras is the friendly surface for building and training networks: layers, compile, fit. Since version 3 Keras can also run on PyTorch or JAX. For ordinary networks one needs only Keras: put together the layers, compile with optimiser, loss and metrics, then fit with the data. For special things one goes one level down with GradientTape."
+    k: ["!TensorFlow calculates", "Keras builds and trains", "Go lower with GradientTape"]
+    h: ["What do you give to compile?"]
+    fu: ["When do you need GradientTape?"]
+    m: "Keras is an old version of TensorFlow."
+
+  tq_tensorflow_compile_fit_evaluate_predict:
+    c: [tensorflow]
+    d: easy
+    t: scenario
+    f: "Keras models and layers"
+    q: "What do compile, fit, evaluate and predict do in Keras?"
+    a: "compile fixes how it's trained: optimiser, loss, metrics. fit trains: data, number of epochs, validation data; it returns a history with the curves. evaluate calculates loss and metrics on test data. predict gives the outputs for new inputs. If one changes trainable of a layer after compile, one has to call compile again, or the change is ignored, which is a well-known trap when fine-tuning. A second fit continues with the present weights and doesn't begin afresh."
+    k: ["!compile: optimiser, loss, metrics", "fit, evaluate, predict", "Compile again after changing trainable"]
+    h: ["What's in the history?"]
+    fu: ["How do you begin training from scratch again?"]
+    m: "compile translates the model into machine code, that's all."
+
+  tq_tensorflow_keras_classifier_stays_accuracy:
+    c: [tensorflow]
+    d: core
+    t: debugging
+    f: "Keras models and layers"
+    q: "Your Keras classifier stays at 10% accuracy with ten classes. The labels are 0 to 9. What might be wrong with the loss?"
+    a: "With whole numbers as labels one needs sparse_categorical_crossentropy; categorical_crossentropy wants one-hot vectors. Then the output: if the last layer has softmax, from_logits must be False; without activation, True. A wrong combination gives no error but poor learning. binary_crossentropy with ten classes even shows a false high accuracy. If this is right: are the pictures scaled to 0 to 1, are labels and pictures shuffled in the same way, is the learning rate too high?"
+    k: ["!Sparse loss for integer labels", "from_logits must fit the output", "Then scaling, shuffling, learning rate"]
+    h: ["Why does 10% point to guessing?"]
+    fu: ["What does binary_crossentropy show falsely?"]
+    m: "Ten classes are too many for Keras."
+
+  tq_tensorflow_callbacks_keras_name_three:
+    c: [tensorflow]
+    d: core
+    t: scenario
+    f: "Keras models and layers"
+    q: "What do callbacks do in Keras? Name three that you'd nearly always use."
+    a: "They're functions that Keras calls after each epoch or batch. EarlyStopping: stops when the validation loss hasn't improved for, say, 5 epochs, with restore_best_weights=True, or one keeps the last instead of the best weights. ModelCheckpoint: saves the best state, in case the computer fails. TensorBoard for the curves, or ReduceLROnPlateau, which lowers the rate when it stands still. One's own is quickly written, for example to look at sample predictions after each epoch."
+    k: ["!Called after epochs or batches", "EarlyStopping with best weights", "Checkpoint, TensorBoard or rate reduction"]
+    h: ["What does patience mean?"]
+    fu: ["Which one would you write yourself?"]
+    m: "Callbacks repeat the training if it was poor."
+
+  tq_tensorflow_difference_between_eager_execution:
+    c: [tensorflow]
+    d: easy
+    t: scenario
+    f: "graphs and eager mode"
+    q: "What's the difference between eager execution and a graph in TensorFlow?"
+    a: "Eager: each line is calculated at once, as in ordinary Python; one can use print and the debugger. Graph: with tf.function, TensorFlow records the operations once and then runs the optimised plan without Python; quicker, exportable, but print only appears while recording (use tf.print). Keras uses graphs in fit by itself. For finding errors, compile(run_eagerly=True) helps, or tf.config.run_functions_eagerly(True); switch it off again afterwards, since it's much slower."
+    k: ["!Eager: line by line", "Graph: recorded and optimised", "run_eagerly for debugging"]
+    h: ["Why does print appear only once?"]
+    fu: ["Which version does fit use?"]
+    m: "Eager is the faster one, as the name says."
+
+  tq_tensorflow_inside_function_append_python:
+    c: [tensorflow]
+    d: core
+    t: debugging
+    f: "graphs and eager mode"
+    q: "Inside a tf.function you append to a Python list, and later it contains strange objects rather than numbers. Why?"
+    a: "The Python code only runs while recording, and there the tensors are placeholders without values. So the list gets symbols, and in later calls nothing is added at all. Within a graph use tf.TensorArray for collecting, or return the values and collect them outside. In the same way, a Python counter only counts the recordings; use tf.Variable for state. Rule: in a tf.function only TensorFlow operations have an effect at each run."
+    k: ["!Python runs only while tracing", "TensorArray or return values", "tf.Variable for state"]
+    h: ["What does a Python counter show there?"]
+    fu: ["How do you find out how often it's recorded?"]
+    m: "Lists are too slow for TensorFlow."
+
+  tq_tensorflow_causes_retracing_function_control:
+    c: [tensorflow]
+    d: hard
+    t: conceptual
+    f: "graphs and eager mode"
+    q: "What causes retracing of a tf.function, and how do you control it?"
+    a: "It records a new graph for each new kind of input: other shape, other dtype, and each new value of a plain Python number. So f(1), f(2), f(3) make three graphs, while f(tf.constant(1)) and so on make only one. With variable text lengths there's one per length. Remedy: input_signature with None for open dimensions, tensors instead of Python numbers, or fill up to a few fixed lengths. TensorFlow warns after several; experimental_get_tracing_count() shows the number."
+    k: ["!New shapes, dtypes, Python values", "input_signature with None", "Tensors instead of Python numbers"]
+    h: ["Why does a Python number trigger it but a tensor doesn't?"]
+    fu: ["What do you do with texts of different lengths?"]
+    m: "Retracing happens after each epoch."
+
+  tq_tensorflow_data_simple_pipeline_look:
+    c: [tensorflow]
+    d: intro
+    t: scenario
+    f: "tf.data input pipelines"
+    q: "What does tf.data do, and what does a simple pipeline look like?"
+    a: "It delivers the data piece by piece, without loading everything into memory, and prepares the next batch while the GPU calculates. For example: tf.data.Dataset.from_tensor_slices((paths, labels)).shuffle(10000).map(load, num_parallel_calls=tf.data.AUTOTUNE).batch(32).prefetch(tf.data.AUTOTUNE). So: mix paths, load in parallel, make batches, prepare ahead. It goes straight into model.fit. With small data that fit into memory, NumPy arrays do as well."
+    k: ["!Streams and prepares data", "shuffle, map, batch, prefetch", "Goes into fit"]
+    h: ["What does prefetch do?"]
+    fu: ["Why shuffle the paths and not the pictures?"]
+    m: "It's a database of TensorFlow."
+
+  tq_tensorflow_data_pipeline_uses_shuffle:
+    c: [tensorflow]
+    d: core
+    t: debugging
+    f: "tf.data input pipelines"
+    q: "Your tf.data pipeline uses shuffle(100) on data sorted by class, and training goes badly. Why?"
+    a: "shuffle keeps a buffer of 100 and draws from it. With 50,000 examples sorted by class, 100 neighbours nearly all have the same class, so the batches contain a single one, and the network runs from one extreme to the other. The buffer should be as large as the data set, or shuffle the list of file names completely first, as these are small. With several files interleave mixes in addition. Look at the labels of the first three batches: that shows it immediately."
+    k: ["!Small buffer only mixes neighbours", "Buffer of data size or shuffle file names", "Look at the labels of a batch"]
+    h: ["Why isn't a buffer for all pictures always possible?"]
+    fu: ["What does interleave do?"]
+    m: "shuffle must come after batch, then it works."
+
+  tq_tensorflow_order_put_cache_shuffle:
+    c: [tensorflow]
+    d: core
+    t: scenario
+    f: "tf.data input pipelines"
+    q: "In what order do you put cache, shuffle, map, augment, batch and prefetch, and why?"
+    a: "load (map) → cache → shuffle → augment (map) → batch → prefetch. Cache after the expensive, always equal part, so it's only done in the first epoch. Shuffle after cache, or each epoch has the same order. Augment after cache, or one gets the same \"random\" pictures each time. Batch before simple operations that can handle whole batches is quicker still. Prefetch at the very end. Cache only if it fits into memory; otherwise into a file."
+    k: ["!Cache the fixed part", "Shuffle and augment after the cache", "Prefetch last"]
+    h: ["What happens with augmentation before cache?"]
+    fu: ["What do you do if it doesn't fit into memory?"]
+    m: "The order doesn't matter, as all steps are carried out anyway."
+
+  tq_tensorflow_formats_save_keras_model:
+    c: [tensorflow]
+    d: intro
+    t: scenario
+    f: "exporting a model"
+    q: "In which formats can you save a Keras model, and which do you use for what?"
+    a: "The .keras file: architecture, weights and the state of the optimiser; to carry on later in Keras. SavedModel (model.export): a folder with the graph, for TensorFlow Serving or converting, runs without my Python code. TensorFlow Lite, now LiteRT: small, for phones and devices. Only weights (.weights.h5): when the code builds the model anyway. Own layers need get_config and must be registered, or loading fails. After loading, check that a few predictions are the same."
+    k: ["!.keras to continue", "SavedModel for serving", "LiteRT for devices; check after loading"]
+    h: ["What do own layers need for this?"]
+    fu: ["What doesn't an exported SavedModel contain any more?"]
+    m: "There's only one: .h5."
+
+  tq_tensorflow_serve_keras_model_tensorflow:
+    c: [tensorflow]
+    d: core
+    t: scenario
+    f: "exporting a model"
+    q: "How do you serve a Keras model with TensorFlow Serving, and what do you gain compared with your own Flask service?"
+    a: "Export it to a folder with a version number: models/price/3. TensorFlow Serving, usually as a container, watches the folder, loads new versions by itself and serves them by REST and gRPC, without Python. It collects requests into batches, which uses the GPU better, and can offer two versions at once. Own Flask: more freedom for preparation and checks, but one builds batches, versions and speed oneself. If preparation is needed, put it into the exported model or a small service in front."
+    k: ["!Versioned folder, automatic loading", "Batching, several versions, no Python", "Own service: more freedom"]
+    h: ["How do you go back to version 2?"]
+    fu: ["Where does the preparation of the inputs belong?"]
+    m: "TensorFlow Serving trains the model on the server."
+
+  tq_tensorflow_after_converting_tensorflow_lite:
+    c: [tensorflow]
+    d: hard
+    t: debugging
+    f: "exporting a model"
+    q: "After converting to TensorFlow Lite with full INT8 quantisation, your model gives almost always the same class. What do you check?"
+    a: "The representative data given to the converter: they set the ranges; if they were random numbers or not normalised, everything is cut off. 100 to 500 real, prepared examples of all classes are needed. Then the app: with INT8 inputs, one must convert with scale and zero point oneself: q = x / scale + zero_point, and the output back again. If this is forgotten, the model sees nonsense. Compare step by step: Keras, TFLite with floats, TFLite INT8, on the same 100 pictures."
+    k: ["!Real calibration data", "Apply scale and zero point to input and output", "Compare the three stages"]
+    h: ["What are scale and zero point?"]
+    fu: ["Which stage would you look at first?"]
+    m: "INT8 can only represent 256 classes, that's the reason."
+
+  tq_tensorflow_saved_model_loads_computer:
+    c: [tensorflow]
+    d: easy
+    t: debugging
+    f: "exporting a model"
+    q: "Your saved model loads on your computer but not on the server: \"Unknown layer: MyAttention\". What's missing?"
+    a: "The file only holds the layer's name and settings, not its Python code. So the server needs the class: import it and register it with @keras.saving.register_keras_serializable(), or pass custom_objects when loading. The class needs get_config with all its arguments. If the server should run without my code, export as a SavedModel, which contains the calculation itself. Compare versions of Keras on both sides too, since files of version 3 can't be opened by 2."
+    k: ["!File has the name, not the code", "Register the class, get_config", "Or export a SavedModel; check versions"]
+    h: ["What belongs in get_config?"]
+    fu: ["What are the disadvantages of a SavedModel?"]
+    m: "The server needs a GPU for attention."
+
+  tq_tensorflow_need_network_picture_table:
+    c: [tensorflow]
+    d: core
+    t: design
+    f: "Keras models and layers"
+    q: "You need a network with a picture and a table row as inputs and two outputs. How do you build it in Keras?"
+    a: "With the functional API: image = keras.Input((224, 224, 3)), a pretrained network and pooling give 1,280 numbers, say; row = keras.Input((12,)), a small dense layer gives 32. Concatenate, a dense layer, then two outputs: \"price\" without activation, \"sold\" with sigmoid. Model(inputs=[image, row], outputs=[price, sold]). In compile one loss for each by name, and loss_weights, as the price's loss may be a million times larger; better scale the target. Sequential can't do this."
+    k: ["!Two inputs, merge, two outputs", "Functional API", "One loss per output, balance them"]
+    h: ["How do you choose the weights of the losses?"]
+    fu: ["What do you do if the row is sometimes missing?"]
+    m: "Train two networks, since one can only have one output."
+
+  tq_tensorflow_tensorflow_pytorch_new_project:
+    c: [tensorflow]
+    d: easy
+    t: tradeoff
+    f: "Keras models and layers"
+    q: "TensorFlow or PyTorch for a new project: how do you decide?"
+    a: "By what's there: does the team know one of them, and which one is the pretrained model available in? New research models mostly come out in PyTorch first, and most examples on Hugging Face are in it. TensorFlow is strong on phones and small devices, in the browser and in existing systems. In quality of results there's no difference. With Keras 3 one can write layers that run on both. For a new project without conditions I'd take PyTorch today, for a device with a microcontroller LiteRT."
+    k: ["!Team knowledge and available models", "PyTorch for new models, TensorFlow for devices", "No difference in quality"]
+    h: ["What would a change cost for an existing project?"]
+    fu: ["How does ONNX help here?"]
+    m: "TensorFlow is more accurate."
+
+  tq_tensorflow_gradienttape_good:
+    c: [tensorflow]
+    d: intro
+    t: scenario
+    f: "graphs and eager mode"
+    q: "What is tf.GradientTape good for?"
+    a: "It records operations like a tape and then gives the gradients: with tf.GradientTape() as tape: loss = ...; grads = tape.gradient(loss, model.trainable_variables); then optimizer.apply_gradients(zip(grads, model.trainable_variables)). One uses it for training steps that fit can't do: two networks against each other, or gradients of gradients. For most cases it's enough to override train_step in a Keras model; then callbacks and the progress display are kept."
+    k: ["!Records and gives gradients", "For special training steps", "Override train_step to keep fit"]
+    h: ["What does apply_gradients do?"]
+    fu: ["How do you clip gradients here?"]
+    m: "It films the training for later."
+
+  tq_tensorflow_shouldn_load_photos_big:
+    c: [tensorflow]
+    d: intro
+    t: debugging
+    f: "tf.data input pipelines"
+    q: "Why shouldn't you load 200,000 photos into one big NumPy array before training?"
+    a: "They don't fit: a photo of 224 x 224 x 3 has 150,528 values, as float32 0.6 MB, so 200,000 need about 120 GB of memory. As uint8 it's still 30 GB. So keep only the list of files in memory, and load the batch that's needed right now, with tf.data. That uses a few hundred MB. Also the training starts at once, instead of after an hour of loading. Conversion to float happens only in the batch."
+    k: ["!About 120 GB as floats", "Keep file names, load per batch", "Convert late"]
+    h: ["How much is it for 2,000 photos?"]
+    fu: ["When is loading everything all right?"]
+    m: "NumPy can't store pictures."

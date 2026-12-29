@@ -1,0 +1,779 @@
+# =============================================================================
+#  DEEP BANK: Operating systems, more (2026-12-29). Written so that every
+#  subject holds at least three hundred questions.
+#  Drafted by Claude (Opus 5.6). NOT approved: provenance generated, practised and
+#  never scored until a reviewer approves it in the queue (FR-5.6).
+# =============================================================================
+format: compact
+track: os_verbal
+provenance: generated
+items:
+  tq_concurrency_synchr_mean_function_thread_safe:
+    c: [concurrency_synchronisation]
+    d: easy
+    t: conceptual
+    q: "What does it mean that a function is thread-safe? Give an example of one that isn't."
+    a: "Several threads can call it at the same time, and each still gets a right result. A function that works only with its arguments and local variables is safe by nature. One that keeps its result in a global buffer, such as C's old strtok, isn't: a second call destroys what the first one is still using. You make it safe with a lock or without shared data."
+    k: ["!Right results with calls at the same time", "Safe if it uses only local data", "An example with shared state"]
+    h: ["Where does strtok remember its position?"]
+    fu: ["Is a function made of two thread-safe calls thread-safe itself?"]
+    m: "It can't crash."
+
+  tq_concurrency_synchr_barrier_program_several_threads:
+    c: [concurrency_synchronisation]
+    d: core
+    t: conceptual
+    q: "What's a barrier in a program with several threads?"
+    a: "A meeting point: each thread that arrives waits until all have come, then all go on. A simulation uses it: every thread works out its part of the picture for this step, and nobody may start the next step before the neighbours' values are ready. The slowest thread sets the speed, so the work should be shared out evenly."
+    k: ["!All wait until the last one arrives", "Useful for work in steps", "The slowest sets the pace"]
+    h: ["What would happen without the meeting point?"]
+    fu: ["What happens if one of the threads dies before reaching it?"]
+    m: "A lock that nobody can open."
+
+  tq_concurrency_synchr_program_checks_file_doesn:
+    c: [concurrency_synchronisation]
+    d: core
+    t: scenario
+    q: "A program checks \"if the file doesn't exist, create it\". Two of them run at once. What can go wrong, and what's the right way?"
+    a: "Both check, both find nothing, and both create it; one overwrites the other. Between check and action the world can change. Let the system do both in one step: open with O_CREAT and O_EXCL creates it or fails if it's there. The same trap waits in databases with \"is the name free?\"; there a unique rule helps."
+    k: ["!A gap between check and action", "One atomic call instead", "Same pattern in databases, solved by a unique rule"]
+    h: ["What happens between the check and the creation?"]
+    fu: ["Where else have you seen \"check, then act\"?"]
+    m: "Check twice."
+
+  tq_concurrency_synchr_sequentially_consistent_mean_acquire:
+    c: [concurrency_synchronisation]
+    d: hard
+    t: conceptual
+    q: "What does \"sequentially consistent\" mean, and what do acquire and release promise instead?"
+    a: "Sequentially consistent: all threads see all operations in one common order, as if they had run one after another. That's easy to think about but costs time on the hardware. Acquire and release promise less: whoever reads the value that was released also sees everything written before it. For handing over data that's enough, and cheaper on ARM."
+    k: ["!One common order for all", "Release and acquire only order what's before and after the handover", "Weaker is cheaper"]
+    h: ["What does the reader need to see besides the flag?"]
+    fu: ["Which bug shows on a phone but never on a PC?"]
+    m: "Threads run one after another."
+
+  tq_concurrency_synchr_program_counts_visits_threads:
+    c: [concurrency_synchronisation]
+    d: core
+    t: scenario
+    q: "A program counts visits with 32 threads and one atomic counter, and it becomes the bottleneck. What do you do?"
+    a: "All cores fight for the same cache line, which wanders from one to the other. Give each thread its own counter, on its own cache line, and add them up when someone asks. Reading becomes a bit slower and slightly inexact at that moment, but writing costs nearly nothing. Java's LongAdder does this."
+    k: ["!The cache line moves between cores", "One counter for each thread", "Adds them up when reading"]
+    h: ["How often is it read compared with written?"]
+    fu: ["Why must the counters not lie next to each other?"]
+    m: "Replace the atomic counter with a lock."
+
+  tq_concurrency_synchr_app_loads_data_background:
+    c: [concurrency_synchronisation]
+    d: core
+    t: scenario
+    q: "An app loads data in a background thread and then changes the text on the screen from there. Sometimes it crashes. Why?"
+    a: "Almost all user interfaces may be touched only from the main thread, as they have no locks inside. The background thread should pass the result over: post it to the main thread's queue, or await it there. The other way round, the main thread must never wait for the network, or the app freezes. So work goes to the back, drawing stays in front."
+    k: ["!Only the main thread may change the screen", "Passes the result over through its queue", "Never blocks the main thread"]
+    h: ["Who draws the screen at the same time?"]
+    fu: ["Why were user interfaces built without locks?"]
+    m: "The text was too long."
+
+  tq_concurrency_synchr_thread_local_variables_should:
+    c: [concurrency_synchronisation]
+    d: core
+    t: conceptual
+    q: "What are thread-local variables, and what should you watch out for with thread pools?"
+    a: "Each thread has its own copy under the same name, so no lock is needed; handy for a random generator or the number of the current request. In a pool, threads live on, so the copy still holds the previous user's data when the next request comes. Always clear it at the end, or you show somebody else's name, and it can be a memory leak."
+    k: ["!A copy for each thread", "No lock needed", "Must be cleared in pools"]
+    h: ["Who used this thread before you?"]
+    fu: ["How do async programs, with many tasks in one thread, solve this?"]
+    m: "Variables that are inside a function."
+
+  tq_concurrency_synchr_eight_threads_put_work:
+    c: [concurrency_synchronisation]
+    d: hard
+    t: optimisation
+    q: "Eight threads put work into and take it from one queue, and the lock on it is the limit. How do schedulers for tasks solve this?"
+    a: "Each thread gets its own queue and takes from it at one end, nearly without a lock. If its own is empty, it steals from another's opposite end. So they rarely meet, and the work still spreads out. Go, Java's ForkJoinPool and Rust's Rayon work this way. Handing over whole bundles of work also lowers the number of locks."
+    k: ["!Own queue for each thread", "Steals from others when empty", "Taking from opposite ends avoids clashes"]
+    h: ["How often do two threads meet if each has its own queue?"]
+    fu: ["Why does stealing take the oldest item?"]
+    m: "Use a faster lock."
+
+  tq_concurrency_synchr_thread_waits_done_another:
+    c: [concurrency_synchronisation]
+    d: core
+    t: debugging
+    q: "A thread waits with \"while (!done) {}\" for another to set done to true. In the test build it works, in the optimised one it hangs. Why?"
+    a: "The compiler sees that nothing in the loop changes \"done\", so it reads it once and then loops for ever. Without a promise that another thread may change it, that's allowed. Declare it as atomic, or use a condition variable, which also saves the processor from running at full speed. In Java, volatile does it; in C, volatile isn't meant for this."
+    k: ["!The compiler reads the variable only once", "Needs atomic, or volatile in Java", "Better to wait without using the processor"]
+    h: ["What does the compiler know about the other thread?"]
+    fu: ["Why is a loop that only waits a waste on a phone?"]
+    m: "The other thread is too slow."
+
+  tq_concurrency_synchr_monitor_mean_java_synchronized:
+    c: [concurrency_synchronisation]
+    d: core
+    t: conceptual
+    q: "What does a \"monitor\" mean in Java, and what does synchronized do?"
+    a: "Every object has a lock and a waiting room. A synchronized method takes the object's lock at the start and gives it back at the end, even with an exception. With wait a thread lets go of the lock and sleeps in the waiting room, until another calls notify. So protection and waiting belong together. Two synchronized methods of one object never run at the same time."
+    k: ["!Each object has a lock and a waiting room", "Taken and released by itself", "wait and notify belong to it"]
+    h: ["What happens to the lock if the method throws an exception?"]
+    fu: ["Why should you prefer notifyAll in most cases?"]
+    m: "It shows the state of threads on the screen."
+
+  tq_concurrency_synchr_bug_appears_once_thousand:
+    c: [concurrency_synchronisation]
+    d: core
+    t: practical
+    q: "A bug appears once in a thousand runs and disappears when you add a print. What does this tell you, and what do you do?"
+    a: "It's about timing. The print takes time or a lock inside and hides the fault. I use a tool that doesn't depend on luck, such as ThreadSanitizer, and look for shared data without protection. To make it more frequent, I add small random waits at suspicious places and start more threads than cores. I'm only satisfied when I can explain it."
+    k: ["!The print changes the timing", "Uses a race detector", "Provokes it with waits and more threads"]
+    h: ["What does print do inside that changes things?"]
+    fu: ["How often must it run without a fault before you believe it's fixed?"]
+    m: "Leave the print in, then it works."
+
+  tq_concurrency_synchr_ten_threads_load_pictures:
+    c: [concurrency_synchronisation]
+    d: core
+    t: scenario
+    q: "Ten threads load pictures, and the program should go on when all are ready, or stop if one fails. How do you build that?"
+    a: "Start them as a group and wait for the group. On the first failure, tell the others to stop, through a shared flag or the language's cancel, wait until they've ended, and pass on the error. Go has errgroup, Python TaskGroup, Java CompletableFuture. The important part: no thread is left over that still works for nobody."
+    k: ["!Waits for the whole group", "First error cancels the rest", "No thread is left running"]
+    h: ["Who still needs the other nine pictures after a failure?"]
+    fu: ["What if a thread doesn't look at the cancel flag?"]
+    m: "Sleep for five seconds and hope that all are done."
+
+  tq_process_vs_thread_process_control_block:
+    c: [process_vs_thread]
+    d: core
+    t: conceptual
+    q: "What's in the process control block?"
+    a: "Everything the kernel must know about a process: its number and parent, its state, the saved registers, the pointer to its page tables, open files, its owner and rights, priority and used time. For each thread there's a smaller one with registers and stack. In Linux both are the same structure, and threads simply point to shared parts."
+    k: ["!Number, state, registers", "Page table, open files, rights", "Threads share parts of it"]
+    h: ["What must be saved to let the process go on later?"]
+    fu: ["Where can you see part of it on Linux?"]
+    m: "The code of the program."
+
+  tq_process_vs_thread_text_editor_saves_file:
+    c: [process_vs_thread]
+    d: easy
+    t: scenario
+    q: "Your text editor saves the file automatically while you type. Process or thread, and what must it be careful about?"
+    a: "A thread, since it needs the text that's in memory. But the text mustn't change halfway through saving. So take a quick copy under a lock, let go of the lock and write the copy in peace; then typing never stalls. Write to a new file and rename it, so that a crash in between doesn't destroy the old one."
+    k: ["!A thread, as it needs the same data", "Copies under a lock and writes without it", "Renames when finished"]
+    h: ["What if you type while it's writing?"]
+    fu: ["How would you do it with very large files?"]
+    m: "A process that reads the editor's memory."
+
+  tq_process_vs_thread_daemon_differ_program_start:
+    c: [process_vs_thread]
+    d: core
+    t: conceptual
+    q: "What's a daemon, and how does it differ from a program that you start in the terminal?"
+    a: "A process that runs in the background without a terminal and usually starts with the system, such as the web server or the time service. It writes to a log and not to the screen, and it doesn't end when you log out. Today, systemd starts it, starts it again after a crash and collects its output, so the program itself no longer needs the old tricks."
+    k: ["!Runs in the background without a terminal", "Independent of the login", "Managed by systemd"]
+    h: ["Where does it write its messages?"]
+    fu: ["What happens to a normal program when you close the terminal?"]
+    m: "A process that makes trouble."
+
+  tq_process_vs_thread_program_should_library_isn:
+    c: [process_vs_thread]
+    d: core
+    t: scenario
+    q: "A program should use a library that isn't thread-safe, but you need four at once. What do you do?"
+    a: "Four processes, each with its own copy; then they can't disturb each other, and a crash hits only one. The price is memory and passing the data across. If calls are short, one thread that owns the library and takes orders from a queue is simpler, but only one runs at a time. A lock around every call has the same effect."
+    k: ["!Separate processes with their own copy", "Or one owner thread with a queue", "Weighs parallel work against memory"]
+    h: ["What do the four processes not share?"]
+    fu: ["How would you pass large pictures to them?"]
+    m: "Start four threads and hope."
+
+  tq_process_vs_thread_linux_namespaces_control_groups:
+    c: [process_vs_thread]
+    d: hard
+    t: conceptual
+    q: "What do Linux namespaces and control groups do, and how do they make a container out of a process?"
+    a: "Namespaces change what a process sees: its own process numbers, its own network, its own file tree. Control groups limit what it uses: memory, processor, number of processes. A container is just a normal process with both, on the same kernel as everything else. That's why it starts in milliseconds, and why a hole in the kernel concerns all containers."
+    k: ["!Namespaces limit the view", "Control groups limit the use", "Same kernel, a normal process"]
+    h: ["Can you see the container's process from outside?"]
+    fu: ["Which number does the first process inside have?"]
+    m: "A container is a small virtual machine."
+
+  tq_process_vs_thread_exit_code_mean_scripts:
+    c: [process_vs_thread]
+    d: core
+    t: conceptual
+    q: "What does \"exit code\" mean, and what do scripts do with it?"
+    a: "A number from 0 to 255 that a process leaves behind when it ends. 0 means all is well, anything else a kind of error. The parent collects it with wait. In the shell, \"a && b\" runs b only if a returned 0, and a build stops at the first other number. Above 128 it was usually a signal: 137 is 128 plus 9, so killed."
+    k: ["!0 is success, others are errors", "The parent or script decides by it", "137 means ended by signal 9"]
+    h: ["What does a build server do with code 1?"]
+    fu: ["What does your own program return if it finds an error in its input?"]
+    m: "The number of errors that occurred."
+
+  tq_process_vs_thread_environment_variables_come_didn:
+    c: [process_vs_thread]
+    d: core
+    t: scenario
+    q: "Where do environment variables come from, and why didn't a running service notice that you changed one?"
+    a: "Each process gets a copy from its parent when it starts, and afterwards it's its own. If you change one in your shell, only programs started from it later see it. The running service has its old copy, so it needs a restart. They're also readable for the same user under /proc, so they aren't a perfect place for passwords."
+    k: ["!Copied from the parent at the start", "Later changes don't reach running processes", "Can be read by the same user"]
+    h: ["When was the copy made?"]
+    fu: ["What would be a better place for secrets?"]
+    m: "They're stored in one table for the whole system."
+
+  tq_process_vs_thread_way_choice_between_processes:
+    c: [process_vs_thread]
+    d: core
+    t: tradeoff
+    q: "In what way does the choice between processes and threads differ in Python, Java and Go?"
+    a: "In standard Python, one lock lets only one thread run Python code at a time, so for calculating you take processes, for waiting threads or asyncio. Newer versions can be built without this lock. Java's threads use all cores, and since version 21 virtual ones are cheap for waiting. Go starts goroutines for everything and spreads them over the cores itself."
+    k: ["!Python: a lock limits threads for calculating", "Java: real threads, plus virtual ones", "Go: goroutines spread over cores"]
+    h: ["What's your program waiting for, or is it calculating?"]
+    fu: ["What do libraries such as NumPy do about the lock?"]
+    m: "Threads are the same in all languages."
+
+  tq_process_scheduling_four_processes_needs_milliseconds:
+    c: [process_scheduling]
+    d: easy
+    t: scenario
+    q: "Four processes: A needs 5, B 3, C 8 and D 6 milliseconds, all there from the start. What's the average waiting time with shortest job first?"
+    a: "The order is B, A, D, C. B waits 0, A 3, D 8, C 14. Together 25, divided by 4 is 6.25 milliseconds. In the order A, B, C, D it's 0, 5, 8 and 16, so 7.25. Short ones first helps, since each long one at the front makes all the others wait."
+    k: ["!Order B, A, D, C", "Waiting times 0, 3, 8 and 14", "Average 6.25"]
+    h: ["Who runs first?"]
+    fu: ["How do you know beforehand how long a job will take?"]
+    m: "22 divided by 4, so 5.5."
+
+  tq_process_scheduling_scheduler_guess_long_process:
+    c: [process_scheduling]
+    d: core
+    t: conceptual
+    q: "How can a scheduler guess how long a process will need the processor next time?"
+    a: "From its past: it takes a weighted mean of the last bursts, for example half the last one and half the old guess. If the guess was 10 and it really took 6, the next guess is 8. So it adapts quickly, but a single odd one doesn't throw it off. It only needs one number for each process."
+    k: ["!Weighted mean of past bursts", "Newer ones count more", "Needs just one stored number"]
+    h: ["What did the process do the last few times?"]
+    fu: ["What happens with a weight of 1 for the last burst?"]
+    m: "It asks the program."
+
+  tq_process_scheduling_nice_values_linux:
+    c: [process_scheduling]
+    d: core
+    t: conceptual
+    q: "What are \"nice\" values on Linux?"
+    a: "A number from minus 20 to 19 that says how nice a process is to others: the higher, the less processor time it gets when it's tight. It doesn't stop it: if nobody else wants the processor, it gets all of it. Normal users may only be nicer, not greedier. A long calculation in the background with nice 19 hardly disturbs you."
+    k: ["!Higher means less time under load", "No effect when the processor is free", "Only root may go below"]
+    h: ["What does it change if the machine is idle?"]
+    fu: ["How do you do the same for access to the disk?"]
+    m: "The nicest process gets the most time."
+
+  tq_process_scheduling_car_brake_react_within:
+    c: [process_scheduling]
+    d: core
+    t: scenario
+    q: "In a car, the brake has to react within 5 milliseconds. Why isn't a normal desktop system suited, and what do you take?"
+    a: "A desktop system is fast on average, but promises nothing: now and then a driver or the memory management takes 20 milliseconds. Here the worst case counts. A real-time system has fixed priorities, short sections that can't be interrupted, and no paging. You work out the longest time of each task and prove that everything fits. Often such a task gets its own small processor."
+    k: ["!The worst case matters, not the average", "Real-time system with fixed priorities", "Proves that all tasks meet their deadline"]
+    h: ["What does one late reaction in a million mean here?"]
+    fu: ["Why is swapping to disk forbidden there?"]
+    m: "A faster processor is enough."
+
+  tq_process_scheduling_rate_monotonic_scheduling_three:
+    c: [process_scheduling]
+    d: hard
+    t: conceptual
+    q: "Rate monotonic scheduling: three tasks need 1 of every 4, 1 of every 5 and 2 of every 10 milliseconds. Do they fit?"
+    a: "The load is 0.25 plus 0.2 plus 0.2, so 0.65. For three tasks, the safe limit is 3 times (cube root of 2 minus 1), about 0.78. We're below it, so all deadlines are met if the task with the shortest period has the highest priority. Above the limit it may still work, but you have to check exactly. With earliest deadline first you could go up to 1."
+    k: ["!Load is 0.65", "Below the limit of about 0.78 for three tasks", "Shortest period gets the highest priority"]
+    h: ["How much of the processor does each task need?"]
+    fu: ["Why isn't earliest deadline first always used then?"]
+    m: "It doesn't fit, as 1 plus 1 plus 2 is 4."
+
+  tq_process_scheduling_scheduler_differently_machine_several:
+    c: [process_scheduling]
+    d: core
+    t: conceptual
+    q: "What does a scheduler do differently on a machine with several processors?"
+    a: "It decides who runs and also where. Each core has its own queue, so that they don't fight for one lock. A process should stay on its core, as its data is in that cache. If one core has nothing to do, it fetches work from another. On large machines, memory also hangs on certain processors, so moving far away is expensive."
+    k: ["!A queue for each core", "Keeps processes on their core for the cache", "Balances the load from time to time"]
+    h: ["What's lost when a process changes the core?"]
+    fu: ["What's different on chips with fast and slow cores?"]
+    m: "All cores run the same process."
+
+  tq_process_scheduling_container_limited_half_processor:
+    c: [process_scheduling]
+    d: core
+    t: scenario
+    q: "A container is limited to half a processor. Its answers sometimes take 50 milliseconds longer though its average use is low. Why?"
+    a: "The limit works in windows of 100 milliseconds: it may use 50, and then it stands still until the next window. If four threads work at once, the 50 are used up after 12.5 milliseconds, and it waits for the other 87. The average looks harmless. Look at the counter for throttling, raise the limit or use fewer threads."
+    k: ["!The limit is counted in short windows", "Several threads use it up at once", "Checks the throttling counter"]
+    h: ["How long do four threads need to use up 50 milliseconds?"]
+    fu: ["Would you set a processor limit at all?"]
+    m: "The network is slow."
+
+  tq_process_scheduling_difference_between_long_term:
+    c: [process_scheduling]
+    d: core
+    t: conceptual
+    q: "What's the difference between the long-term and the short-term scheduler?"
+    a: "The long-term one decides which jobs are let in at all, minutes apart; in a computing centre it's the queue for the night. The short-term one decides every few milliseconds who gets the processor next. On a laptop only the second exists, as you let in the programs yourself. A cluster such as Kubernetes has a long-term one: it picks a machine for each container."
+    k: ["!Long-term: which jobs are admitted", "Short-term: who runs next", "Laptops have only the second"]
+    h: ["How often does each of them decide?"]
+    fu: ["What did the medium-term scheduler do?"]
+    m: "The long-term one is for long processes."
+
+  tq_process_scheduling_fair_users_fair_processes:
+    c: [process_scheduling]
+    d: core
+    t: tradeoff
+    q: "Fair to users or fair to processes: what's the difference, and when does it matter?"
+    a: "If user A starts 9 processes and B one, a scheduler that's fair to processes gives A 90 percent. Fair to users means half each, no matter how many they start. It matters on shared machines at a university or with customers on one server. On Linux you do it with control groups, one for each user, and share the time out between the groups."
+    k: ["!More processes shouldn't mean a larger share", "Example with 9 against 1", "Control groups for each user"]
+    h: ["How much does B get in each case?"]
+    fu: ["How would you share memory fairly?"]
+    m: "Each process gets the same, so that's fair."
+
+  tq_process_scheduling_thread_sleeps_millisecond_loop:
+    c: [process_scheduling]
+    d: core
+    t: debugging
+    q: "A thread sleeps for 1 millisecond in a loop, but the loop runs only 60 to 900 times a second and not 1,000. Why?"
+    a: "Sleep promises \"at least\", not \"exactly\". The timer of the system has steps, on Windows about 15 milliseconds by default, and that gives some 64 rounds. After waking up, the thread also waits for a free core, and the work in the loop is added. For a steady beat, work out the next target time and sleep until then, so errors don't add up."
+    k: ["!Sleep is a minimum", "Timer steps and waiting for a core", "Sleeps until a target time to avoid drift"]
+    h: ["What happens between the timer and the thread running?"]
+    fu: ["How do games keep a steady 60 pictures a second?"]
+    m: "The processor is too slow for it."
+
+  tq_context_switching_hidden_cost_context_switch:
+    c: [context_switching]
+    d: core
+    t: conceptual
+    q: "What's the hidden cost of a context switch, beyond saving registers?"
+    a: "The caches. The new process finds other data there and has to load its own, so it runs slowly for the first microseconds. The TLB with its addresses may have to be filled again, and the branch prediction too. Saving registers takes perhaps a microsecond; warming up can cost ten or more, depending on how much memory the process uses."
+    k: ["!Caches hold the other process's data", "TLB and branch prediction as well", "Often dearer than the switch itself"]
+    h: ["What does the new process find in the cache?"]
+    fu: ["How would you measure this cost?"]
+    m: "There's no cost apart from the registers."
+
+  tq_context_switching_who_decides_context_switch:
+    c: [context_switching]
+    d: easy
+    t: scenario
+    q: "Who decides when a context switch happens: the program or the system? Name three occasions."
+    a: "Both. The program itself when it waits for something: a read from the disk, a lock, a sleep. The system when the time slice is used up, or when a more important process becomes ready, for example because a key was pressed. At the end of a process there's a switch as well. A program that only calculates is stopped by the timer."
+    k: ["!By itself when waiting", "By the system after the time slice", "When something more important is ready"]
+    h: ["What does a program do when it waits for the disk?"]
+    fu: ["What if there were no timer?"]
+    m: "Only the user, by clicking on a window."
+
+  tq_context_switching_service_handles_small_requests:
+    c: [context_switching]
+    d: core
+    t: scenario
+    q: "A service handles 50,000 small requests a second, each passed through four threads. Why might one thread do it faster?"
+    a: "Each handover means waking someone: a switch, a lock and data moving to another core's cache, perhaps 5 microseconds. With four, that's more than the work itself if a request takes 2. One thread that does everything for a request has the data to hand. Several such threads side by side use the cores. If handing over is needed, do it in bundles."
+    k: ["!Each handover costs a wake-up and cache moves", "More than the actual work", "One thread from start to end, several in parallel"]
+    h: ["How long is the actual work for a request?"]
+    fu: ["When are separate steps in separate threads worth it?"]
+    m: "More threads are always faster."
+
+  tq_context_switching_kernel_really_switch_thread:
+    c: [context_switching]
+    d: hard
+    t: conceptual
+    q: "How does the kernel really switch from one thread to another? What happens to the stack?"
+    a: "Each thread has its own stack in the kernel. The switch code pushes the registers onto the current one, stores the stack pointer in the thread's record and loads the pointer of the new thread. Then it takes the registers from there and returns, and the return address is that of the new thread. So a function is entered by one thread and left by another. The floating point registers are saved too."
+    k: ["!A kernel stack for each thread", "Swaps the stack pointer", "Returns in the new thread"]
+    h: ["What's stored on the stack at that moment?"]
+    fu: ["Where does a completely new thread return to at its first switch?"]
+    m: "The whole stack is copied."
+
+  tq_context_switching_response_times_jump_whenever:
+    c: [context_switching]
+    d: core
+    t: debugging
+    q: "Response times jump whenever a colleague's job runs on the same server. The processor is only at 60 percent. What do you look at?"
+    a: "Things that both share besides processor time: the caches, memory bandwidth, the disk and the network. I look at the number of switches with vmstat and pidstat -w, how long threads wait in the queue, and the disk. Then I put the job on other cores, limit it with a control group or run it at night. The mean of 60 percent also hides short moments of 100."
+    k: ["!Shares caches, memory and disk", "Looks at switches and waiting times", "Separates or limits the job"]
+    h: ["What do the two programs share apart from the processor?"]
+    fu: ["How do you see peaks shorter than a second?"]
+    m: "At 60 percent there can't be a conflict."
+
+  tq_context_switching_operating_system_switch_more:
+    c: [context_switching]
+    d: core
+    t: conceptual
+    q: "Why does an operating system switch more rarely between processes than between tasks in one program with async code?"
+    a: "A switch between processes goes through the kernel, changes the memory view and costs microseconds. An async program changes tasks itself, at places where it waits anyway, which is little more than a function call. So it can hold a million waiting tasks. The price: a task that calculates for a second without giving way holds up all the others."
+    k: ["!Kernel switch costs microseconds", "Async tasks change inside the program", "A greedy task blocks all the others"]
+    h: ["Who decides about the change in each case?"]
+    fu: ["How do you find the task that blocks the others?"]
+    m: "Async code uses more cores."
+
+  tq_context_switching_virtual_machine_shows_steal:
+    c: [context_switching]
+    d: core
+    t: scenario
+    q: "A virtual machine shows \"steal time\" of 20 percent. What does this mean?"
+    a: "For 20 percent of the time, the virtual machine wanted to run, but the host gave the real processor to others. So the provider has sold more than there is, or your credits are used up. Your own tuning won't help. Compare with the time of day, move to another host or a machine type with reserved processors."
+    k: ["!The host gave the processor to others", "Not caused by your own programs", "Moves to another host or reserved processors"]
+    h: ["Who switches between virtual machines?"]
+    fu: ["How do you see it in top?"]
+    m: "Somebody is stealing data."
+
+  tq_memory_management_reference_counting_tracing_garbage:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "Reference counting or tracing garbage collection: how do they find what's no longer needed?"
+    a: "Counting: each object knows how many point to it, and at zero it's freed at once. Simple and even, but two objects that point to each other never reach zero. Tracing starts from the variables in use, marks all that can be reached and frees the rest; it handles circles, but needs pauses or work alongside. Python counts and also looks for circles; Java and Go trace."
+    k: ["!Counts pointers and frees at zero", "Traces from what's in use", "Circles are the problem of counting"]
+    h: ["What happens to two objects that point only to each other?"]
+    fu: ["Why does Swift choose counting?"]
+    m: "Both look for old objects."
+
+  tq_memory_management_many_garbage_collectors_divide:
+    c: [memory_management]
+    d: core
+    t: conceptual
+    q: "Why do many garbage collectors divide objects into young and old?"
+    a: "Because most die young: a text for one answer is useless a moment later. So new ones go into a small area that's searched often and quickly, as nearly everything in it is dead. What survives a few times moves to the old area, which is searched rarely. So most of the work is spent where most of the waste is."
+    k: ["!Most objects live briefly", "Small young area searched often", "Survivors move to the old area"]
+    h: ["How long does a request's text live?"]
+    fu: ["What's a program like for which this idea is wrong?"]
+    m: "Old objects are deleted first."
+
+  tq_memory_management_array_million_records_byte:
+    c: [memory_management]
+    d: easy
+    t: scenario
+    q: "An array of 1 million records with a 1-byte flag and an 8-byte number each: how much memory does it take in C, and how could it be less?"
+    a: "16 megabytes, not 9. The 8-byte number has to start at a multiple of 8, so 7 bytes are left empty after the flag. Order doesn't help here, as the end is filled up too. Two separate arrays, one for flags and one for numbers, need 9 megabytes and are often faster if you only search the flags."
+    k: ["!16 bytes each because of alignment", "7 bytes are lost", "Separate arrays need 9 megabytes"]
+    h: ["At which addresses may an 8-byte number start?"]
+    fu: ["What if you add seven more flags to the record?"]
+    m: "9 megabytes, as 1 plus 8 is 9."
+
+  tq_memory_management_memory_leak_cache_just:
+    c: [memory_management]
+    d: core
+    t: scenario
+    q: "How can you tell a memory leak from a cache that's just filling up?"
+    a: "By the curve under steady load. A cache rises and then stays level at its limit; a leak keeps rising in the same slope until the end. I run it for hours at the same load and look at the lowest values after each collection. If it doesn't level off, I compare two heap pictures. A cache without a limit is a leak with a nicer name."
+    k: ["!Cache levels off, leak keeps rising", "Watches under steady load", "A cache needs a limit"]
+    h: ["What would the curve look like after a day?"]
+    fu: ["What if the load itself is growing?"]
+    m: "Restart it and see if it's gone."
+
+  tq_memory_management_rust_memory_without_garbage:
+    c: [memory_management]
+    d: hard
+    t: conceptual
+    q: "What does Rust do about memory without a garbage collector?"
+    a: "Each value has exactly one owner, and when that goes out of scope, it's freed; the compiler puts in the call. You can lend it out: many may read, or one may change it, but never longer than the owner lives. The compiler checks that, so using freed memory isn't possible in safe code. The price is a stricter way of writing."
+    k: ["!One owner, freed at the end of its scope", "Borrowing rules checked by the compiler", "No use after free in safe code"]
+    h: ["Who's responsible for freeing in C?"]
+    fu: ["How do you share something among several owners?"]
+    m: "It never frees memory."
+
+  tq_memory_management_small_program_prints_strange:
+    c: [memory_management]
+    d: core
+    t: debugging
+    q: "A small program in C prints strange characters after a name. Memory seems fine. What's the likely fault?"
+    a: "The zero at the end of the text is missing, so printing goes on until a zero turns up by chance. It happens when you copy 5 letters into a place for 5, with no room for the sixth byte, or with strncpy, which doesn't write the zero if the text fills the space. Always plan one more, and use functions that guarantee the end."
+    k: ["!Missing zero at the end", "Space for one more byte forgotten", "strncpy may leave it out"]
+    h: ["How does printf know where the text ends?"]
+    fu: ["Why does it work on your machine by chance?"]
+    m: "The font is wrong."
+
+  tq_memory_management_allocate_everything_start_only:
+    c: [memory_management]
+    d: core
+    t: tradeoff
+    q: "Allocate everything at the start or only when needed: what would you do for a device that must run for years?"
+    a: "At the start, with fixed sizes. Then you know on the first day that it's enough, nothing breaks into pieces over the years, and each step takes the same time. The price is less flexibility and memory that's reserved for the worst case. Safety rules for cars and planes demand this. On a server with changing load, asking when needed is right."
+    k: ["!Fixed at the start: no fragmentation, no surprise", "Costs flexibility", "On demand suits servers"]
+    h: ["What can happen on day 700 that didn't on day 1?"]
+    fu: ["How do you find out what the worst case needs?"]
+    m: "On demand, since that saves memory."
+
+  tq_virtual_memory_thrashing_look_like_numbers:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What does thrashing look like in the numbers, and what stops it at once?"
+    a: "Processor use falls, the disk is at its limit, and si and so in vmstat are high all the time. Every process waits for pages that another has just pushed out. Adding more processes makes it worse. What helps at once: stop or pause some of them, so that the working sets of the rest fit. More memory or smaller settings come later."
+    k: ["!Low processor use with a busy disk", "Constant swapping in and out", "Fewer processes at once"]
+    h: ["What are all the processes waiting for?"]
+    fu: ["Why did early systems react by starting more programs?"]
+    m: "Processor use is at 100 percent."
+
+  tq_virtual_memory_process_forks_run_small:
+    c: [virtual_memory]
+    d: hard
+    t: scenario
+    q: "A process with 20 GB forks to run a small command, and this fails with \"cannot allocate memory\", though 5 GB are free. Why?"
+    a: "Fork promises the child a full copy, 20 gigabytes, even though nothing is copied because of copy-on-write. If the kernel is set to strict accounting, it refuses the promise. Use posix_spawn or vfork, which don't copy the view of memory, start a small helper process early on, or allow overcommit. In fact, the child would need almost nothing."
+    k: ["!Fork promises the full size", "Strict accounting refuses it", "Uses posix_spawn or an early helper"]
+    h: ["What does the child do right after fork?"]
+    fu: ["What are the risks of allowing overcommit?"]
+    m: "The command needs 20 gigabytes."
+
+  tq_virtual_memory_difference_between_shared_private:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What's the difference between shared and private mapping of a file?"
+    a: "Shared: what you write is seen by all others who map the file, and it's written back to it. Private: you see the file's content, but at the first write you get your own copy of that page, and the file stays unchanged. Programs map their code this way. For a database file you'd use shared, for a template that you change in memory, private."
+    k: ["!Shared: others see changes, file is changed", "Private: own copy at the first write", "Examples for each"]
+    h: ["Where do your changes end up in each case?"]
+    fu: ["When exactly are shared changes on the disk?"]
+    m: "Private means others have no rights to the file."
+
+  tq_virtual_memory_many_bytes_address_bits:
+    c: [virtual_memory]
+    d: easy
+    t: scenario
+    q: "How many bytes can you address with 32 bits, and why was that a problem?"
+    a: "2 to the 32, about 4.3 billion, so 4 gigabytes. Each process could see no more than this, and part of it belonged to the kernel, so 2 to 3 were left. Databases and games hit that limit in the 2000s, even if more memory was built in. With 64-bit systems, 48 bits are normally used today, which is 256 terabytes."
+    k: ["!4 gigabytes", "Part of it belongs to the kernel", "48 bits today, 256 terabytes"]
+    h: ["What's 2 to the 10, roughly?"]
+    fu: ["How could 32-bit servers use 16 gigabytes in total?"]
+    m: "32 gigabytes."
+
+  tq_virtual_memory_find_out_much_memory:
+    c: [virtual_memory]
+    d: core
+    t: scenario
+    q: "How do you find out how much memory you'd save if you didn't start ten copies of a program but one with ten threads?"
+    a: "Not by adding up RES, as shared code would count ten times. I add up the PSS from /proc/PID/smaps_rollup, or simply compare \"available\" before and after starting. What's saved is the private part: each copy's heap, for example 80 megabytes each. With an interpreter such as Python that's a lot, with a C program often little."
+    k: ["!RES counts shared pages several times", "Uses PSS or compares available memory", "Only the private part is saved"]
+    h: ["Which parts are the same in all ten?"]
+    fu: ["Why does forking after loading save memory as well?"]
+    m: "RES times ten."
+
+  tq_virtual_memory_compressed_memory_macs_phones:
+    c: [virtual_memory]
+    d: core
+    t: conceptual
+    q: "What does compressed memory do, as on Macs, phones and Windows?"
+    a: "Before pages go to the disk, the system squeezes ones that haven't been used for a while and keeps them in memory. Two or three then fit into the space of one. Getting one back costs a few microseconds, the disk a hundred. On phones, which hardly swap because flash wears out, it's the main help. It costs some processor time and power."
+    k: ["!Squeezes unused pages in memory", "Much faster than the disk", "Costs processor time"]
+    h: ["What's the slowest part when a page is needed again?"]
+    fu: ["Which data hardly gets smaller?"]
+    m: "It makes files smaller."
+
+  tq_paging_and_segment_inverted_page_table:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "What's an inverted page table?"
+    a: "One table for the whole machine with an entry for each real frame: which process and which page is in it. So its size depends on the memory built in, not on the number of processes or the size of their address spaces. The search goes the wrong way round, so it needs a hash. Sharing a page between processes is awkward. IBM's Power processors used this."
+    k: ["!One entry for each real frame", "Size follows the real memory", "Needs a hash to search"]
+    h: ["How many entries does it have with 16 gigabytes and 4-kilobyte pages?"]
+    fu: ["Why is sharing pages awkward here?"]
+    m: "A page table read from the end."
+
+  tq_paging_and_segment_pages_bytes_easy_counting:
+    c: [paging_and_segmentation]
+    d: easy
+    t: scenario
+    q: "Pages are 1,000 bytes for easy counting. Page 3 is in frame 7. Where is virtual address 3,250 in memory?"
+    a: "3,250 divided by 1,000 is page 3 with 250 left over. Frame 7 starts at 7,000, so the byte is at 7,250. The offset stays the same, only the page number is replaced. With real sizes such as 4,096, the processor just cuts the bits in two, which is why sizes are powers of two."
+    k: ["!Page 3, offset 250", "Address 7,250", "The offset doesn't change"]
+    h: ["What's left over when you divide by the page size?"]
+    fu: ["What happens if page 3 has no frame?"]
+    m: "3,257, adding the frame number."
+
+  tq_paging_and_segment_address_space_identifier_happen:
+    c: [paging_and_segmentation]
+    d: hard
+    t: conceptual
+    q: "What's an address space identifier, and what would happen without it?"
+    a: "A small number for each process that's stored with every entry in the TLB. So entries of several processes can stay side by side, and after a switch the old ones are still useful. Without it, the whole TLB has to be emptied at each switch, or one process would use another's translations. It became more important with the fixes for Meltdown."
+    k: ["!Marks TLB entries with the process", "No need to empty it at each switch", "Without it, wrong translations or a full flush"]
+    h: ["What does the TLB hold right after a switch?"]
+    fu: ["What does the system do when it runs out of numbers?"]
+    m: "It's the process number, PID."
+
+  tq_paging_and_segment_guard_page_help_stack:
+    c: [paging_and_segmentation]
+    d: core
+    t: scenario
+    q: "A guard page: what is it, and how does it help with a stack that grows too far?"
+    a: "A page without any rights at the end of the stack. If the stack grows into it, the processor raises a fault, and the program ends with a clear crash and doesn't quietly overwrite the memory next to it. It costs only address space, no real memory. A function with a huge local array may jump right over it, so compilers touch each page in between."
+    k: ["!A page without rights beside the stack", "Turns silent damage into a clear crash", "A large jump can skip it"]
+    h: ["What lies beyond the stack without the guard?"]
+    fu: ["How do tools use the same trick for blocks on the heap?"]
+    m: "A page that protects the password."
+
+  tq_paging_and_segment_virtual_machine_translate_addresses:
+    c: [paging_and_segmentation]
+    d: core
+    t: conceptual
+    q: "How does a virtual machine translate addresses if the guest has its own page tables?"
+    a: "There are two steps: the guest's tables lead from virtual to what it believes is real memory, and a second table of the host leads from there to the real one. Modern processors walk through both by themselves. In the worst case that's 24 memory accesses instead of 4, so the TLB and large pages matter even more there. Before that, the host had to keep shadow tables in software."
+    k: ["!Two steps of translation", "Done by the hardware today", "A miss is much dearer"]
+    h: ["What does the guest believe about its memory?"]
+    fu: ["Why does it help to use large pages in the host?"]
+    m: "The guest uses the host's table directly."
+
+  tq_deadlocks_banker_algorithm_resource_total:
+    c: [deadlocks]
+    d: hard
+    t: scenario
+    q: "Banker's algorithm with one resource: 10 in total. A has 3 and may need 9, B has 2 and may need 4, C has 2 and may need 7. Is this state safe?"
+    a: "Used: 7, so 3 are free. B needs at most 2 more, finishes and gives back 4: 5 free. C needs up to 5, finishes: 7 free. A needs up to 6, fits. So there's an order, B, C, A, and the state is safe. If A gets one more now, only 2 are free: B still finishes, leaving 4, but then neither A nor C is sure to."
+    k: ["!3 are free, B can finish", "Order B, C, A works", "One more for A would make it unsafe"]
+    h: ["Who needs no more than 3 at most?"]
+    fu: ["Does unsafe mean that there will be a deadlock?"]
+    m: "Unsafe, as A needs 6 and only 3 are free."
+
+  tq_deadlocks_give_example_deadlock_daily:
+    c: [deadlocks]
+    d: easy
+    t: scenario
+    q: "Give an example of a deadlock from daily life and say which of the four conditions you could remove."
+    a: "Four cars at a crossing, each waiting for the one on its right. Each holds its place, wants the next one, nobody can be moved away, and they wait in a circle. Traffic lights break the circle by giving an order. Or one driver waves another through, so gives up a claim. A bridge would remove the exclusive use altogether."
+    k: ["!A real example with a circle", "Names the conditions in it", "Shows which one is removed"]
+    h: ["Who could give way?"]
+    fu: ["Which solution costs the least here?"]
+    m: "A traffic jam with a long queue."
+
+  tq_deadlocks_program_hangs_only_logging:
+    c: [deadlocks]
+    d: core
+    t: debugging
+    q: "A program hangs only when logging is switched on. The logger has a lock, and the objects have locks too. How can this happen?"
+    a: "Thread 1 holds an object's lock and wants to log, so it needs the logger's. Thread 2 is logging that same object, holds the logger's lock and calls toString, which needs the object's. That's a circle. The rule: don't call foreign code while holding a lock. So make the text first, then take the logger's lock, and write only the text."
+    k: ["!Logger and object locks are taken in opposite order", "Foreign code called under a lock", "Makes the text before locking"]
+    h: ["What does the logger call to turn the object into text?"]
+    fu: ["Where else do you call code you don't know?"]
+    m: "Logging makes it slower, so it only looks like hanging."
+
+  tq_deadlocks_database_job_updates_rows:
+    c: [deadlocks]
+    d: core
+    t: scenario
+    q: "In a database, a job updates 100,000 rows and web requests update single ones. Deadlocks appear in the log at night. What do you change?"
+    a: "The job holds locks on many rows for minutes, and requests take theirs in another order. I'd do it in pieces of 1,000, sorted by key, with a commit after each. The requests lock in the same order. Both repeat after a deadlock. If the job can write into a new table and swap at the end, it's gone altogether."
+    k: ["!Works in small sorted pieces with commits", "Same order everywhere", "Repeats after a deadlock"]
+    h: ["How long does the job hold its first lock now?"]
+    fu: ["What if the 100,000 must change all or none?"]
+    m: "Run the job with more memory."
+
+  tq_deadlocks_deadlock_without_locks_give:
+    c: [deadlocks]
+    d: core
+    t: conceptual
+    q: "Can there be a deadlock without locks? Give an example."
+    a: "Yes, whenever things wait for each other in a circle. Two processes each wait for a message from the other before they send their own. Or a thread in a pool waits for a task that's still in the same pool's queue, and all threads do that. A tool that looks for locks doesn't find these. A time limit and a drawing of who waits for whom do."
+    k: ["!Waiting for messages in a circle", "A pool whose tasks wait for tasks in it", "Lock detectors don't see it"]
+    h: ["Who's allowed to send first?"]
+    fu: ["How large must a pool be if tasks start other tasks?"]
+    m: "No, the name comes from locks."
+
+  tq_deadlocks_thread_pool_handles_tasks:
+    c: [deadlocks]
+    d: hard
+    t: debugging
+    q: "A thread pool of 4 handles tasks, and each task starts two smaller ones in the same pool and waits for them. Why does it hang, and how do you repair it?"
+    a: "If four large tasks run at once, all threads are waiting, and the small ones lie in the queue with nobody to run them. Give the small ones their own pool, or let the waiting thread run them itself, as ForkJoinPool does. Or don't wait: the last small one starts the next step. A larger pool only moves the point at which it hangs."
+    k: ["!All threads wait for tasks in the queue", "Separate pool or helping while waiting", "A larger pool only delays it"]
+    h: ["Who's left to run the small ones?"]
+    fu: ["At how many large tasks does it hang with 8 threads?"]
+    m: "Four threads are too few for the processor."
+
+  tq_inter_process_comm_desktop_program_should_run:
+    c: [inter_process_communication]
+    d: core
+    t: scenario
+    q: "A desktop program should run only once. If you start it again, the first window should come to the front. How do you do this?"
+    a: "At the start it tries to take something that exists only once: a lock on a file or a socket with a fixed name. If that works, it's the first and listens there. If not, it connects, sends \"come to the front\" and perhaps the file name, and ends. File locks vanish by themselves after a crash; a plain file with the number in it would stay."
+    k: ["!Takes a unique lock or socket", "The second sends a message and ends", "Must not be stuck after a crash"]
+    h: ["How does the second one know that there's a first?"]
+    fu: ["What if two users are logged in?"]
+    m: "Search the list of processes for the name."
+
+  tq_inter_process_comm_remote_procedure_call_machine:
+    c: [inter_process_communication]
+    d: core
+    t: conceptual
+    q: "What's remote procedure call on one machine good for, for example D-Bus or Android's Binder?"
+    a: "A program calls a function that runs in another process as if it were local: the system packs the arguments, passes them on, checks who's calling and brings back the result. So a small app can use the camera service without any rights on the device. Each call costs a switch and copying, so you make few large calls and not many tiny ones."
+    k: ["!Calls a function in another process", "The system checks the caller", "Costs more than a local call"]
+    h: ["Who has the rights on the camera, the app or the service?"]
+    fu: ["What happens to your call if the service dies in the middle?"]
+    m: "It lets you call functions on the internet only."
+
+  tq_inter_process_comm_child_process_never_ends:
+    c: [inter_process_communication]
+    d: core
+    t: debugging
+    q: "A child process never ends though its parent has written everything to the pipe. The child reads until the end of input. What was forgotten?"
+    a: "Closing. The end comes only when all copies of the writing side are closed. The parent must close its own, and the child has inherited one too, which it has to close itself. As long as one is open, the kernel expects more. Files opened with the flag \"close on exec\" aren't passed on in the first place."
+    k: ["!The writing end is still open somewhere", "The child has inherited a copy", "All must be closed"]
+    h: ["How many processes have the writing end after fork?"]
+    fu: ["How do you see who still has it open?"]
+    m: "The child is waiting for a key."
+
+  tq_inter_process_comm_happens_copy_text_program:
+    c: [inter_process_communication]
+    d: easy
+    t: scenario
+    q: "What happens when you copy text in one program and paste it in another?"
+    a: "The first tells the system \"I have something for the clipboard\" and in which forms, such as plain text and HTML. The second asks for the form it likes best, so a text editor takes plain text and a mail program the format. On Linux, the first often hands it over only when asked, so the content may vanish if you close it before pasting."
+    k: ["!The clipboard is managed by the system", "Several forms on offer", "The receiver chooses one"]
+    h: ["Why does pasted text sometimes lose its colours?"]
+    fu: ["Why do phones show a note when an app reads the clipboard?"]
+    m: "Both programs share their memory."
+
+  tq_inter_process_comm_rather_pass_data_between:
+    c: [inter_process_communication]
+    d: core
+    t: tradeoff
+    q: "Would you rather pass data between two processes as text or as binary?"
+    a: "Text such as JSON while the amounts are small: you can read it, try it by hand and add fields easily. Binary formats with a description, such as Protocol Buffers, when there are millions of messages: smaller, quicker and with checked types. Copying raw memory structures is a trap, as another compiler or version arranges them differently."
+    k: ["!Text: readable and easy to test", "Binary: smaller and quicker", "No raw structures"]
+    h: ["How do you look at a message when something's wrong?"]
+    fu: ["What happens if only one side gets a new field?"]
+    m: "Binary always, since computers think in binary."
+
+  tq_system_calls_rights_program_start_normal:
+    c: [system_calls]
+    d: easy
+    t: scenario
+    q: "Which rights does a program have when you start it, and how can a normal user change their password, which only root may write?"
+    a: "A program runs with the rights of whoever starts it. The passwd program carries a special mark, setuid: it runs as its owner, root, no matter who starts it. It checks that you change only your own password. Such programs must be written with great care, since a fault in them makes anybody root. So there should be few."
+    k: ["!Runs with the rights of the user", "setuid runs it as the owner", "Faults there are dangerous"]
+    h: ["Who owns the file with the passwords?"]
+    fu: ["How do you find all such programs on a machine?"]
+    m: "The kernel makes an exception for the file."
+
+  tq_system_calls_blocking_mean_system_call:
+    c: [system_calls]
+    d: core
+    t: conceptual
+    q: "What does blocking mean for a system call, and what's non-blocking?"
+    a: "Blocking: the call returns only when there's something, and the thread sleeps until then without using the processor. Non-blocking: it returns at once, with data or with \"nothing there yet\", EAGAIN. Then you have to ask again later or be told. Blocking is easier to write and needs a thread for each wait; non-blocking lets one thread look after thousands."
+    k: ["!Blocking: sleeps until it's done", "Non-blocking: returns at once, perhaps empty", "One thread can serve many"]
+    h: ["What does the thread do while it waits?"]
+    fu: ["What happens if you ask again and again in a loop?"]
+    m: "Blocking calls are forbidden for programs."
+
+  tq_system_calls_windows_program_doesn_run:
+    c: [system_calls]
+    d: core
+    t: scenario
+    q: "A Windows program doesn't run on Linux, though both have the same processor. Why not?"
+    a: "The machine code would run, but it asks another system for its services: other numbers, other functions such as CreateFile, another file format for programs and other libraries. Wine rebuilds the Windows functions on Linux and translates them, without simulating the processor. That's why many games run at nearly full speed. Drivers for special devices don't work this way."
+    k: ["!Same instructions, but other system calls", "Other file format and libraries", "Wine translates the functions"]
+    h: ["What does the program ask for when it opens a file?"]
+    fu: ["What did WSL version 1 do the other way round?"]
+    m: "Linux uses other processors."
+
+  tq_system_calls_tool_goes_through_million:
+    c: [system_calls]
+    d: hard
+    t: optimisation
+    q: "A tool goes through a million files and calls stat for each. How could you make it faster?"
+    a: "Look first if stat is needed at all: reading a folder often gives the type of each entry already. If only new files matter, folders' times or a notice from the system, such as inotify, save the whole walk. Otherwise do several at once, as an SSD answers many requests in parallel, and sort by inode on a spinning disk. The second run is quick anyway because of the cache."
+    k: ["!Avoids stat when the folder gives the type", "Uses change notices", "Several at once"]
+    h: ["What do you need to know about each file?"]
+    fu: ["How does a tool such as git status manage to be fast?"]
+    m: "Write it in assembly."
